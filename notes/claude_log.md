@@ -739,3 +739,11 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   The 1000-event result (hybrid −0.00 [−0.17, +0.21], 12 events) was optimistic.
 - Generated x_K falls from 0 (median 0.23); y > 0.01 events almost all at x_K < 0.15. Candidates below the y cut scatter
   widely at high x_K (DA) ⇒ the earlier hint that DA could recover high x_K does not hold.
+
+### Another 10 000 events at 9x130 (2026-11-29)
+- User: generate additional 10 000 events and repeat. Same chain: condor cluster 20349860, seeds 423–442, 500 kept each,
+  RECO=EICrecon_main_1125, OLD=epic_43f427e_n1124, NEW=epic_ec774d8_n1124, RTAG=main1125, pinned container (still on CVMFS).
+- AFS (user.gninio) at 98 % (10.29 / 10.49 GB): the jobs only read the builds from AFS and write to EOS (condor logs are a
+  few KB), so production is not affected. Largest AFS users: .vscode-server 4.0 GB, private/yytautauAnalysis 3.4 GB,
+  private/eic 1.1 GB (superseded builds EICrecon, EICrecon_pr3116, epic, epic_43f427e: ~610 MB). Nothing deleted (user to decide).
+- Plan: analysis on all 20 000 events (seeds 403–442, pattern s4??) → results/11_kaon_sf/*_20k.
