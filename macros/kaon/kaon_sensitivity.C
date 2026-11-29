@@ -192,7 +192,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   }
   lg2.Draw();
   TLatex t2; t2.SetNDC(); t2.SetTextSize(0.032);
-  t2.DrawLatex(0.14, 0.84, TString::Format("simulation: %ld events = %.2f pb^{-1}", nEv, lumiMC / 1e3));
-  t2.DrawLatex(0.14, 0.79, TString::Format("selected signal #sigma = %.3g pb", totS / (lumiMC / 1e3)));
+  t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", nEv, lumiMC / 1e3));
+  t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totS / (lumiMC / 1e3)));
   c.SaveAs(TString(outbase) + ".png");
 }
