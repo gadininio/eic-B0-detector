@@ -208,15 +208,15 @@ window.MathJax = {
         <div class="status-grid">
           <div>
             <span class="label">Where we are</span>
-            <p>Kaon structure function at 9×130 with 10 000 events: 1513 high-\(x_L\) Λs in the B0 direction; 220 reconstructed as clean \(p\pi^-\) pairs (old B0, S/B 241/8 in ±10 MeV), 135 in the new B0.</p>
+            <p>Kaon structure function at 9×130 with 20 000 events: 3017 high-\(x_L\) Λs in the B0 direction; 462 reconstructed as clean \(p\pi^-\) pairs (old B0, S/B 503/11 in ±10 MeV), 275 in the new B0.</p>
           </div>
           <div>
             <span class="label">Latest conclusion</span>
-            <p>Statistics will not limit the measurement: after all cuts the tagged cross section is about 230 pb (old B0) / 145 pb (new B0), i.e. 2.3 M / 1.5 M events at 10 fb⁻¹ and 0.2–0.6 % statistical precision per \((x_K, Q^2)\) bin. The precision will be set by systematics (above all the kaon flux model and the \(|t|\) extrapolation) and by unfolding.</p>
+            <p>Statistics will not limit the measurement: after all cuts the tagged cross section is about 240 pb (old B0) / 130 pb (new B0), i.e. 2.4 M / 1.3 M events at 10 fb⁻¹ and 0.15–0.8 % statistical precision per \((x_K, Q^2)\) bin (20 000 simulated events). The precision will be set by systematics (above all the kaon flux model and the \(|t|\) extrapolation) and by unfolding.</p>
           </div>
           <div>
             <span class="label">Next</span>
-            <p>Add the second 10 000 events (running on condor) to the precision study; then the systematics that will dominate (flux model, \(|t|\) range, unfolding, acceptance). Later: the kaon EM form factor, then Λ polarization.</p>
+            <p>The systematics that will dominate (flux model, \(|t|\) range, unfolding, acceptance), and more simulation for the acceptance correction (a tighter generator filter). Later: the kaon EM form factor, then Λ polarization.</p>
           </div>
         </div>
       </div>
@@ -495,14 +495,14 @@ window.MathJax = {
 
       <!-- STEP 4 -->
       <article class="step" id="ksf-step4">
-        <div class="step-head"><span class="label">Step 4 · 2026-11-26</span><h3>Steps 1–3 with 10 000 events</h3></div>
+        <div class="step-head"><span class="label">Step 4 · 2026-11-26</span><h3>Steps 1–3 with 10 000 and 20 000 events</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>Do the step 1–3 results hold with ten times the statistics, and how well is \(x_K\) really measured?</p></div>
           <span class="label">Method</span>
           <div>
             <ul>
-              <li>10 000 new 9×130 events on condor (seeds 403–422, both geometries), reconstructed with EICrecon main 378d6ae, which now includes B0 hit seeding (#3116), in a pinned container.</li>
+              <li>20 000 new 9×130 events on condor in two batches (seeds 403–422 and 423–442, both geometries), reconstructed with EICrecon main 378d6ae, which now includes B0 hit seeding (#3116), in a pinned container.</li>
               <li>The same macros: <code>lambda_dis.C</code> with \(x_L &gt; 0.6\) and <code>kaon_kinematics.C</code>; outputs <code>results/11_kaon_sf/*_10k</code>.</li>
               <li>The newer EICrecon writes the truth kinematics as <code>InclusiveKinematicsTruthBare</code>; the macro now reads that when it exists.</li>
             </ul>
@@ -511,47 +511,47 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding, 10 000 events</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding, 20 000 events</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
-                  <tr><td>B0-direction Λs</td><td class="r">1513</td><td class="r">1513</td></tr>
-                  <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">59.5 %</td><td class="r">30.8 %</td></tr>
-                  <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">49.7 %</td><td class="r">24.8 %</td></tr>
-                  <tr class="hl"><td>mass ±10 MeV: signal / background</td><td class="r">241 / 8</td><td class="r">147 / 4</td></tr>
-                  <tr><td>\(x_L\) reco − true, RMS</td><td class="r">0.037</td><td class="r">0.024</td></tr>
-                  <tr><td>\(|t|\) reco − true, RMS</td><td class="r">0.094 GeV²</td><td class="r">0.088 GeV²</td></tr>
-                  <tr><td>Λ candidates (signal); with \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">227 (220); 79 (77)</td><td class="r">138 (135); 50 (50)</td></tr>
-                  <tr class="hl"><td>\(x_K\) reco/true − 1, hybrid, \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">+0.10 [−0.22, +1.19]</td><td class="r">+0.05 [−0.32, +0.46]</td></tr>
-                  <tr><td>\(x_K\) reco/true − 1, electron, \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">−0.09 [−0.80, +0.23]</td><td class="r">−0.12 [−0.75, +0.43]</td></tr>
+                  <tr><td>B0-direction Λs</td><td class="r">3017</td><td class="r">3017</td></tr>
+                  <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">60.0 %</td><td class="r">31.8 %</td></tr>
+                  <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">49.1 %</td><td class="r">26.1 %</td></tr>
+                  <tr class="hl"><td>mass ±10 MeV: signal / background</td><td class="r">503 / 11</td><td class="r">301 / 8</td></tr>
+                  <tr><td>\(x_L\) reco − true, RMS</td><td class="r">0.036</td><td class="r">0.023</td></tr>
+                  <tr><td>\(|t|\) reco − true, RMS</td><td class="r">0.098 GeV²</td><td class="r">0.073 GeV²</td></tr>
+                  <tr><td>Λ candidates (signal); with \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">471 (462); 168 (166)</td><td class="r">282 (275); 88 (87)</td></tr>
+                  <tr class="hl"><td>\(x_K\) reco/true − 1, hybrid, \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">+0.04 [−0.24, +0.76]</td><td class="r">+0.11 [−0.29, +0.55]</td></tr>
+                  <tr><td>\(x_K\) reco/true − 1, electron, \(y_{\mathrm{DA}} &gt; 0.01\)</td><td class="r">−0.12 [−0.72, +0.19]</td><td class="r">−0.12 [−0.61, +0.46]</td></tr>
                 </tbody>
               </table>
             </div>
             <ul>
-              <li>Of the 1513 high-\(x_L\) events, 1041 have y &lt; 0.01, 299 have 0.01–0.05 and 173 have y &gt; 0.05.</li>
+              <li>Of the 3017 high-\(x_L\) events, 2039 have y &lt; 0.01, 622 have 0.01–0.05 and 356 have y &gt; 0.05. The first 10 000 events alone gave the same picture (hybrid \(x_K\) +0.10 [−0.22, +1.19] old, +0.05 [−0.32, +0.46] new).</li>
               <li>Generated \(x_K\) falls steeply from 0 (median 0.23); the events with y &gt; 0.01 are almost all below \(x_K\) ≈ 0.15.</li>
               <li>Candidates below the y cut scatter widely at high \(x_K\): the 1000-event hint that the double-angle method could recover them does not hold.</li>
             </ul>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">\(x_K\) distributions, 10 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_10k_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_10k_xK.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_10k_xK.png" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
-              <figcaption>As in step 3, with 10 000 events.</figcaption>
+              <div class="fig-bar"><span class="label">\(x_K\) distributions, 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k_xK.png">new B0</button></div></div>
+              <img src="figs/kin_9x130_old_20k_xK.png" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
+              <figcaption>As in step 3, with 20 000 events.</figcaption>
             </figure>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">Kinematics, 10 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_10k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_10k.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_10k.png" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
+              <div class="fig-bar"><span class="label">Kinematics, 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k.png">new B0</button></div></div>
+              <img src="figs/kin_9x130_old_20k.png" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
               <figcaption>Coverage, y, \(x_K\), \(Q^2\) resolution and x resolution against y for the electron and double-angle methods.</figcaption>
             </figure>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">Λ side, 10 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_10k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_10k.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_10k.png" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+              <div class="fig-bar"><span class="label">Λ side, 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k.png">new B0</button></div></div>
+              <img src="figs/dis_9x130_old_xl06_20k.png" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
               <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, yield and mass with truth and hit seeding.</figcaption>
             </figure>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 10 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_10k_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_10k_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_10k_xl_t.png" alt="x_L and |t| distributions and resolution with 10000 events." loading="lazy">
+              <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k_xl_t.png">new B0</button></div></div>
+              <img src="figs/dis_9x130_old_xl06_20k_xl_t.png" alt="x_L and |t| distributions and resolution with 10000 events." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\), generated and reconstructed, and their resolution.</figcaption>
             </figure>
           </div>
@@ -580,25 +580,25 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, 10 000 simulated events</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <thead><tr><th>9×130, 20 000 simulated events (0.64 pb⁻¹)</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
-                  <tr><td>selected events (signal)</td><td class="r">79 (77)</td><td class="r">50 (50)</td></tr>
-                  <tr class="hl"><td>tagged signal cross section after all cuts</td><td class="r">228 pb</td><td class="r">145 pb</td></tr>
-                  <tr><td>expected events at 10 fb⁻¹</td><td class="r">2.3 M</td><td class="r">1.45 M</td></tr>
-                  <tr><td>statistical precision per \((x_K, Q^2)\) bin at 10 fb⁻¹</td><td class="r">0.2–0.6 %</td><td class="r">0.2–0.6 %</td></tr>
-                  <tr><td>simulation statistics per bin, \(1/\sqrt{N_{\rm MC}}\)</td><td class="r">30–100 %</td><td class="r">40–100 %</td></tr>
+                  <tr><td>selected events (signal)</td><td class="r">166 (164)</td><td class="r">88 (87)</td></tr>
+                  <tr class="hl"><td>tagged signal cross section after all cuts</td><td class="r">244 pb</td><td class="r">126 pb</td></tr>
+                  <tr><td>expected events at 10 fb⁻¹</td><td class="r">2.4 M</td><td class="r">1.3 M</td></tr>
+                  <tr><td>statistical precision per \((x_K, Q^2)\) bin at 10 fb⁻¹</td><td class="r">0.15–0.8 %</td><td class="r">0.2–0.8 %</td></tr>
+                  <tr><td>simulation statistics per bin, \(1/\sqrt{N_{\rm MC}}\)</td><td class="r">19–100 %</td><td class="r">29–100 %</td></tr>
                 </tbody>
               </table>
             </div>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_10k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_10k.png">new B0</button></div></div>
-              <img src="figs/sens_9x130_old_10k.png" alt="Left: statistical precision of F2K per x_K and Q2 bin at 10 and 100 inverse femtobarn. Right: statistical uncertainty of the simulation per bin." loading="lazy">
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_20k.png">new B0</button></div></div>
+              <img src="figs/sens_9x130_old_20k.png" alt="Left: statistical precision of F2K per x_K and Q2 bin at 10 and 100 inverse femtobarn. Right: statistical uncertainty of the simulation per bin." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per bin, filled at 10 fb⁻¹, open at 100 fb⁻¹, one colour per \(Q^2\) bin. Right: the statistical uncertainty of our simulation in the same bins.</figcaption>
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">Statistics will not limit the B0 measurement: even at 1 fb⁻¹ every bin would be measured to better than 2 %. The precision will be set by systematics, above all the kaon flux model and the extrapolation in \(|t|\) from the region the B0 sees (\(|t| \gtrsim 0.5\) GeV²), and by unfolding (the purity in these bins is often below 0.5). In this study the limit is our simulation: 1–11 events per bin give the acceptance correction to only 30–100 %. About 100× more simulated events, or a tighter generator filter (only B0-direction Λs with \(x_L &gt; 0.6\), about 7× more useful events per CPU hour), would bring that to about 5 %. The rates are Pythia's, which include non-Sullivan Λs.</p></div>
+          <div><p class="conclusion">Statistics will not limit the B0 measurement: even at 1 fb⁻¹ every bin would be measured to better than 2 %. The precision will be set by systematics, above all the kaon flux model and the extrapolation in \(|t|\) from the region the B0 sees (\(|t| \gtrsim 0.5\) GeV²), and by unfolding (the purity in these bins is often below 0.5). In this study the limit is our simulation: even with 20 000 events, 1–27 events per bin give the acceptance correction to only 19–100 % (with 10 000 events the cross sections were 228 / 145 pb, within that uncertainty). About 100× more simulated events, or a tighter generator filter (only B0-direction Λs with \(x_L &gt; 0.6\), about 7× more useful events per CPU hour), would bring that to about 5 %. The rates are Pythia's, which include non-Sullivan Λs.</p></div>
         </div>
       </article>
     </section>
