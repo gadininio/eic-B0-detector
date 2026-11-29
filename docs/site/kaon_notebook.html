@@ -170,7 +170,7 @@ window.MathJax = {
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
     <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 4</b></span>
+    <span>Current study <b>kaon structure function · step 5</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -188,6 +188,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step2">2 · Scattered electron</a>
       <a class="sub" href="#ksf-step3">3 · Hadronic final state</a>
       <a class="sub" href="#ksf-step4">4 · 10 000 events</a>
+      <a class="sub" href="#ksf-step5">5 · Expected precision</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -211,11 +212,11 @@ window.MathJax = {
           </div>
           <div>
             <span class="label">Latest conclusion</span>
-            <p>Most high-\(x_L\) events sit at y &lt; 0.01, where x can't be measured. With \(y_{\mathrm{DA}}\) &gt; 0.01, 79 of 227 candidates remain (old B0), all at \(x_K \lesssim 0.3\); \(x_K\) has a core resolution of about ±20 % with a long upper tail.</p>
+            <p>Statistics will not limit the measurement: after all cuts the tagged cross section is about 230 pb (old B0) / 145 pb (new B0), i.e. 2.3 M / 1.5 M events at 10 fb⁻¹ and 0.2–0.6 % statistical precision per \((x_K, Q^2)\) bin. The precision will be set by systematics (above all the kaon flux model and the \(|t|\) extrapolation) and by unfolding.</p>
           </div>
           <div>
             <span class="label">Next</span>
-            <p>Reduce the \(x_K\) tail: tune the hybrid switch and study the double-angle bias; then bin in \(x_K\) with the migration matrix. Later: the kaon EM form factor, then Λ polarization.</p>
+            <p>Add the second 10 000 events (running on condor) to the precision study; then the systematics that will dominate (flux model, \(|t|\) range, unfolding, acceptance). Later: the kaon EM form factor, then Λ polarization.</p>
           </div>
         </div>
       </div>
@@ -226,7 +227,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–4 done at 9×130, now with 10 000 events.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–5 done at 9×130: Λ side, kinematics, \(x_K\), expected precision.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -556,6 +557,48 @@ window.MathJax = {
           </div>
           <span class="label">Conclusion</span>
           <div><p class="conclusion">The Λ side holds up with ten times the statistics: about 50 % (old) and 25 % (new) acceptance × efficiency per \(p\pi^-\) decay, 97 % purity in ±10 MeV, and good \(x_L\) and \(|t|\) resolution. The kinematics are the bottleneck. Only about 5 % of the high-\(x_L\) Λs (old B0) pass \(y_{\mathrm{DA}} &gt; 0.01\), they reach only \(x_K \lesssim 0.3\), and \(x_K\) has a ±20 % core with a long upper tail. The 1000-event value of ±20 % (12 events) was optimistic.</p></div>
+        </div>
+      </article>
+
+      <!-- STEP 5 -->
+      <article class="step" id="ksf-step5">
+        <div class="step-head"><span class="label">Step 5 · 2026-11-29</span><h3>Expected precision of \(F_2^K\)</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>With the simulation we have, how precisely could \(F_2^K(x_K, Q^2)\) be measured with the B0 at 9×130?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Normalization.</b> The simulation corresponds to \(\mathcal{L}_{\rm MC} = N_{\rm gen}/\sigma\): \(N_{\rm gen}\) counts every generated DIS event, including those the Λ filter rejected (152 781 for the 10 000 kept), and \(\sigma(Q^2&gt;1) = 482.8\) nb from Pythia. That is 0.32 pb⁻¹, so each selected simulated event stands for about 31 600 events at 10 fb⁻¹.</li>
+              <li><b>Selection, without truth:</b> Λ candidate within ±10 MeV with \(x_L &gt; 0.6\), hybrid kinematics in the head-on frame, \(y_{\rm DA} &gt; 0.01\) and \(y &lt; 0.95\).</li>
+              <li><b>Bins</b> of reconstructed \(x_K\) (0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5) × \(Q^2\) (1, 2, 5, 20, 100 GeV²), integrated over \(x_L &gt; 0.6\) and the B0 \(|t|\) range.</li>
+              <li><b>Per bin:</b> expected signal \(S\) and background \(B\) at 10 and 100 fb⁻¹; statistical precision \(\sqrt{S+B}/S\); purity and stability; the simulation's own uncertainty \(1/\sqrt{N_{\rm MC}}\). The relative statistical uncertainty of \(F_2^K\) equals that of the tagged cross section, since the flux is a multiplicative factor.</li>
+              <li>Macro <code>macros/kaon/kaon_sensitivity.C</code>, with the shared kinematics in <code>macros/kaon/KaonKin.h</code>.</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>9×130, 10 000 simulated events</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <tbody>
+                  <tr><td>selected events (signal)</td><td class="r">79 (77)</td><td class="r">50 (50)</td></tr>
+                  <tr class="hl"><td>tagged signal cross section after all cuts</td><td class="r">228 pb</td><td class="r">145 pb</td></tr>
+                  <tr><td>expected events at 10 fb⁻¹</td><td class="r">2.3 M</td><td class="r">1.45 M</td></tr>
+                  <tr><td>statistical precision per \((x_K, Q^2)\) bin at 10 fb⁻¹</td><td class="r">0.2–0.6 %</td><td class="r">0.2–0.6 %</td></tr>
+                  <tr><td>simulation statistics per bin, \(1/\sqrt{N_{\rm MC}}\)</td><td class="r">30–100 %</td><td class="r">40–100 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Expected precision per bin</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_10k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_10k.png">new B0</button></div></div>
+              <img src="figs/sens_9x130_old_10k.png" alt="Left: statistical precision of F2K per x_K and Q2 bin at 10 and 100 inverse femtobarn. Right: statistical uncertainty of the simulation per bin." loading="lazy">
+              <figcaption>Left: statistical precision of \(F_2^K\) per bin, filled at 10 fb⁻¹, open at 100 fb⁻¹, one colour per \(Q^2\) bin. Right: the statistical uncertainty of our simulation in the same bins.</figcaption>
+            </figure>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">Statistics will not limit the B0 measurement: even at 1 fb⁻¹ every bin would be measured to better than 2 %. The precision will be set by systematics, above all the kaon flux model and the extrapolation in \(|t|\) from the region the B0 sees (\(|t| \gtrsim 0.5\) GeV²), and by unfolding (the purity in these bins is often below 0.5). In this study the limit is our simulation: 1–11 events per bin give the acceptance correction to only 30–100 %. About 100× more simulated events, or a tighter generator filter (only B0-direction Λs with \(x_L &gt; 0.6\), about 7× more useful events per CPU hour), would bring that to about 5 %. The rates are Pythia's, which include non-Sullivan Λs.</p></div>
         </div>
       </article>
     </section>
