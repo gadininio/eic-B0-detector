@@ -129,6 +129,13 @@ if want 11; then
     F20="$EIC_DATA/lambda_dis_9x130/dis_lambda_9x130_${g}_s4??.eicreconmain1125.edm4eic.root"
     run macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06_20k "$F20" "\"$R/dis_9x130_${g}_xl06_20k\"" 3 2.5 0.6
     run macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k "$F20" "\"$R/kin_9x130_${g}_20k\""
+    # expected statistical precision (kaon_sensitivity.C): normalization from the generator logs (all generated
+    # DIS events, Lambda filter included) and Pythia sigma(Q2 > 1) = 482.8 nb at 9x130
+    ngen() { for s in "$@"; do grep -h GEN_SUMMARY "$EIC_DATA/lambda_dis_9x130/logs/dis_lambda_9x130_s${s}_gen.log"; done | awk '{g += $3} END {print g}'; }
+    run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_10k "$F10" "\"$R/sens_9x130_${g}_10k\"" $(ngen $(seq 403 422)) 482.8
+    if ls "$EIC_DATA"/lambda_dis_9x130/logs/dis_lambda_9x130_s442_gen.log > /dev/null 2>&1; then
+      run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k "$F20" "\"$R/sens_9x130_${g}_20k\"" $(ngen $(seq 403 442)) 482.8
+    fi
   done
 fi
 
