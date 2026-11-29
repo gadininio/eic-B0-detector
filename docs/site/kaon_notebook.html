@@ -170,7 +170,7 @@ window.MathJax = {
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
     <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 5</b></span>
+    <span>Current study <b>kaon structure function · step 6</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -189,6 +189,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step3">3 · Hadronic final state</a>
       <a class="sub" href="#ksf-step4">4 · 10 000 events</a>
       <a class="sub" href="#ksf-step5">5 · Expected precision</a>
+      <a class="sub" href="#ksf-step6">6 · Electron without truth</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -227,7 +228,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–5 done at 9×130: Λ side, kinematics, \(x_K\), expected precision.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–6 done at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -599,6 +600,60 @@ window.MathJax = {
           </div>
           <span class="label">Conclusion</span>
           <div><p class="conclusion">Statistics will not limit the B0 measurement: even at 1 fb⁻¹ every bin would be measured to better than 2 %. The precision will be set by systematics, above all the kaon flux model and the extrapolation in \(|t|\) from the region the B0 sees (\(|t| \gtrsim 0.5\) GeV²), and by unfolding (the purity in these bins is often below 0.5). In this study the limit is our simulation: even with 20 000 events, 1–27 events per bin give the acceptance correction to only 19–100 % (with 10 000 events the cross sections were 228 / 145 pb, within that uncertainty). About 100× more simulated events, or a tighter generator filter (only B0-direction Λs with \(x_L &gt; 0.6\), about 7× more useful events per CPU hour), would bring that to about 5 %. The rates are Pythia's, which include non-Sullivan Λs.</p></div>
+        </div>
+      </article>
+
+      <!-- STEP 6 -->
+      <article class="step" id="ksf-step6">
+        <div class="step-head"><span class="label">Step 6 · 2026-11-29</span><h3>The scattered electron without truth</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>Until now the scattered electron was the track matched to the true electron. Can we find it without truth, and what does that cost?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Candidates:</b> EICrecon's <code>ReconstructedElectrons</code>, i.e. charged tracks with a matched ECal cluster and \(0.9 &lt; E/p &lt; 1.2\); negative charge only.</li>
+              <li><b>Choice:</b> the candidate with the largest \(p_T\) in the head-on frame (<code>PickElectron</code> in <code>macros/kaon/KaonKin.h</code>). EICrecon's own <code>ScatteredElectronsEMinusPz</code> works in the ePIC beam frame, which is wrong for our samples.</li>
+              <li><b>Check against truth</b> (<code>macros/kaon/electron_id.C</code>, 5000 events): how often a candidate exists and how often the chosen one is the true electron, and the resulting x resolution.</li>
+              <li><b>Then</b> the kinematics and precision macros rerun on 20 000 events with the electron found this way (new last argument <code>"reco"</code>).</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>events with a B0-direction Λ at \(x_L &gt; 0.6\), by true y</th><th class="r">&lt; 0.01</th><th class="r">0.01–0.05</th><th class="r">0.05–0.2</th></tr></thead>
+                <tbody>
+                  <tr><td>an electron candidate exists</td><td class="r">88 %</td><td class="r">89 %</td><td class="r">87 %</td></tr>
+                  <tr><td>chosen candidate = true electron</td><td class="r">88 %</td><td class="r">89 %</td><td class="r">86 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>20 000 events, \(y_{\mathrm{DA}} &gt; 0.01\)</th><th class="r">old B0: truth → reco e⁻</th><th class="r">new B0: truth → reco e⁻</th></tr></thead>
+                <tbody>
+                  <tr><td>scattered electron found (all events)</td><td class="r">97.7 → 84.4 %</td><td class="r">97.4 → 84.4 %</td></tr>
+                  <tr><td>Λ candidates (signal)</td><td class="r">168 (166) → 137 (135)</td><td class="r">88 (87) → 74 (73)</td></tr>
+                  <tr><td>\(x_K\) reco/true − 1, hybrid</td><td class="r">+0.04 [−0.24, +0.76] → +0.04 [−0.26, +0.76]</td><td class="r">+0.11 [−0.29, +0.55] → +0.09 [−0.37, +0.47]</td></tr>
+                  <tr class="hl"><td>selected signal cross section</td><td class="r">244 → 204 pb</td><td class="r">126 → 105 pb</td></tr>
+                  <tr><td>statistical precision, integrated, 10 fb⁻¹</td><td class="r">0.065 → 0.071 %</td><td class="r">0.090 → 0.098 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>Missed true electrons (about 14 % of events): a third have no ECal cluster attached; the rest fail the \(E/p\) window, mostly with \(E/p &gt; 1.2\) (a cluster that also caught a bremsstrahlung photon). They concentrate in the backward ECal–barrel transition (\(-2 &lt; \eta &lt; -1\)) and near the beam pipe (\(\eta &lt; -3\)).</li>
+              <li>At high y (&gt; 0.2), where the electron is soft, finding drops to 21–50 % and wrong choices appear; few kaon-SF events are there.</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Expected precision with the reconstructed electron</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_20k_recoe.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_20k_recoe.png">new B0</button></div></div>
+              <img src="figs/sens_9x130_old_20k_recoe.png" alt="Expected statistical precision per x_K and Q2 bin with the scattered electron found without truth, and the simulation statistics per bin." loading="lazy">
+              <figcaption>As in step 5, with the scattered electron found without truth.</figcaption>
+            </figure>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">The scattered electron can be found without truth: in the kaon-SF region it costs about 16–18 % of the selected events (no candidate in about 12 % of events), and when a candidate exists it is the right one. The \(x_K\) resolution and the expected precision are essentially unchanged. A wider \(E/p\) window or bremsstrahlung recovery would win back part of the loss.</p></div>
         </div>
       </article>
     </section>
