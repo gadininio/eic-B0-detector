@@ -362,6 +362,14 @@ merged, pinned container; results/11_kaon_sf/*_10k). Old / new B0, hit seeding, 
 - Software: newer EICrecon writes InclusiveKinematicsTruth only as an index into InclusiveKinematicsTruthBare
   (kaon_kinematics.C uses TruthBare when present).
 
+**Step 5: expected precision** (`macros/kaon/kaon_sensitivity.C`, results/11_kaon_sf/sens_*). The 10k simulation is
+0.316 pb⁻¹ (152 781 generated DIS events, σ(Q² > 1) = 482.8 nb). After all cuts (Λ candidate, x_L > 0.6, 0.01 < y_DA,
+y < 0.95) the tagged signal cross section is 228 pb (old B0) / 145 pb (new B0): 2.3 M / 1.45 M events at 10 fb⁻¹, and
+0.2–0.6 % statistical precision per (x_K, Q²) bin (22 bins, x_K 0.005–0.5, Q² 1–100). The measurement is not
+statistics-limited; the precision will be set by systematics (kaon flux model, |t| extrapolation from |t| > ~0.5 GeV²,
+normalization, acceptance), by unfolding (purity often < 0.5 in these bins), and in this study by the MC statistics of
+the acceptance correction (1–11 MC events per bin; ~100× more MC, or a tighter generator filter, for ~5 % per bin).
+
 ## Open points
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
 - Realistic B0 seeding: works with #3116 (section 7); follow it until merged.

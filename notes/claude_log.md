@@ -747,3 +747,18 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   few KB), so production is not affected. Largest AFS users: .vscode-server 4.0 GB, private/yytautauAnalysis 3.4 GB,
   private/eic 1.1 GB (superseded builds EICrecon, EICrecon_pr3116, epic, epic_43f427e: ~610 MB). Nothing deleted (user to decide).
 - Plan: analysis on all 20 000 events (seeds 403–442, pattern s4??) → results/11_kaon_sf/*_20k.
+
+### Expected precision of F2K (2026-11-29)
+- User: no closure test for now; wants the simulation-based expected sensitivity (precision).
+- New `macros/kaon/kaon_sensitivity.C` (+ `macros/kaon/KaonKin.h`, shared kinematics: frame boost, methods):
+  normalization L_MC = nGen / sigma (nGen = all generated DIS events incl. the Λ filter, from the GEN_SUMMARY lines;
+  sigma(Q² > 1) = 482.8 nb at 9x130); selection without truth (Λ candidate ±10 MeV, x_L > 0.6, hybrid kinematics,
+  0.01 < y_DA, y_hyb < 0.95); bins of reconstructed x_K {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5} × Q² {1, 2, 5, 20, 100};
+  per bin expected S, B at L (10 fb⁻¹; 100 fb⁻¹ also drawn), stat. precision sqrt(S+B)/S, purity, stability,
+  MC statistical uncertainty 1/sqrt(N_MC). make_results 11 → results/11_kaon_sf/sens_9x130_{old,new}_{10k,20k}.
+- 10k events = 0.316 pb⁻¹. Selected signal cross section 228 pb (old B0) / 145 pb (new B0) ⇒ 2.3 M / 1.45 M tagged events
+  at 10 fb⁻¹; per (x_K, Q²) bin stat. precision 0.2–0.6 % (old), integrated 0.07 %.
+- Conclusion: data statistics are not a limit; each MC event stands for ~31 600 events at 10 fb⁻¹. The projection is
+  limited by (1) MC statistics for the acceptance correction (1–11 MC events per bin ⇒ 30–100 %), (2) bin migration
+  (purity often < 0.5 ⇒ unfolding), (3) systematics not estimated (kaon flux model, normalization, acceptance, the
+  B0 |t| > ~0.5 GeV² range). Rates are Pythia's (includes non-Sullivan Λs; the Sullivan fraction is model dependent).
