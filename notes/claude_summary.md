@@ -370,6 +370,11 @@ statistics-limited; the precision will be set by systematics (kaon flux model, |
 normalization, acceptance), by unfolding (purity often < 0.5 in these bins), and in this study by the MC statistics of
 the acceptance correction (1–11 MC events per bin; ~100× more MC, or a tighter generator filter, for ~5 % per bin).
 
+**With 20 000 events** (2026-11-29, seeds 403–442, 0.636 pb⁻¹; results/11_kaon_sf/*_20k): consistent with 10 000.
+Old / new B0: A×ε per p π⁻ 49.1 / 26.1 %; mass ±10 MeV S/B 503/11, 301/8; candidates with y_DA > 0.01: 168 / 88;
+x_K hybrid +0.04 [−0.24, +0.76] / +0.11 [−0.29, +0.55]; selected signal σ 244 / 126 pb ⇒ 2.4 M / 1.3 M events at 10 fb⁻¹,
+0.15–0.8 % statistical precision per (x_K, Q²) bin; MC statistics per bin 19–100 %.
+
 ## Open points
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
 - Realistic B0 seeding: works with #3116 (section 7); follow it until merged.

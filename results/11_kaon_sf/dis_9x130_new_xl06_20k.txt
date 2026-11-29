@@ -1,0 +1,13 @@
+/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_new_s4??.eicreconmain1125.edm4eic.root
+events 20000; generated Lambdas 20335 (1.017 / event), at < 30 mrad 20065, B0-direction (5.5-20 mrad) 3017
+kaon-SF selection: x_L > 0.60 (E_p = 130 GeV) on the B0-direction Lambdas and on the (+,-) pairs
+events with a B0-direction Lambda: 3017 (15.1%)
+B0-direction Lambdas: p pi- 1370 (45.4%), before z = 5.8 m 1145 (38.0%), both accepted 435 (31.8% of p pi-)
+truth seeding  eff p  93.9% (604/643)  pi  73.4% (455/620)  both reco 321 = 23.4% per p pi- decay (AxE), 10.6% per B0-dir. Lambda;  events with one: 321 (1.60% of events)
+hit seeding    eff p 100.0% (643/643)  pi  81.1% (503/620)  both reco 357 = 26.1% per p pi- decay (AxE), 11.8% per B0-dir. Lambda;  events with one: 357 (1.78% of events)
+truth seeding  fiducial (both accepted, 435): eff p  93.1%  pi  74.3%  both  71.5%;  fiducial AxE 22.7% per p pi- decay
+hit seeding    fiducial (both accepted, 435): eff p 100.0%  pi  81.4%  both  81.4%;  fiducial AxE 25.8% per p pi- decay
+truth seeding  forward tracks / event 0.71; (+,-) pairs with p+/p- > 2.5: 383, signal 325; in +-10 MeV: S 292 B 11
+hit seeding    forward tracks / event 0.76; (+,-) pairs with p+/p- > 2.5: 411, signal 352; in +-10 MeV: S 301 B 8
+selected Lambdas: x_L mean 0.718, |t| mean 1.316 GeV^2; both reconstructed (hit seeding) 357: x_L mean 0.716, |t| mean 1.621 GeV^2
+reconstructed Lambda (hit seeding): x_L reco-true mean -0.0008 RMS 0.0229; |t| reco-true mean 0.009 RMS 0.073 GeV^2 (under/overflow 0/3)

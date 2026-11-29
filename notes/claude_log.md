@@ -762,3 +762,16 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   limited by (1) MC statistics for the acceptance correction (1–11 MC events per bin ⇒ 30–100 %), (2) bin migration
   (purity often < 0.5 ⇒ unfolding), (3) systematics not estimated (kaon flux model, normalization, acceptance, the
   B0 |t| > ~0.5 GeV² range). Rates are Pythia's (includes non-Sullivan Λs; the Sullivan fraction is model dependent).
+
+### 20 000 events (2026-11-29)
+- Condor cluster 20349860: 20 / 20 ALL_OK; seeds 423–442, 10 000 kept from 154 516 generated. Total 20 000 events
+  (seeds 403–442) from 307 297 generated = 0.636 pb⁻¹.
+- results/11_kaon_sf/*_20k (dis, kin, sens; old / new B0):
+  - Λ side: 3017 B0-direction Λs at x_L > 0.6; both accepted 60.0 / 31.8 % of p π⁻; A×ε per p π⁻ 49.1 / 26.1 %;
+    mass ±10 MeV S/B 503/11 and 301/8; x_L RMS 0.036 / 0.023; |t| RMS 0.098 / 0.073 GeV².
+  - candidates 471 (462) / 282 (275); with y_DA > 0.01: 168 (166) / 88 (87).
+  - x_K reco/true − 1 (signal, y_DA > 0.01): hybrid +0.04 [−0.24, +0.76] / +0.11 [−0.29, +0.55]; electron −0.12 [−0.72, +0.19] /
+    −0.12 [−0.61, +0.46]; DA +0.10 [−0.19, +0.99] / +0.20 [−0.18, +0.85].
+  - expected precision: selected signal σ 244 / 126 pb (10k: 228 / 145, within the ~8–10 % MC stat.); 2.4 M / 1.3 M events
+    at 10 fb⁻¹; 0.15–0.8 % per (x_K, Q²) bin; MC stat. per bin 19–100 %.
+  - own truth vs TruthBare: 73 / 20 000 events differ (0.4 %, as before).
