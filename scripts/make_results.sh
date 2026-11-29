@@ -135,6 +135,9 @@ if want 11; then
     run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_10k "$F10" "\"$R/sens_9x130_${g}_10k\"" $(ngen $(seq 403 422)) 482.8
     if ls "$EIC_DATA"/lambda_dis_9x130/logs/dis_lambda_9x130_s442_gen.log > /dev/null 2>&1; then
       run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k "$F20" "\"$R/sens_9x130_${g}_20k\"" $(ngen $(seq 403 442)) 482.8
+      # the same with the scattered electron found without truth (KaonKin.h PickElectron)
+      run macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k_recoe "$F20" "\"$R/kin_9x130_${g}_20k_recoe\"" 0.6 2.5 0.010 0.05 0.01 "\"reco\""
+      run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k_recoe "$F20" "\"$R/sens_9x130_${g}_20k_recoe\"" $(ngen $(seq 403 442)) 482.8 10 0.6 0.01 0.95 0.05 0.010 2.5 "\"reco\""
     fi
   done
 fi
@@ -142,6 +145,12 @@ fi
 # 10: B0 geometry, old vs new: sensitive area per station and straight-line coverage maps, from the B0 tracker
 # xml of both epic commits (downloaded from GitHub into $EIC_TOP/b0geo, see notes/claude_commands.md 2026-11-18);
 # writes b0_coverage_maps{,_beamline}.png (the second with the beam pipe, electron quadrupole and B0 magnet bore)
+# 11b: scattered-electron finding without truth, efficiency and choice vs truth (5000 events, old B0)
+if want 11; then
+  F5=$(for s in $(seq 403 412); do printf "%s," "$EIC_DATA/lambda_dis_9x130/dis_lambda_9x130_old_s$s.eicreconmain1125.edm4eic.root"; done)
+  run macros/kaon/electron_id.C results/11_kaon_sf/electron_id_9x130_old "$F5" "\"results/11_kaon_sf/electron_id_9x130_old\""
+fi
+
 if want 10; then
   R=results/10_b0_geometry
   mkdir -p $R

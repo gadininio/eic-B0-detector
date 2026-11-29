@@ -44,6 +44,7 @@
 #include "TStyle.h"
 #include "TLatex.h"
 #include "TPaveText.h"
+#include "KaonKin.h"
 #include "TGraph.h"
 #include "TF1.h"
 #include "TMarker.h"
@@ -87,7 +88,7 @@ std::vector<double> LogBins(int n, double lo, double hi) {
 
 void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root",
                      const char* outbase = "kin_9x130_old", double xLMin = 0.6, double minRatio = 2.5, double mWin = 0.010,
-                     double yHybrid = 0.05, double yMin = 0.01)
+                     double yHybrid = 0.05, double yMin = 0.01, const char* electron = "truth")
 {
   using namespace lb0;
   const double thLo = 5.5, thHi = 20, thFwd = 30;   // mrad
@@ -106,7 +107,10 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   TTreeReaderArray<int> scatIdx(r, "_InclusiveKinematicsElectron_scat.index");
   TTreeReaderArray<unsigned int> scatCol(r, "_InclusiveKinematicsElectron_scat.collectionID");
   TTreeReaderArray<float> rpx(r, "ReconstructedParticles.momentum.x"), rpy(r, "ReconstructedParticles.momentum.y"),
-                          rpz(r, "ReconstructedParticles.momentum.z"), rpE(r, "ReconstructedParticles.energy");
+                          rpz(r, "ReconstructedParticles.momentum.z"), rpE(r, "ReconstructedParticles.energy"),
+                          rq(r, "ReconstructedParticles.charge");
+  TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
+  const bool recoE = TString(electron) == "reco";   // "reco": electron found without truth (KaonKin.h PickElectron)
   // newer EICrecon: InclusiveKinematicsTruth is only an index into InclusiveKinematicsTruthBare
   const TString truthKin = ch->GetBranch("InclusiveKinematicsTruthBare") ? "InclusiveKinematicsTruthBare" : "InclusiveKinematicsTruth";
   TTreeReaderArray<float> tQ2(r, truthKin + ".Q2"), eQ2(r, "InclusiveKinematicsElectron.Q2");
@@ -194,11 +198,17 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
 
     // reconstructed kinematics
     Kin kr[kNM];
-    bool haveE = scatIdx.GetSize() && scatIdx[0] >= 0 && scatIdx[0] < reco.N();
-    if (haveE && scatCol[0] != kColRecoCharged) { ++nScatOther; haveE = false; }
+    TVector3 e3; bool haveE = false;
+    if (recoE) {
+      int ke = kk::PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
+      if (ke >= 0) { e3.SetXYZ(rpx[ke], rpy[ke], rpz[ke]); haveE = true; }
+    } else {
+      haveE = scatIdx.GetSize() && scatIdx[0] >= 0 && scatIdx[0] < reco.N();
+      if (haveE && scatCol[0] != kColRecoCharged) { ++nScatOther; haveE = false; }
+      if (haveE) e3 = reco.P(scatIdx[0]);
+    }
     if (haveE) {
       ++nScat;
-      TVector3 e3 = reco.P(scatIdx[0]);
       double S = 0, sx = 0, sy = 0;
       for (size_t k = 0; k < rpx.GetSize(); ++k) {
         TVector3 p3(rpx[k], rpy[k], rpz[k]);
@@ -262,8 +272,8 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
 
   printf("%s\n", files);
   printf("events %ld (E_p = %.0f GeV); head-on frame: beam |px| after the inverse boost < %.1e GeV\n", nEv, Ep, maxBeamPx);
-  printf("reconstructed scattered electron (ScatteredElectronsTruth track) in %ld (%.1f%%)%s; own truth vs InclusiveKinematicsTruth: %ld events differ\n",
-         nScat, Pct(nScat, nEv), nScatOther ? TString::Format(", %ld linked elsewhere (skipped)", nScatOther).Data() : "", nTruthMismatch);
+  printf("scattered electron (%s) in %ld (%.1f%%)%s; own truth vs InclusiveKinematicsTruth: %ld events differ\n",
+         recoE ? "found without truth" : "ScatteredElectronsTruth track", nScat, Pct(nScat, nEv), nScatOther ? TString::Format(", %ld linked elsewhere (skipped)", nScatOther).Data() : "", nTruthMismatch);
   printf("closure (methods on the generated final state), x/x_true - 1, median:\n");
   for (int k = 0; k < ny; ++k) {
     printf("  y %.2f-%.2f:", yb[k], yb[k + 1]);

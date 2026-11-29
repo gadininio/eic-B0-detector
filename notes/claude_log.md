@@ -775,3 +775,23 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   - expected precision: selected signal σ 244 / 126 pb (10k: 228 / 145, within the ~8–10 % MC stat.); 2.4 M / 1.3 M events
     at 10 fb⁻¹; 0.15–0.8 % per (x_K, Q²) bin; MC stat. per bin 19–100 %.
   - own truth vs TruthBare: 73 / 20 000 events differ (0.4 %, as before).
+
+### Scattered electron without truth (2026-11-29)
+- User: can we reconstruct the electron as well? (Until now: ScatteredElectronsTruth, the truth-matched track.)
+- EICrecon: ReconstructedElectrons = charged ReconstructedParticles with an ECal cluster and 0.9 < E/p < 1.2;
+  ScatteredElectronsEMinusPz ranks candidates by E − pz without boosting to the head-on frame (wrong frame for our samples).
+- New `macros/kaon/electron_id.C` (study) and `PickElectron` in `macros/kaon/KaonKin.h`: negative ReconstructedElectrons,
+  largest pT in the head-on frame. (A "closest E − pz to 2 E_e" choice is not discriminating as implemented: all
+  candidates are in the sum anyway; E − pz is an event-level cut. Same choice as max pT in practice.)
+- 5000 events (old B0), events with a B0-direction Λ at x_L > 0.6: candidate exists in 88 / 89 / 87 % (y < 0.01 /
+  0.01–0.05 / 0.05–0.2) and the chosen candidate is the true electron in all of these except ~1 %; x resolution unchanged.
+  At y > 0.2 (soft electron) only 21–50 % and wrong choices appear (few events there).
+- Missed true electrons (~14 % of events): 1/3 no ECal cluster attached, 2/3 E/p outside 0.9–1.2 (mostly > 1.2, median
+  1.31: cluster with a brems photon); concentrated at η −2…−1 (backward ECal–barrel transition, 36 % missed) and η < −3.
+  A wider E/p window would recover many.
+- `kaon_kinematics.C` and `kaon_sensitivity.C` take a last argument electron = "truth" (default, regression identical) or "reco".
+  Note: never load both macros in one ROOT session (kaon_kinematics.C has local copies of the KaonKin.h names).
+- 20 000 events with the reco electron (results/11_kaon_sf/*_20k_recoe), truth → reco e⁻, old / new B0:
+  electron found 97.7 → 84.4 %; candidates with y_DA > 0.01: 168 → 137 / 88 → 74; x_K hybrid +0.04 [−0.26, +0.76] (old),
+  +0.09 [−0.37, +0.47] (new), unchanged; selected signal σ 244 → 204 pb / 126 → 105 pb (−16…−17 %); integrated stat.
+  precision at 10 fb⁻¹ 0.071 / 0.098 %.

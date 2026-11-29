@@ -18,6 +18,8 @@
 // signal reconstructed in the bin that is also true in the bin) and stability (true-in-bin signal that is also
 // reconstructed in the bin); the simulation's own statistical uncertainty on the bin, 1/sqrt(S_MC).
 // The relative statistical uncertainty of F2^K equals that of the tagged cross section (the flux is a factor).
+// electron: "truth" = the truth-matched scattered-electron track (ScatteredElectronsTruth); "reco" = found without
+// truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate).
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization,
 // acceptance), the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
@@ -39,7 +41,8 @@
 
 void kaon_sensitivity(const char* files, const char* outbase, double nGen, double sigmaNb = 484.,
                       double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
-                      double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5)
+                      double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
+                      const char* electron = "truth")
 {
   using namespace lb0;
   using namespace kk;
@@ -66,7 +69,10 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   TTreeReaderArray<int> scatIdx(r, "_InclusiveKinematicsElectron_scat.index");
   TTreeReaderArray<unsigned int> scatCol(r, "_InclusiveKinematicsElectron_scat.collectionID");
   TTreeReaderArray<float> rpx(r, "ReconstructedParticles.momentum.x"), rpy(r, "ReconstructedParticles.momentum.y"),
-                          rpz(r, "ReconstructedParticles.momentum.z"), rpE(r, "ReconstructedParticles.energy");
+                          rpz(r, "ReconstructedParticles.momentum.z"), rpE(r, "ReconstructedParticles.energy"),
+                          rq(r, "ReconstructedParticles.charge");
+  TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
+  const bool recoE = TString(electron) == "reco";
   long nEv = 0, nSel = 0, nSelSig = 0, nSelOut = 0;
 
   while (r.Next()) {
@@ -87,8 +93,15 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     const double Ee = ebh.E(), s = (eb + pb).M2();
 
     // reconstructed kinematics
-    if (!scatIdx.GetSize() || scatIdx[0] < 0 || scatIdx[0] >= reco.N() || scatCol[0] != kColRecoCharged) continue;
-    TVector3 e3 = reco.P(scatIdx[0]);
+    TVector3 e3;
+    if (recoE) {
+      int k = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
+      if (k < 0) continue;
+      e3.SetXYZ(rpx[k], rpy[k], rpz[k]);
+    } else {
+      if (!scatIdx.GetSize() || scatIdx[0] < 0 || scatIdx[0] >= reco.N() || scatCol[0] != kColRecoCharged) continue;
+      e3 = reco.P(scatIdx[0]);
+    }
     double Sh = 0, sx = 0, sy = 0;
     for (size_t k = 0; k < rpx.GetSize(); ++k) {
       TVector3 p3(rpx[k], rpy[k], rpz[k]);
@@ -128,6 +141,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   }
 
   printf("%s\n", files);
+  printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)" : "truth-matched track");
   printf("events %ld; nGen %.0f, sigma %.1f nb => L_MC = %.3f pb^-1; projection to %.0f fb^-1 (x %.0f)\n",
          nEv, nGen, sigmaNb, lumiMC / 1e3, lumi, scale);
   printf("selected (Lambda candidate, %.2g < y_DA, y < %.2g, x_L > %.2g): %ld, signal %ld; outside the bins %ld\n",
@@ -156,8 +170,8 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   // ---- figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics ----
   gStyle->SetOptStat(0);
   TCanvas c("c", "", 1500, 700);
-  TString title = TString::Format("#Lambda-tagged DIS (Pythia8), ep 9#times130 GeV%s, x_{L} > %.2g, %.2g < y_{DA}, y < %.2g: expected precision",
-                                  fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "", xLMin, yMin, yMax);
+  TString title = TString::Format("#Lambda-tagged DIS (Pythia8), ep 9#times130 GeV%s, x_{L} > %.2g, %.2g < y_{DA}, y < %.2g%s: expected precision",
+                                  fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "", xLMin, yMin, yMax, recoE ? ", reco e^{-}" : "");
   TLatex tl; tl.SetNDC(); tl.SetTextAlign(22); tl.SetTextSize(0.033); tl.SetTextFont(62); tl.DrawLatex(0.5, 0.965, title);
   TPad pm("pm", "", 0, 0, 1, 0.92); pm.Draw(); pm.Divide(2, 1);
   const int col[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1}, mk[4] = {20, 21, 22, 23};

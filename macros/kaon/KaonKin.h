@@ -47,6 +47,21 @@ inline void Methods(const TLorentzVector& e, double S, double pt, double Ee, dou
   }
   k[kHyb] = (k[kDA].ok && k[kDA].y < yHybrid) ? k[kDA] : k[kE];
 }
+// scattered electron without truth: among EICrecon ReconstructedElectrons (charged ReconstructedParticles with an
+// ECal cluster and 0.9 < E/p < 1.2) with negative charge, the one with the largest pT in the head-on frame.
+// Returns the index in ReconstructedParticles, or -1. (The true electron is a candidate in ~86 % of events; when
+// there is a candidate in the kaon-SF sample (y < 0.2) it is the true electron in > 99 %.)
+template <class I, class F>
+inline int PickElectron(const I& eleIdx, const F& px, const F& py, const F& pz, const F& q, const TVector3& toHeadOn) {
+  int best = -1; double bestPt = -1;
+  for (size_t j = 0; j < eleIdx.GetSize(); ++j) {
+    int k = eleIdx[j];
+    if (k < 0 || k >= (int)px.GetSize() || q[k] >= 0) continue;
+    TLorentzVector v; v.SetXYZM(px[k], py[k], pz[k], kMassElectron); v.Boost(toHeadOn);
+    if (v.Pt() > bestPt) { bestPt = v.Pt(); best = k; }
+  }
+  return best;
+}
 // "median [16%, 84%]"
 inline TString Spread(std::vector<double> v) {
   if (v.size() < 3) return TString::Format("n=%zu", v.size());

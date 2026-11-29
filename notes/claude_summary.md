@@ -375,6 +375,12 @@ Old / new B0: A×ε per p π⁻ 49.1 / 26.1 %; mass ±10 MeV S/B 503/11, 301/8; 
 x_K hybrid +0.04 [−0.24, +0.76] / +0.11 [−0.29, +0.55]; selected signal σ 244 / 126 pb ⇒ 2.4 M / 1.3 M events at 10 fb⁻¹,
 0.15–0.8 % statistical precision per (x_K, Q²) bin; MC statistics per bin 19–100 %.
 
+**Step 6: scattered electron without truth** (`macros/kaon/electron_id.C`, `KaonKin.h` PickElectron; *_20k_recoe):
+largest-pT negative EICrecon ReconstructedElectrons candidate (ECal cluster, 0.9 < E/p < 1.2), head-on frame. In the kaon-SF
+sample (y < 0.2) a candidate exists in 87–89 % of events and is then the true electron (> 99 %); x resolution unchanged.
+Misses: no cluster (1/3) or E/p > 1.2 from brems (2/3), at η −2…−1 and η < −3. With 20 000 events: selected signal σ
+244 → 204 pb (old B0), 126 → 105 pb (new); x_K hybrid unchanged; precision 0.07 / 0.10 % integrated at 10 fb⁻¹.
+
 ## Open points
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
 - Realistic B0 seeding: works with #3116 (section 7); follow it until merged.
