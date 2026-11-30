@@ -883,3 +883,13 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Snapshot done: mksquashfs of the 11-27 nightly (141 min; apptainer build of a SIF had failed) =
   $EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs (4.7 GB). eic-shell with it: eicrecon/ddsim/abconv, epic-26.11.0,
   EICrecon aa1da54 and our old-B0 build OK. scripts/env.sh now defaults SIF to it (EIC_DATA is defined before SIF).
+- User: why is A x eff per p pi- 34.6 / 11.1 % (Sullivan) vs 49.1 / 26.1 % (Pythia)? Split: both accepted 44.9 / 15.4 vs 60.0 / 31.8 %;
+  reconstructed given accepted 77.0 / 71.7 vs 81.5 / 81.4 % => mostly acceptance.
+- New macros/kaon/compare_acc.C (results/12_kaon_sullivan/compare_acc_9x130_{old,new}): B0-direction Lambda -> p pi-, x_L > 0.6;
+  distributions of angle, |t|, p, decay z (row 1), acceptance (row 2) and A x eff (row 3) vs each, Pythia vs Sullivan.
+  Result: acceptance and A x eff vs angle (and vs |t| above ~0.75 GeV2) agree between the samples within errors; Sullivan
+  Lambdas are concentrated at small angle (mean 7.1 vs 9.4 mrad; ~60 % at 5.5-8 mrad, new B0) and small |t| (0.93 vs 1.31 GeV2),
+  where the acceptance is lowest (new B0: ~0 below 7 mrad, ~0.25 at 7-8, ~0.5 above 9; old B0: 0.15 at 5.5-6, 0.45-0.6 at
+  6-8, ~0.7 above). The lower Sullivan values vs p and decay z only reflect this angle mix. Mean p 87 vs 93 GeV; decay z similar.
+  => the difference is where the Lambdas are, not how the B0 sees a given Lambda.
+- User wants compare_acc.C in the repo: committed (05aedf9) and added to make_results.sh as step 12 (all Sullivan results).
