@@ -161,7 +161,7 @@ if want 12; then
       run macros/kaon/kaon_sensitivity.C $R/sens_pythia_9x130_${g}_20k_eme_$e "$P" "\"$R/sens_pythia_9x130_${g}_20k_eme_$e\"" 307297 482.8 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
       python3 macros/kaon/sens_combine.py $R/sens_msf_9x130_${g}_eme_$e.txt $R/sens_pythia_9x130_${g}_20k_eme_$e.txt $R/combine_9x130_${g}_eme_$e "($g B0, $e e$^-$, electron method)" > /dev/null
     done
-    run macros/kaon/compare_acc.C $R/compare_acc_9x130_$g "$P" "\"Pythia DIS (20k)\"" "\"$M\"" "\"Sullivan (10k)\"" "\"$R/compare_acc_9x130_$g\"" "\"9#times130, $g B0\""
+    run macros/kaon/compare_acc.C $R/compare_acc_9x130_$g "$P" "\"Pythia DIS (20k)\"" "\"$M\"" "\"Sullivan (10k)\"" "\"$R/compare_acc_9x130_$g\"" "\"9#times130, $g B0\"" 0.6 130 0.6365 4.185
   done
 fi
 

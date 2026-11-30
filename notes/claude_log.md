@@ -893,3 +893,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   6-8, ~0.7 above). The lower Sullivan values vs p and decay z only reflect this angle mix. Mean p 87 vs 93 GeV; decay z similar.
   => the difference is where the Lambdas are, not how the B0 sees a given Lambda.
 - User wants compare_acc.C in the repo: committed (05aedf9) and added to make_results.sh as step 12 (all Sullivan results).
+- compare_acc.C: also <outbase>_xsec.png, the same variables normalized to the cross section (d sigma/dX in pb per unit; each
+  event weighs 1/L, L = 0.6365 pb-1 for Pythia 20k = 307297 / 482.8 nb, 4.185 pb-1 for Sullivan 10k = 10000 / 2.389 nb); log y.
+  Unit-normalized figure unchanged. B0-direction Lambda -> p pi-, x_L > 0.6, old / new B0: Pythia 2119 / 2152 pb, reconstructed
+  1042 / 561 pb; Sullivan 196 / 197 pb, reconstructed 68 / 22 pb (factor ~11 produced, ~15 / ~25 reconstructed).
+- Afterburner Sullivan jobs (20353449): the watcher stopped early (condor_q returned nothing once, as on 11-14); 18 / 20 done,
+  2 running; now waiting with condor_wait on the job event log.

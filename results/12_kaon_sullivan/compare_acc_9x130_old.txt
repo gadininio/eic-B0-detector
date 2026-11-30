@@ -1,2 +1,4 @@
 Pythia DIS (20k)               p pi- decays   1349: both accepted 60.0 %, both reconstructed 49.1 %; mean angle 9.4 mrad, |t| 1.32 GeV2, p 93 GeV, decay z 2.57 m
+Pythia DIS (20k)                 cross section (lumi 0.6365 pb^-1): all p pi- decays 2119 pb, both reconstructed 1042 pb
 Sullivan (10k)                 p pi- decays    821: both accepted 44.9 %, both reconstructed 34.6 %; mean angle 7.1 mrad, |t| 0.93 GeV2, p 87 GeV, decay z 2.38 m
+Sullivan (10k)                   cross section (lumi 4.185 pb^-1): all p pi- decays 196.2 pb, both reconstructed 67.86 pb
