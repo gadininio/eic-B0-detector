@@ -60,6 +60,6 @@ for q in sorted(cols):
 ax.set_xscale("log"); ax.set_yscale("log"); ax.grid(True, which="both", alpha=0.3)
 ax.set_xlabel("$x_K$ (reconstructed)"); ax.set_ylabel(r"$\delta F_2^K / F_2^K$ (stat.) [%]")
 ax.set_title(f"Expected precision, {ls_:.0f} fb$^{{-1}}$: S = Sullivan, B = Pythia $\\Lambda$s {label}", fontsize=10)
-ax.legend(fontsize=7, ncol=2, loc="upper left")
+ax.legend(fontsize=7, ncol=2, loc="lower right")
 fig.tight_layout(); fig.savefig(out + ".png", dpi=130)
 print("wrote", out + ".png")
