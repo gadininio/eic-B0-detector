@@ -4,7 +4,7 @@
 
 Status of 2026-11-30 (analysis steps 0–8). Repository `eic-B0-detector` (lxplus `~/private/eic/eic-B0-detector`), section 12 of `notes/claude_summary.md`, results in `results/11_kaon_sf/` (Pythia) and `results/12_kaon_sullivan/` (Sullivan, with and without the afterburner).
 
-This document assumes no prior knowledge of the detector or of the software. Section 1 explains the physics, sections 2–3 the accelerator, the detector and the beam effects, section 4 the event generators, sections 5–6 the processing chain and every file it reads and writes, sections 7–9 every definition and selection, section 10 the results with the most important plots and what they mean, and section 11 what is still missing. A glossary of all terms is at the end (section 12).
+This document assumes no prior knowledge of the detector or of the software. Section 1 explains the physics, sections 2–3 the accelerator, the detector and the beam effects, section 4 the event generators, sections 5–6 the processing chain and every file it reads and writes, sections 7–9 every definition and selection, section 10 the results with the most important plots and what they mean, and section 11 what is still missing. A glossary of all terms is in section 12; **Appendix A** derives all kinematic variables step by step from four-momentum conservation.
 
 ---
 
@@ -597,3 +597,175 @@ bash scripts/make_results.sh 11 12
 source $EIC_ROOT_SETUP
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("<files>","results/11_kaon_sf/kin_test",0.6,2.5,0.010,0.05,0.01,"reco")'
 ```
+
+---
+
+## Appendix A. Derivation of the kinematic variables
+
+This appendix derives every kinematic variable used in the analysis from four-momentum conservation, and shows how each reconstruction method follows. Units: $c = \hbar = 1$, energies and momenta in GeV.
+
+### A.1 Notation
+
+**Four-vectors and the scalar product.** A four-momentum is $p = (E, p_x, p_y, p_z) = (E, \vec p)$, with the Minkowski product
+$$ a\cdot b = a_E b_E - \vec a\cdot\vec b, \qquad p^2 = E^2 - |\vec p|^2 = m^2 . $$
+Scalar products are **Lorentz invariant**: they have the same value in every frame, so a variable defined by them can be computed in any convenient frame.
+
+**Particles.**
+
+| Symbol | Particle | Mass |
+|---|---|---|
+| $k$ | incoming (beam) electron | $m_e = 0.511$ MeV (neglected) |
+| $k'$ | scattered electron | $m_e$ |
+| $P$ | incoming (beam) proton | $M = 0.938272$ GeV |
+| $q = k - k'$ | exchanged virtual photon | $q^2 < 0$ (space-like) |
+| $p_\Lambda$ | the forward $\Lambda$ | $m_\Lambda = 1.115683$ GeV |
+| $p_h$ | each particle of the hadronic final state | |
+
+(In the main text $e$, $e'$ were used for $k$, $k'$.)
+
+**Head-on frame.** The proton moves along $+z$ with energy $E_p$, the electron along $-z$ with energy $E_e$ (section 7.1 explains how each event is brought to this frame). Neglecting the masses of the beams,
+$$ k = (E_e,\,0,\,0,\,-E_e), \qquad P = (E_p,\,0,\,0,\,E_p). $$
+The scattered electron has energy $E'$, polar angle $\theta$ **measured from the $+z$ (proton) direction** and azimuth $\varphi$:
+$$ k' = (E',\; E'\sin\theta\cos\varphi,\; E'\sin\theta\sin\varphi,\; E'\cos\theta). $$
+A backward-scattered electron (the usual case) has $\theta$ close to $\pi$.
+
+**Light-cone components.** For forward particles it is convenient to use $p^\pm = E \pm p_z$. Then $a\cdot b = \tfrac12(a^+b^- + a^-b^+) - \vec a_T\cdot\vec b_T$ and $p^+p^- = m^2 + p_T^2$. For the beams: $P^+ = 2E_p$, $P^- \approx 0$ (exactly $M^2/P^+$), $k^+ = 0$, $k^- = 2E_e$.
+
+### A.2 The invariants
+
+**Centre-of-mass energy.**
+$$ s = (k+P)^2 = m_e^2 + M^2 + 2\,k\cdot P \;\approx\; 2\,k\cdot P = 2(E_eE_p + E_eE_p) = 4E_eE_p . $$
+At 9x130: $s = 4\cdot9\cdot130 = 4680$ GeV², $\sqrt s = 68.4$ GeV.
+
+**Photon virtuality** $Q^2$. With $q = k - k'$ and $k^2 = k'^2 = m_e^2 \approx 0$:
+$$ Q^2 \equiv -q^2 = -(k-k')^2 = 2\,k\cdot k' - 2m_e^2 \approx 2\,k\cdot k'. \tag{A.1}$$
+$Q^2$ sets the resolution of the probe: the photon resolves structures of size $\sim 1/Q$ ($Q = 1$ GeV ↔ 0.2 fm).
+
+**Inelasticity** $y$ and **energy transfer** $\nu$:
+$$ y \equiv \frac{P\cdot q}{P\cdot k}, \qquad \nu \equiv \frac{P\cdot q}{M}. \tag{A.2}$$
+In the proton rest frame $P = (M, \vec 0)$, so $\nu = E_k - E_{k'}$ is the energy lost by the electron and $y = \nu/E_k$ is the *fraction* of its energy given to the photon: $0 \le y \le 1$.
+
+**Bjorken $x$:**
+$$ x \equiv \frac{Q^2}{2\,P\cdot q}. \tag{A.3}$$
+**Invariant mass of the hadronic system** $W$: $W^2 = (P+q)^2 = M^2 + 2P\cdot q - Q^2 = M^2 + Q^2\,\frac{1-x}{x}$. Since $W \ge M$, it follows that $0 < x \le 1$ ($x = 1$ is elastic scattering).
+
+**The relation $Q^2 = s\,x\,y$.** From (A.2) and (A.3), $Q^2 = 2x\,P\cdot q = 2x\,y\,P\cdot k = x\,y\,(s - M^2 - m_e^2)$, so
+$$ Q^2 \approx s\,x\,y, \qquad\text{i.e.}\qquad x = \frac{Q^2}{s\,y}. \tag{A.4}$$
+At fixed $s$ only **two** of $x$, $Q^2$, $y$ are independent: every method below measures two quantities (e.g. $Q^2$ and $y$) and gets $x$ from (A.4).
+
+**Meaning of $x$ (parton model).** Suppose the photon hits a massless quark carrying the fraction $\xi$ of the proton momentum, $p_q = \xi P$. The quark after the collision is again (nearly) massless:
+$$ (\xi P + q)^2 = \xi^2 M^2 + 2\xi\,P\cdot q - Q^2 \approx 0 \;\Rightarrow\; \xi = \frac{Q^2}{2P\cdot q} = x . $$
+So $x$ is the momentum fraction of the struck quark. $F_2(x,Q^2) = \sum_q e_q^2\, x\,[q(x) + \bar q(x)]$ measures the quark densities, and the DIS cross section is
+$$ \frac{d^2\sigma}{dx\,dQ^2} = \frac{4\pi\alpha^2}{x\,Q^4}\Bigl(1-y+\frac{y^2}{2}\Bigr)F_2(x,Q^2) \tag{A.5}$$
+(neglecting the longitudinal structure function $F_L$ and $Z$ exchange).
+
+### A.3 Electron method
+
+Only the scattered electron is used. In the head-on frame:
+$$ k\cdot k' = E_eE' - (0,0,-E_e)\cdot(E'\sin\theta\cos\varphi, E'\sin\theta\sin\varphi, E'\cos\theta) = E_eE'(1+\cos\theta), $$
+$$ P\cdot k = 2E_eE_p, \qquad P\cdot k' = E_pE' - E_pE'\cos\theta = E_pE'(1-\cos\theta), $$
+$$ P\cdot q = P\cdot k - P\cdot k' = 2E_eE_p - E_pE'(1-\cos\theta). $$
+Inserting into (A.1), (A.2), (A.4):
+$$ \boxed{\,Q^2_e = 2E_eE'(1+\cos\theta), \qquad y_e = 1 - \frac{E'(1-\cos\theta)}{2E_e}, \qquad x_e = \frac{Q^2_e}{s\,y_e}\,} \tag{A.6}$$
+Equivalently, with $\theta$ measured from the electron-beam direction ($\theta_e = \pi - \theta$), $Q^2 = 4E_eE'\cos^2(\theta_e/2)$ and $y = 1 - (E'/E_e)\sin^2(\theta_e/2)$.
+
+**Why the electron method fails at low $y$.** Differentiate $y_e$ with respect to $E'$ at fixed $\theta$:
+$$ \frac{\partial y_e}{\partial E'} = -\frac{1-\cos\theta}{2E_e} = -\frac{1-y_e}{E'} \;\Rightarrow\; \frac{\delta y}{y} = \frac{1-y}{y}\,\frac{\delta E'}{E'} . $$
+At $y = 0.01$ a 1 % error on $E'$ becomes a ~100 % error on $y$ — and on $x = Q^2/(sy)$. ($Q^2_e$ stays good: $\delta Q^2/Q^2 = \delta E'/E'$.) Physically: at low $y$ the electron loses almost no energy, $E' \approx E_e$, and $y$ is the small difference of two nearly equal numbers. This is the result of step 2 (section 10).
+
+### A.4 Hadronic final state: Jacquet–Blondel
+
+Momentum conservation: $k + P = k' + \sum_h p_h$ (the sum includes the proton remnant). Two combinations are useful.
+
+**$E - p_z$.** Before the collision: $(E - p_z)_k + (E - p_z)_P = (E_e + E_e) + (E_p - E_p) = 2E_e$. After it, $(E-p_z)_{k'} = E'(1-\cos\theta)$, so
+$$ E'(1-\cos\theta) + \Sigma_h = 2E_e, \qquad \Sigma_h \equiv \sum_h (E_h - p_{z,h}). \tag{A.7}$$
+The proton remnant, which goes down the beam pipe ($\theta_h \approx 0$), has $E - p_z = E(1-\cos\theta_h) \approx 0$: **losing it does not bias $\Sigma_h$**. (With the proton mass, the remnant carries at least $E-p_z \approx M^2/2E_p \approx 3$ MeV at 130 GeV; this is the small closure bias at $y < 0.01$ noted in section 8.4.)
+
+**Transverse momentum.** The beams have no $p_T$, so
+$$ \vec p_{T,h} \equiv \sum_h \vec p_{T,h} = -\vec p_{T,e'}, \qquad p_{T,h} = E'\sin\theta . \tag{A.8}$$
+
+**$y$ from the hadrons.** Compare (A.7) with $y_e$ in (A.6): $1 - y = E'(1-\cos\theta)/(2E_e) = 1 - \Sigma_h/(2E_e)$, hence
+$$ \boxed{\,y_\text{JB} = \frac{\Sigma_h}{2E_e}\,} \tag{A.9}$$
+**$Q^2$ from the hadrons.** Use $\sin^2\theta = (1-\cos\theta)(1+\cos\theta)$:
+$$ p_T^2 = E'^2\sin^2\theta = \underbrace{E'(1-\cos\theta)}_{2E_e(1-y)}\;\underbrace{E'(1+\cos\theta)}_{Q^2/(2E_e)} = (1-y)\,Q^2 \;\Rightarrow\; \boxed{\,Q^2_\text{JB} = \frac{p_{T,h}^2}{1-y_\text{JB}}\,} \tag{A.10}$$
+JB needs no electron at all. It is limited by how well the hadronic energy is measured; at low $y$, $\Sigma_h = 2E_ey$ is small (0.18 GeV at $y = 0.01$) and dominated by hadrons near the beam, many of which escape the detector — the 25–60 % loss found in step 3.
+
+### A.5 The Σ and eΣ methods
+
+QED radiation from the incoming electron (initial-state radiation, ISR) lowers the effective beam energy, which biases every formula containing $E_e$. By (A.7), $2E_e = \Sigma_h + E'(1-\cos\theta)$ *for the actual collision*, so replacing $2E_e$ by this measured sum removes the dependence on the beam energy:
+$$ \boxed{\,y_\Sigma = \frac{\Sigma_h}{\Sigma_h + E'(1-\cos\theta)}, \qquad Q^2_\Sigma = \frac{E'^2\sin^2\theta}{1-y_\Sigma}, \qquad x_\Sigma = \frac{Q^2_\Sigma}{s\,y_\Sigma}\,} \tag{A.11}$$
+($Q^2_\Sigma$ follows from (A.10) with $p_T$ taken from the electron.) The **eΣ** method combines the best-measured pieces: $Q^2$ from the electron (A.6), $x$ from Σ (A.11), and $y = Q^2_e/(s\,x_\Sigma)$.
+
+### A.6 The double-angle (DA) method
+
+**The angle of a system.** For a massless particle with energy $E$ and polar angle $\gamma$: $E - p_z = E(1-\cos\gamma)$, $p_T = E\sin\gamma$, so
+$$ \frac{E-p_z}{p_T} = \frac{1-\cos\gamma}{\sin\gamma} = \tan\frac{\gamma}{2}. $$
+Apply this to the whole hadronic final state: define its angle $\gamma$ by
+$$ \tan\frac{\gamma}{2} \equiv \frac{\Sigma_h}{p_{T,h}} . \tag{A.12}$$
+In the parton model $\gamma$ is the angle of the struck quark. Likewise the electron gives $\tan(\theta/2) = E'(1-\cos\theta)/(E'\sin\theta)$.
+
+**$y$ from the two angles.** Both have the same $p_T$ (A.8). Dividing, and using (A.7) and (A.9):
+$$ \frac{\tan(\gamma/2)}{\tan(\theta/2)} = \frac{\Sigma_h}{E'(1-\cos\theta)} = \frac{2E_e\,y}{2E_e(1-y)} = \frac{y}{1-y} \;\Rightarrow\; \boxed{\,y_\text{DA} = \frac{\tan(\gamma/2)}{\tan(\gamma/2)+\tan(\theta/2)}\,} \tag{A.13}$$
+**$Q^2$ from the two angles.** From (A.7), $E' = 2E_e(1-y)/(1-\cos\theta)$, so $p_T = E'\sin\theta = 2E_e(1-y)\cot(\theta/2)$. With (A.10), $Q^2 = p_T^2/(1-y) = 4E_e^2(1-y)\cot^2(\theta/2)$, and $1 - y_\text{DA} = \tan(\theta/2)/[\tan(\gamma/2)+\tan(\theta/2)]$:
+$$ \boxed{\,Q^2_\text{DA} = \frac{4E_e^2\cot(\theta/2)}{\tan(\gamma/2)+\tan(\theta/2)}, \qquad x_\text{DA} = \frac{Q^2_\text{DA}}{s\,y_\text{DA}}\,} \tag{A.14}$$
+**Why DA is best at low $y$ here.** It uses only *angles* (and the ratio $\Sigma_h/p_{T,h}$): a common energy scale error or a hadron missed in a way that lowers $\Sigma_h$ and $p_{T,h}$ in proportion cancels. It still fails when the hadronic system is lost so far forward that $\gamma$ itself is mismeasured — at $y \lesssim 0.01$ in this analysis.
+
+**Hybrid** (used): DA if $y_\text{DA} < 0.05$ (where the electron method is poor), electron method otherwise (where the electron is precise).
+
+### A.7 The Λ-side variables
+
+**$x_L$.** The invariant definition (used in `compare_ab.C`) is
+$$ x_L = \frac{p_\Lambda\cdot k}{P\cdot k} = \frac{E_e\,(E_\Lambda + p_{z,\Lambda})}{2E_eE_p} = \frac{p_\Lambda^+}{P^+}, $$
+the light-cone momentum fraction of the $\Lambda$. For a fast forward $\Lambda$, $E_\Lambda \approx p_{z,\Lambda}$, so $x_L \approx p_{z,\Lambda}/E_p$ — the definition used in the beam frame by the other macros.
+
+**$t$.** With $t = (P - p_\Lambda)^2 = M^2 + m_\Lambda^2 - 2P\cdot p_\Lambda$ and the light-cone form of the product ($P^- = M^2/P^+$, $\vec P_T = 0$, $p_\Lambda^+ = x_LP^+$, $p_\Lambda^- = (m_\Lambda^2 + p_T^2)/p_\Lambda^+$):
+$$ 2P\cdot p_\Lambda = P^+p_\Lambda^- + P^-p_\Lambda^+ = \frac{m_\Lambda^2 + p_T^2}{x_L} + x_L M^2 , $$
+$$ \boxed{\,t = -\,\frac{p_T^2 + (1-x_L)\,(m_\Lambda^2 - x_L M^2)}{x_L}\,} \tag{A.15}$$
+- $t < 0$ always; the smallest possible $|t|$ (at $p_T = 0$) is $|t|_\text{min} = (1-x_L)(m_\Lambda^2 - x_LM^2)/x_L$, e.g. 0.27 GeV² at $x_L = 0.7$.
+- $p_T$ comes from the angle: $p_T \approx \theta_\Lambda\,p_\Lambda \approx \theta_\Lambda\,x_LE_p$. At the B0 edge, $\theta = 5.5$ mrad, $x_L = 0.7$, $E_p = 130$ GeV: $p_T = 0.50$ GeV and $|t| = (0.25 + 0.19)/0.7 = 0.63$ GeV². This is why the measured $|t|$ starts at ≈ 0.5 GeV² (Figure R2) while the kaon pole is at $t = m_K^2 = +0.24$ GeV².
+- The $|t|$ resolution follows from $\delta|t| \approx 2p_T\,\delta p_T/x_L$: the beam divergence $\delta\theta = 0.18$ mrad at $p_\Lambda \approx 87$ GeV gives $\delta p_T \approx 16$ MeV and, at $p_T \approx 0.6$ GeV, $\delta|t| \approx 0.03$ GeV² (Figure R8).
+
+**$x_K$.** The kaon carries $P_K = P - p_\Lambda$, with light-cone fraction $P_K^+ = (1-x_L)P^+$. Applying (A.3) to the kaon as the target:
+$$ x_K = \frac{Q^2}{2\,P_K\cdot q}. $$
+For a fast forward kaon the product is dominated by the "+" component, $2P_K\cdot q \approx P_K^+q^- = (1-x_L)P^+q^- \approx (1-x_L)\,2P\cdot q$, so
+$$ \boxed{\,x_K = \frac{x}{1-x_L}\,} \tag{A.16}$$
+(the neglected terms are of order $p_T^2/Q^2$ and $M^2/Q^2$). Since $x_K \le 1$, a given $x$ requires $x_L \le 1 - x$.
+
+**Sullivan cross section.** Combining (A.5) applied to the kaon with the flux gives the formula of section 1.4: the photon–kaon cross section in $x_K$ is converted to $x$ with $dx_K = dx/(1-x_L)$, and the flux $f_K(x_L,t)$ gives the probability density in $(x_L, t)$.
+
+### A.8 The Λ → p π⁻ invariant mass and the momentum-ratio cut
+
+**Mass.** With the proton mass assigned to the positive track and the pion mass to the negative one:
+$$ M^2(p\pi^-) = (p_p + p_\pi)^2 = m_p^2 + m_\pi^2 + 2\bigl(E_pE_\pi - \vec p_p\cdot\vec p_\pi\bigr), \qquad E_i = \sqrt{|\vec p_i|^2 + m_i^2}. $$
+(Here $E_p$ is the proton-track energy.) For a true $\Lambda$ this equals $m_\Lambda^2$; the reconstructed four-momentum is $p_\Lambda = p_p + p_\pi$.
+
+**Why $p(+)/p(-) > 2.5$.** In the $\Lambda$ rest frame the two-body decay gives the proton a fixed energy and momentum:
+$$ E_p^* = \frac{m_\Lambda^2 + m_p^2 - m_\pi^2}{2m_\Lambda} = 0.9437 \text{ GeV}, \qquad p^* = \sqrt{E_p^{*2} - m_p^2} = 0.1006 \text{ GeV}. $$
+Boosted to a fast $\Lambda$ ($\beta \to 1$), the proton's share of the energy is $z = (E_p^* + p^*\cos\theta^*)/m_\Lambda$, between $(0.9437 - 0.1006)/1.1157 = 0.756$ and $(0.9437 + 0.1006)/1.1157 = 0.936$. The momentum ratio $p_p/p_\pi = z/(1-z)$ therefore lies between **3.09 and 14.6**: the proton always carries most of the momentum, and a cut at 2.5 keeps every real $\Lambda$ while rejecting pairs where the positive track is the softer one.
+
+### A.9 The head-on frame in practice
+
+All formulas of A.3–A.6 assume the head-on frame. The invariants (A.1)–(A.4) can instead be computed directly from the four-vectors in any frame, which is how the **true** kinematics are obtained: $q = k - k'$, $Q^2 = -q^2$, $y = P\cdot q/P\cdot k$, $x = Q^2/(2P\cdot q)$, with the event's true beams.
+
+Without the afterburner, `ddsim --crossingAngleBoost -0.025` applied the same Lorentz boost $\Lambda_x(\beta_x)$ to every particle, beams included. The inverse boost is found from the beams alone: the summed beam four-momentum $k + P$ has $p_x \ne 0$ only because of the boost, and boosting along $x$ by
+$$ \beta_x = -\frac{(k+P)_x}{(k+P)_E} $$
+brings its $p_x$ to zero. Since all particles were boosted together, this restores the original head-on frame for every particle (beam $|p_x| < 10^{-10}$ GeV afterwards). Each reconstructed particle is transformed with the same boost before the formulas are applied.
+
+With the afterburner the electron beam is along $-z$ and the proton beam at −25 mrad (plus divergence), so a single boost along $x$ no longer makes the beams collinear; `compare_ab.C` therefore computes the electron-method variables and $t$, $x_L$ from the invariant definitions (A.1)–(A.3) and A.7, with the **nominal** beams for the reconstruction and each event's own beams for the truth (section 8.6).
+
+### A.10 Summary of the formulas
+
+| Quantity | Formula | Uses |
+|---|---|---|
+| $s$ | $4E_eE_p$ | beams |
+| $Q^2$, $y$, $x$ (invariant) | $-q^2$, $P\cdot q/P\cdot k$, $Q^2/2P\cdot q$ | four-vectors (truth) |
+| Electron | $Q^2 = 2E_eE'(1+\cos\theta)$, $y = 1 - E'(1-\cos\theta)/2E_e$ | $E'$, $\theta$ |
+| JB | $y = \Sigma_h/2E_e$, $Q^2 = p_{T,h}^2/(1-y)$ | hadrons |
+| Σ | $y = \Sigma_h/[\Sigma_h + E'(1-\cos\theta)]$, $Q^2 = E'^2\sin^2\theta/(1-y)$ | both |
+| eΣ | $Q^2_e$, $x_\Sigma$ | both |
+| DA | $y = \tan\frac{\gamma}{2}/(\tan\frac{\gamma}{2}+\tan\frac{\theta}{2})$, $Q^2 = 4E_e^2\cot\frac{\theta}{2}/(\tan\frac{\gamma}{2}+\tan\frac{\theta}{2})$, $\tan\frac{\gamma}{2} = \Sigma_h/p_{T,h}$ | angles |
+| $x$ | $Q^2/(s\,y)$ | any method |
+| $x_L$ | $p_\Lambda\cdot k/P\cdot k \approx p_{z,\Lambda}/E_p$ | $\Lambda$ |
+| $t$ | $-[p_T^2 + (1-x_L)(m_\Lambda^2 - x_LM^2)]/x_L$ | $\Lambda$ |
+| $x_K$ | $x/(1-x_L)$ | both |
+| $M(p\pi^-)$ | $\sqrt{(p_p+p_\pi)^2}$ | $\Lambda$ daughters |
