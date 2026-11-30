@@ -20,6 +20,11 @@ pre { background: #f3f4f6; padding: 6pt 8pt; border-radius: 4px; font-size: 8pt;
 pre code { background: none; padding: 0; }
 img { display: block; max-width: 100%; margin: 8pt auto 4pt; break-inside: avoid; }
 p:has(> img) { break-inside: avoid; break-after: avoid; margin: 0; }
+h2#contents-h, .toc-h { }
+ul.toc { list-style: none; padding-left: 0; columns: 2; column-gap: 24pt; font-size: 9.6pt; }
+ul.toc > li { margin: 3pt 0 1pt; font-weight: bold; break-inside: avoid-column; }
+ul.toc ul { list-style: none; padding-left: 14pt; font-weight: normal; margin: 1pt 0 3pt; }
+ul.toc a { color: #12355b; text-decoration: none; }
 hr { border: none; border-top: 1px solid #ddd; margin: 12pt 0; }
 mjx-container[display="true"] { margin: 6pt 0 !important; }
 </style>
@@ -42,6 +47,9 @@ src = src.replace(/@@C(\\d+)@@/g, (m, i) => store[+i]);
 let out = marked.parse(src);
 out = out.replace(/@@M(\\d+)@@/g, (m, i) => math[+i].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
 document.getElementById('c').innerHTML = out;
+// style the table of contents: the list right after the "Contents" heading
+for (const h of document.querySelectorAll('h2')) { if (h.textContent.trim() === 'Contents') {
+  const ul = h.nextElementSibling; if (ul && ul.tagName === 'UL') { ul.classList.add('toc'); ul.style.breakAfter = 'page'; } } }
 MathJax.startup.promise.then(() => MathJax.typesetPromise()).then(() => { document.title = 'READY'; });
 </script></body></html>"""
 open(sys.argv[2], "w", encoding="utf-8").write(html.replace("__MD__", json.dumps(md)))

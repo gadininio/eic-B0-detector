@@ -6,10 +6,73 @@ Status of 2026-11-30 (analysis steps 0–8). Repository `eic-B0-detector` (lxplu
 
 This document assumes no prior knowledge of the detector or of the software. Section 1 explains the physics, sections 2–3 the accelerator, the detector and the beam effects, section 4 the event generators, sections 5–6 the processing chain and every file it reads and writes, sections 7–9 every definition and selection, section 10 the results with the most important plots and what they mean, and section 11 what is still missing. A glossary of all terms is in section 12; **Appendix A** derives all kinematic variables step by step from four-momentum conservation.
 
+
+
+<!-- toc -->
+## Contents
+
+- [1. The physics question](#sec-1)
+    - [1.1 What is a structure function?](#sec-1-1)
+    - [1.2 The Sullivan process: a kaon target inside the proton](#sec-1-2)
+    - [1.3 Kinematic variables](#sec-1-3)
+    - [1.4 Factorization and the kaon flux](#sec-1-4)
+    - [1.5 Why the $\Lambda$ ends up in the B0 tracker, and why 9x130](#sec-1-5)
+    - [1.6 How the $\Lambda$ is seen](#sec-1-6)
+- [2. The accelerator and the detector](#sec-2)
+    - [2.1 EIC and ePIC](#sec-2-1)
+    - [2.2 The far-forward region and the B0 tracker](#sec-2-2)
+    - [2.3 Two B0 geometries: "old" and "new"](#sec-2-3)
+    - [2.4 The rest of ePIC used here](#sec-2-4)
+    - [2.5 Beam effects and the afterburner](#sec-2-5)
+- [3. Software and computing — what the tools are](#sec-3)
+- [4. The two signal models](#sec-4)
+    - [4.1 Pythia8 Λ-tagged DIS (steps 1–6)](#sec-4-1)
+    - [4.2 Sullivan sample: `eic_mesonsf_generator` + `msf_reweight.C` (steps 7–8)](#sec-4-2)
+- [5. The processing chain](#sec-5)
+- [6. Input and output files of every step](#sec-6)
+    - [6.1 Production (steps 1–4)](#sec-6-1)
+    - [6.2 Analysis (steps 5–8)](#sec-6-2)
+- [7. Definitions](#sec-7)
+    - [7.1 Particles and frames](#sec-7-1)
+    - [7.2 Acceptance, efficiency, yield](#sec-7-2)
+    - [7.3 Candidates and labels](#sec-7-3)
+- [8. Selections — complete list](#sec-8)
+    - [8.1 Generator level](#sec-8-1)
+    - [8.2 Reconstructed Λ candidate (no truth)](#sec-8-2)
+    - [8.3 Scattered electron](#sec-8-3)
+    - [8.4 DIS kinematics](#sec-8-4)
+    - [8.5 Event selection, in the order applied (`kaon_sensitivity.C`)](#sec-8-5)
+    - [8.6 Selection for the Sullivan comparison (steps 7–8)](#sec-8-6)
+- [9. Normalization and expected precision (`kaon_sensitivity.C`)](#sec-9)
+- [10. Results](#sec-10)
+    - [10.1 The steps so far](#sec-10-1)
+    - [10.2 Pythia Λ-tagged DIS (steps 1–6)](#sec-10-2)
+    - [10.3 Sullivan signal model vs Pythia (step 7)](#sec-10-3)
+    - [10.4 Sullivan with vs without the afterburner (step 8)](#sec-10-4)
+    - [10.5 Conclusions](#sec-10-5)
+- [11. Status, open items and gaps](#sec-11)
+- [12. Glossary](#sec-12)
+- [13. Reproduce](#sec-13)
+- [Appendix A. Derivation of the kinematic variables](#app-a)
+    - [A.1 Notation](#app-a-1)
+    - [A.2 The invariants](#app-a-2)
+    - [A.3 Electron method](#app-a-3)
+    - [A.4 Hadronic final state: Jacquet–Blondel](#app-a-4)
+    - [A.5 The Σ and eΣ methods](#app-a-5)
+    - [A.6 The double-angle (DA) method](#app-a-6)
+    - [A.7 The Λ-side variables](#app-a-7)
+    - [A.8 The Λ → p π⁻ invariant mass and the momentum-ratio cut](#app-a-8)
+    - [A.9 The head-on frame in practice](#app-a-9)
+    - [A.10 Summary of the formulas](#app-a-10)
+
+<!-- /toc -->
+
 ---
 
+<a id="sec-1"></a>
 ## 1. The physics question
 
+<a id="sec-1-1"></a>
 ### 1.1 What is a structure function?
 
 In **deep inelastic scattering (DIS)** a high-energy electron scatters off a hadron (here a proton) by exchanging a virtual photon $\gamma^*$. If the photon carries enough momentum transfer it resolves the quarks and gluons inside the hadron. The probability of the scattering is described by **structure functions**, mainly $F_2(x, Q^2)$, which encode how the hadron's momentum is shared among its quarks. $F_2$ of the proton is measured very precisely; for mesons (pions, kaons) it is almost unknown, because there are no meson targets: mesons live only ~$10^{-8}$ s. (The variables $x$, $Q^2$, $y$ are defined in section 1.3 and derived in Appendix A.)
@@ -33,6 +96,7 @@ where $u^K(x)$, $\bar s^K(x)$, … are the **kaon PDFs** and $x_K$ is the moment
 - How the momentum is split between valence quarks, sea quarks and gluons in a meson is basically unknown; at the EIC the $Q^2$ dependence of $F_2^K$ gives access to the kaon's gluons.
 - There are no kaon targets, so $F_2^K$ can only be measured through the Sullivan process (section 1.2), i.e. by tagging the forward $\Lambda$ and dividing by the kaon flux (section 1.4).
 
+<a id="sec-1-2"></a>
 ### 1.2 The Sullivan process: a kaon target inside the proton
 
 Quantum mechanically a proton can briefly fluctuate into a baryon plus a meson. One such fluctuation is
@@ -52,6 +116,7 @@ where $e'$ is the scattered electron, $\Lambda$ is the leftover baryon that flie
 **(b) Sullivan process (the signal).** The proton emits a virtual $K^+$ and turns into a $\Lambda$. The lower vertex, $p \to \Lambda K^+$, is described by the **kaon flux** $f_K(x_L, t)$: how likely the proton is to contain a kaon carrying the fraction $1 - x_L$ of its momentum at virtuality $t = (P - P_\Lambda)^2$. The photon then scatters off the kaon (upper blob), which is governed by the **kaon structure function** $F_2^K(x_K, Q^2)$ with $x_K = x/(1-x_L)$. The $\Lambda$ itself does not take part in the hard scattering and flies on forward; detecting it in the B0 tags the event. The cross section is the product flux × kaon DIS (section 1.4).
 **(c) What Pythia simulates instead (background / reference).** The photon hits a quark of the proton as in (a); the left-over proton remnant (a diquark, e.g. *ud*) is connected by a colour string to the rest of the event, and the string breaks into hadrons — sometimes into a fast forward $\Lambda$. The final state looks like (b) (e′, forward $\Lambda$, X), but there is no kaon and no $F_2^K$ in the process (section 4.1).
 
+<a id="sec-1-3"></a>
 ### 1.3 Kinematic variables
 
 Four-momenta: $e$ = beam electron, $e'$ = scattered electron, $P$ = beam proton, $P_\Lambda$ = the $\Lambda$, $q = e - e'$ = the virtual photon.
@@ -67,6 +132,7 @@ Four-momenta: $e$ = beam electron, $e'$ = scattered electron, $P$ = beam proton,
 | $x_K$ | $x/(1-x_L)$ | momentum fraction of the struck quark in the **kaon** (the kaon carries $1-x_L$ of the proton momentum) |
 | $p_T$ | momentum transverse to the beam | for the $\Lambda$: $p_T \approx \theta\,x_L E_p$ |
 
+<a id="sec-1-4"></a>
 ### 1.4 Factorization and the kaon flux
 
 In the Sullivan picture the tagged cross section factorizes into "how often the proton contains a kaon" times "DIS on that kaon":
@@ -80,6 +146,7 @@ $$ f_K(x_L,t) = \frac{1}{2\pi}\,14.688\;\frac{(1-x_L)\,(-t)}{(m_K^2-t)^2}\;\exp\
 - $F_2^K(x_K,Q^2)$ is the **kaon structure function**: what we want to measure. Count tagged events in bins of $(x_K, Q^2)$, correct for detector effects, divide by the flux.
 - **Measurement region:** high $x_L$ (here $x_L > 0.6$) and small $\lvert t\rvert$, where kaon exchange dominates over other ways of producing a forward $\Lambda$.
 
+<a id="sec-1-5"></a>
 ### 1.5 Why the $\Lambda$ ends up in the B0 tracker, and why 9x130
 
 The $\Lambda$ angle to the proton beam is $\theta_\Lambda \approx p_T / (x_L E_p)$. In Sullivan events $p_T \approx 0.4$–$1.2$ GeV, so the angle scales like $1/E_p$:
@@ -90,14 +157,17 @@ The $\Lambda$ angle to the proton beam is $\theta_\Lambda \approx p_T / (x_L E_p
 
 ⇒ **The B0 measurement of the kaon structure function is done at 9x130** (9 GeV electrons on 130 GeV protons). The B0 starts at 5.5 mrad, i.e. $p_T \gtrsim 0.5$ GeV, so the smallest $\lvert t\rvert$ ($\lesssim 0.5$ GeV²) is out of reach and will have to be extrapolated.
 
+<a id="sec-1-6"></a>
 ### 1.6 How the $\Lambda$ is seen
 
 The $\Lambda$ is neutral and leaves no track. It decays after a mean path $\lambda = (p/m)\,c\tau = p[\text{GeV}]\times7.07$ cm ($c\tau = 7.89$ cm, $m_\Lambda = 1.115683$ GeV), i.e. metres for 50–130 GeV $\Lambda$s. We use the decay $\Lambda \to p\,\pi^-$ (branching ratio 64 %): the proton (positive, carrying most of the momentum) and the $\pi^-$ (negative, soft) are both charged and are tracked; their invariant mass $M(p\pi^-)$ peaks at $m_\Lambda$.
 
 ---
 
+<a id="sec-2"></a>
 ## 2. The accelerator and the detector
 
+<a id="sec-2-1"></a>
 ### 2.1 EIC and ePIC
 
 The **Electron-Ion Collider (EIC)** at Brookhaven collides electrons (5–18 GeV) with protons (41–275 GeV) or ions. A beam configuration is written `EexEp`, e.g. **9x130** = 9 GeV electrons, 130 GeV protons. **ePIC** is its general-purpose detector. Coordinate system: $z$ along the detector axis, the proton beam goes towards $+z$ ("forward", "hadron-going"), the electron beam towards $-z$.
@@ -107,6 +177,7 @@ The **Electron-Ion Collider (EIC)** at Brookhaven collides electrons (5–18 GeV
 - **beam frame**: momenta rotated by the 25 mrad so that the proton beam is along $+z$ (used for the $\Lambda$ angle and $x_L$; `BeamFrame()` in `LambdaB0.h`);
 - **head-on frame**: a Lorentz boost that makes both beams exactly collinear (used for the electron and DIS kinematics; section 8.4).
 
+<a id="sec-2-2"></a>
 ### 2.2 The far-forward region and the B0 tracker
 
 Particles at very small angles to the proton beam (forward of the main detector) are seen by the **far-forward** detectors, placed along the beamline between the accelerator magnets:
@@ -127,6 +198,7 @@ The **B0 tracker** is a silicon tracker of **4 stations** (layers) perpendicular
 
 **Figure D2 — what the B0 tracker looks like and what it covers** (`results/10_b0_geometry/b0_coverage_maps_beamline.png`, from the geometry files of both versions). Top row: old B0, bottom row: new B0. The first four panels of each row show the four stations as seen along the proton beam (frame centred on the proton beam, $+x$ = electron side), at their $z$ positions; blue = sensitive silicon, with its area in cm². Drawn on top: the proton beam pipe (orange circle at the centre), the electron beam and its quadrupole Q0EF (green, on the right), the B0 magnet bore (dotted violet), and the 5.5 and 20 mrad circles (dashed) that bound the angular region of interest. The right-hand map shows, for straight lines from the IP, how many stations each direction crosses ($\theta_x$, $\theta_y$ = angles from the proton beam); dark blue = 4 stations. **What it means:** the old B0 is a near-complete disk with only a notch for the quadrupole: 92 % of directions at 5.5–20 mrad cross ≥ 3 stations. The new B0 has half the silicon and **no coverage at all on the electron side** (right half), so only 56 % of directions cross ≥ 3 stations. Since a $\Lambda$ needs *both* daughters, this loss roughly squares; this is why every efficiency of the new B0 below is about half that of the old.
 
+<a id="sec-2-3"></a>
 ### 2.3 Two B0 geometries: "old" and "new"
 
 The B0 design changed recently (pull request eic/epic#1194). Every result is given for both.
@@ -141,12 +213,14 @@ The B0 design changed recently (pull request eic/epic#1194). Every result is giv
 
 The $\Lambda$ needs **both** daughters to be seen, so the loss roughly squares ($0.92^2 \approx 0.85$ vs $0.56^2 \approx 0.31$). The new geometry is the realistic one; the old one serves as a reference for what a fuller coverage gives.
 
+<a id="sec-2-4"></a>
 ### 2.4 The rest of ePIC used here
 
 - **Central tracker** (silicon + gaseous detectors, solenoid field): reconstructs charged tracks from ~40 mrad outwards — in particular the scattered electron and the charged hadrons of $X$.
 - **Electromagnetic calorimeters (ECal)**: measure electron and photon energies; an electron is identified by a track with an ECal cluster whose energy $E$ matches its momentum $p$ ($E/p \approx 1$).
 - The hadronic calorimeter (HCal) is **not** used in this analysis' hadronic final state (section 8.4).
 
+<a id="sec-2-5"></a>
 ### 2.5 Beam effects and the afterburner
 
 Real beams are not perfect lines. Three effects matter here:
@@ -161,6 +235,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 
 ---
 
+<a id="sec-3"></a>
 ## 3. Software and computing — what the tools are
 
 | Term | What it is |
@@ -183,9 +258,11 @@ Most of our samples were made without the afterburner: head-on generator events 
 
 ---
 
+<a id="sec-4"></a>
 ## 4. The two signal models
 
-### 4.1 Pythia8 Λ-tagged DIS (all results so far)
+<a id="sec-4-1"></a>
+### 4.1 Pythia8 Λ-tagged DIS (steps 1–6)
 
 **Pythia8** is a general-purpose generator. For DIS it lets the photon hit a quark of the proton, described by the ordinary proton parton distributions; the remnant of the proton then hadronizes through **Lund strings**, and sometimes this produces a $\Lambda$ (the remnant diquark plus a popped $s$ quark) moving forward with a large fraction of the beam momentum. There is **no kaon** in this picture (Figure F1 (c), compared with the Sullivan process in F1 (b)).
 
@@ -195,6 +272,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 - **The rates of step 5 are Pythia rates:** they count fragmentation $\Lambda$s, not kaon exchange. Strictly they are closer to the size of a *background* (non-pole forward-$\Lambda$ production) than of the signal.
 - Caveat: in the Sullivan process $X$ comes from a $\gamma^*K$ collision at lower energy, in Pythia from the struck-quark jet plus the remnant, so the hadronic final state (and the hadron-based kinematics, section 8.4) can differ somewhat. What carries over cleanly is the per-$\Lambda$ acceptance × efficiency.
 
+<a id="sec-4-2"></a>
 ### 4.2 Sullivan sample: `eic_mesonsf_generator` + `msf_reweight.C` (steps 7–8)
 
 - **`eic_mesonsf_generator`** v1.0.0 (github.com/JeffersonLab/eic_mesonsf_generator; the ePIC meson-structure group's fast Monte Carlo, used for the central "MESON_SF" campaigns). It samples **flat phase space**: $\ln Q^2$ uniform (our patch; originally $Q^2$ uniform), $\ln x$ uniform, the $\Lambda$ uniform inside a sphere $\lvert p\rvert \le p_{S,\max}$ in the proton rest frame ($\lvert t\rvert < 2$ GeV²). Its own weight depends only on $x, Q^2$, the output files carry no weight, and $X$ is not hadronized: the final state is $e'$, $\Lambda$ and a fake "$K^+$" with momentum $-q$.
@@ -208,6 +286,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 
 ---
 
+<a id="sec-5"></a>
 ## 5. The processing chain
 
 ```
@@ -254,6 +333,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 
 ---
 
+<a id="sec-6"></a>
 ## 6. Input and output files of every step
 
 `$EIC_DATA` = `/eos/user/g/gninio/eic`. Samples:
@@ -265,6 +345,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 | Sullivan 9x130, 10 000, no afterburner | `$EIC_DATA/msf_9x130/` | `msf_9x130` | 501–520 × 500 | `nightly1127` |
 | Sullivan 9x130, 10 000, afterburner (same events) | `$EIC_DATA/msf_9x130_ab/` | `msf_9x130_ab` | 501–520 × 500 | `nightly1127` |
 
+<a id="sec-6-1"></a>
 ### 6.1 Production (steps 1–4)
 
 | Step | Input | Output |
@@ -277,6 +358,7 @@ Most of our samples were made without the afterburner: head-on generator events 
 | 3 Reconstruction | `.edm4hep.root`, same geometry, EICrecon build | `P_{old,new}_sSEED.eicrecon<RTAG>.edm4eic.root` (0.5–0.8 GB); `logs/…_reco.log` (`RECO_OK`) |
 | 4 Condor | the above | `~/private/eic/condor_logs/dis_9x130_sSEED.<cluster>.{out,err}`, `dis.<cluster>.log` |
 
+<a id="sec-6-2"></a>
 ### 6.2 Analysis (steps 5–8)
 
 All macros read the `.edm4eic.root` files; `<outbase>.txt` is the printout (captured by `make_results.sh`), the PNGs are written by the macros. `<g>` = `old` or `new`.
@@ -304,8 +386,10 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 
 ---
 
+<a id="sec-7"></a>
 ## 7. Definitions
 
+<a id="sec-7-1"></a>
 ### 7.1 Particles and frames
 
 | Quantity | Definition |
@@ -319,6 +403,7 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 | **B0 station (layer)** | B0 hits grouped in $z$: a gap > 50 mm starts a new station (4 stations at $z$ ≈ 5.8–6.9 m) |
 | Decay before the B0 | decay vertex at $z < 5.8$ m |
 
+<a id="sec-7-2"></a>
 ### 7.2 Acceptance, efficiency, yield
 
 | Quantity | Definition |
@@ -331,6 +416,7 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 | **A×ε** | N(both daughters reconstructed) / N(p π⁻ decays) |
 | **Yield Y** | N(both reconstructed) / N(B0-direction Λ) ≈ 0.5 · A×ε (64 % branching ratio, and ~20 % of the $\Lambda$s interact in material instead of decaying) |
 
+<a id="sec-7-3"></a>
 ### 7.3 Candidates and labels
 
 | Quantity | Definition |
@@ -343,8 +429,10 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 
 ---
 
+<a id="sec-8"></a>
 ## 8. Selections — complete list
 
+<a id="sec-8-1"></a>
 ### 8.1 Generator level
 
 | Sample | Cuts |
@@ -352,6 +440,7 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 | Pythia | NC DIS, $Q^2 > 1$ GeV²; event kept if it contains a $\Lambda$ (not $\bar\Lambda$) at $\theta < 25$ mrad (head-on generator frame) |
 | Sullivan | $10^{-4} < x < 1$, $1 < Q^2 < 500$ GeV², $\lvert t\rvert < 2$ GeV² (generator sphere); after reweighting: $\Lambda$ at 3–25 mrad; unweighting accept/reject with $w/w_\text{max}$ |
 
+<a id="sec-8-2"></a>
 ### 8.2 Reconstructed Λ candidate (no truth)
 
 1. **Tracks:** hit-seeded tracks (`ReconstructedChargedParticles`), forward: $\theta < 30$ mrad in the beam frame.
@@ -363,6 +452,7 @@ Collections read (all in the edm4eic file): `MCParticles` (PDG code, momentum, v
 
 Reconstructed $\Lambda$ four-momentum = $p + \pi^-$ track momenta; $x_L^\text{reco}$ and $\lvert t\rvert^\text{reco}$ from it.
 
+<a id="sec-8-3"></a>
 ### 8.3 Scattered electron
 
 | Option | Definition |
@@ -370,6 +460,7 @@ Reconstructed $\Lambda$ four-momentum = $p + \pi^-$ track momenta; $x_L^\text{re
 | `"truth"` (default) | the reconstructed track EICrecon itself uses for its electron kinematics, `ScatteredElectronsTruth` (truth-matched to the true scattered electron), with the electron mass. Found in 97–98 % of events |
 | `"reco"` (no truth, `KaonKin.h PickElectron`) | among `ReconstructedElectrons` (charged particles with an ECal cluster and $0.9 < E/p < 1.2$), negative charge only, the one with the **largest $p_T$** in the head-on frame. Exists in 87–89 % of kaon-SF events and is then the true electron in > 99 %; misses are 1/3 no ECal cluster, 2/3 $E/p > 1.2$ (bremsstrahlung photon in the cluster), mostly at pseudorapidity $\eta$ −2…−1 and < −3 |
 
+<a id="sec-8-4"></a>
 ### 8.4 DIS kinematics
 
 All in the head-on frame (proton along $+z$, electron along $-z$); $E_e$ = electron beam energy, $E'$ and $\theta$ = energy and polar angle (from $+z$) of the scattered electron. EICrecon's own `InclusiveKinematics*` are **not** used: they assume the afterburner beam directions and are wrong for these samples ($Q^2$ off by ±25 %).
@@ -390,6 +481,7 @@ In all methods $x = Q^2/(s\,y)$. Reconstructed $x_K = x_\text{hybrid}/(1 - x_L^\
 
 **True kinematics** (for resolutions and true bins): Lorentz invariants of section 1.3 from the true beams (generatorStatus 4) and the true scattered electron (`MCScatteredElectrons`); identical to `InclusiveKinematicsTruth[Bare]` (checked). Closure: the same formulas on the *generated* final state reproduce the true $x$ (to −6 % at $y < 0.01$, from the neglected proton-mass term).
 
+<a id="sec-8-5"></a>
 ### 8.5 Event selection, in the order applied (`kaon_sensitivity.C`)
 
 1. True beams (generatorStatus 4) and `MCScatteredElectrons` present (true kinematics available).
@@ -403,6 +495,7 @@ In all methods $x = Q^2/(s\,y)$. Reconstructed $x_K = x_\text{hybrid}/(1 - x_L^\
 
 **Default parameters** (all macros): min. B0 stations 3, $x_{L,\min} = 0.6$, $p(+)/p(-) > 2.5$, mass window 10 MeV, hybrid switch $y = 0.05$, $y_\text{min} = 0.01$, $y_\text{max} = 0.95$, luminosity 10 fb⁻¹, hit seeding.
 
+<a id="sec-8-6"></a>
 ### 8.6 Selection for the Sullivan comparison (steps 7–8)
 
 The Sullivan sample has no real hadronic final state, so the hadron-based methods (DA, hybrid) cannot be used with it. To compare Sullivan and Pythia with **the same selection**, steps 7–8 use (`kaon_sensitivity.C` with method `"electron"`):
@@ -416,6 +509,7 @@ The Sullivan sample has no real hadronic final state, so the hadron-based method
 
 ---
 
+<a id="sec-9"></a>
 ## 9. Normalization and expected precision (`kaon_sensitivity.C`)
 
 - Luminosity of the simulation: $L_\text{MC} = n_\text{gen}/\sigma$, $n_\text{gen}$ = **all** generated Pythia DIS events (including those rejected by the $\Lambda$ filter), $\sigma(Q^2>1) = 482.8$ nb (Pythia, 9x130). 10k sample: 0.316 pb⁻¹; 20k: 0.636 pb⁻¹.
@@ -428,10 +522,12 @@ The Sullivan sample has no real hadronic final state, so the hadron-based method
 
 ---
 
+<a id="sec-10"></a>
 ## 10. Results
 
 All results at 9x130, hit seeding, $x_L > 0.6$. "old / new" = old / new B0 geometry. Figures show the old B0 unless stated; the new B0 versions are in the same folders with `new` in the name.
 
+<a id="sec-10-1"></a>
 ### 10.1 The steps so far
 
 | Step | Question | Answer |
@@ -447,6 +543,7 @@ All results at 9x130, hit seeding, $x_L > 0.6$. "old / new" = old / new B0 geome
 | 7 | Sullivan signal model vs Pythia | Sullivan $\Lambda$s sit at smaller angles ⇒ lower acceptance; ~10× less rate than Pythia's forward $\Lambda$s |
 | 8 | Sullivan with vs without afterburner | beam divergence adds little to the $\lvert t\rvert$ resolution; electron side unchanged |
 
+<a id="sec-10-2"></a>
 ### 10.2 Pythia Λ-tagged DIS (steps 1–6)
 
 ![Lambda tag, Pythia, old B0](figs/res_pythia_lambda_tag_old.png)
@@ -482,6 +579,7 @@ All results at 9x130, hit seeding, $x_L > 0.6$. "old / new" = old / new B0 geome
 | Events at 10 fb⁻¹ (reco electron) | ~2.0 M | ~1.0 M |
 | Statistical precision per bin at 10 fb⁻¹ | 0.15–0.8 % | |
 
+<a id="sec-10-3"></a>
 ### 10.3 Sullivan signal model vs Pythia (step 7)
 
 ![Acceptance, Sullivan vs Pythia, new B0](figs/res_sullivan_vs_pythia_acc_new.png)
@@ -516,6 +614,7 @@ All results at 9x130, hit seeding, $x_L > 0.6$. "old / new" = old / new B0 geome
 
 Also: with the Sullivan sample the electron method gives $x_K$ −0.13 [−0.90, +0.15] (old); 50 of the 128 selected Sullivan events (old, truth e) fall outside the grid ($x_K < 0.005$ or $Q^2 > 100$ GeV²), because the Sullivan events extend to much higher $Q^2$ than Pythia's.
 
+<a id="sec-10-4"></a>
 ### 10.4 Sullivan with vs without the afterburner (step 8)
 
 ![Resolutions with and without afterburner, old B0](figs/res_ab_resolution_old.png)
@@ -538,6 +637,7 @@ Also: with the Sullivan sample the electron method gives $x_K$ −0.13 [−0.90,
 | A×ε per $p\pi^-$ | 34.6 / 11.1 % | 40.7 / 10.3 % |
 | Selected events, electron method, truth e | 128 / 51 | 129 / 41 |
 
+<a id="sec-10-5"></a>
 ### 10.5 Conclusions
 
 - The B0 can tag high-$x_L$ $\Lambda$s at 9x130 with almost no combinatorial background. The new (realistic) geometry has about half the acceptance of the old one because of the electron-side gap; for the Sullivan $\Lambda$s, which sit at the smallest angles, it is a third.
@@ -547,6 +647,7 @@ Also: with the Sullivan sample the electron method gives $x_K$ −0.13 [−0.90,
 
 ---
 
+<a id="sec-11"></a>
 ## 11. Status, open items and gaps
 
 - **Afterburner acceptance puzzle (old B0):** +7 points in both-accepted at 5.5–8 mrad with the afterburner, not understood; check event by event.
@@ -560,6 +661,7 @@ Also: with the Sullivan sample the electron method gives $x_K$ −0.13 [−0.90,
 
 ---
 
+<a id="sec-12"></a>
 ## 12. Glossary
 
 | Term | Meaning |
@@ -598,6 +700,7 @@ Also: with the Sullivan sample the electron method gives $x_K$ −0.13 [−0.90,
 
 ---
 
+<a id="sec-13"></a>
 ## 13. Reproduce
 
 ```bash
@@ -619,10 +722,12 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("<files>","results/11_kaon_sf/kin_
 
 ---
 
+<a id="app-a"></a>
 ## Appendix A. Derivation of the kinematic variables
 
 This appendix derives every kinematic variable used in the analysis from four-momentum conservation, and shows how each reconstruction method follows. Units: $c = \hbar = 1$, energies and momenta in GeV.
 
+<a id="app-a-1"></a>
 ### A.1 Notation
 
 **Four-vectors and the scalar product.** A four-momentum is $p = (E, p_x, p_y, p_z) = (E, \vec p)$, with the Minkowski product
@@ -650,6 +755,7 @@ A backward-scattered electron (the usual case) has $\theta$ close to $\pi$.
 
 **Light-cone components.** For forward particles it is convenient to use $p^\pm = E \pm p_z$. Then $a\cdot b = \tfrac12(a^+b^- + a^-b^+) - \vec a_T\cdot\vec b_T$ and $p^+p^- = m^2 + p_T^2$. For the beams: $P^+ = 2E_p$, $P^- \approx 0$ (exactly $M^2/P^+$), $k^+ = 0$, $k^- = 2E_e$.
 
+<a id="app-a-2"></a>
 ### A.2 The invariants
 
 **Centre-of-mass energy.**
@@ -678,6 +784,7 @@ So $x$ is the momentum fraction of the struck quark. $F_2(x,Q^2) = \sum_q e_q^2\
 $$ \frac{d^2\sigma}{dx\,dQ^2} = \frac{4\pi\alpha^2}{x\,Q^4}\Bigl(1-y+\frac{y^2}{2}\Bigr)F_2(x,Q^2) \tag{A.5}$$
 (neglecting the longitudinal structure function $F_L$ and $Z$ exchange).
 
+<a id="app-a-3"></a>
 ### A.3 Electron method
 
 Only the scattered electron is used. In the head-on frame:
@@ -692,6 +799,7 @@ Equivalently, with $\theta$ measured from the electron-beam direction ($\theta_e
 $$ \frac{\partial y_e}{\partial E'} = -\frac{1-\cos\theta}{2E_e} = -\frac{1-y_e}{E'} \;\Rightarrow\; \frac{\delta y}{y} = \frac{1-y}{y}\,\frac{\delta E'}{E'} . $$
 At $y = 0.01$ a 1 % error on $E'$ becomes a ~100 % error on $y$ — and on $x = Q^2/(sy)$. ($Q^2_e$ stays good: $\delta Q^2/Q^2 = \delta E'/E'$.) Physically: at low $y$ the electron loses almost no energy, $E' \approx E_e$, and $y$ is the small difference of two nearly equal numbers. This is the result of step 2 (section 10).
 
+<a id="app-a-4"></a>
 ### A.4 Hadronic final state: Jacquet–Blondel
 
 Momentum conservation: $k + P = k' + \sum_h p_h$ (the sum includes the proton remnant). Two combinations are useful.
@@ -709,12 +817,14 @@ $$ \boxed{\,y_\text{JB} = \frac{\Sigma_h}{2E_e}\,} \tag{A.9}$$
 $$ p_T^2 = E'^2\sin^2\theta = \underbrace{E'(1-\cos\theta)}_{2E_e(1-y)}\;\underbrace{E'(1+\cos\theta)}_{Q^2/(2E_e)} = (1-y)\,Q^2 \;\Rightarrow\; \boxed{\,Q^2_\text{JB} = \frac{p_{T,h}^2}{1-y_\text{JB}}\,} \tag{A.10}$$
 JB needs no electron at all. It is limited by how well the hadronic energy is measured; at low $y$, $\Sigma_h = 2E_ey$ is small (0.18 GeV at $y = 0.01$) and dominated by hadrons near the beam, many of which escape the detector — the 25–60 % loss found in step 3.
 
+<a id="app-a-5"></a>
 ### A.5 The Σ and eΣ methods
 
 QED radiation from the incoming electron (initial-state radiation, ISR) lowers the effective beam energy, which biases every formula containing $E_e$. By (A.7), $2E_e = \Sigma_h + E'(1-\cos\theta)$ *for the actual collision*, so replacing $2E_e$ by this measured sum removes the dependence on the beam energy:
 $$ \boxed{\,y_\Sigma = \frac{\Sigma_h}{\Sigma_h + E'(1-\cos\theta)}, \qquad Q^2_\Sigma = \frac{E'^2\sin^2\theta}{1-y_\Sigma}, \qquad x_\Sigma = \frac{Q^2_\Sigma}{s\,y_\Sigma}\,} \tag{A.11}$$
 ($Q^2_\Sigma$ follows from (A.10) with $p_T$ taken from the electron.) The **eΣ** method combines the best-measured pieces: $Q^2$ from the electron (A.6), $x$ from Σ (A.11), and $y = Q^2_e/(s\,x_\Sigma)$.
 
+<a id="app-a-6"></a>
 ### A.6 The double-angle (DA) method
 
 **The angle of a system.** For a massless particle with energy $E$ and polar angle $\gamma$: $E - p_z = E(1-\cos\gamma)$, $p_T = E\sin\gamma$, so
@@ -731,6 +841,7 @@ $$ \boxed{\,Q^2_\text{DA} = \frac{4E_e^2\cot(\theta/2)}{\tan(\gamma/2)+\tan(\the
 
 **Hybrid** (used): DA if $y_\text{DA} < 0.05$ (where the electron method is poor), electron method otherwise (where the electron is precise).
 
+<a id="app-a-7"></a>
 ### A.7 The Λ-side variables
 
 **$x_L$.** The invariant definition (used in `compare_ab.C`) is
@@ -752,6 +863,7 @@ $$ \boxed{\,x_K = \frac{x}{1-x_L}\,} \tag{A.16}$$
 
 **Sullivan cross section.** Combining (A.5) applied to the kaon with the flux gives the formula of section 1.4: the photon–kaon cross section in $x_K$ is converted to $x$ with $dx_K = dx/(1-x_L)$, and the flux $f_K(x_L,t)$ gives the probability density in $(x_L, t)$.
 
+<a id="app-a-8"></a>
 ### A.8 The Λ → p π⁻ invariant mass and the momentum-ratio cut
 
 **Mass.** With the proton mass assigned to the positive track and the pion mass to the negative one:
@@ -762,6 +874,7 @@ $$ M^2(p\pi^-) = (p_p + p_\pi)^2 = m_p^2 + m_\pi^2 + 2\bigl(E_pE_\pi - \vec p_p\
 $$ E_p^* = \frac{m_\Lambda^2 + m_p^2 - m_\pi^2}{2m_\Lambda} = 0.9437 \text{ GeV}, \qquad p^* = \sqrt{E_p^{*2} - m_p^2} = 0.1006 \text{ GeV}. $$
 Boosted to a fast $\Lambda$ ($\beta \to 1$), the proton's share of the energy is $z = (E_p^* + p^*\cos\theta^*)/m_\Lambda$, between $(0.9437 - 0.1006)/1.1157 = 0.756$ and $(0.9437 + 0.1006)/1.1157 = 0.936$. The momentum ratio $p_p/p_\pi = z/(1-z)$ therefore lies between **3.09 and 14.6**: the proton always carries most of the momentum, and a cut at 2.5 keeps every real $\Lambda$ while rejecting pairs where the positive track is the softer one.
 
+<a id="app-a-9"></a>
 ### A.9 The head-on frame in practice
 
 All formulas of A.3–A.6 assume the head-on frame. The invariants (A.1)–(A.4) can instead be computed directly from the four-vectors in any frame, which is how the **true** kinematics are obtained: $q = k - k'$, $Q^2 = -q^2$, $y = P\cdot q/P\cdot k$, $x = Q^2/(2P\cdot q)$, with the event's true beams.
@@ -772,6 +885,7 @@ brings its $p_x$ to zero. Since all particles were boosted together, this restor
 
 With the afterburner the electron beam is along $-z$ and the proton beam at −25 mrad (plus divergence), so a single boost along $x$ no longer makes the beams collinear; `compare_ab.C` therefore computes the electron-method variables and $t$, $x_L$ from the invariant definitions (A.1)–(A.3) and A.7, with the **nominal** beams for the reconstruction and each event's own beams for the truth (section 8.6).
 
+<a id="app-a-10"></a>
 ### A.10 Summary of the formulas
 
 | Quantity | Formula | Uses |
