@@ -8,11 +8,15 @@
 #   BEAM   beam configuration of the geometry, epic_craterlake_<BEAM>.xml (default 18x275; also
 #          9x130, 10x275, ...); must match the generator energies
 #
-# The generator is head-on, ddsim applies the 25 mrad crossing angle.
-# No beam divergence or vertex spread (no afterburner).
+#   XBOOST crossing-angle boost applied by ddsim (default -0.025 = head-on generator input, pure Lorentz boost,
+#          which also tilts the electron beam; no beam divergence or vertex spread). XBOOST=0: no boost, for input
+#          that went through the afterburner (abconv: crossing angle, beam divergence, vertex smearing).
 set -e
 set --
 N=${N:--1}
+XB=${XBOOST:--0.025}
+BOOSTARG=(); [ "$XB" != 0 ] && BOOSTARG=(--crossingAngleBoost "$XB")
+echo "crossing-angle boost: ${BOOSTARG[*]:-none}"
 JOB=$EIC_WORK/${OUT%.edm4hep.root}
 mkdir -p "$JOB" && cd "$JOB"
 if [ "$GEO" = local ]; then source "$EIC_TOP/epic/install/bin/thisepic.sh"
@@ -26,7 +30,7 @@ ddsim \
     --compactFile "$GEOM" \
     --inputFiles "$IN" \
     --numberOfEvents "$N" \
-    --crossingAngleBoost -0.025 \
+    "${BOOSTARG[@]}" \
     --part.userParticleHandler "Geant4TVUserParticleHandler" \
     --outputFile "$JOB/$OUT"
 echo SIM_OK

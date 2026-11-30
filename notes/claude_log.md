@@ -862,3 +862,16 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Combined precision at 10 fb-1, S = Sullivan, B = Pythia: B/S 10.7 (old, truth e), 11.6 (old, reco e), 13.2 (new, truth e),
   17.8 (new, reco e); integrated sqrt(S+B)/S 0.79 / 0.93 / 1.36 / 1.98 % vs 1/sqrt(S) 0.23 / 0.26 / 0.36 / 0.46 %; per bin
   ~1.2-3 % in the populated bins. B is an upper bound (Pythia fragmentation Lambdas partly the same physics).
+
+### Sullivan sample with the afterburner (2026-11-30)
+- User: use the afterburner and redo the Sullivan sample; keep the version without it for comparison.
+- Until now all samples: head-on generator + ddsim --crossingAngleBoost -0.025 (pure boost; electron beam tilted; no
+  beam divergence, energy spread or vertex smearing).
+- abconv in the 11-27 nightly has no 9x130 preset (auto mode refuses 9x130); the JLab meson-structure pipeline
+  (msf-simulation-pipeline, 10_create_afterburner_jobs.py) uses --preset=ip6_ep_130x10 for 9x130 (hidden preset name, works):
+  crossing angle 25 mrad hor (0.1 mrad ver), crab cavities, ion emittance 30 / 2.7 nm, beta* 940 / 85 cm, divergence
+  0.18 mrad; electron emittance 20 / 1.3 nm, beta* 1430 / 180, divergence 0.118 / 0.086 mrad; bunch lengths 70 / 7 mm.
+- Same 10 000 generated Sullivan events (msf_9x130_s501..520) through abconv -> $EIC_DATA/msf_9x130_ab/gen/msf_9x130_ab_s5NN.hepmc.
+- ddsim_hepmc.sh: XBOOST (default -0.025; 0 = no boost, for afterburner input); dis_lambda_sample.sh and the condor .sub pass it.
+- Smoke test (5 events, XBOOST=0): ALL_OK; beams as from abconv (e along -z, p at -25 mrad + divergence), vertex z spread ~ cm.
+- Condor submitted: PREFIX=msf_9x130_ab, XBOOST=0, same builds (RECO=container, OLD=epic_43f427e_n1127, NEW=epic-26.11.0).

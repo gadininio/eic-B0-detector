@@ -16,6 +16,7 @@
 #     RTAG tag of the reconstructed file name (default pr3116)
 #     HEPMC  use this HepMC3 file instead of generating with Pythia (e.g. the Sullivan sample from
 #            scripts/gen/msf_reweight.C); N is then ignored
+#     XBOOST crossing-angle boost in ddsim (default -0.025; 0 for afterburner input)
 #     PREFIX file-name prefix instead of dis_lambda[_<BEAM>] (e.g. msf_9x130)
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
@@ -56,7 +57,7 @@ fi
 cp "$D/$G.hepmc" "$DEST/"; cp "$D/gen.log" "$DEST/logs/${G}_gen.log"
 one() {  # one <old|new> <GEO>: simulate and reconstruct in one geometry
   local g=$1 geo=$2 name=${P}_$1_s$SEED
-  step ${g}_sim.log SIM_OK "$H/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$D/$G.hepmc OUT=$name.edm4hep.root || return 1
+  step ${g}_sim.log SIM_OK "$H/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$D/$G.hepmc OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} || return 1
   local sim=$EIC_WORK/$name/$name.edm4hep.root
   step ${g}_reco.log RECO_OK "$H/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
        OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root || return 1
