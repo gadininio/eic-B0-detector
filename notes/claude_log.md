@@ -810,3 +810,10 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Access: files only on JLab ifarm (/work/eic3/users/romanov/meson-structure-2026-11, 2026-07 under /work/eic/users/romanov).
   Public JLab xrootd root://dtn2304.jlab.org:8443/ exports /jlab-osdf-ro/eic/EPIC/{cache,volatile,work} only: checked from
   lxplus, /work/eic3/... "stating path is disallowed", no users/ area under work/eic ⇒ not reachable without a JLab account.
+- BNL xrootd (root://epicxrd1.sdcc.bnl.gov:1095): no 26.11 campaign (latest 26.07.x). MESON_SF_ABCONV/eicMesonSFGen-1.0.0 RECO only
+  (no FULL): 26.03.1 and 26.04.1 at 5x41/10x100/10x130/18x275 (~800–1800 files); 26.07.1 at 5x41, 9x100, 9x130 (2000 files,
+  616 GB, 500 events/file = 1 M events), 9x275, 10x100, 18x275; 26.07.3 2–4 files each.
+- One 26.07.1 9x130 file: 500 events; final state e-, K+, Lambda with K+ = e-(scattered) - e(beam) (fake, 500/500); flat phase
+  space (Q2 median 191 GeV2), no weights; B0 sim hits stored (7 / event) but NO B0 tracks (pre-#2901 reconstruction, no
+  B0TrackerTruthSeeds) => usable only for hit-level acceptance, not for the reconstructed analysis. => generate ourselves
+  (user choice: keep as generated, unweight, 9x130, 10 000 events).
