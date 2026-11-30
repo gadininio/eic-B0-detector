@@ -18,6 +18,8 @@ th { background: #eaf0f6; }
 code { font-family: "Menlo", monospace; font-size: 8.3pt; background: #f3f4f6; padding: 0 2px; border-radius: 2px; word-break: break-word; }
 pre { background: #f3f4f6; padding: 6pt 8pt; border-radius: 4px; font-size: 8pt; white-space: pre-wrap; break-inside: avoid; }
 pre code { background: none; padding: 0; }
+img { display: block; max-width: 100%; margin: 8pt auto 4pt; break-inside: avoid; }
+p:has(> img) { break-inside: avoid; break-after: avoid; margin: 0; }
 hr { border: none; border-top: 1px solid #ddd; margin: 12pt 0; }
 mjx-container[display="true"] { margin: 6pt 0 !important; }
 </style>
