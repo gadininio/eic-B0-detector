@@ -400,3 +400,74 @@ F10="$EIC_DATA/lambda_dis_9x130/dis_lambda_9x130_old_s4??.eicreconmain1125.edm4e
 root -l -b -q "macros/dis/lambda_dis.C+(\"$F10\",\"results/11_kaon_sf/dis_9x130_old_xl06_10k\",3,2.5,0.6)"
 root -l -b -q "macros/kaon/kaon_kinematics.C+(\"$F10\",\"results/11_kaon_sf/kin_9x130_old_10k\")"
 ```
+
+## Second 9x130 production (2026-11-29)
+```bash
+for s in $(seq 423 442); do printf "9x130 %d 500 default\n" $s; done > /tmp/gninio_queue2.txt
+condor_submit -a RECO=EICrecon_main_1125 -a OLD=epic_43f427e_n1124 -a NEW=epic_ec774d8_n1124 -a RTAG=main1125 \
+  -a "queue BEAM,SEED,N,DEST from /tmp/gninio_queue2.txt" scripts/condor/dis_lambda.sub          # cluster 20349860
+bash scripts/make_results.sh 11      # *_10k (seeds 403-422, explicit list) and *_20k (s4?? = 403-442)
+```
+
+## Expected precision, electron finding (2026-11-29)
+```bash
+# kaon_sensitivity.C(files, outbase, nGen, sigma_nb, lumi_fb=10, xLMin=0.6, yMin=0.01, yMax=0.95, yHybrid=0.05, mWin=0.010,
+#                    minRatio=2.5, electron="truth"|"reco", method="hybrid"|"electron")
+# nGen = all generated DIS events (sum of GEN_SUMMARY "generated" in $EIC_DATA/lambda_dis_9x130/logs/*_gen.log)
+root -l -b -q "macros/kaon/kaon_sensitivity.C+(\"$F20\",\"results/11_kaon_sf/sens_9x130_old_20k\",307297,482.8)"
+root -l -b -q "macros/kaon/kaon_sensitivity.C+(\"$F20\",\"results/11_kaon_sf/sens_9x130_old_20k_recoe\",307297,482.8,10,0.6,0.01,0.95,0.05,0.010,2.5,\"reco\")"
+root -l -b -q "macros/kaon/kaon_kinematics.C+(\"$F20\",\"results/11_kaon_sf/kin_9x130_old_20k_recoe\",0.6,2.5,0.010,0.05,0.01,\"reco\")"
+root -l -b -q "macros/kaon/electron_id.C+(\"<10 files>\",\"results/11_kaon_sf/electron_id_9x130_old\")"
+# never load kaon_kinematics.C and kaon_sensitivity.C in the same ROOT session (duplicate names with KaonKin.h)
+```
+
+## Sullivan sample: generator, reweighting, unweighting (2026-11-30)
+```bash
+cd ~/private/eic
+git clone --branch v1.0.0 --depth 1 https://github.com/JeffersonLab/eic_mesonsf_generator.git   # patched: ./OUTPUTS, TRIALS_ALL, ln Q2
+git clone --depth 1 https://github.com/rong-wang-impcas/tagged-Lambda-DIS.git                    # IMParton kaon F2 grids
+mkdir -p /tmp/gninio/msf/OUTPUTS && cd /tmp/gninio/msf
+ln -sfn ~/private/eic/eic_mesonsf_generator/src/cteq-tbls cteq-tbls
+for f in ~/private/eic/tagged-Lambda-DIS/grid_*.dat; do ln -sfn $f .; done
+source /cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc13-opt/setup.sh
+S=~/private/eic/eic_mesonsf_generator/src
+root -l -b -q -e "gSystem->AddIncludePath(\"-I$S\"); gROOT->ProcessLine(\".L $S/EIC_mesonMC_Lambda.cpp+\");" \
+  -e "mainx(0.0001,1.0,1.0,500.0,23456,1000000,130.0,9.0,false)"            # prints TRIALS_ALL 9220587
+cp ~/private/eic/eic-B0-detector/scripts/gen/msf_reweight.C .
+root -l -b -q -e "gSystem->AddIncludePath(\"-I$HOME/private/eic/tagged-Lambda-DIS\");" -e "gROOT->ProcessLine(\".L msf_reweight.C+\");" \
+  -e "msf_reweight(\"OUTPUTS/<..>_hepmc.dat\",\"test_unw.hepmc\",9220587,10000,1,130,9,1,500,1e-4,1,true,3,25)"   # 2.38941 nb
+# -> $EIC_DATA/msf_9x130/gen/msf_9x130_10000.hepmc, split into msf_9x130_s501..520.hepmc (500 events each, python)
+```
+
+## Container snapshot and old-B0 build in the 11-27 nightly (2026-11-30)
+```bash
+N=/cvmfs/singularity.opensciencegrid.org/.images/9f/28b30659de303f27ed3d968e68bda7fd2c571bd91bb9d1155d775a14a95dd1
+SIF=$N scripts/build/build_epic.sh epic_43f427e_n1127 43f427e736223b963d02adefcda44bfa225d577b
+mksquashfs $N /tmp/gninio/eic_xl_nightly_2026-11-27.sqfs -e var/tmp -processors 8 -no-progress -comp gzip   # 141 min, 4.7 GB
+cp /tmp/gninio/eic_xl_nightly_2026-11-27.sqfs $EIC_DATA/containers/        # scripts/env.sh: SIF defaults to it
+```
+
+## Sullivan sample: simulation and reconstruction, without and with the afterburner (2026-11-30)
+```bash
+# without afterburner (ddsim --crossingAngleBoost -0.025)
+for s in $(seq 501 520); do printf "9x130 %d 500 %s %s\n" $s "$EIC_DATA/msf_9x130" "$EIC_DATA/msf_9x130/gen/msf_9x130_s$s.hepmc"; done > /tmp/gninio_qmsf.txt
+condor_submit -a RECO=container -a OLD=epic_43f427e_n1127 -a NEW=epic-26.11.0 -a RTAG=nightly1127 -a PREFIX=msf_9x130 \
+  -a "queue BEAM,SEED,N,DEST,HEPMC from /tmp/gninio_qmsf.txt" scripts/condor/dis_lambda.sub             # cluster 20353352
+# afterburner (inside eic-shell; ip6_ep_130x9 == ip6_ep_130x10, hidden presets of abconv 0.2.1)
+for s in $(seq 501 520); do abconv --preset=ip6_ep_130x10 -f hepmc3 --plot-off -o msf_9x130_ab_s$s msf_9x130_s$s.hepmc; done
+# -> $EIC_DATA/msf_9x130_ab/gen/; then ddsim without boost (XBOOST=0)
+for s in $(seq 501 520); do printf "9x130 %d 500 %s %s\n" $s "$EIC_DATA/msf_9x130_ab" "$EIC_DATA/msf_9x130_ab/gen/msf_9x130_ab_s$s.hepmc"; done > /tmp/gninio_qab.txt
+condor_submit -a RECO=container -a OLD=epic_43f427e_n1127 -a NEW=epic-26.11.0 -a RTAG=nightly1127 -a PREFIX=msf_9x130_ab -a XBOOST=0 \
+  -a "queue BEAM,SEED,N,DEST,HEPMC from /tmp/gninio_qab.txt" scripts/condor/dis_lambda.sub             # cluster 20353449
+condor_wait -num 20 ~/private/eic/condor_logs/dis.20353449.log     # reliable; condor_q sometimes returns nothing
+```
+
+## Sullivan analysis and comparisons (2026-11-30)
+```bash
+bash scripts/make_results.sh 12      # everything in results/12_kaon_sullivan:
+#  lambda_dis.C (x_L > 0.6) on msf_9x130 and msf_9x130_ab; kaon_kinematics.C; kaon_sensitivity.C electron method
+#  (0.05 < y_e < 0.95; Sullivan nGen 10000, sigma 2.38941 nb; Pythia 307297, 482.8 nb), truth / reco e;
+#  sens_combine.py (S = Sullivan, B = Pythia); compare_acc.C (Pythia vs Sullivan, lumis 0.6365 / 4.185 pb-1;
+#  Sullivan without vs with afterburner); compare_ab.C (resolution with nominal beams, |t| beam / detector parts)
+python3 macros/kaon/sens_combine.py <sullivan_sens.txt> <pythia_sens.txt> <outbase> "<label>"
+```

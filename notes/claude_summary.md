@@ -392,6 +392,16 @@ Kept fake K+ (no hadronic final state => electron method only). Simulated/recons
   reco e); ~1.2-3 % per populated (x_K, Q2) bin. Still not statistics-limited, but separating Sullivan from fragmentation
   Lambdas (x_L, t shapes) becomes the central issue.
 
+**Step 8: the Sullivan sample with the afterburner** (2026-11-30; results/12_kaon_sullivan/*msfab*, compare_ab_*,
+compare_acc_ab_*). Same 10 000 generated events through abconv 0.2.1 (--preset=ip6_ep_130x9, identical to ip6_ep_130x10:
+25 mrad crossing, crab cavities, divergence 0.18 mrad p / 0.12, 0.09 mrad e, bunch lengths 70 / 7 mm), ddsim without boost
+(XBOOST=0); $EIC_DATA/msf_9x130_ab (the version without afterburner stays in $EIC_DATA/msf_9x130).
+- compare_ab.C (reco with nominal beams, truth with event beams): |t| beam-only part +-0.03 GeV2 (0.18 mrad x 87 GeV =>
+  dpT ~ 16 MeV); total |t| (68 %) old [-0.052, +0.084] -> [-0.056, +0.086], new [-0.026, +0.046] -> [-0.054, +0.048] GeV2;
+  x_L, x, Q2 unchanged. Our earlier |t| resolution was only slightly optimistic.
+- Acceptance: old B0 both accepted 44.9 -> 52.3 %, A x eff 34.6 -> 40.7 % (gain at 5.5-8 mrad), ~3 sigma, not understood;
+  new B0 15.4 -> 13.8 % (consistent).
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
@@ -405,8 +415,13 @@ Old B0 = epic 43f427e, new B0 = epic ec774d8 (= release 26.11.0) throughout; onl
 | gun + DIS 1000, 18x275 / 9x130 (11-11..14) | nightly ~11-07/12 | 43f427e (local) | ec774d8 (local) | PR #3116 1ca147b (local) |
 | Pythia 9x130 2 x 10 000 (11-25, 11-29) | nightly 2026-11-24 (pinned, deleted) | epic_43f427e_n1124 | epic_ec774d8_n1124 | main 378d6ae (local, #3116 merged) |
 | Sullivan 9x130 10 000 (11-30) | nightly 2026-11-27 (snapshot $EIC_DATA/containers) | epic_43f427e_n1127 | epic-26.11.0 (container) | aa1da54 (container) = 378d6ae + 3 calorimetry commits |
+| Sullivan 9x130 10 000, afterburner (11-30) | nightly 2026-11-27 (now snapshot .sqfs on EOS) | epic_43f427e_n1127 | epic-26.11.0 | aa1da54; abconv 0.2.1, ddsim without boost |
 
 ## Open points
+- Old-B0 acceptance higher with the afterburner (44.9 -> 52.3 %, same events): event-by-event comparison to find which
+  Lambdas change.
+- Sullivan vs fragmentation Lambdas: separation by x_L / t shape; B = Pythia is an upper bound (double counting).
+- Software is now pinned to a snapshot ($EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs); never pin to a CVMFS nightly path.
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
 - Realistic B0 seeding: works with #3116 (section 7); follow it until merged.
 - The jump of the old-geometry truth-seeded efficiency between EICrecon builds (section 7).
