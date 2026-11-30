@@ -381,6 +381,20 @@ sample (y < 0.2) a candidate exists in 87–89 % of events and is then the true 
 Misses: no cluster (1/3) or E/p > 1.2 from brems (2/3), at η −2…−1 and η < −3. With 20 000 events: selected signal σ
 244 → 204 pb (old B0), 126 → 105 pb (new); x_K hybrid unchanged; precision 0.07 / 0.10 % integrated at 10 fb⁻¹.
 
+## Software versions per sample (as of 2026-11-30)
+Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
+Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
+Simulation: ddsim (Geant4 + DD4hep, container) with the epic geometry. Reconstruction: EICrecon with the same geometry.
+Old B0 = epic 43f427e, new B0 = epic ec774d8 (= release 26.11.0) throughout; only the build environment changed.
+
+| sample | container | old B0 | new B0 | EICrecon |
+|---|---|---|---|---|
+| gun, first look (11-02) | nightly ~11-02 | 43f427e (container) | – | a7bab3f (container) |
+| gun 100/1000 (11-02/03) | nightly ~11-02 | 43f427e | ec774d8 (local) | main 8b44cae (local, #2901) |
+| gun + DIS 1000, 18x275 / 9x130 (11-11..14) | nightly ~11-07/12 | 43f427e (local) | ec774d8 (local) | PR #3116 1ca147b (local) |
+| Pythia 9x130 2 x 10 000 (11-25, 11-29) | nightly 2026-11-24 (pinned, deleted) | epic_43f427e_n1124 | epic_ec774d8_n1124 | main 378d6ae (local, #3116 merged) |
+| Sullivan 9x130 10 000 (11-30) | nightly 2026-11-27 (snapshot $EIC_DATA/containers) | epic_43f427e_n1127 | epic-26.11.0 (container) | aa1da54 (container) = 378d6ae + 3 calorimetry commits |
+
 ## Open points
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
 - Realistic B0 seeding: works with #3116 (section 7); follow it until merged.

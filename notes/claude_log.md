@@ -838,3 +838,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   builds. User: snapshot + rebuild. Nightly 2026-11-27 (.images/9f/28b306...) has EICrecon aa1da54 = our 378d6ae + 3
   commits (contains #3116) and epic-26.11.0 (= ec774d8, new B0) => RECO=container, NEW=epic-26.11.0; only the old B0
   needs a build (epic_43f427e_n1127). Image saved as $EIC_DATA/containers/eic_xl_nightly_2026-11-27.sif (apptainer build).
+- Old B0 built in the 11-27 nightly: epic_43f427e_n1127 (BUILD_OK). apptainer build of a SIF failed (tar error on the
+  empty /var/tmp of the CVMFS image) -> squashfs snapshot with mksquashfs (-e var/tmp) instead.
+- Smoke test (5 Sullivan events, SIF = CVMFS path of the 11-27 nightly, RECO=container, OLD=epic_43f427e_n1127,
+  NEW=epic-26.11.0, RTAG=nightly1127): ALL_OK in 3.7 min.
+- Versions table added to claude_summary.md (user question).
