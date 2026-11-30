@@ -875,3 +875,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - ddsim_hepmc.sh: XBOOST (default -0.025; 0 = no boost, for afterburner input); dis_lambda_sample.sh and the condor .sub pass it.
 - Smoke test (5 events, XBOOST=0): ALL_OK; beams as from abconv (e along -z, p at -25 mrad + divergence), vertex z spread ~ cm.
 - Condor submitted: PREFIX=msf_9x130_ab, XBOOST=0, same builds (RECO=container, OLD=epic_43f427e_n1127, NEW=epic-26.11.0).
+- User asked about preset_ip6_ep_130x9: abconv 0.2.1 (/opt/local/bin/abconv in the eic_xl container, spack afterburner@0.2.1,
+  github.com/eic/afterburner) has hidden presets not listed in --help, among them ip6_ep_130x9 and ip6_ep_130x10 (also eD,
+  hidiv/hiacc *x9). Compared on the same 5 events: ALL written beam parameters identical (crossing angle 25 mrad, emittances,
+  beta*, divergences 0.18 / 0.118 / 0.086 mrad, crab beta, bunch lengths) => the sample made with ip6_ep_130x10 equals what
+  ip6_ep_130x9 gives. Use the name ip6_ep_130x9 for 9x130 from now on.
