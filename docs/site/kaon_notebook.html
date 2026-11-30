@@ -170,7 +170,7 @@ window.MathJax = {
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
     <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 7</b></span>
+    <span>Current study <b>kaon structure function · step 8</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -191,6 +191,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step5">5 · Expected precision</a>
       <a class="sub" href="#ksf-step6">6 · Electron without truth</a>
       <a class="sub" href="#ksf-step7">7 · Sullivan signal model</a>
+      <a class="sub" href="#ksf-step8">8 · With the afterburner</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -229,7 +230,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–7 done at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–8 done at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -728,6 +729,57 @@ window.MathJax = {
           </div>
           <span class="label">Conclusion</span>
           <div><p class="conclusion">In this Sullivan model the kaon-exchange Λs are about 8–11× rarer in the B0 than Pythia's fragmentation Λs, and they sit at smaller \(|t|\), where the B0 acceptance is lower. With Pythia's Λs counted as background the statistical precision gets about 3–4× worse: about 0.8 % (old B0) to 2 % (new B0, reco e⁻) integrated at 10 fb⁻¹, a few percent per bin. Statistics still don't limit the measurement, but separating Sullivan from fragmentation Λs (their \(x_L\) and \(t\) shapes) becomes the central question. B is an upper bound, since Pythia's Λs partly describe the same physics.</p></div>
+        </div>
+      </article>
+
+      <!-- STEP 8 -->
+      <article class="step" id="ksf-step8">
+        <div class="step-head"><span class="label">Step 8 · 2026-11-30</span><h3>The Sullivan sample with the afterburner</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>All our samples were made head-on, with ddsim's crossing-angle boost: no beam divergence, no energy spread, no vertex smearing, and the electron beam tilted by 25 mrad. What changes with the ePIC afterburner?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Same events:</b> the 10 000 generated Sullivan events through <code>abconv</code> (afterburner 0.2.1 in the container) with <code>--preset=ip6_ep_130x9</code>, a hidden preset identical to <code>ip6_ep_130x10</code> (the JLab campaign setting). It gives a 25 mrad crossing angle with the electron beam along −z, crab cavities, divergence of 0.18 mrad (proton) and 0.12 / 0.09 mrad (electron), and bunch lengths of 70 / 7 mm.</li>
+              <li><b>Chain:</b> ddsim without its own boost (<code>XBOOST=0</code>); otherwise the same builds and condor setup. The version without the afterburner is kept.</li>
+              <li><b>Resolution study</b> (<code>macros/kaon/compare_ab.C</code>): reconstruction with the nominal beams, as in data, against truth with each event's own beams. The \(|t|\) resolution is split into a beam-only part (true Λ, nominal minus event beam) and a detector-only part.</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>Sullivan, \(x_L &gt; 0.6\), central 68 %</th><th class="r">old B0: no AB → AB</th><th class="r">new B0: no AB → AB</th></tr></thead>
+                <tbody>
+                  <tr><td>\(|t|\) beam-only [GeV²]</td><td class="r">0 → [−0.027, +0.032]</td><td class="r">0 → [−0.032, +0.036]</td></tr>
+                  <tr class="hl"><td>\(|t|\) total, reco − true [GeV²]</td><td class="r">[−0.052, +0.084] → [−0.056, +0.086]</td><td class="r">[−0.026, +0.046] → [−0.054, +0.048]</td></tr>
+                  <tr><td>\(x_L\), reco − true</td><td class="r">[−0.033, +0.037] → [−0.034, +0.035]</td><td class="r">[−0.020, +0.018] → [−0.017, +0.021]</td></tr>
+                  <tr><td>x, electron method, reco/true − 1</td><td class="r">unchanged</td><td class="r">unchanged</td></tr>
+                  <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">44.9 → 52.3 %</td><td class="r">15.4 → 13.8 %</td></tr>
+                  <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">34.6 → 40.7 %</td><td class="r">11.1 → 10.3 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>The beam-only \(|t|\) smearing matches an estimate: 0.18 mrad × ~87 GeV gives \(\delta p_T \approx 16\) MeV and \(\delta t \approx 2p_T\,\delta p_T \approx 0.03\) GeV², small next to the detector part.</li>
+              <li><b>Not understood yet:</b> the old-B0 acceptance rises with the afterburner (about 3σ), at the smallest angles (5.5–8 mrad) where the acceptance edge is steep, although the Λ distributions are identical. The new B0 shows no such change. Since both samples contain the same generated events, an event-by-event comparison can find which Λs change.</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Resolution, without vs with the afterburner</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_ab_9x130_new.png">new B0</button></div></div>
+              <img src="figs/compare_ab_9x130_old.png" alt="Resolution of |t| (total, beam-only, detector-only), x_L, x and x_K, without and with the afterburner." loading="lazy">
+              <figcaption>Top: \(|t|\) reco − true (total), beam-only, detector-only. Bottom: \(x_L\), x and \(x_K\) (electron method). Black: no afterburner; red: afterburner. Legends give the central 68 %.</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Acceptance, without vs with the afterburner</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_ab_9x130_new.png">new B0</button></div></div>
+              <img src="figs/compare_acc_ab_9x130_old.png" alt="Lambda distributions and acceptance versus angle, |t|, momentum and decay z, without and with the afterburner." loading="lazy">
+              <figcaption>As in step 7, comparing the Sullivan sample without (black) and with (red) the afterburner.</figcaption>
+            </figure>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">The beam divergence adds about 0.03 GeV² to the \(|t|\) resolution, small next to the detector's 0.05–0.08 GeV², so our earlier \(|t|\) resolution was only slightly optimistic. \(x_L\), x and \(Q^2\) are unaffected. The old-B0 acceptance gain with the afterburner is still to be understood.</p></div>
         </div>
       </article>
     </section>
