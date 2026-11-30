@@ -16,6 +16,10 @@ export EIC_REPO=${EIC_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 # (2026-11-25: EICrecon_pr3116 could not load libalgocore.so.1.0), so it is pinned to the nightly
 # of 2026-11-24 (eic_xl:nightly at that date; EICrecon main ff59ecf inside). Builds made in it:
 # EICrecon_main_1125, epic_43f427e_n1124, epic_ec774d8_n1124. Unset SIF to use the current nightly.
-export SIF=${SIF:-/cvmfs/singularity.opensciencegrid.org/.images/c1/0bb172faa0530ae962270aaf50ccd2e8baa7e97b832e5785460a70dcd03e00}
+# 2026-11-30: the 2026-11-24 image was deleted from CVMFS. Now the nightly of 2026-11-27 (EICrecon aa1da54 with #3116,
+# epic-26.11.0 = new B0; old B0 build epic_43f427e_n1127). A snapshot of it is being written to
+# $EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs (switch SIF to it once there; CVMFS deletes nightlies after ~a week).
+# Previous: /cvmfs/singularity.opensciencegrid.org/.images/c1/0bb172faa0530ae962270aaf50ccd2e8baa7e97b832e5785460a70dcd03e00 (11-24)
+export SIF=${SIF:-/cvmfs/singularity.opensciencegrid.org/.images/9f/28b30659de303f27ed3d968e68bda7fd2c571bd91bb9d1155d775a14a95dd1}
 # ROOT outside eic-shell (for the analysis macros)
 export EIC_ROOT_SETUP=${EIC_ROOT_SETUP:-/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc13-opt/setup.sh}
