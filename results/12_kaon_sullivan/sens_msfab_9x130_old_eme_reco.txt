@@ -1,0 +1,16 @@
+method: electron
+scattered electron: reconstructed without truth (largest-pT ReconstructedElectrons candidate)
+events 10000; nGen 10000, sigma 2.4 nb => L_MC = 4.185 pb^-1; projection to 10 fb^-1 (x 2389)
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 94, signal 94; outside the bins 39
+  x_K bin        Q2 bin      | MC S   B | expected S at   10 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.005-0.010      1-2      |    9   0 |     2.15e+04              |    0.682 %  |  0.67   0.60      |    33 %
+  0.005-0.010      2-5      |   12   0 |     2.87e+04              |    0.591 %  |  0.67   0.89      |    29 %
+  0.010-0.020      1-2      |    6   0 |     1.43e+04              |    0.835 %  |  0.50   0.43      |    41 %
+  0.010-0.020      2-5      |   13   0 |     3.11e+04              |    0.567 %  |  0.54   0.88      |    28 %
+  0.010-0.020      5-20     |    3   0 |     7.17e+03              |    1.181 %  |  0.67   1.00      |    58 %
+  0.020-0.050      1-2      |    2   0 |     4.78e+03              |    1.447 %  |  0.00   0.00      |    71 %
+  0.020-0.050      2-5      |    8   0 |     1.91e+04              |    0.723 %  |  0.25   0.25      |    35 %
+  0.020-0.050      5-20     |    1   0 |     2.39e+03              |    2.046 %  |  0.00   0.00      |   100 %
+  0.050-0.100      5-20     |    1   0 |     2.39e+03              |    2.046 %  |  1.00   1.00      |   100 %
+total in bins: MC S 55 B 0; expected S 1.31e+05 at 10 fb^-1 (1.31e+06 at 100 fb^-1); integrated stat. prec. 0.2759 %
+expected selected signal cross section: 13.1 pb

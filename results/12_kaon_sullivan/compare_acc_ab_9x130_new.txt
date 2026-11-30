@@ -1,0 +1,4 @@
+Sullivan, no afterburner       p pi- decays    826: both accepted 15.4 %, both reconstructed 11.1 %; mean angle 7.1 mrad, |t| 0.92 GeV2, p 87 GeV, decay z 2.53 m
+Sullivan, no afterburner         cross section (lumi 4.185 pb^-1): all p pi- decays 197.4 pb, both reconstructed 21.98 pb
+Sullivan, afterburner          p pi- decays    860: both accepted 13.8 %, both reconstructed 10.3 %; mean angle 7.1 mrad, |t| 0.92 GeV2, p 87 GeV, decay z 2.49 m
+Sullivan, afterburner            cross section (lumi 4.185 pb^-1): all p pi- decays 205.5 pb, both reconstructed 21.27 pb

@@ -899,3 +899,18 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   1042 / 561 pb; Sullivan 196 / 197 pb, reconstructed 68 / 22 pb (factor ~11 produced, ~15 / ~25 reconstructed).
 - Afterburner Sullivan jobs (20353449): the watcher stopped early (condor_q returned nothing once, as on 11-14); 18 / 20 done,
   2 running; now waiting with condor_wait on the job event log.
+
+### Sullivan with vs without the afterburner (2026-11-30)
+- Condor 20353449: 20 / 20 ALL_OK (msf_9x130_ab_{old,new}_s501..520.eicreconnightly1127.edm4eic.root, $EIC_DATA/msf_9x130_ab).
+- New macros/kaon/compare_ab.C: reconstruction with the NOMINAL beams (average of the sample's beam particles; no-AB:
+  e (-0.225, 0, -9), p (-3.251, 0, 130); AB: e (0, 0, -9), p (-3.252, 0.014, 129.99)) vs truth with each event's beams.
+  |t| split into beam-only (true Lambda, nominal - event beam) and detector-only parts.
+- Results (median [16 %, 84 %]; RMS dominated by a few outliers), old / new B0:
+  |t| beam-only with AB: [-0.027, +0.032] / [-0.032, +0.036] GeV2 (RMS 0.03; 0.18 mrad x ~87 GeV => dpT ~ 16 MeV, dt ~ 0.03).
+  |t| total: no-AB [-0.052, +0.084] / [-0.026, +0.046]; AB [-0.056, +0.086] / [-0.054, +0.048] GeV2.
+  x_L: unchanged ([-0.033, +0.035] old). Electron method Q2, x: unchanged (electron divergence 0.1 mrad negligible).
+- Acceptance (compare_acc, same normalization 4.185 pb-1): old B0 both accepted 44.9 -> 52.3 %, A x eff 34.6 -> 40.7 %
+  (reconstructed 67.9 -> 81.5 pb), gain at 5.5-8 mrad (steep acceptance edge); Lambda distributions identical. ~3 sigma,
+  NOT understood (same crossing geometry relative to the proton beam; vertex smearing ~mm in x seems too small). New B0:
+  15.4 -> 13.8 %, A x eff 11.1 -> 10.3 % (consistent). Possible check: event-by-event comparison (same generated events).
+- Electron-method selection (0.05 < y_e < 0.95): old 128 -> 129 events (truth e), new 51 -> 41 (stat.).

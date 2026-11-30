@@ -162,6 +162,14 @@ if want 12; then
       python3 macros/kaon/sens_combine.py $R/sens_msf_9x130_${g}_eme_$e.txt $R/sens_pythia_9x130_${g}_20k_eme_$e.txt $R/combine_9x130_${g}_eme_$e "($g B0, $e e$^-$, electron method)" > /dev/null
     done
     run macros/kaon/compare_acc.C $R/compare_acc_9x130_$g "$P" "\"Pythia DIS (20k)\"" "\"$M\"" "\"Sullivan (10k)\"" "\"$R/compare_acc_9x130_$g\"" "\"9#times130, $g B0\"" 0.6 130 0.6365 4.185
+    # the same Sullivan events through the afterburner (abconv --preset=ip6_ep_130x9 == 130x10; ddsim XBOOST=0): msf_9x130_ab
+    A="$EIC_DATA/msf_9x130_ab/msf_9x130_ab_${g}_s5??.eicreconnightly1127.edm4eic.root"
+    run macros/dis/lambda_dis.C $R/dis_msfab_9x130_${g}_xl06 "$A" "\"$R/dis_msfab_9x130_${g}_xl06\"" 3 2.5 0.6
+    run macros/kaon/compare_ab.C $R/compare_ab_9x130_$g "$M" "\"Sullivan, no afterburner\"" "\"$A\"" "\"Sullivan, afterburner\"" "\"$R/compare_ab_9x130_$g\"" "\"9#times130, $g B0\""
+    run macros/kaon/compare_acc.C $R/compare_acc_ab_9x130_$g "$M" "\"Sullivan, no afterburner\"" "\"$A\"" "\"Sullivan, afterburner\"" "\"$R/compare_acc_ab_9x130_$g\"" "\"9#times130, $g B0\"" 0.6 130 4.185 4.185
+    for e in truth reco; do
+      run macros/kaon/kaon_sensitivity.C $R/sens_msfab_9x130_${g}_eme_$e "$A" "\"$R/sens_msfab_9x130_${g}_eme_$e\"" 10000 2.38941 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+    done
   done
 fi
 

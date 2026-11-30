@@ -1,0 +1,18 @@
+Sullivan, no afterburner: nominal beams (average of 2000 events): e (-0.2250, 0.0000, -9.0000), p (-3.2508, 0.0000, 130.0000)
+Sullivan, afterburner: nominal beams (average of 2000 events): e (0.0000, -0.0001, -8.9993), p (-3.2520, 0.0136, 129.9898)
+== Sullivan, no afterburner: 284 reconstructed B0-direction Lambdas (x_L > 0.6); 5509 events with the electron method at y_e > 0.05
+   |t| reco - true [GeV^{2}] (total)                    +0.0118 [-0.0517, +0.0842] RMS 0.1228 (n=284)
+   |t|: nominal - event beam [GeV^{2}] (beam only)      +0.0000 [+0.0000, +0.0000] RMS 0.0000 (n=284)
+   |t|: detector only [GeV^{2}]                         +0.0118 [-0.0517, +0.0842] RMS 0.1228 (n=284)
+   x_{L} reco - true                                    -0.0038 [-0.0334, +0.0374] RMS 0.0534 (n=284)
+   Q^{2} reco/true - 1 (electron method)                -0.0163 [-0.1041, +0.0089] RMS 0.1470 (n=5509)
+   x reco/true - 1 (electron method)                    -0.0725 [-0.9140, +0.0329] RMS 0.4145 (n=5509)
+   x_{K} reco/true - 1 (electron method)                -0.1105 [-0.9196, +0.1191] RMS 0.4707 (n=162)
+== Sullivan, afterburner: 341 reconstructed B0-direction Lambdas (x_L > 0.6); 5431 events with the electron method at y_e > 0.05
+   |t| reco - true [GeV^{2}] (total)                    +0.0106 [-0.0559, +0.0862] RMS 0.6338 (n=341)
+   |t|: nominal - event beam [GeV^{2}] (beam only)      +0.0034 [-0.0267, +0.0322] RMS 0.0323 (n=341)
+   |t|: detector only [GeV^{2}]                         +0.0059 [-0.0517, +0.0735] RMS 0.6340 (n=341)
+   x_{L} reco - true                                    -0.0025 [-0.0335, +0.0352] RMS 0.0688 (n=341)
+   Q^{2} reco/true - 1 (electron method)                -0.0165 [-0.0993, +0.0089] RMS 0.1518 (n=5431)
+   x reco/true - 1 (electron method)                    -0.0762 [-0.9010, +0.0325] RMS 0.4119 (n=5431)
+   x_{K} reco/true - 1 (electron method)                -0.1169 [-0.9031, +0.1056] RMS 47.9114 (n=184)
