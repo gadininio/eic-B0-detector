@@ -795,3 +795,18 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   electron found 97.7 → 84.4 %; candidates with y_DA > 0.01: 168 → 137 / 88 → 74; x_K hybrid +0.04 [−0.26, +0.76] (old),
   +0.09 [−0.37, +0.47] (new), unchanged; selected signal σ 244 → 204 pb / 126 → 105 pb (−16…−17 %); integrated stat.
   precision at 10 fb⁻¹ 0.071 / 0.098 %.
+
+### Sullivan sample: eic_mesonsf_generator / central meson-structure campaigns (2026-11-30)
+- User: generate a new sample with eic_mesonsf_generator; choices: keep the events as generated (incl. the fake K⁺),
+  unweight, 9x130, 10 000 events — but first try the centrally produced samples
+  (https://jeffersonlab.github.io/meson-structure/campaign-2026-11/campaign-2026-11.html).
+- Generator cloned at v1.0.0 into ~/private/eic/eic_mesonsf_generator (12 MB). Runs as ROOT macro
+  (.L src/EIC_mesonMC_Lambda.cpp+; mainx(xMin, xMax, Q2Min, Q2Max, seed, N, pBeam, kBeam, smear)); output paths
+  hard-coded to /w/eic-scshelf2104/... (to patch); has a beam-smearing option.
+- Campaign 2026-11 (per the page): 40 000 K⁺Λ signal events per energy (5x41, 9x100, 9x130, 9x275) = first 500 events
+  of 80 afterburner files of campaign 2026-07; container eic_xl:26.11-stable; EICrecon 1.43.0 (B0 secondary truth
+  seeds #2901, no hit seeding #3116); also 2 µs / 200 ns frames with beam backgrounds; reco "in production" (2026-11-05).
+  Generator name/version, weights and the K⁺/X content not stated.
+- Access: files only on JLab ifarm (/work/eic3/users/romanov/meson-structure-2026-11, 2026-07 under /work/eic/users/romanov).
+  Public JLab xrootd root://dtn2304.jlab.org:8443/ exports /jlab-osdf-ro/eic/EPIC/{cache,volatile,work} only: checked from
+  lxplus, /work/eic3/... "stating path is disallowed", no users/ area under work/eic ⇒ not reachable without a JLab account.
