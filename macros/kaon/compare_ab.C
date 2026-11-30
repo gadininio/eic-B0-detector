@@ -143,9 +143,9 @@ void compare_ab(const char* filesA, const char* labelA, const char* filesB, cons
     }
     TLegend* lg = new TLegend(0.13, 0.72, 0.6, 0.88); lg->SetBorderSize(0); lg->SetTextSize(0.035);
     for (int s = 0; s < 2; ++s) {
-      std::vector<double> v = S[s].v[q]; double s1 = 0, s2 = 0; for (double a : v) { s1 += a; s2 += a * a; }
-      double rms = v.empty() ? 0 : std::sqrt(std::max(0., s2 / v.size() - std::pow(s1 / v.size(), 2)));
-      lg->AddEntry(&S[s].h[q], S[s].label + Form(" (RMS %.3g)", rms), "l");
+      std::vector<double> v = S[s].v[q]; std::sort(v.begin(), v.end());   // central 68 %: robust against outliers
+      double a = v.empty() ? 0 : v[(size_t)(0.16 * (v.size() - 1))], b = v.empty() ? 0 : v[(size_t)(0.84 * (v.size() - 1))];
+      lg->AddEntry(&S[s].h[q], S[s].label + Form(" (68 %%: [%+.3g, %+.3g])", a, b), "l");
     }
     lg->Draw();
   }
