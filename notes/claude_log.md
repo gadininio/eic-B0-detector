@@ -817,3 +817,24 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   space (Q2 median 191 GeV2), no weights; B0 sim hits stored (7 / event) but NO B0 tracks (pre-#2901 reconstruction, no
   B0TrackerTruthSeeds) => usable only for hit-level acceptance, not for the reconstructed analysis. => generate ourselves
   (user choice: keep as generated, unweight, 9x130, 10 000 events).
+
+### Sullivan sample with eic_mesonsf_generator + Sullivan reweighting (2026-11-30)
+- Problem with the generator (default typ = 3): weight depends only on x, Q2 (sigma_DIS * 0.361 F2L/F2N); the Lambda is
+  sampled flat in its proton-rest-frame momentum (|t| < 2 GeV2) => x_L, t flat, rates in the B0 region unreliable.
+  User agreed: reweight with a Sullivan cross section, unweight, 9x130, 10 000 events, keep the fake K+; compare with Pythia.
+- Generator (~/private/eic/eic_mesonsf_generator, v1.0.0) patched: output paths ./OUTPUTS; counter of ALL attempts
+  (TRIALS_ALL, incl. rejected, needed for the normalization); ln Q2 sampling instead of uniform Q2 (efficiency).
+  Needs links to cteq-tbls/ in the run folder. ~1M events / 2 min.
+- New scripts/gen/msf_reweight.C: per event d4sigma/(dx dQ2 dx_L dt) (tagged-Lambda-DIS formula: s-exp. kaon flux,
+  cutoff 1 GeV2, IMParton kaon F2, ~/private/eic/tagged-Lambda-DIS) / generator density (x * 2/E_rest / 2pi * Q2);
+  sigma = V/nTrials * sum(w); Lambda-angle filter 3-25 mrad; accept/reject with w/wmax; writes HepMC3 (e-, Lambda, fake K+).
+- Tests: uniform-Q2 200k raw: sigma 3.35 nb, unweighting eff 3.4e-4. ln-Q2 1M raw (9 220 587 trials): sigma 3.24 nb
+  (agrees within 3 %), filtered 2.39 nb, eff 1.3 %, 10 000 kept = 4.19 pb-1. Kept: x_L median 0.59, |t| 0.86 GeV2,
+  Lambda angle 5.5 mrad; 51 % at 5.5-20 mrad, 18 % also x_L > 0.6 (~0.43 nb vs ~4.8 nb in Pythia).
+  Generator sampling check: (p_rest/pSMax)^3 deciles 11.4 ... 8.5 % (rejections depend mildly on p; counted in trials).
+- Sample: $EIC_DATA/msf_9x130/gen/msf_9x130_10000.hepmc + 20 x 500 (msf_9x130_s501..520.hepmc), summary _gen.txt.
+- Production chain: dis_lambda_sample.sh takes HEPMC (input file instead of Pythia) and PREFIX; condor .sub passes them.
+- Smoke test failed: the pinned image (nightly 2026-11-24, by path) was deleted from CVMFS; no tagged image matches the
+  builds. User: snapshot + rebuild. Nightly 2026-11-27 (.images/9f/28b306...) has EICrecon aa1da54 = our 378d6ae + 3
+  commits (contains #3116) and epic-26.11.0 (= ec774d8, new B0) => RECO=container, NEW=epic-26.11.0; only the old B0
+  needs a build (epic_43f427e_n1127). Image saved as $EIC_DATA/containers/eic_xl_nightly_2026-11-27.sif (apptainer build).

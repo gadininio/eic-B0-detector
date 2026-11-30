@@ -14,6 +14,9 @@
 #     Q2MIN, THMAX as in gen_dis_lambda.sh (EE, EP override the energies taken from BEAM)
 #     OLD, NEW geometries (default epic_43f427e, local); RECO (default EICrecon_pr3116);
 #     RTAG tag of the reconstructed file name (default pr3116)
+#     HEPMC  use this HepMC3 file instead of generating with Pythia (e.g. the Sullivan sample from
+#            scripts/gen/msf_reweight.C); N is then ignored
+#     PREFIX file-name prefix instead of dis_lambda[_<BEAM>] (e.g. msf_9x130)
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
 # Stay on the same lxplus node (the job writes to its /tmp). Started 2026-11-12 with
@@ -26,6 +29,7 @@ H=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$H/env.sh"
 BEAM=${BEAM:-18x275}
 P=dis_lambda; [ "$BEAM" = 18x275 ] || P=dis_lambda_$BEAM
+[ -n "$PREFIX" ] && P=$PREFIX
 SEED=$1; N=$2; DEST=${3:-$EIC_DATA/lambda_dis}
 [ "$BEAM" = 18x275 ] || DEST=${3:-$EIC_DATA/lambda_dis_$BEAM}
 [ -n "$N" ] || { sed -n 2,23p "$0"; exit 1; }
@@ -42,8 +46,13 @@ step() {  # step <log> <OK marker> <script> <VAR=value...>
 }
 gen_vars=(N=$N SEED=$SEED OUT=$G.hepmc EE=$EE EP=$EP)
 for v in Q2MIN THMAX; do [ -n "${!v}" ] && gen_vars+=("$v=${!v}"); done
-step gen.log GEN_OK "$H/gen/gen_dis_lambda.sh" "${gen_vars[@]}"
-grep GEN_SUMMARY "$D/gen.log"
+if [ -n "$HEPMC" ]; then
+  cp "$HEPMC" "$D/$G.hepmc" && { echo "input HepMC: $HEPMC ($(grep -c "^E " "$D/$G.hepmc") events)"; echo GEN_OK; } > "$D/gen.log"
+  echo "done: gen.log (input $HEPMC)"
+else
+  step gen.log GEN_OK "$H/gen/gen_dis_lambda.sh" "${gen_vars[@]}"
+  grep GEN_SUMMARY "$D/gen.log"
+fi
 cp "$D/$G.hepmc" "$DEST/"; cp "$D/gen.log" "$DEST/logs/${G}_gen.log"
 one() {  # one <old|new> <GEO>: simulate and reconstruct in one geometry
   local g=$1 geo=$2 name=${P}_$1_s$SEED

@@ -15,4 +15,4 @@ log            = /afs/cern.ch/user/g/gninio/private/eic/condor_logs/dis.$(Cluste
 RequestCpus    = 4
 getenv         = False
 # optional: chain settings (empty = the defaults of dis_lambda_sample.sh)
-environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG)"
+environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG) HEPMC=$(HEPMC) PREFIX=$(PREFIX)"
