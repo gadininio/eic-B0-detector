@@ -1,0 +1,2 @@
+Pythia DIS (20k)               p pi- decays   1370: both accepted 31.8 %, both reconstructed 26.1 %; mean angle 9.4 mrad, |t| 1.31 GeV2, p 93 GeV, decay z 2.50 m
+Sullivan (10k)                 p pi- decays    826: both accepted 15.4 %, both reconstructed 11.1 %; mean angle 7.1 mrad, |t| 0.92 GeV2, p 87 GeV, decay z 2.53 m
