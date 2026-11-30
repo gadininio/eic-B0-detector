@@ -843,3 +843,22 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Smoke test (5 Sullivan events, SIF = CVMFS path of the 11-27 nightly, RECO=container, OLD=epic_43f427e_n1127,
   NEW=epic-26.11.0, RTAG=nightly1127): ALL_OK in 3.7 min.
 - Versions table added to claude_summary.md (user question).
+
+### Sullivan sample: simulation, reconstruction, comparison with Pythia (2026-11-30)
+- Condor cluster 20353352: 20 / 20 ALL_OK; msf_9x130_{old,new}_s501..520.eicreconnightly1127.edm4eic.root in $EIC_DATA/msf_9x130
+  (43 GB). Chain: SIF = nightly 2026-11-27 (CVMFS), RECO=container (aa1da54), OLD=epic_43f427e_n1127, NEW=epic-26.11.0, HEPMC input.
+- kaon_sensitivity.C: new last argument method = "hybrid" (default) | "electron" (cut yMin < y_e; x, Q2 from the electron);
+  title from the sample. Default mode: numbers identical to before (only a printout line reworded).
+- results/12_kaon_sullivan: lambda_dis (x_L > 0.6) and kaon_kinematics on Sullivan; kaon_sensitivity with the electron method
+  (0.05 < y_e < 0.95; truth / reco e) for Sullivan (nGen 10000, sigma 2.38941 nb = 4.185 pb-1) and Pythia 20k; new
+  macros/kaon/sens_combine.py: per bin S = Sullivan, B = Pythia (all its Lambdas) -> sqrt(S+B)/S.
+- Lambda side, Sullivan vs Pythia (x_L > 0.6, old / new B0): B0-direction Lambdas 18 % vs 15 % of events; mean x_L 0.67 vs 0.72,
+  mean |t| 0.93 vs 1.32 GeV2 (smaller angles); both accepted per p pi- 44.9 / 15.4 % vs 60.0 / 31.8 %; A x eff per p pi-
+  34.6 / 11.1 % vs 49.1 / 26.1 %; x_L RMS 0.034 / 0.026; |t| RMS 0.081 / 0.117 GeV2; mass +-10 MeV S/B 228/1, 85/0.
+- Kinematics on Sullivan: DA / hybrid unusable (only the fake K+ as hadronic final state; x_K tails to +30); electron method
+  x_K -0.13 [-0.90, +0.15] (old).
+- Selected (electron method, 0.05 < y_e < 0.95, all x_K/Q2): Sullivan 128 / 51 events (old / new, truth e) = 30.6 / 12.2 pb;
+  Pythia 158 / 84 = 248 / 132 pb (ratio ~8-11). Many Sullivan events outside the bins (50 of 128: x_K < 0.005 or Q2 > 100).
+- Combined precision at 10 fb-1, S = Sullivan, B = Pythia: B/S 10.7 (old, truth e), 11.6 (old, reco e), 13.2 (new, truth e),
+  17.8 (new, reco e); integrated sqrt(S+B)/S 0.79 / 0.93 / 1.36 / 1.98 % vs 1/sqrt(S) 0.23 / 0.26 / 0.36 / 0.46 %; per bin
+  ~1.2-3 % in the populated bins. B is an upper bound (Pythia fragmentation Lambdas partly the same physics).

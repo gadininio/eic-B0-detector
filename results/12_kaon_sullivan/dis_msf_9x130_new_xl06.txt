@@ -1,0 +1,12 @@
+events 10000; generated Lambdas 10000 (1.000 / event), at < 30 mrad 10000, B0-direction (5.5-20 mrad) 1804
+kaon-SF selection: x_L > 0.60 (E_p = 130 GeV) on the B0-direction Lambdas and on the (+,-) pairs
+events with a B0-direction Lambda: 1804 (18.0%)
+B0-direction Lambdas: p pi- 826 (45.8%), before z = 5.8 m 675 (37.4%), both accepted 127 (15.4% of p pi-)
+truth seeding  eff p  93.8% (228/243)  pi  63.6% (173/272)  both reco 81 = 9.8% per p pi- decay (AxE), 4.5% per B0-dir. Lambda;  events with one: 81 (0.81% of events)
+hit seeding    eff p 100.0% (243/243)  pi  72.1% (196/272)  both reco 92 = 11.1% per p pi- decay (AxE), 5.1% per B0-dir. Lambda;  events with one: 92 (0.92% of events)
+truth seeding  fiducial (both accepted, 127): eff p  92.1%  pi  61.4%  both  59.8%;  fiducial AxE 9.2% per p pi- decay
+hit seeding    fiducial (both accepted, 127): eff p 100.0%  pi  71.7%  both  71.7%;  fiducial AxE 11.0% per p pi- decay
+truth seeding  forward tracks / event 0.18; (+,-) pairs with p+/p- > 2.5: 89, signal 88; in +-10 MeV: S 80 B 0
+hit seeding    forward tracks / event 0.19; (+,-) pairs with p+/p- > 2.5: 94, signal 93; in +-10 MeV: S 85 B 0
+selected Lambdas: x_L mean 0.669, |t| mean 0.933 GeV^2; both reconstructed (hit seeding) 92: x_L mean 0.664, |t| mean 1.176 GeV^2
+reconstructed Lambda (hit seeding): x_L reco-true mean -0.0015 RMS 0.0256; |t| reco-true mean 0.023 RMS 0.117 GeV^2 (under/overflow 0/0)

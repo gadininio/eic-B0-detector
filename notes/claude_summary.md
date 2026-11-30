@@ -381,6 +381,17 @@ sample (y < 0.2) a candidate exists in 87–89 % of events and is then the true 
 Misses: no cluster (1/3) or E/p > 1.2 from brems (2/3), at η −2…−1 and η < −3. With 20 000 events: selected signal σ
 244 → 204 pb (old B0), 126 → 105 pb (new); x_K hybrid unchanged; precision 0.07 / 0.10 % integrated at 10 fb⁻¹.
 
+**Step 7: Sullivan signal model** (2026-11-30; results/12_kaon_sullivan). eic_mesonsf_generator v1.0.0 (patched: trials
+counter, ln Q2 sampling) reweighted with a Sullivan cross section (tagged-Lambda-DIS s-exp. flux, Lambda^2 = 1 GeV2, IMParton
+kaon F2; scripts/gen/msf_reweight.C), Lambda filter 3-25 mrad, unweighted: 10 000 events = 2.389 nb = 4.19 pb-1 (total 3.24 nb).
+Kept fake K+ (no hadronic final state => electron method only). Simulated/reconstructed with the 11-27 nightly (EICrecon aa1da54).
+- Sullivan Lambdas have smaller |t| (0.93 vs 1.32 GeV2) => smaller angles => lower B0 acceptance: A x eff per p pi- 34.6 % (old)
+  / 11.1 % (new) vs Pythia 49.1 / 26.1 %. Resolutions similar.
+- Rate (electron method, 0.05 < y_e < 0.95): Sullivan 31 / 12 pb vs Pythia 248 / 132 pb (old / new B0, truth e) -> B/S ~ 11-18.
+- Expected precision with S = Sullivan, B = Pythia (sens_combine.py), 10 fb-1: integrated 0.8 % (old, truth e) to 2.0 % (new,
+  reco e); ~1.2-3 % per populated (x_K, Q2) bin. Still not statistics-limited, but separating Sullivan from fragmentation
+  Lambdas (x_L, t shapes) becomes the central issue.
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).

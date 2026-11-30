@@ -20,6 +20,8 @@
 // The relative statistical uncertainty of F2^K equals that of the tagged cross section (the flux is a factor).
 // electron: "truth" = the truth-matched scattered-electron track (ScatteredElectronsTruth); "reco" = found without
 // truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate).
+// method: "hybrid" (default; cut yMin < y_DA, y_hybrid < yMax; x, Q2 from the hybrid) or "electron" (cut
+// yMin < y_e < yMax; x, Q2 from the electron method; for samples without a hadronic final state, e.g. Sullivan).
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization,
 // acceptance), the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
@@ -42,7 +44,7 @@
 void kaon_sensitivity(const char* files, const char* outbase, double nGen, double sigmaNb = 484.,
                       double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
                       double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
-                      const char* electron = "truth")
+                      const char* electron = "truth", const char* method = "hybrid")
 {
   using namespace lb0;
   using namespace kk;
@@ -111,7 +113,10 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     }
     TLorentzVector er; er.SetVectM(e3, kMassElectron); er.Boost(toHeadOn);
     Kin kr[kNM]; Methods(er, Sh, std::hypot(sx, sy), Ee, s, yHybrid, kr);
-    if (!kr[kDA].ok || kr[kDA].y < yMin || !kr[kHyb].ok || kr[kHyb].y > yMax) continue;
+    const bool useE = TString(method) == "electron";
+    const int mi = useE ? kE : kHyb;
+    const double ycut = useE ? kr[kE].y : (kr[kDA].ok ? kr[kDA].y : -1);
+    if (!kr[mi].ok || ycut < yMin || kr[mi].y > yMax) continue;
 
     // Lambda candidate (no truth)
     std::vector<int> mc = reco.BestMC(), fwd;
@@ -126,8 +131,8 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     }
     if (ba < 0) continue;
     double xLr = XL(reco.P(ba) + reco.P(bb));
-    double xKr = kr[kHyb].x / (1 - xLr);
-    int ix = Bin(xb, xKr), iq = Bin(qb, kr[kHyb].Q2);
+    double xKr = kr[mi].x / (1 - xLr);
+    int ix = Bin(xb, xKr), iq = Bin(qb, kr[mi].Q2);
     ++nSel;
     int lp = ev.LambdaOf(mc[ba], 2212), lpi = ev.LambdaOf(mc[bb], -211);
     bool sig = lp >= 0 && lp == lpi;
@@ -141,10 +146,11 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   }
 
   printf("%s\n", files);
+  printf("method: %s\n", method);
   printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)" : "truth-matched track");
   printf("events %ld; nGen %.0f, sigma %.1f nb => L_MC = %.3f pb^-1; projection to %.0f fb^-1 (x %.0f)\n",
          nEv, nGen, sigmaNb, lumiMC / 1e3, lumi, scale);
-  printf("selected (Lambda candidate, %.2g < y_DA, y < %.2g, x_L > %.2g): %ld, signal %ld; outside the bins %ld\n",
+  printf("selected (Lambda candidate, %.2g < y (DA or e, see method), y < %.2g, x_L > %.2g): %ld, signal %ld; outside the bins %ld\n",
          yMin, yMax, xLMin, nSel, nSelSig, nSelOut);
   printf("  x_K bin        Q2 bin      | MC S   B | expected S at %4.0f fb^-1 | stat. prec. | purity stability | MC stat.\n", lumi);
   double totS = 0, totB = 0;
@@ -170,8 +176,9 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   // ---- figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics ----
   gStyle->SetOptStat(0);
   TCanvas c("c", "", 1500, 700);
-  TString title = TString::Format("#Lambda-tagged DIS (Pythia8), ep 9#times130 GeV%s, x_{L} > %.2g, %.2g < y_{DA}, y < %.2g%s: expected precision",
-                                  fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "", xLMin, yMin, yMax, recoE ? ", reco e^{-}" : "");
+  TString title = TString::Format("%s, ep 9#times130 GeV%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
+                                  fsn.Contains("msf_") ? "Sullivan (eic_mesonsf_generator, reweighted)" : "#Lambda-tagged DIS (Pythia8)",
+                                  fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "", xLMin, yMin, TString(method) == "electron" ? "e" : "DA", yMax, (TString(recoE ? ", reco e^{-}" : "") + (TString(method) == "electron" ? ", electron method" : "")).Data());
   TLatex tl; tl.SetNDC(); tl.SetTextAlign(22); tl.SetTextSize(0.033); tl.SetTextFont(62); tl.DrawLatex(0.5, 0.965, title);
   TPad pm("pm", "", 0, 0, 1, 0.92); pm.Draw(); pm.Divide(2, 1);
   const int col[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1}, mk[4] = {20, 21, 22, 23};

@@ -1,0 +1,20 @@
+method: electron
+scattered electron: reconstructed without truth (largest-pT ReconstructedElectrons candidate)
+events 20000; nGen 307297, sigma 482.8 nb => L_MC = 0.636 pb^-1; projection to 10 fb^-1 (x 15711)
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 116, signal 113; outside the bins 8
+  x_K bin        Q2 bin      | MC S   B | expected S at   10 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.005-0.010      1-2      |   11   0 |     1.73e+05              |    0.241 %  |  0.18   0.67      |    30 %
+  0.005-0.010      2-5      |    3   0 |     4.71e+04              |    0.461 %  |  0.67   1.00      |    58 %
+  0.010-0.020      1-2      |   26   1 |     4.08e+05              |    0.159 %  |  0.12   0.38      |    20 %
+  0.010-0.020      2-5      |   14   1 |      2.2e+05              |    0.221 %  |  0.36   0.50      |    27 %
+  0.020-0.050      1-2      |   10   0 |     1.57e+05              |    0.252 %  |  0.20   0.50      |    32 %
+  0.020-0.050      2-5      |   19   1 |     2.99e+05              |    0.188 %  |  0.37   0.70      |    23 %
+  0.020-0.050      5-20     |    8   0 |     1.26e+05              |    0.282 %  |  0.88   0.88      |    35 %
+  0.050-0.100      1-2      |    2   0 |     3.14e+04              |    0.564 %  |  0.00   0.00      |    71 %
+  0.050-0.100      2-5      |    3   0 |     4.71e+04              |    0.461 %  |  0.67   0.22      |    58 %
+  0.050-0.100      5-20     |    3   0 |     4.71e+04              |    0.461 %  |  0.67   0.50      |    58 %
+  0.100-0.200      5-20     |    2   0 |     3.14e+04              |    0.564 %  |  0.50   1.00      |    71 %
+  0.100-0.200     20-100    |    1   0 |     1.57e+04              |    0.798 %  |  1.00   1.00      |   100 %
+  0.200-0.500     20-100    |    3   0 |     4.71e+04              |    0.461 %  |  1.00   1.00      |    58 %
+total in bins: MC S 105 B 3; expected S 1.65e+06 at 10 fb^-1 (1.65e+07 at 100 fb^-1); integrated stat. prec. 0.0790 %
+expected selected signal cross section: 165 pb

@@ -1,0 +1,18 @@
+method: electron
+scattered electron: truth-matched track
+events 10000; nGen 10000, sigma 2.4 nb => L_MC = 4.185 pb^-1; projection to 10 fb^-1 (x 2389)
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 51, signal 51; outside the bins 19
+  x_K bin        Q2 bin      | MC S   B | expected S at   10 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.005-0.010      1-2      |    6   0 |     1.43e+04              |    0.835 %  |  0.00   0.00      |    41 %
+  0.005-0.010      2-5      |    2   0 |     4.78e+03              |    1.447 %  |  1.00   0.67      |    71 %
+  0.005-0.010      5-20     |    2   0 |     4.78e+03              |    1.447 %  |  1.00   0.67      |    71 %
+  0.010-0.020      1-2      |    2   0 |     4.78e+03              |    1.447 %  |  0.00   0.00      |    71 %
+  0.010-0.020      2-5      |    4   0 |     9.56e+03              |    1.023 %  |  0.75   0.75      |    50 %
+  0.010-0.020      5-20     |    7   0 |     1.67e+04              |    0.773 %  |  0.86   1.00      |    38 %
+  0.020-0.050      2-5      |    3   0 |     7.17e+03              |    1.181 %  |  0.67   0.67      |    58 %
+  0.020-0.050      5-20     |    3   0 |     7.17e+03              |    1.181 %  |  1.00   1.00      |    58 %
+  0.050-0.100     20-100    |    1   0 |     2.39e+03              |    2.046 %  |  1.00   1.00      |   100 %
+  0.100-0.200     20-100    |    1   0 |     2.39e+03              |    2.046 %  |  1.00   1.00      |   100 %
+  0.200-0.500      5-20     |    1   0 |     2.39e+03              |    2.046 %  |  0.00   0.00      |   100 %
+total in bins: MC S 32 B 0; expected S 7.65e+04 at 10 fb^-1 (7.65e+05 at 100 fb^-1); integrated stat. prec. 0.3616 %
+expected selected signal cross section: 7.65 pb

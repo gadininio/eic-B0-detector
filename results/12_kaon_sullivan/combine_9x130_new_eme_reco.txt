@@ -1,0 +1,17 @@
+# S = Sullivan (results/12_kaon_sullivan/sens_msf_9x130_new_eme_reco.txt), B = Pythia (results/12_kaon_sullivan/sens_pythia_9x130_new_20k_eme_reco.txt), 10 fb^-1
+# x_K bin      Q2 bin    | S_MC  S_exp      B_exp     | 1/sqrt(S) | sqrt(S+B)/S | B/S
+  0.005-0.010     1-2   |    6   1.43e+04   1.41e+05 |   0.835 % |    2.753 %  |   9.9
+  0.005-0.010     2-5   |    2   4.78e+03   1.57e+04 |   1.447 % |    2.996 %  |   3.3
+  0.010-0.020     1-2   |    2   4.78e+03   2.04e+05 |   1.447 % |    9.569 %  |  42.7
+  0.010-0.020     2-5   |    4   9.56e+03   1.41e+05 |   1.023 % |    4.066 %  |  14.8
+  0.010-0.020     5-20  |    2   4.78e+03          0 |   1.447 % |    1.447 %  |   0.0
+  0.020-0.050     1-2   |    0          0   4.71e+04 |    -      |     -       | no Sullivan MC events
+  0.020-0.050     2-5   |    3   7.17e+03   1.73e+05 |   1.181 % |    5.919 %  |  24.1
+  0.050-0.100     1-2   |    0          0   1.57e+04 |    -      |     -       | no Sullivan MC events
+  0.050-0.100     2-5   |    0          0   1.57e+04 |    -      |     -       | no Sullivan MC events
+  0.050-0.100     5-20  |    0          0   3.14e+04 |    -      |     -       | no Sullivan MC events
+  0.050-0.100    20-100 |    0          0   3.14e+04 |    -      |     -       | no Sullivan MC events
+  0.100-0.200     5-20  |    0          0   1.57e+04 |    -      |     -       | no Sullivan MC events
+  0.100-0.200    20-100 |    1   2.39e+03          0 |   2.046 % |    2.046 %  |   0.0
+  0.200-0.500    20-100 |    0          0   1.57e+04 |    -      |     -       | no Sullivan MC events
+# total in bins: S 4.78e+04, B 8.48e+05, B/S 17.8; integrated 1/sqrt(S) 0.457 %, sqrt(S+B)/S 1.981 %
