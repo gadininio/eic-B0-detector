@@ -880,3 +880,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   hidiv/hiacc *x9). Compared on the same 5 events: ALL written beam parameters identical (crossing angle 25 mrad, emittances,
   beta*, divergences 0.18 / 0.118 / 0.086 mrad, crab beta, bunch lengths) => the sample made with ip6_ep_130x10 equals what
   ip6_ep_130x9 gives. Use the name ip6_ep_130x9 for 9x130 from now on.
+- Snapshot done: mksquashfs of the 11-27 nightly (141 min; apptainer build of a SIF had failed) =
+  $EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs (4.7 GB). eic-shell with it: eicrecon/ddsim/abconv, epic-26.11.0,
+  EICrecon aa1da54 and our old-B0 build OK. scripts/env.sh now defaults SIF to it (EIC_DATA is defined before SIF).
