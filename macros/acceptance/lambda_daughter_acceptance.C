@@ -15,9 +15,13 @@
 //
 // Input: ddsim (edm4hep) or EICrecon (edm4eic) files of the Lambda gun; wildcards combine files.
 // Output: printout and <outbase>.png: acceptance vs Lambda theta and phi (w.r.t. proton beam),
-// 2D map vs Lambda theta_x, theta_y (both daughters), and vs Lambda decay z.
+//   2D map vs Lambda theta_x, theta_y (both daughters), and vs Lambda decay z.
 // Usage (from the repository top):
 //   root -l -b -q 'macros/acceptance/lambda_daughter_acceptance.C+("/eos/user/g/gninio/eic/lambda_1000ev/lambda_new_s10?.edm4hep.root","results/03_daughter_acceptance/daughter_acceptance_new")'
+// Arguments
+//   files       input file(s) (wildcards allowed)
+//   outbase     output name without extension
+//   minLayers   B0 layers of simulated hits needed for an accepted daughter (default 3)
 #include "../common/LambdaB0.h"
 #include <cstdio>
 
@@ -30,23 +34,51 @@ void lambda_daughter_acceptance(const char* files = "/eos/user/g/gninio/eic/lamb
   MCEvent ev(r);
 
   FourPanelPlots plots("acc", TString::Format("accepted (#geq%d layers)", minLayers));
-  int nL = 0, nPPi = 0, nNPi0 = 0, nOther = 0, nBefore = 0;
-  int nP = 0, nPi = 0, nBoth = 0, nP1 = 0, nPi1 = 0, nBoth1 = 0;
+  // generated Lambdas and how they ended
+  int nL = 0;
+  int nPPi = 0;
+  int nNPi0 = 0;
+  int nOther = 0;
+  int nBefore = 0;   // p pi- decays in front of the B0 tracker
+  // p pi- decays with accepted proton, pi-, both; and with >= 1 layer
+  int nP = 0;
+  int nPi = 0;
+  int nBoth = 0;
+  int nP1 = 0;
+  int nPi1 = 0;
+  int nBoth1 = 0;
 
+  // ===== Event loop =====
   while (r.Next()) {
     for (auto& L : ev.Lambdas()) {
       ++nL;
-      if (L.fate == MCEvent::kNPi0) { ++nNPi0; continue; }
-      if (L.fate == MCEvent::kOther) { ++nOther; continue; }
+      if (L.fate == MCEvent::kNPi0) {
+        ++nNPi0;
+        continue;
+      }
+      if (L.fate == MCEvent::kOther) {
+        ++nOther;
+        continue;
+      }
       ++nPPi;
-      if (ev.ez[L.idx] < kZFrontB0) ++nBefore;
-      int lp = ev.SimLayers(L.p), lpi = ev.SimLayers(L.pi);
-      bool ap = lp >= minLayers, api = lpi >= minLayers;
-      nP += ap; nPi += api; nBoth += ap && api;
-      nP1 += lp >= 1; nPi1 += lpi >= 1; nBoth1 += lp >= 1 && lpi >= 1;
-      plots.Fill(ap, api, BeamFrame(ev.P(L.idx)), ev.ez[L.idx] / 1000);
+      if (ev.ez[L.idx] < kZFrontB0) {
+        ++nBefore;
+      }
+      int layersP = ev.SimLayers(L.p);
+      int layersPi = ev.SimLayers(L.pi);
+      bool accP = layersP >= minLayers;
+      bool accPi = layersPi >= minLayers;
+      nP += accP;
+      nPi += accPi;
+      nBoth += accP && accPi;
+      nP1 += layersP >= 1;
+      nPi1 += layersPi >= 1;
+      nBoth1 += layersP >= 1 && layersPi >= 1;
+      plots.Fill(accP, accPi, BeamFrame(ev.P(L.idx)), ev.ez[L.idx] / 1000);
     }
   }
+
+  // ===== Printout and plots =====
   printf("%s  (%lld events)\n", files, ch->GetEntries());
   printf("generated Lambda: %d   -> p pi-: %d (%.0f%%)   -> n pi0: %d (%.0f%%)   other: %d (%.0f%%)\n",
          nL, nPPi, Pct(nPPi, nL), nNPi0, Pct(nNPi0, nL), nOther, Pct(nOther, nL));

@@ -16,10 +16,15 @@
 //
 // Input: EICrecon output files of the Lambda gun (wildcards combine files).
 // Output: printout and <outbase>.png (same four panels as the acceptance: vs Lambda theta,
-// phi, 2D theta_x/theta_y, decay z).
+//   phi, 2D theta_x/theta_y, decay z).
 // Usage (from the repository top):
 //   root -l -b -q 'macros/efficiency/lambda_acceptance_x_efficiency.C+("/eos/user/g/gninio/eic/lambda_1000ev/lambda_new_s10?.eicreconmain_5keV.edm4eic.root","results/05_acceptance_x_efficiency/acceptance_x_efficiency_new_5keV")'
 //   hit seeding: add the arguments  ,3,"hit"
+// Arguments
+//   files       input file(s) (wildcards allowed)
+//   outbase     output name without extension
+//   minLayers   B0 layers of simulated hits needed for an accepted daughter (default 3)
+//   seeding     "truth" or "hit"
 #include "../common/LambdaB0.h"
 #include <cstdio>
 
@@ -34,29 +39,47 @@ void lambda_acceptance_x_efficiency(const char* files = "/eos/user/g/gninio/eic/
   RecoEvent reco(r, seed);
 
   FourPanelPlots plots("rec", "reconstructed");
-  int nL = 0, nPPi = 0;
+  int nL = 0;
+  int nPPi = 0;
   // [0] proton, [1] pi-, [2] both: accepted, reconstructed, reconstructed and accepted
-  int acc[3] = {0}, rec[3] = {0}, recAcc[3] = {0};
+  int acc[3] = {0};
+  int rec[3] = {0};
+  int recAcc[3] = {0};
 
+  // ===== Event loop =====
   while (r.Next()) {
     std::vector<int> recoOf = reco.RecoOfMC(ev.pdg.GetSize());
     for (auto& L : ev.Lambdas()) {
       ++nL;
-      if (L.fate != MCEvent::kPPi) continue;
+      if (L.fate != MCEvent::kPPi) {
+        continue;
+      }
       ++nPPi;
-      bool a[3], rc[3];
-      a[0] = ev.SimLayers(L.p) >= minLayers;  a[1] = ev.SimLayers(L.pi) >= minLayers;  a[2] = a[0] && a[1];
-      rc[0] = recoOf[L.p] >= 0;               rc[1] = recoOf[L.pi] >= 0;               rc[2] = rc[0] && rc[1];
-      for (int t = 0; t < 3; ++t) { acc[t] += a[t]; rec[t] += rc[t]; recAcc[t] += a[t] && rc[t]; }
-      plots.Fill(rc[0], rc[1], BeamFrame(ev.P(L.idx)), ev.ez[L.idx] / 1000);
+      bool isAcc[3];
+      bool isRec[3];
+      isAcc[0] = ev.SimLayers(L.p) >= minLayers;
+      isAcc[1] = ev.SimLayers(L.pi) >= minLayers;
+      isAcc[2] = isAcc[0] && isAcc[1];
+      isRec[0] = recoOf[L.p] >= 0;
+      isRec[1] = recoOf[L.pi] >= 0;
+      isRec[2] = isRec[0] && isRec[1];
+      for (int t = 0; t < 3; ++t) {
+        acc[t] += isAcc[t];
+        rec[t] += isRec[t];
+        recAcc[t] += isAcc[t] && isRec[t];
+      }
+      plots.Fill(isRec[0], isRec[1], BeamFrame(ev.P(L.idx)), ev.ez[L.idx] / 1000);
     }
   }
+
+  // ===== Printout and plots =====
   const char* name[3] = {"proton", "pi-", "both"};
   printf("%s  (%lld events, %s)\n", files, ch->GetEntries(), seed.Name());
   printf("generated Lambda: %d   -> p pi-: %d\n", nL, nPPi);
   printf("%-7s %12s %22s %16s %26s\n", "", "acceptance", "tracking efficiency", "acc x eff", "acc x eff (product check)");
   for (int t = 0; t < 3; ++t) {
-    double A = Pct(acc[t], nPPi), E = Pct(recAcc[t], acc[t]);
+    double A = Pct(acc[t], nPPi);
+    double E = Pct(recAcc[t], acc[t]);
     printf("%-7s %10.1f%% %20.1f%% %14.1f%% %24.1f%%\n", name[t], A, E, Pct(rec[t], nPPi), A * E / 100);
   }
   printf("reconstructed but not accepted: proton %d, pi- %d\n", rec[0] - recAcc[0], rec[1] - recAcc[1]);

@@ -10,6 +10,9 @@
 // Output: printout and <outbase>.png.
 // Usage (from the repository top):
 //   root -l -b -q 'macros/mass/lambda_mass_truth.C+("/eos/user/g/gninio/eic/lambda_1000ev/lambda_new_s10?.edm4hep.root","results/06_mass/mass_truth_new")'
+// Arguments
+//   files     input file(s) (wildcards allowed)
+//   outbase   output name without extension
 #include "../common/LambdaB0.h"
 #include "TLorentzVector.h"
 #include "TH1D.h"
@@ -25,15 +28,31 @@ void lambda_mass_truth(const char* files = "/eos/user/g/gninio/eic/lambda_1000ev
   TTreeReaderArray<double> mass(r, "MCParticles.mass");
 
   TH1D h("h", "M(p#pi^{-}) from true momenta;M [GeV];decays", 100, 1.10, 1.13);
-  int nPPi = 0, nNPi0 = 0, nOther = 0;
-  auto p4 = [&](int i) { TLorentzVector v; v.SetVectM(ev.P(i), mass[i]); return v; };
+  int nPPi = 0;
+  int nNPi0 = 0;
+  int nOther = 0;
+  // true four-vector of MC particle i
+  auto p4 = [&](int i) {
+    TLorentzVector v;
+    v.SetVectM(ev.P(i), mass[i]);
+    return v;
+  };
+
+  // ===== Event loop =====
   while (r.Next()) {
     for (auto& L : ev.Lambdas()) {
-      if (L.fate == MCEvent::kPPi) { ++nPPi; h.Fill((p4(L.p) + p4(L.pi)).M()); }
-      else if (L.fate == MCEvent::kNPi0) ++nNPi0;
-      else ++nOther;
+      if (L.fate == MCEvent::kPPi) {
+        ++nPPi;
+        h.Fill((p4(L.p) + p4(L.pi)).M());
+      } else if (L.fate == MCEvent::kNPi0) {
+        ++nNPi0;
+      } else {
+        ++nOther;
+      }
     }
   }
+
+  // ===== Printout and plot =====
   int n = nPPi + nNPi0 + nOther;
   printf("%s  (%lld events)\n", files, ch->GetEntries());
   printf("generated Lambda: %d   -> p pi-: %d (%.0f%%)   -> n pi0: %d (%.0f%%)   other: %d (%.0f%%)\n",
