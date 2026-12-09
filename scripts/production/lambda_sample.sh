@@ -22,29 +22,61 @@
 #     PMIN=100 PMAX=275 SIM_ONLY=1 scripts/production/lambda_sample.sh $G lambda_${g}_s$s $s 500 $EIC_DATA/lambda_100to275 &
 #   done; done; wait
 #   ... then lambda_rereco.sh <G> lambda_<g>_s<s> EICrecon_pr3116 eicreconpr3116 "" $EIC_DATA/lambda_100to275
+#
+# Steps (each in eic-shell, log in $EIC_WORK/NAME/): sim.log (SIM_OK), reco.log and reco_5keV.log (RECO_OK);
+# logs copied to DEST/logs/NAME_<step>.log. Stops at the first failed step.
 set -e
-H=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-source "$H/env.sh"
-GEO=$1; NAME=$2; SEED=$3; N=$4; DEST=${5:-$EIC_DATA/lambda_1000ev}
-[ -n "$N" ] || { sed -n 2,24p "$0"; exit 1; }
-D=$EIC_WORK/$NAME
-mkdir -p "$D"
-step() {  # step <log> <OK marker> <script> <VAR=value...>
-  local log=$1 ok=$2; shift 2
-  "$H/in_eic_shell.sh" "$@" > "$D/$log" 2>&1 || true
-  grep -q "$ok" "$D/$log" || { echo "FAILED: $D/$log" >&2; exit 1; }
+SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$SCRIPTS/env.sh"
+
+# ===== Settings =====
+GEO=$1
+NAME=$2
+SEED=$3
+N=$4
+DEST=${5:-$EIC_DATA/lambda_1000ev}
+if [ -z "$N" ]; then
+  sed -n 2,24p "$0"
+  exit 1
+fi
+JOB_DIR=$EIC_WORK/$NAME
+mkdir -p "$JOB_DIR"
+
+# step <log> <OK marker> <script> <VAR=value...>: runs the script in eic-shell, log in $JOB_DIR/<log>;
+# exits if the log has no <OK marker>
+step() {
+  local log=$1
+  local ok_marker=$2
+  shift 2
+  "$SCRIPTS/in_eic_shell.sh" "$@" > "$JOB_DIR/$log" 2>&1 || true
+  if ! grep -q "$ok_marker" "$JOB_DIR/$log"; then
+    echo "FAILED: $JOB_DIR/$log" >&2
+    exit 1
+  fi
   echo "done: $log"
 }
-step sim.log SIM_OK "$H/sim/ddsim_gun.sh" GEO=$GEO PART=lambda N=$N SEED=$SEED \
+
+# ===== 1. Simulation =====
+step sim.log SIM_OK "$SCRIPTS/sim/ddsim_gun.sh" GEO=$GEO PART=lambda N=$N SEED=$SEED \
      PMIN=${PMIN:-50} PMAX=${PMAX:-100} OUT=$NAME.edm4hep.root
 if [ -n "$SIM_ONLY" ]; then
-  mkdir -p "$DEST/logs"; cp "$D/$NAME.edm4hep.root" "$DEST/"; cp "$D/sim.log" "$DEST/logs/${NAME}_sim.log"
-  echo "copied to $DEST"; exit 0
+  mkdir -p "$DEST/logs"
+  cp "$JOB_DIR/$NAME.edm4hep.root" "$DEST/"
+  cp "$JOB_DIR/sim.log" "$DEST/logs/${NAME}_sim.log"
+  echo "copied to $DEST"
+  exit 0
 fi
-step reco.log RECO_OK "$H/reco/eicrecon.sh" GEO=$GEO IN=$D/$NAME.edm4hep.root OUT=$D/$NAME.eicreconmain.edm4eic.root
-step reco_5keV.log RECO_OK "$H/reco/eicrecon.sh" GEO=$GEO IN=$D/$NAME.edm4hep.root OUT=$D/$NAME.eicreconmain_5keV.edm4eic.root \
-     "EXTRA=-PB0TRK:B0TrackerRawHits:threshold=5e-6"
+
+# ===== 2. Reconstruction: default (10 keV) and 5 keV B0 threshold =====
+step reco.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$GEO IN=$JOB_DIR/$NAME.edm4hep.root \
+     OUT=$JOB_DIR/$NAME.eicreconmain.edm4eic.root
+step reco_5keV.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$GEO IN=$JOB_DIR/$NAME.edm4hep.root \
+     OUT=$JOB_DIR/$NAME.eicreconmain_5keV.edm4eic.root "EXTRA=-PB0TRK:B0TrackerRawHits:threshold=5e-6"
+
+# ===== 3. Copy to DEST =====
 mkdir -p "$DEST/logs"
-cp "$D"/$NAME*.root "$DEST/"
-for l in sim reco reco_5keV; do cp "$D/$l.log" "$DEST/logs/${NAME}_$l.log"; done
+cp "$JOB_DIR"/$NAME*.root "$DEST/"
+for l in sim reco reco_5keV; do
+  cp "$JOB_DIR/$l.log" "$DEST/logs/${NAME}_$l.log"
+done
 echo "copied to $DEST"
