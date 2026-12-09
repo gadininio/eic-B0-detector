@@ -58,7 +58,7 @@
 
 namespace {
 
-// ---------------------------------------------------------------- constants
+// ===== Constants =====
 const double kMassProton  = 0.938272;   // GeV
 const double kMassNeutron = 0.939565;
 const double kMassKaon    = 0.493677;
@@ -72,7 +72,7 @@ double GeneratorPSMax() {
   return std::sqrt(e * e - kMassNeutron * kMassNeutron);
 }
 
-// ---------------------------------------------------------------- reading HepMC3 events
+// ===== Reading HepMC3 events =====
 // Reads one event at a time (its lines from "E ..." up to the next "E ...", without the HepMC:: header/footer lines).
 class HepMCReader {
  public:
@@ -108,7 +108,7 @@ class HepMCReader {
   std::string pending_;
 };
 
-// ---------------------------------------------------------------- event kinematics
+// ===== Event kinematics =====
 // All from the event's four-vectors (Lorentz invariants, so valid in any frame):
 //   q = k - k', Q2 = -q^2, x = Q2 / 2P.q, y = P.q / P.k, t = (P - p_Lambda)^2, x_L = p_Lambda.k / P.k,
 //   E_rest = P.p_Lambda / M (Lambda energy in the proton rest frame), theta = Lambda angle to the beam axis (head-on frame).
@@ -164,7 +164,7 @@ Kinematics EventKinematics(const std::vector<std::string>& lines) {
   return K;
 }
 
-// ---------------------------------------------------------------- Sullivan cross section
+// ===== Sullivan cross section =====
 // Kaon structure function F2K(x_K, Q2) = x_K * sum_q e_q^2 (q + qbar), IMParton global fit (u, d, s quarks)
 double KaonF2(piIMParton& kaon, double xK, double Q2) {
   if (xK <= 1e-6 || xK >= 0.999) {
@@ -205,7 +205,7 @@ double Weight(const Kinematics& K, piIMParton& kaon, bool logQ2) {
   return -1;
 }
 
-// ---------------------------------------------------------------- selection and printout helpers
+// ===== Selection and printout helpers =====
 // Selection of the generated events (true quantities)
 struct Selection {
   double thMin;   // Lambda angle to the proton beam [mrad]
@@ -246,7 +246,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
   const double rangeQ2 = logQ2 ? std::log(Q2max / Q2min) : Q2max - Q2min;
   const double volume = rangeQ2 * std::log(xmax / xmin) * 4. / 3. * M_PI * std::pow(pSMax, 3);
 
-  // ---- 1. pass 1: weight of every event (0 if invalid or outside the selection)
+  // --- 1. Pass 1: weight of every event (0 if invalid or outside the selection)
   std::vector<EventInfo> events;
   long nInvalid = 0;
   long pRestDeciles[10] = {0};   // check of the generator's sampling: (p_rest / pSMax)^3 should be uniform
@@ -275,7 +275,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
   }
   const size_t nEvents = events.size();
 
-  // ---- 2. cross sections and wmax
+  // --- 2. Cross sections and wmax
   const double sigma = volume / nTrials * sumW;                  // nb, whole generated phase space
   const double sigmaSelected = volume / nTrials * sumWSelected;  // nb, the selected events = what the kept events represent
 
@@ -317,7 +317,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
            wmaxFix, nAboveWmax, 100 * excessAboveWmax / sumWSelected);
   }
 
-  // ---- 3. + 4. pass 2: unweighting, write the kept events (renumbered from 0)
+  // --- 3. + 4. Pass 2: unweighting, write the kept events (renumbered from 0)
   TRandom3 random(seed);
   std::ofstream fout(out);
   fout << "HepMC::Version 3.02.02\nHepMC::Asciiv3-START_EVENT_LISTING\n";
