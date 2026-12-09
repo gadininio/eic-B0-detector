@@ -794,7 +794,21 @@ window.MathJax = {
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The beam divergence adds about 0.03 GeV² to the \(|t|\) resolution, small next to the detector's 0.05–0.08 GeV², so our earlier \(|t|\) resolution was only slightly optimistic. \(x_L\), x and \(Q^2\) are unaffected. The apparent old-B0 acceptance gain was a statistical fluctuation of the Λ decays, as a re-simulation with new seeds showed: the afterburner has no significant effect on the acceptance. The 111k-event sample (in production) will tighten this.</p></div>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>afterburner impact (no AB → AB)</th><th class="r">old B0</th><th class="r">new B0</th><th>impact</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>\(|t|\) resolution, central 68 % [GeV²]</td><td class="r">[−0.052, +0.084] → [−0.056, +0.086]</td><td class="r">[−0.026, +0.046] → [−0.054, +0.048]</td><td><b>yes for the new B0</b>: width 0.072 → 0.102 GeV², about 40 % wider</td></tr>
+                  <tr><td>beam-only part of \(|t|\)</td><td class="r">±0.03 GeV²</td><td class="r">±0.03 GeV²</td><td>the source: proton-beam divergence 0.18 mrad</td></tr>
+                  <tr><td>\(x_L\), x, \(Q^2\) resolution</td><td class="r">unchanged</td><td class="r">unchanged</td><td>no</td></tr>
+                  <tr><td>acceptance, both daughters</td><td class="r">47.4 → 50.8 % (2 runs)</td><td class="r">15.4 → 13.8 %</td><td>not significant (3.4 ± 1.7 points)</td></tr>
+                  <tr><td>selected signal σ, electron method</td><td class="r">18.6 → 17.4 pb</td><td class="r">7.7 → 5.5 pb</td><td>not significant (32 vs 23 MC events)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="conclusion">The afterburner matters through the \(|t|\) resolution. The beam divergence tilts the incoming proton event by event, while the reconstruction must assume the nominal beam, which smears \(|t|\) by about ±0.03 GeV². That is small for the old B0, whose own resolution is worse, but widens the new-B0 resolution by about 40 %. \(x_L\), x and \(Q^2\) are unaffected. The apparent old-B0 acceptance gain was a statistical fluctuation of the Λ decays, as a re-simulation with new seeds showed; the 111k-event afterburner sample (in production) will bound any residual effect. Without the afterburner, ddsim's boost also tilts the electron beam by 25 mrad; our macros compute the kinematics in the head-on frame, so they are not affected. ⇒ Use the afterburner for \(|t|\)-dependent results (kaon flux, t-extrapolation).</p>
+          </div>
         </div>
       </article>
     </section>

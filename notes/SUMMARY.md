@@ -408,6 +408,21 @@ compare_acc_ab_*). Same 10 000 generated events through abconv 0.2.1 (--preset=i
   decays) is as large as the original effect: **no significant afterburner effect on the acceptance** (3.4 +- 1.7 points
   averaged over the two runs, none in run 2). ddsim picks its own random seed per job (not set by our scripts).
 
+- **Afterburner impact, overview** (10k Sullivan sample, no AB -> AB):
+  | quantity | old B0 | new B0 | impact |
+  |---|---|---|---|
+  | \|t\| resolution, central 68 % [GeV2] | [-0.052, +0.084] -> [-0.056, +0.086] | [-0.026, +0.046] -> [-0.054, +0.048] | yes for the new B0 (width 0.072 -> 0.102, ~40 % wider) |
+  | beam-only part of \|t\| | +-0.03 GeV2 | +-0.03 GeV2 | source: proton divergence 0.18 mrad x ~87 GeV => dpT ~ 16 MeV |
+  | x_L, x, Q2 resolution | unchanged | unchanged | no |
+  | acceptance (both daughters) | 47.4 -> 50.8 % (mean of 2 runs) | 15.4 -> 13.8 % | not significant (3.4 +- 1.7 points, old B0) |
+  | selected signal sigma (electron method) | 18.6 -> 17.4 pb | 7.7 -> 5.5 pb | not significant (32 vs 23 MC events, new B0) |
+  The divergence tilts the incoming proton event by event, but the reconstruction must assume the nominal beam: |t| gets
+  +-0.03 GeV2, which matters for the new B0 (its own resolution is of that size) and little for the old one. Longitudinal
+  quantities (x_L) and the electron side (x, Q2) are not affected. Without the afterburner, the ddsim boost also tilts the
+  electron beam by 25 mrad (EICrecon kinematics wrong; our macros use the head-on frame; the Pythia samples still have it).
+  => use the afterburner for |t|-dependent results (flux, t-extrapolation); acceptance and x_K unaffected at today's
+  statistics (the 111k afterburner sample will bound the acceptance effect).
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
