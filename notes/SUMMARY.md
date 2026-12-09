@@ -423,6 +423,25 @@ compare_acc_ab_*). Same 10 000 generated events through abconv 0.2.1 (--preset=i
   => use the afterburner for |t|-dependent results (flux, t-extrapolation); acceptance and x_K unaffected at today's
   statistics (the 111k afterburner sample will bound the acceptance effect).
 
+**Step 9: a 111k-event Sullivan sample** (2026-12-09, in production; $EIC_DATA/msf_9x130_xl55{,_ab}).
+Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC uncertainty on the acceptance).
+- Generator filter on the true Lambda: 5-21 mrad and x_L > 0.55 (old: 3-25 mrad, any x_L). Tighter than the old filter,
+  but a little looser than the analysis cuts (5.5-20 mrad, x_L > 0.6), so that events migrating across a cut by
+  resolution are simulated. Applied in msf_reweight.C (weight 0 outside), not inside the generator.
+- Efficiency breakdown:
+  | stage | events | fraction | removed by |
+  |---|---|---|---|
+  | generator attempts (TRIALS_ALL) | 184.3 M | | flat sampling in ln x, ln Q2, Lambda momentum |
+  | written by the generator | 20.0 M | 10.9 % of attempts | the generator's own rejection of unphysical kinematics (y >= 1, ~42 % of the ln x x ln Q2 box alone; impossible scattered electron; Lambda momentum above the beam; \|t\| < \|t\|min(x_L)); not our filter |
+  | inside our filter | | 24.8 % of sigma | 0.808 of 3.265 nb |
+  | kept after unweighting | 111 632 | 0.56 % of written (0.06 % of attempts) | keep with w/wmax (wmax = 1); flat sampling vs a peaked cross section: weights max 0.57, median ~4e-4 |
+  | usable by the analysis | 58 451 | 52 % of kept | true Lambda at 5.5-20 mrad and x_L > 0.6 (81 % in the angle window) |
+  The rejected attempts are in the normalization (sigma = V / nTrials * sum w): 111 632 events = sigma_F 0.808447 nb =
+  138.1 pb^-1, unweighted. Chunks agree within +-0.4 %; no weight above wmax. The low efficiency costs only generation
+  time (~15 min per 2 M chunk); simulation sees only kept events. Usable statistics x32 (1 800 -> 58 000).
+- Simulation + reconstruction with the afterburner (XBOOST=0), reconstruction files only (KEEP_SIM=0): condor 20806589
+  (58 OK, the rest failed on the EOS quota) + 20806883 (166 reruns).
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).

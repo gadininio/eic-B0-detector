@@ -170,7 +170,7 @@ window.MathJax = {
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
     <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 8</b></span>
+    <span>Current study <b>kaon structure function · step 9</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -192,6 +192,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step6">6 · Electron without truth</a>
       <a class="sub" href="#ksf-step7">7 · Sullivan signal model</a>
       <a class="sub" href="#ksf-step8">8 · With the afterburner</a>
+      <a class="sub" href="#ksf-step9">9 · 111k Sullivan sample</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -230,7 +231,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–8 done at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–8 done at 9×130, step 9 (111k Sullivan sample) in production: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -809,6 +810,41 @@ window.MathJax = {
             </div>
             <p class="conclusion">The afterburner matters through the \(|t|\) resolution. The beam divergence tilts the incoming proton event by event, while the reconstruction must assume the nominal beam, which smears \(|t|\) by about ±0.03 GeV². That is small for the old B0, whose own resolution is worse, but widens the new-B0 resolution by about 40 %. \(x_L\), x and \(Q^2\) are unaffected. The apparent old-B0 acceptance gain was a statistical fluctuation of the Λ decays, as a re-simulation with new seeds showed; the 111k-event afterburner sample (in production) will bound any residual effect. Without the afterburner, ddsim's boost also tilts the electron beam by 25 mrad; our macros compute the kinematics in the head-on frame, so they are not affected. ⇒ Use the afterburner for \(|t|\)-dependent results (kaon flux, t-extrapolation).</p>
           </div>
+        </div>
+      </article>
+
+      <!-- STEP 9 -->
+      <article class="step" id="ksf-step9">
+        <div class="step-head"><span class="label">Step 9 · 2026-12-09 · in production</span><h3>A 111k-event Sullivan sample</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>With 10 000 Sullivan events only 1–17 MC events fall in each \((x_K, Q^2)\) bin, so the acceptance correction has a 24–100 % MC uncertainty per bin. How do we get enough simulated signal, cheaply?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>A tighter generator filter</b> on the generated (true) Λ: angle 5–21 mrad and \(x_L > 0.55\), instead of 3–25 mrad and any \(x_L\). It is tighter than the old filter, but deliberately a little looser than the analysis cuts (5.5–20 mrad, \(x_L > 0.6\)), so that events generated just outside a cut but reconstructed inside it are still simulated. The filter is applied in the reweighting (<code>msf_reweight.C</code>): the generator itself produces every event, and those outside the filter get weight 0.</li>
+              <li><b>Chunks on condor:</b> 10 × 2 M generated events, each chunk unweighted with the same fixed \(w_{max} = 1\) so that all kept events carry the same weight, then combined (<code>msf_combine.py</code>), passed through the afterburner and simulated in both geometries (224 jobs of 500 events, only the reconstruction files kept).</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>stage</th><th class="r">events</th><th class="r">fraction</th><th>what removes events</th></tr></thead>
+                <tbody>
+                  <tr><td>generator attempts (TRIALS_ALL)</td><td class="r">184.3 M</td><td class="r"></td><td>flat sampling in \(\ln x\), \(\ln Q^2\) and the Λ momentum</td></tr>
+                  <tr><td>written by the generator</td><td class="r">20.0 M</td><td class="r">10.9 % of attempts</td><td>the generator's own rejection of unphysical kinematics: \(y \ge 1\) (alone ~42 % of the \(\ln x \times \ln Q^2\) box), impossible scattered electron, Λ momentum above the beam, \(|t|\) below \(|t|_{min}(x_L)\). Not our filter.</td></tr>
+                  <tr><td>inside our filter (cross section)</td><td class="r"></td><td class="r">24.8 % of σ</td><td>Λ at 5–21 mrad and \(x_L > 0.55\): 0.808 of 3.265 nb</td></tr>
+                  <tr class="hl"><td>kept after unweighting</td><td class="r">111 632</td><td class="r">0.56 % of written (0.06 % of attempts)</td><td>keep with probability \(w/w_{max}\): the flat sampling against a sharply peaked cross section makes the weights span orders of magnitude (max 0.57, median ~4·10⁻⁴)</td></tr>
+                  <tr><td>usable by the analysis</td><td class="r">58 451</td><td class="r">52 % of kept</td><td>true Λ at 5.5–20 mrad and \(x_L > 0.6\) (81 % are in the angle window alone)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>All rejected attempts are counted in the normalization (\(\sigma = V/N_{trials}\sum w\)), so nothing is lost: the 111 632 kept events represent \(\sigma_F = 0.808\) nb, i.e. 138 pb⁻¹, without weights. The 10 chunks agree within ±0.4 % in \(\sigma_F\) and no weight exceeded \(w_{max}\). The low efficiency costs only generation time (about 15 minutes per chunk, in parallel); the expensive step, the simulation, sees only the kept events.</p>
+            <p>Compared with the first sample (10 000 events, old filter: 51 % in the angle window, 18 % usable), the usable statistics grow from about 1 800 to about 58 000 events (×32).</p>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">In production: generation and afterburner done; simulation and reconstruction running on condor (a first submission filled the EOS quota; rerun keeping only the reconstruction files). Next: acceptance, kinematics and per-bin precision with this sample.</p></div>
         </div>
       </article>
     </section>
