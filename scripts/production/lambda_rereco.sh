@@ -16,19 +16,38 @@
 #     scripts/production/lambda_rereco.sh local        lambda_new_s$s EICrecon_pr3116 eicreconpr3116 &
 #   done; wait
 # Stay on the same lxplus node until it is done: the job writes to that node's /tmp.
+#
+# Work folder $EIC_WORK/NAME_TAG/ (input copy, output, reco.log with RECO_OK); the input copy is deleted at the end.
 set -e
-H=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-source "$H/env.sh"
-GEO=$1; NAME=$2; RECO=$3; TAG=$4; EXTRA=$5; DEST=${6:-$EIC_DATA/lambda_1000ev}
-[ -n "$TAG" ] || { sed -n 2,19p "$0"; exit 1; }
-D=$EIC_WORK/${NAME}_$TAG
-mkdir -p "$D"
-cp "$DEST/$NAME.edm4hep.root" "$D/"            # EOS is not visible inside eic-shell
-"$H/in_eic_shell.sh" "$H/reco/eicrecon.sh" GEO=$GEO RECO=$RECO IN=$D/$NAME.edm4hep.root \
-    OUT=$D/$NAME.$TAG.edm4eic.root "EXTRA=$EXTRA" > "$D/reco.log" 2>&1 || true
-grep -q RECO_OK "$D/reco.log" || { echo "FAILED: $D/reco.log" >&2; exit 1; }
+SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$SCRIPTS/env.sh"
+
+# ===== Settings =====
+GEO=$1
+NAME=$2
+RECO=$3
+TAG=$4
+EXTRA=$5
+DEST=${6:-$EIC_DATA/lambda_1000ev}
+if [ -z "$TAG" ]; then
+  sed -n 2,19p "$0"
+  exit 1
+fi
+JOB_DIR=$EIC_WORK/${NAME}_$TAG
+mkdir -p "$JOB_DIR"
+
+# ===== Reconstruction in eic-shell =====
+cp "$DEST/$NAME.edm4hep.root" "$JOB_DIR/"            # EOS is not visible inside eic-shell
+"$SCRIPTS/in_eic_shell.sh" "$SCRIPTS/reco/eicrecon.sh" GEO=$GEO RECO=$RECO IN=$JOB_DIR/$NAME.edm4hep.root \
+    OUT=$JOB_DIR/$NAME.$TAG.edm4eic.root "EXTRA=$EXTRA" > "$JOB_DIR/reco.log" 2>&1 || true
+if ! grep -q RECO_OK "$JOB_DIR/reco.log"; then
+  echo "FAILED: $JOB_DIR/reco.log" >&2
+  exit 1
+fi
+
+# ===== Copy to DEST =====
 mkdir -p "$DEST/logs"
-cp "$D/$NAME.$TAG.edm4eic.root" "$DEST/"
-cp "$D/reco.log" "$DEST/logs/${NAME}_$TAG.log"
-rm "$D/$NAME.edm4hep.root"
+cp "$JOB_DIR/$NAME.$TAG.edm4eic.root" "$DEST/"
+cp "$JOB_DIR/reco.log" "$DEST/logs/${NAME}_$TAG.log"
+rm "$JOB_DIR/$NAME.edm4hep.root"
 echo "copied $NAME.$TAG.edm4eic.root to $DEST"

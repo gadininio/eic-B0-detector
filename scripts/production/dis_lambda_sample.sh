@@ -18,6 +18,7 @@
 #            scripts/gen/msf_reweight.C); N is then ignored
 #     XBOOST crossing-angle boost in ddsim (default -0.025; 0 for afterburner input)
 #     PREFIX file-name prefix instead of dis_lambda[_<BEAM>] (e.g. msf_9x130)
+#   Printout: "done: <log>" per step, last line ALL_OK when both geometries are done.
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
 # Stay on the same lxplus node (the job writes to its /tmp). Started 2026-11-12 with
@@ -25,46 +26,102 @@
 #       > /tmp/$USER/dis_lambda_s$s.log 2>&1 < /dev/null & done
 #   for s in 401 402; do BEAM=9x130 nohup setsid scripts/production/dis_lambda_sample.sh $s 500 \
 #       > /tmp/$USER/dis_lambda_9x130_s$s.log 2>&1 < /dev/null & done
+#
+# Steps: 1. generation (or copy of HEPMC), 2. in parallel for old and new: ddsim (SIM_OK) and eicrecon (RECO_OK),
+# each in eic-shell (scripts/in_eic_shell.sh); logs in $EIC_WORK/<P>_s<SEED>/, copied to DEST/logs.
 set -e
-H=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-source "$H/env.sh"
+SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$SCRIPTS/env.sh"
+
+# ===== Settings =====
 BEAM=${BEAM:-18x275}
-P=dis_lambda; [ "$BEAM" = 18x275 ] || P=dis_lambda_$BEAM
-[ -n "$PREFIX" ] && P=$PREFIX
-SEED=$1; N=$2; DEST=${3:-$EIC_DATA/lambda_dis}
-[ "$BEAM" = 18x275 ] || DEST=${3:-$EIC_DATA/lambda_dis_$BEAM}
-[ -n "$N" ] || { sed -n 2,23p "$0"; exit 1; }
-OLD=${OLD:-epic_43f427e}; NEW=${NEW:-local}; RECO=${RECO:-EICrecon_pr3116}; RTAG=${RTAG:-pr3116}
-EE=${EE:-${BEAM%x*}}; EP=${EP:-${BEAM#*x}}
-G=${P}_s$SEED
-D=$EIC_WORK/$G
-mkdir -p "$D" "$DEST/logs"
-step() {  # step <log> <OK marker> <script> <VAR=value...>
-  local log=$1 ok=$2; shift 2
-  "$H/in_eic_shell.sh" "$@" > "$D/$log" 2>&1 || true
-  grep -q "$ok" "$D/$log" || { echo "FAILED: $D/$log" >&2; return 1; }
+if [ -n "$PREFIX" ]; then
+  FILE_PREFIX=$PREFIX
+elif [ "$BEAM" = 18x275 ]; then
+  FILE_PREFIX=dis_lambda
+else
+  FILE_PREFIX=dis_lambda_$BEAM
+fi
+SEED=$1
+N=$2
+if [ "$BEAM" = 18x275 ]; then
+  DEST=${3:-$EIC_DATA/lambda_dis}
+else
+  DEST=${3:-$EIC_DATA/lambda_dis_$BEAM}
+fi
+if [ -z "$N" ]; then
+  sed -n 2,24p "$0"
+  exit 1
+fi
+OLD=${OLD:-epic_43f427e}
+NEW=${NEW:-local}
+RECO=${RECO:-EICrecon_pr3116}
+RTAG=${RTAG:-pr3116}
+EE=${EE:-${BEAM%x*}}
+EP=${EP:-${BEAM#*x}}
+GEN_NAME=${FILE_PREFIX}_s$SEED          # generated sample, also the name of the work folder
+GEN_DIR=$EIC_WORK/$GEN_NAME
+mkdir -p "$GEN_DIR" "$DEST/logs"
+
+# ===== Functions =====
+# step <log> <OK marker> <script> <VAR=value...>: runs the script in eic-shell, log in $GEN_DIR/<log>;
+# returns 1 if the log has no <OK marker>
+step() {
+  local log=$1
+  local ok_marker=$2
+  shift 2
+  "$SCRIPTS/in_eic_shell.sh" "$@" > "$GEN_DIR/$log" 2>&1 || true
+  if ! grep -q "$ok_marker" "$GEN_DIR/$log"; then
+    echo "FAILED: $GEN_DIR/$log" >&2
+    return 1
+  fi
   echo "done: $log"
 }
-gen_vars=(N=$N SEED=$SEED OUT=$G.hepmc EE=$EE EP=$EP)
-for v in Q2MIN THMAX; do [ -n "${!v}" ] && gen_vars+=("$v=${!v}"); done
-if [ -n "$HEPMC" ]; then
-  cp "$HEPMC" "$D/$G.hepmc" && { echo "input HepMC: $HEPMC ($(grep -c "^E " "$D/$G.hepmc") events)"; echo GEN_OK; } > "$D/gen.log"
-  echo "done: gen.log (input $HEPMC)"
-else
-  step gen.log GEN_OK "$H/gen/gen_dis_lambda.sh" "${gen_vars[@]}"
-  grep GEN_SUMMARY "$D/gen.log"
-fi
-cp "$D/$G.hepmc" "$DEST/"; cp "$D/gen.log" "$DEST/logs/${G}_gen.log"
-one() {  # one <old|new> <GEO>: simulate and reconstruct in one geometry
-  local g=$1 geo=$2 name=${P}_$1_s$SEED
-  step ${g}_sim.log SIM_OK "$H/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$D/$G.hepmc OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} || return 1
+
+# sim_reco <old|new> <GEO>: simulate and reconstruct in one geometry, copy the outputs to DEST
+sim_reco() {
+  local which=$1
+  local geo=$2
+  local name=${FILE_PREFIX}_$1_s$SEED
+  step ${which}_sim.log SIM_OK "$SCRIPTS/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$GEN_DIR/$GEN_NAME.hepmc \
+       OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} || return 1
   local sim=$EIC_WORK/$name/$name.edm4hep.root
-  step ${g}_reco.log RECO_OK "$H/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
+  step ${which}_reco.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
        OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root || return 1
   cp "$sim" "$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root" "$DEST/"
-  for l in sim reco; do cp "$D/${g}_$l.log" "$DEST/logs/${name}_$l.log"; done
+  for l in sim reco; do
+    cp "$GEN_DIR/${which}_$l.log" "$DEST/logs/${name}_$l.log"
+  done
   echo "copied $name to $DEST"
 }
-one old "$OLD" & p1=$!
-one new "$NEW" & p2=$!
-wait $p1 && wait $p2 && echo ALL_OK
+
+# ===== 1. Generation =====
+gen_vars=(N=$N SEED=$SEED OUT=$GEN_NAME.hepmc EE=$EE EP=$EP)
+for v in Q2MIN THMAX; do
+  if [ -n "${!v}" ]; then
+    gen_vars+=("$v=${!v}")
+  fi
+done
+if [ -n "$HEPMC" ]; then
+  # given input file instead of Pythia (a failed copy is noticed by the copy to DEST below)
+  if cp "$HEPMC" "$GEN_DIR/$GEN_NAME.hepmc"; then
+    {
+      echo "input HepMC: $HEPMC ($(grep -c "^E " "$GEN_DIR/$GEN_NAME.hepmc") events)"
+      echo GEN_OK
+    } > "$GEN_DIR/gen.log"
+  fi
+  echo "done: gen.log (input $HEPMC)"
+else
+  step gen.log GEN_OK "$SCRIPTS/gen/gen_dis_lambda.sh" "${gen_vars[@]}"
+  grep GEN_SUMMARY "$GEN_DIR/gen.log"
+fi
+cp "$GEN_DIR/$GEN_NAME.hepmc" "$DEST/"
+cp "$GEN_DIR/gen.log" "$DEST/logs/${GEN_NAME}_gen.log"
+
+# ===== 2. Simulation and reconstruction, old and new geometry in parallel =====
+sim_reco old "$OLD" &
+pid_old=$!
+sim_reco new "$NEW" &
+pid_new=$!
+# exit status of the script: failure if a chain failed (ALL_OK only if both succeeded)
+wait $pid_old && wait $pid_new && echo ALL_OK

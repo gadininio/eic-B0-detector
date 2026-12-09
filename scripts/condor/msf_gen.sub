@@ -1,20 +1,34 @@
-# msf_gen.sub: Sullivan sample generated in chunks on HTCondor (scripts/gen/msf_sullivan.sh per chunk; generator and
-# unweighting seed = chunk number; all chunks unweighted with the same fixed WMAX), output to
-# $EIC_DATA/<SAMPLE>/gen/chunks/<SAMPLE>_c<CHUNK>.hepmc (+ _gen.txt). Then combine and split with scripts/gen/msf_combine.py.
+# msf_gen.sub
+#
+# Sullivan sample generated in chunks on HTCondor (scripts/condor/msf_gen_job.sh -> scripts/gen/msf_sullivan.sh per
+# chunk; generator and unweighting seed = chunk number; all chunks unweighted with the same fixed WMAX).
+# Output: $EIC_DATA/<SAMPLE>/gen/chunks/<SAMPLE>_c<CHUNK>.hepmc (+ _gen.txt).
+# Then combine and split with scripts/gen/msf_combine.py.
+# 2 M raw events per chunk: ~10 min generation + reweighting, ~5 GB scratch (the generator also writes lund/pythia/root).
+# Logs in ~/private/eic/condor_logs/.
+#
+# Usage
 #   cd ~/private/eic/eic-B0-detector
 #   condor_submit -a SAMPLE=msf_9x130_xl55 -a NRAW=2000000 -a THMIN=5 -a THMAX=21 -a XLMIN=0.55 -a WMAX=1 \
 #                 -a "queue CHUNK from seq 1 8 |" scripts/condor/msf_gen.sub
-# 2 M raw events per chunk: ~10 min generation + reweighting, ~5 GB scratch (the generator also writes lund/pythia/root).
-# Logs in ~/private/eic/condor_logs/.
+# Variables
+#   SAMPLE, NRAW, CHUNK             sample name, raw events per chunk, chunk number (queue)
+#   THMIN, THMAX, XLMIN, WMAX, EP, EE  filter and unweighting settings (empty = the defaults of msf_sullivan.sh)
+
+# ===== Job =====
 executable     = scripts/condor/msf_gen_job.sh
 arguments      = $(CHUNK) $(NRAW) $(SAMPLE)
 output         = /afs/cern.ch/user/g/gninio/private/eic/condor_logs/msf_gen_$(SAMPLE)_c$(CHUNK).$(ClusterId).out
 error          = /afs/cern.ch/user/g/gninio/private/eic/condor_logs/msf_gen_$(SAMPLE)_c$(CHUNK).$(ClusterId).err
 log            = /afs/cern.ch/user/g/gninio/private/eic/condor_logs/msf_gen.$(ClusterId).log
+
+# ===== Resources =====
 +JobFlavour    = "longlunch"
 RequestCpus    = 1
 request_memory = 2 GB
 request_disk   = 12 GB
+
+# ===== Environment =====
 getenv         = False
 # filter and unweighting settings (empty = the defaults of msf_sullivan.sh)
 environment    = "THMIN=$(THMIN) THMAX=$(THMAX) XLMIN=$(XLMIN) WMAX=$(WMAX) EP=$(EP) EE=$(EE)"
