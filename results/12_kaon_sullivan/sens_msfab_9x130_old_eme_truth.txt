@@ -1,3 +1,4 @@
+/eos/user/g/gninio/eic/msf_9x130_ab/msf_9x130_ab_old_s5??.eicreconnightly1127.edm4eic.root
 method: electron
 scattered electron: truth-matched track
 events 10000; nGen 10000, sigma 2.4 nb => L_MC = 4.185 pb^-1; projection to 10 fb^-1 (x 2389)

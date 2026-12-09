@@ -1,3 +1,4 @@
+/eos/user/g/gninio/eic/msf_9x130/msf_9x130_old_s5??.eicreconnightly1127.edm4eic.root
 events 10000; generated Lambdas 10000 (1.000 / event), at < 30 mrad 10000, B0-direction (5.5-20 mrad) 1804
 kaon-SF selection: x_L > 0.60 (E_p = 130 GeV) on the B0-direction Lambdas and on the (+,-) pairs
 events with a B0-direction Lambda: 1804 (18.0%)

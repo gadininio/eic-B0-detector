@@ -1,4 +1,4 @@
-Warning in <TTreeReader::SetEntryBase()>: The current tree in the TChain events has changed (e.g. by TTree::Process) even though TTreeReader::SetEntry() was called, which switched the tree again. Did you mean to call TTreeReader::SetLocalEntry()?
+/eos/user/g/gninio/eic/msf_9x130/msf_9x130_new_s5??.eicreconnightly1127.edm4eic.root
 events 10000 (E_p = 130 GeV); head-on frame: beam |px| after the inverse boost < 2.8e-17 GeV
 scattered electron (ScatteredElectronsTruth track) in 9704 (97.0%); own truth vs InclusiveKinematicsTruth: 0 events differ
 closure (methods on the generated final state), x/x_true - 1, median:

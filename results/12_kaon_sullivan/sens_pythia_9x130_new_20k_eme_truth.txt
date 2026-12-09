@@ -1,3 +1,4 @@
+/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_new_s4??.eicreconmain1125.edm4eic.root
 method: electron
 scattered electron: truth-matched track
 events 20000; nGen 307297, sigma 482.8 nb => L_MC = 0.636 pb^-1; projection to 10 fb^-1 (x 15711)
