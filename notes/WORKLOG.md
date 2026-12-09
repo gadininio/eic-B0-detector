@@ -1015,3 +1015,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   => the "afterburner gain" was mostly a downward fluctuation of run 1. Mean theta_x of accepted Lambdas 1.09 -> 0.50 mrad
   (afterburner 0.37). New B0: 15.4 / 15.0 %. results/12_kaon_sullivan/ab_acceptance_rerun_noab_9x130_{old,new}.
   Pending: afterburner re-simulation (msf_9x130_ab_r2, condor 20806158) and the 111k sample (condor 20806589, 224 jobs).
+- Point 1, afterburner re-simulation (msf_9x130_ab_r2, condor 20806158): 19/20 OK (s505 failed at start: EOS "mkdir -p:
+  File exists" race between jobs creating the same folder; not rerun). Old B0 acceptance: AB run 1 52.3 +- 1.7 %, AB run 2
+  49.2 +- 1.8 %. Summary: no AB 44.9 / 49.9 (mean 47.4 +- 1.2), AB 52.3 / 49.2 (mean 50.8 +- 1.2): difference 3.4 +- 1.7
+  (2 sigma) averaged, none in run 2 alone (49.9 vs 49.2). Run-to-run spread on identical events (5 points) is the size of
+  the original effect => no significant afterburner effect on the old-B0 acceptance; the 111k sample will bound it.
+  results/12_kaon_sullivan/ab_acceptance_rerun_ab_9x130_old.
