@@ -936,3 +936,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Order at the end of each step from now on: commit scripts/results -> summary -> worklog -> website -> push.
 - Same day: the user asked for capital letters (my default convention): notes/SUMMARY.md and notes/WORKLOG.md;
   all references updated; workflow guide PDF re-rendered.
+
+## 2026-12-09: old-B0 acceptance with the afterburner (open point of step 8)
+- User approved the step. New macro macros/kaon/ab_acceptance.C (no-AB vs AB, same generated events): primary vertex,
+  Lambda direction in the nominal beam frame, acceptance vs theta_x, theta_y, phi, decay z, straight-line x/y at z = 6 m.
+- Results (results/12_kaon_sullivan/ab_acceptance_9x130_{old,new}): afterburner vertex x 0.004 +- 0.151 mm, z 1.0 +- 35.7 mm
+  (no-AB: exactly 0); Lambda direction means change by < 0.3 mrad. Neither can move Lambdas across the B0 inner edge.
+- Old B0: the gain is only at theta_x = -7 ... 0 mrad (x at 6 m = -45 ... 0 mm): acceptance 0.29-0.30 (no AB) vs
+  0.43-0.44 (AB), ~3.5 sigma over two bins; all other bins agree. Mean decay z of all selected Lambdas 3.57 (no AB) vs 3.27 m
+  (AB), accepted ones 2.69 m in both. New B0: 15.4 -> 13.8 % (agrees).
+- ddsim draws its own random seed per job ("Choosing random seed for you"), so the Lambda decays of the two productions
+  are independent: a fluctuation is possible. Test: both samples re-simulated with new seeds (same HepMC files):
+  condor 20806157 (msf_9x130_r2, no AB) and 20806158 (msf_9x130_ab_r2, XBOOST=0) -> $EIC_DATA/msf_9x130{,_ab}_r2.
+- Note for reproducibility: ddsim_hepmc.sh sets no --random.seed (unlike ddsim_gun.sh).
+- User questions answered: samples table, precision definition (1/sqrt(S) per bin, or sqrt(S+B)/S with Pythia as B),
+  Pythia as background is not right (it is inclusive DIS whose forward Lambdas are partly the same physics: upper bound only),
+  afterburner impact per geometry, more Sullivan events (proposed: ~100k with a tighter generator filter).
