@@ -2,7 +2,7 @@
 
 **Workflow, files, definitions and selections — a self-contained guide**
 
-Status of 2026-11-30 (analysis steps 0–8). Repository `eic-B0-detector` (lxplus `~/private/eic/eic-B0-detector`), section 12 of `notes/claude_summary.md`, results in `results/11_kaon_sf/` (Pythia) and `results/12_kaon_sullivan/` (Sullivan, with and without the afterburner).
+Status of 2026-11-30 (analysis steps 0–8). Repository `eic-B0-detector` (lxplus `~/private/eic/eic-B0-detector`), section 12 of `notes/summary.md`, results in `results/11_kaon_sf/` (Pythia) and `results/12_kaon_sullivan/` (Sullivan, with and without the afterburner).
 
 This document assumes no prior knowledge of the detector or of the software. Section 1 explains the physics, sections 2–3 the accelerator, the detector and the beam effects, section 4 the event generators, sections 5–6 the processing chain and every file it reads and writes, sections 7–9 every definition and selection, section 10 the results with the most important plots and what they mean, and section 11 what is still missing. A glossary of all terms is in section 12; **Appendix A** derives all kinematic variables step by step from four-momentum conservation.
 

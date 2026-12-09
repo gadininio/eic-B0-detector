@@ -14,8 +14,8 @@ geometries' **sensitive area and coverage** with the beamline around them.
 - **Update** (12 Nov 2026: hit seeding, 5 keV default, 100–275 GeV, changes w.r.t. the first report):
   [`docs/report_update/report_update.pdf`](docs/report_update/report_update.pdf),
   slides [`docs/slides_update/slides_update.pdf`](docs/slides_update/slides_update.pdf)
-- Short summary of the work: [`notes/claude_summary.md`](notes/claude_summary.md); full session log:
-  [`notes/claude_log.md`](notes/claude_log.md), all commands: [`notes/claude_commands.md`](notes/claude_commands.md)
+- Summary of the work, with how to reproduce every sample and result: [`notes/summary.md`](notes/summary.md);
+  chronological work log: [`notes/worklog.md`](notes/worklog.md)
 
 ## Setup
 
@@ -215,7 +215,9 @@ scripts/
   in_eic_shell.sh        run a script inside eic-shell with variables
   sim/ddsim_gun.sh       Λ or geantino gun simulation (GEO, PMIN/PMAX)
   sim/ddsim_hepmc.sh     simulation of a HepMC3 file (GEO, BEAM = 18x275 or 9x130)
-  gen/                   Pythia8 NC DIS with a forward Λ: pythia8_dis_lambda.cc, gen_dis_lambda.sh
+  gen/                   Pythia8 NC DIS with a forward Λ: pythia8_dis_lambda.cc, gen_dis_lambda.sh;
+                         Sullivan sample: msf_sullivan.sh (eic_mesonsf_generator + msf_reweight.C + hepmc_split.py);
+                         afterburner.sh (abconv beam effects)
   reco/eicrecon.sh       reconstruction (RECO = main, container or a local build dir), extra options
   production/            lambda_sample.sh: sim + reco (10 and 5 keV) + copy to EOS (PMIN, PMAX, SIM_ONLY);
                          lambda_rereco.sh: reconstruct an existing sample again; geantino_sample.sh;
@@ -228,7 +230,7 @@ scripts/
 results/                 plots (png) and printouts (txt) of every macro, by topic (01–10)
 docs/report, docs/slides                first report and slides (3 Nov 2026)
 docs/report_update, docs/slides_update  update (12 Nov 2026)
-notes/                   session logs, commands, summary
+notes/                   summary.md (results, reproducing), worklog.md (chronological)
 ```
 
 ## Reproducing
@@ -254,7 +256,7 @@ nohup setsid scripts/production/dis_lambda_sample.sh 301 500 > /tmp/$USER/dis_s3
 condor_submit -a "queue BEAM,SEED,N,DEST from (9x130 402 500 default)" scripts/condor/dis_lambda.sub
 scripts/production/campaign_fetch.sh <campaign RECO folder> 100 $EIC_DATA/campaign/sidis_9x130
 # B0 geometry files for results/10 (once): B0_tracker.xml of both commits from GitHub into $EIC_TOP/b0geo
-#   (commands in notes/claude_commands.md, 2026-11-19)
+#   (command in notes/summary.md, Reproducing)
 # analysis
 scripts/make_results.sh                     # all of results/ (or e.g. scripts/make_results.sh 07 08)
 # documents

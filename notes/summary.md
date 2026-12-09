@@ -1,8 +1,9 @@
-# Summary: Λ → p π⁻ in the ePIC B0 tracker (sessions of 2026-11-02 – 11-19)
+# Summary: Λ and kaon studies with the ePIC B0 tracker (2026-11-02 – )
 
-Only the Λ / B0 work; the full chronological log is `claude_log.md`, the commands
-`claude_commands.md`. Macros and scripts referred to below are in this repository
-(file names as reorganized on 2026-11-03).
+Current state, results and conclusions of each study, and how to reproduce them (section "Reproducing" at the end).
+The chronological record (what was tried, decisions, questions and answers) is `worklog.md`; the same content as this
+file, with plots, is on the website (`docs/site/`, "EIC B0 Notebook"). Macros and scripts referred to below are in
+this repository.
 
 ## Goal
 Reconstruct the Λ mass from tracks in the far-forward B0 tracker, step by step, with a single-Λ
@@ -417,6 +418,87 @@ Old B0 = epic 43f427e, new B0 = epic ec774d8 (= release 26.11.0) throughout; onl
 | Sullivan 9x130 10 000 (11-30) | nightly 2026-11-27 (snapshot $EIC_DATA/containers) | epic_43f427e_n1127 | epic-26.11.0 (container) | aa1da54 (container) = 378d6ae + 3 calorimetry commits |
 | Sullivan 9x130 10 000, afterburner (11-30) | nightly 2026-11-27 (now snapshot .sqfs on EOS) | epic_43f427e_n1127 | epic-26.11.0 | aa1da54; abconv 0.2.1, ddsim without boost |
 
+## Reproducing: environment, builds, productions, analysis (as of 2026-12-09)
+This section replaces `notes/claude_commands.md` (folded in on 2026-12-09; the commands as typed from 2026-11-02 to
+11-30 stay in git: `git show 1e4dec8:notes/claude_commands.md`). Every production step is a script in
+`scripts/`; below is which script made which sample, with which settings. Repository layout, the older samples and the
+first pitfalls: `README.md`.
+
+### Environment
+- lxplus: `cd ~/private/eic/eic-B0-detector && source scripts/env.sh` sets `EIC_TOP` (~/private/eic: builds, eic-shell
+  launcher), `EIC_WORK` (/tmp/$USER/eic_work, where jobs run), `EIC_DATA` (/eos/user/g/gninio/eic), `SIF` (container image)
+  and `EIC_ROOT_SETUP` (LCG_107 ROOT for the analysis macros, outside eic-shell).
+- Inside eic-shell (ddsim, eicrecon, Pythia8, abconv): `scripts/in_eic_shell.sh <script> VAR=value ...`. EOS is not
+  visible there: scripts stage through `$EIC_WORK` and copy to EOS afterwards.
+- Container: `SIF=$EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs`, a permanent snapshot of the 2026-11-27 nightly
+  (CVMFS deletes nightlies after about a week). Made once with
+  `mksquashfs /cvmfs/singularity.opensciencegrid.org/.images/9f/28b30659de303f27ed3d968e68bda7fd2c571bd91bb9d1155d775a14a95dd1 out.sqfs -e var/tmp -processors 8 -comp gzip`
+  (141 min, 4.7 GB; `apptainer build` failed on /var/tmp). A local build only works in the image it was built in.
+- GitHub from lxplus: ed25519 key registered on GitHub, plain `git push`.
+- External code in `$EIC_TOP`: `eic_mesonsf_generator` (JLab, tag v1.0.0, with `scripts/gen/eic_mesonsf_generator_v1.0.0.patch`:
+  output to ./OUTPUTS, counter of all trials TRIALS_ALL, ln Q2 sampling; apply with `git apply`) and `tagged-Lambda-DIS`
+  (github.com/rong-wang-impcas/tagged-Lambda-DIS, commit 908d270: IMParton kaon F2, used by `msf_reweight.C`).
+
+### Builds (`scripts/build/`, into `$EIC_TOP`)
+| build | command | used for |
+|---|---|---|
+| epic_43f427e_n1127 | `build_epic.sh epic_43f427e_n1127 43f427e736223b963d02adefcda44bfa225d577b` (SIF = 11-27 image) | old B0, Sullivan samples |
+| (container) | epic-26.11.0 (= ec774d8) and EICrecon aa1da54: `NEW=epic-26.11.0`, `RECO=container` | new B0, reconstruction, Sullivan samples |
+| epic_43f427e_n1124, epic_ec774d8_n1124 | `build_epic.sh <dir> <commit>` (ec774d8fa33f02ec24fb5aa867c236af13b1f78a) in the 11-24 image | Pythia 9x130 20k (image deleted: cannot be rerun as is) |
+| EICrecon_main_1125 | `build_eicrecon.sh EICrecon_main_1125` (main 378d6ae, with #3116) | Pythia 9x130 20k |
+| EICrecon_pr3116, epic_43f427e | `build_eicrecon.sh EICrecon_pr3116 3116`, `build_epic.sh epic_43f427e 43f427e…` | sections 7–10 |
+
+### Productions (EOS folders under `$EIC_DATA`, each with `logs/`)
+| folder | what | how |
+|---|---|---|
+| `lambda_100ev`, `lambda_1000ev`, `lambda_100to275`, `geantino` | Λ / geantino gun (sections 1–8) | `scripts/production/lambda_sample.sh`, `lambda_rereco.sh`, `geantino_sample.sh` (README) |
+| `lambda_dis` s301–302, `lambda_dis_9x130` s401–402 | Pythia8 Λ-tagged DIS 18x275 / 9x130, RECO EICrecon_pr3116 | `scripts/production/dis_lambda_sample.sh` (`BEAM=9x130`) |
+| `lambda_dis_9x130` s403–442 | Pythia8 9x130, 20 000 events (307 297 generated, σ(Q² > 1) = 482.8 nb, 0.6365 pb⁻¹) | condor, `RECO=EICrecon_main_1125 OLD=epic_43f427e_n1124 NEW=epic_ec774d8_n1124 RTAG=main1125`, queue lines `9x130 <seed> 500 default`; clusters 20204682 (403–422), 20349860 (423–442) |
+| `campaign/sidis_9x130` | campaign 26.07.3 SIDIS RECO files | `scripts/production/campaign_fetch.sh <folder> 100 <dest>` (BNL xrootd) |
+| `msf_9x130/gen` | Sullivan generation, 10 000 events, σ_filtered = 2.38941 nb (4.185 pb⁻¹) | `scripts/gen/msf_sullivan.sh` (defaults) |
+| `msf_9x130` | its simulation + reconstruction | condor, `RECO=container OLD=epic_43f427e_n1127 NEW=epic-26.11.0 RTAG=nightly1127 PREFIX=msf_9x130`, HEPMC per job; cluster 20353352 |
+| `msf_9x130_ab/gen` | the same events through the afterburner | `scripts/gen/afterburner.sh OUTDIR=$EIC_DATA/msf_9x130_ab/gen $EIC_DATA/msf_9x130/gen/msf_9x130_s5??.hepmc` (preset ip6_ep_130x9) |
+| `msf_9x130_ab` | its simulation + reconstruction | condor as `msf_9x130` with `PREFIX=msf_9x130_ab XBOOST=0`; cluster 20353449 |
+
+HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
+```bash
+D=$EIC_DATA/msf_9x130_ab
+for s in $(seq 501 520); do printf "9x130 %d 500 %s %s\n" $s $D $D/gen/msf_9x130_ab_s$s.hepmc; done > /tmp/$USER/queue.txt
+condor_submit -a RECO=container -a OLD=epic_43f427e_n1127 -a NEW=epic-26.11.0 -a RTAG=nightly1127 -a PREFIX=msf_9x130_ab -a XBOOST=0 \
+  -a "queue BEAM,SEED,N,DEST,HEPMC from /tmp/$USER/queue.txt" scripts/condor/dis_lambda.sub
+# Pythia instead: queue lines "9x130 <seed> 500 default" and "queue BEAM,SEED,N,DEST from ..." (no HEPMC, PREFIX)
+condor_wait -num 20 ~/private/eic/condor_logs/dis.<cluster>.log          # condor_q sometimes returns nothing
+grep -l ALL_OK ~/private/eic/condor_logs/*.<cluster>.out | wc -l
+```
+Smoke test before a production (10 events, both geometries, into /tmp):
+`BEAM=9x130 RECO=container OLD=epic_43f427e_n1127 NEW=epic-26.11.0 RTAG=nightly1127 scripts/production/dis_lambda_sample.sh 998 10 /tmp/$USER/smoke`
+(add `HEPMC=<file> PREFIX=<name>` for a HepMC input, `XBOOST=0` for afterburner input).
+
+### Analysis
+`scripts/make_results.sh [section ...]` remakes `results/<NN>_*`; each section lists its macro calls with all arguments,
+and each macro documents its arguments in its header. Kaon structure function: section 11 (Pythia 9x130: x_L > 0.6,
+kinematics, expected precision, electron finding) and 12 (Sullivan with and without the afterburner, S/B combination,
+acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Sullivan nGen 10 000, 2.38941 nb.
+
+### Other procedures
+- B0 geometry files for section 10 (once): `for c in 43f427e ec774d8; do for f in compact/far_forward/B0_tracker.xml
+  src/B0Tracker_geo.cpp; do curl -s -o $EIC_TOP/b0geo/${c}_$(basename $f) https://raw.githubusercontent.com/eic/epic/$c/$f; done; done`.
+- Campaign files: BNL xrootd works from lxplus, JLab does not (port 1094 closed):
+  `xrdfs root://epicxrd1.sdcc.bnl.gov:1095 ls /eic/EPIC/RECO/26.07.3/epic_craterlake/EXCLUSIVE/MESON_SF_ABCONV/eicMesonSFGen-1.0.0/ep/9x130`.
+- Collection IDs of a file: `podio-dump <file>` inside eic-shell (copy the file from EOS to /tmp first).
+- Website: master copy `docs/site/kaon_notebook.html` (+ `figs/`), published as the "EIC B0 Notebook" artifact.
+
+### Pitfalls of the kaon work (the earlier ones are in README.md)
+- `root -q` exits with the return value of the last macro: scripts check the printout, not root's exit code.
+- Do not load `kaon_kinematics.C` and `kaon_sensitivity.C` in the same ROOT session (duplicate names with KaonKin.h).
+- `TTree::Draw` with several vector branches gives misaligned entries: use RDataFrame or TTreeReader.
+- Newer EICrecon: `InclusiveKinematicsTruth` is an index alias; read `InclusiveKinematicsTruthBare`.
+- ddsim `--crossingAngleBoost` also tilts the electron beam: EICrecon kinematics are wrong for such samples;
+  compute them in the head-on frame (`macros/kaon/KaonKin.h`) or use the afterburner.
+- abconv refuses 9x130 in automatic mode: `--preset=ip6_ep_130x9` (hidden preset, identical to ip6_ep_130x10).
+- Never pin `SIF` to a CVMFS nightly path (it disappears after a week): use the snapshot.
+- Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
+
 ## Open points
 - Old-B0 acceptance higher with the afterburner (44.9 -> 52.3 %, same events): event-by-event comparison to find which
   Lambdas change.
@@ -431,16 +513,15 @@ Old B0 = epic 43f427e, new B0 = epic ec774d8 (= release 26.11.0) throughout; onl
   the B0 dipole on the π⁻ coverage.
 - Why the new support plates have a slot on the electron side next to the beam pipe (not stated in
   the xml).
-- Electron side of our simulation: ddsim `--crossingAngleBoost` tilts the electron beam by 25 mrad
-  (section 12). Redo with the ePIC afterburner (abconv) before electron acceptance or EICrecon
-  kinematics are used; B0 / Λ results unaffected.
-- Kaon SF: tune the hybrid switch; Sullivan signal sample through our chain (run eicMesonSFGen ourselves
-  keeping its weight, hadronize X; with the afterburner, which also fixes the electron side); more 9x130 statistics; kaon flux / t-extrapolation; beam effects for |t|.
+- Electron side of the Pythia samples: ddsim `--crossingAngleBoost` tilts the electron beam by 25 mrad (section 12);
+  the Sullivan sample was redone with the afterburner (step 8), the Pythia samples not yet.
+- Kaon SF: tune the hybrid switch; the Sullivan sample has no hadronic system X (HFS methods untested on signal);
+  kaon flux / t-extrapolation; systematics.
 
 ## Next studies (planned 2026-11-19, each in its own session, in this repository)
 All three build on the forward Λ reconstructed through Λ → p π⁻ in the B0 (`macros/common/LambdaB0.h`,
 the DIS production and condor scripts, `make_results.sh`); each gets its own macro folder and
-`results/1x_…` section. Start a session with "read notes/claude_summary.md and start the … study".
+`results/1x_…` section. Start a session with "read notes/summary.md and start the … study".
 1. **Λ polarization** (first: can start from the existing DIS samples). Needs the proton angle in
    the Λ rest frame, i.e. the full p π⁻ reconstruction and its angular acceptance × efficiency.
    Pythia does not polarize the Λ: reweight the decay angle, or use a generator with polarization.
