@@ -20,3 +20,5 @@ docs/**/*.vrb
 docs/**/*.fls
 docs/**/*.fdb_latexmk
 docs/**/*.synctex.gz
+*.code-workspace
+gninio.cc
