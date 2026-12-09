@@ -56,6 +56,7 @@
 #include "TLatex.h"
 #include "TPaveText.h"
 #include "KaonKin.h"
+#include "SampleTitle.h"
 #include "TGraph.h"
 #include "TF1.h"
 #include "TMarker.h"
@@ -301,9 +302,9 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   auto bq = LogBins(20, 1, 100);
   auto byy = LogBins(32, 1e-4, 1);
   // first figure
-  TH2D hQx("hQx", "events with a B0-direction #Lambda, x_{L} > 0.6 (true);x (true);Q^{2} (true) [GeV^{2}]", 30, bx.data(), 20, bq.data());
+  TH2D hQx("hQx", TString::Format("events with a B0-direction #Lambda, x_{L} > %.2g (true);x (true);Q^{2} (true) [GeV^{2}]", xLMin), 30, bx.data(), 20, bq.data());
   TH2D hQxR("hQxR", "", 30, bx.data(), 20, bq.data());
-  TH1D hY("hY", "events with a B0-direction #Lambda, x_{L} > 0.6;y (true);events", 32, byy.data());
+  TH1D hY("hY", TString::Format("events with a B0-direction #Lambda, x_{L} > %.2g;y (true);events", xLMin), 32, byy.data());
   TH1D hYR("hYR", "", 32, byy.data());
   TH1D hdQ("hdQ", "Q^{2}, electron method, all events;Q^{2}_{reco} / Q^{2}_{true} - 1;events", 50, -0.5, 0.5);
   TH1D hdQe("hdQe", "", 50, -0.5, 0.5);
@@ -313,7 +314,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   TH1D hXKR("hXKR", "", 20, 0., 1.);
   TH1D hXKRS("hXKRS", "", 20, 0., 1.);
   // x_K figure
-  TH1D hXKg("hXKg", "x_{K}, events with a B0-direction #Lambda (x_{L} > 0.6);x_{K} (true);events", 20, 0., 1.);
+  TH1D hXKg("hXKg", TString::Format("x_{K}, events with a B0-direction #Lambda (x_{L} > %.2g);x_{K} (true);events", xLMin), 20, 0., 1.);
   TH1D hXKgY("hXKgY", "", 20, 0., 1.);
   TH1D hXKs("hXKs", "", 20, 0., 1.);
   TH1D hXKsC("hXKsC", "", 20, 0., 1.);
@@ -323,7 +324,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   TH1D hXKtC("hXKtC", "", 20, 0., 1.);
   TH1D hdXKm[3] = {TH1D("hdXKm0", "x_{K} resolution, signal candidates, y_{DA} > cut;x_{K}^{reco} / x_{K}^{true} - 1;candidates", 20, -1, 1),
                    TH1D("hdXKm1", "", 20, -1, 1), TH1D("hdXKm2", "", 20, -1, 1)};   // electron, DA, hybrid
-  TH2D hXKQ("hXKQ", "x_{K} vs Q^{2} (true), B0-direction #Lambda, x_{L} > 0.6;x_{K} (true);Q^{2} (true) [GeV^{2}]", 20, 0., 1., 20, bq.data());
+  TH2D hXKQ("hXKQ", TString::Format("x_{K} vs Q^{2} (true), B0-direction #Lambda, x_{L} > %.2g;x_{K} (true);Q^{2} (true) [GeV^{2}]", xLMin), 20, 0., 1., 20, bq.data());
   // reco vs true x_K (pass / fail the y cut); candidate (x_K, Q2) true
   std::vector<double> gT;
   std::vector<double> gR;
@@ -633,9 +634,11 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
 
   // ===== Figure 1: DIS kinematics (4 x 2) =====
   gStyle->SetOptStat(0);
-  TString beam = Ep == 130 ? "ep 9#times130 GeV" : Ep == 275 ? "ep 18#times275 GeV" : TString::Format("E_{p} = %.0f GeV", Ep);
+  // sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies
+  const TString generator = kaontitle::Generator(fsn);
+  TString beam = kaontitle::Beam(fsn, Ep);
   TString geometry = fsn.Contains("_old_") ? ", old B0 geometry" : fsn.Contains("_new_") ? ", new B0 geometry" : "";
-  TString title = "#Lambda-tagged DIS (Pythia8), " + beam + geometry + TString::Format(", x_{L} > %.2g: DIS kinematics and x_{K}", xLMin);
+  TString title = generator + ", " + beam + geometry + TString::Format(", x_{L} > %.2g: DIS kinematics and x_{K}", xLMin);
   TCanvas c("c", "", 2600, 1250);
   TLatex tl;
   tl.SetNDC();
@@ -759,7 +762,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   t2.SetTextAlign(22);
   t2.SetTextSize(0.028);
   t2.SetTextFont(62);
-  t2.DrawLatex(0.5, 0.97, "#Lambda-tagged DIS (Pythia8), " + beam + geometry + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin));
+  t2.DrawLatex(0.5, 0.97, generator + ", " + beam + geometry + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin));
   TPad p2("p2", "", 0, 0, 1, 0.94);
   p2.Draw();
   p2.Divide(3, 2);

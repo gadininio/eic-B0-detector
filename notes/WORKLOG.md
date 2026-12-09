@@ -1021,3 +1021,15 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (2 sigma) averaged, none in run 2 alone (49.9 vs 49.2). Run-to-run spread on identical events (5 points) is the size of
   the original effect => no significant afterburner effect on the old-B0 acceptance; the 111k sample will bound it.
   results/12_kaon_sullivan/ab_acceptance_rerun_ab_9x130_old.
+
+## 2026-12-09: plot titles fixed; "filter" wording
+- User: fix the plot-title bugs. New macros/kaon/SampleTitle.h (generator Pythia8 / Sullivan, afterburner, beam energies
+  from the file names); kaon_kinematics.C (titles said "Pythia8" for every sample; 4 histogram titles had "x_L > 0.6"
+  fixed: now xLMin), kaon_sensitivity.C (title always "ep 9x130"; now also says "afterburner"), electron_id.C (printout
+  label "x_L > 0.6" fixed: now xLMin). Check (clean ACLiC builds): all printouts identical; Pythia PNGs byte-identical;
+  only the Sullivan PNG titles changed. (A first test reused stale .so files copied with the macros and showed no change:
+  test copies must exclude .so/.d/.pcm.)
+- User: call the cut on generated events a "filter" as before (not "selection"): msf_reweight.C renamed back
+  (Filter, PassesFilter, comments); the header still says it is applied in the reweighting, not inside the generator.
+  Output byte-identical.
+- Section 12 results rerun so that the Sullivan plots get the right titles.

@@ -225,7 +225,8 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
   }
 
   // ===== Printout =====
-  const char* G[2] = {"all events", "events with a B0-direction Lambda at x_L > 0.6"};
+  const TString selectedLabel = TString::Format("events with a B0-direction Lambda at x_L > %.2g", xLMin);
+  const char* G[2] = {"all events", selectedLabel.Data()};
   printf("%s\n%ld events\n", files, nEv);
   for (int g : {kAll, kSel}) {
     printf("%s: fractions per true-y bin\n", G[g]);

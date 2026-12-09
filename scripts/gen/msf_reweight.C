@@ -6,7 +6,7 @@
 // Steps
 //   1. Weight:   every event gets  w = (Sullivan cross section) / (generator sampling density)          [Weight()]
 //   2. Totals:   sigma   = V / nTrials * sum(w)          cross section of the whole generated phase space
-//                sigma_F = the same sum over the events that pass the selection                     [PassesSelection()]
+//                sigma_F = the same sum over the events that pass the filter                        [PassesFilter()]
 //   3. Unweight: keep an event with probability w / wmax; every kept event then represents sigma_F / nKept
 //   4. Write:    the kept events, unchanged, to a HepMC3 file; print a summary (last line MSF_SUMMARY, read by scripts)
 //
@@ -24,11 +24,11 @@
 //     d sigma / (d ln x  d ln Q2  d3p) = d4sigma/(dx dQ2 dx_L dt) * x * Q2 * 2 / E_rest / (2 pi).
 //   nTrials = ALL generator attempts, including rejected ones (TRIALS_ALL, printed by the patched generator).
 //
-// Selection of generated events: Lambda angle to the proton beam in [thMin, thMax] mrad (head-on generator frame) and
-//   x_L > xLMin, on the true (generated) quantities. It is NOT inside the generator: the generator produces every event in
-//   its full phase space; events outside the selection get weight 0 here and are never kept (so never simulated). This
-//   costs only generation time (cheap); sigma_F accounts for it, so the kept events are an unbiased sample of the selected
-//   region. (The printout and MSF_SUMMARY call it "filter" / sigmaF.)
+// Filter on the generated events: Lambda angle to the proton beam in [thMin, thMax] mrad (head-on generator frame) and
+//   x_L > xLMin, on the true (generated) quantities. It is applied here, not inside the generator: the generator produces
+//   every event in its full phase space; events outside the filter get weight 0 here and are never kept (so never
+//   simulated). This costs only generation time (cheap); sigma_F accounts for it, so the kept events are an unbiased
+//   sample of the filtered region.
 // wmax: the largest weight of this run, or wmaxFix if > 0. Chunks of one sample generated with different seeds must use the
 //   same wmaxFix so that all their kept events have the same weight (combined with scripts/gen/msf_combine.py). Weights above
 //   wmaxFix would be under-represented; their share of sigma_F is printed (should be 0).
@@ -44,7 +44,7 @@
 //   seed              random seed of the unweighting
 //   Ep, Ee            beam energies [GeV] (only for the record; the kinematics come from the event's beam particles)
 //   Q2min, Q2max, xmin, xmax, logQ2   generator ranges and Q2 sampling (must match the generator run)
-//   thMin, thMax      Lambda angle selection [mrad];  xLMin  x_L selection (0 = none);  wmaxFix  fixed wmax (0 = largest weight)
+//   thMin, thMax      Lambda angle filter [mrad];  xLMin  x_L filter (0 = none);  wmaxFix  fixed wmax (0 = largest weight)
 #include "TLorentzVector.h"
 #include "TRandom3.h"
 #include <algorithm>
@@ -205,16 +205,16 @@ double Weight(const Kinematics& K, piIMParton& kaon, bool logQ2) {
   return -1;
 }
 
-// ===== Selection and printout helpers =====
-// Selection of the generated events (true quantities)
-struct Selection {
+// ===== Filter and printout helpers =====
+// Filter on the generated events (true quantities)
+struct Filter {
   double thMin;   // Lambda angle to the proton beam [mrad]
   double thMax;
   double xLMin;
 };
 
-bool PassesSelection(const Kinematics& K, const Selection& sel) {
-  return K.thetaMrad >= sel.thMin && K.thetaMrad <= sel.thMax && K.xL >= sel.xLMin;
+bool PassesFilter(const Kinematics& K, const Filter& filter) {
+  return K.thetaMrad >= filter.thMin && K.thetaMrad <= filter.thMax && K.xL >= filter.xLMin;
 }
 
 double Quantile(std::vector<double> v, double f) {
@@ -227,7 +227,7 @@ double Quantile(std::vector<double> v, double f) {
 
 // What is kept per event between the two passes (the event text is read again in pass 2)
 struct EventInfo {
-  double w;           // weight (0 = outside the selection or invalid)
+  double w;           // weight (0 = outside the filter or invalid)
   double xL;
   double minusT;      // |t| [GeV^2]
   double thetaMrad;
@@ -241,17 +241,17 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
 {
   piIMParton kaon;
   kaon.setDataSet(321);   // IMParton kaon PDFs (reads grid_kaon_global_fit.dat)
-  const Selection selection{thMin, thMax, xLMin};
+  const Filter filter{thMin, thMax, xLMin};
   const double pSMax = GeneratorPSMax();
   const double rangeQ2 = logQ2 ? std::log(Q2max / Q2min) : Q2max - Q2min;
   const double volume = rangeQ2 * std::log(xmax / xmin) * 4. / 3. * M_PI * std::pow(pSMax, 3);
 
-  // --- 1. Pass 1: weight of every event (0 if invalid or outside the selection)
+  // --- 1. Pass 1: weight of every event (0 if invalid or outside the filter)
   std::vector<EventInfo> events;
   long nInvalid = 0;
   long pRestDeciles[10] = {0};   // check of the generator's sampling: (p_rest / pSMax)^3 should be uniform
   double sumW = 0;
-  double sumWSelected = 0;
+  double sumWFiltered = 0;
   {
     HepMCReader reader(in);
     std::vector<std::string> lines;
@@ -266,10 +266,10 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
         w = 0;
       }
       sumW += w;
-      if (!PassesSelection(K, selection)) {
+      if (!PassesFilter(K, filter)) {
         w = 0;
       }
-      sumWSelected += w;
+      sumWFiltered += w;
       events.push_back({w, K.xL, -K.t, K.thetaMrad});
     }
   }
@@ -277,7 +277,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
 
   // --- 2. Cross sections and wmax
   const double sigma = volume / nTrials * sumW;                  // nb, whole generated phase space
-  const double sigmaSelected = volume / nTrials * sumWSelected;  // nb, the selected events = what the kept events represent
+  const double sigmaFiltered = volume / nTrials * sumWFiltered;  // nb, the filtered events = what the kept events represent
 
   std::vector<double> weights;
   for (const auto& e : events) {
@@ -306,15 +306,15 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
   }
   printf("\n");
   printf("Sullivan cross section of the generated phase space: %.4g nb; with the Lambda at %.1f-%.1f mrad and x_L > %.2f: %.4g nb (%.1f %%)\n",
-         sigma, thMin, thMax, xLMin, sigmaSelected, 100 * sigmaSelected / sigma);
+         sigma, thMin, thMax, xLMin, sigmaFiltered, 100 * sigmaFiltered / sigma);
   if (weights.empty()) {
     return;
   }
   printf("weights: max %.3g, 99.9%% %.3g, 99%% %.3g, median %.3g; expected unweighting efficiency mean/max = %.3g\n",
-         wmaxSeen, Quantile(weights, 0.999), Quantile(weights, 0.99), weights[weights.size() / 2], sumWSelected / nEvents / wmax);
+         wmaxSeen, Quantile(weights, 0.999), Quantile(weights, 0.99), weights[weights.size() / 2], sumWFiltered / nEvents / wmax);
   if (wmaxFix > 0) {
     printf("fixed wmax %.4g: %ld events above it, their excess = %.3g %% of the filtered cross section (bias)\n",
-           wmaxFix, nAboveWmax, 100 * excessAboveWmax / sumWSelected);
+           wmaxFix, nAboveWmax, 100 * excessAboveWmax / sumWFiltered);
   }
 
   // --- 3. + 4. Pass 2: unweighting, write the kept events (renumbered from 0)
@@ -335,7 +335,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
       break;
     }
     const EventInfo& e = events[i];
-    // outside the selection or weight 0: no random number is drawn
+    // outside the filter or weight 0: no random number is drawn
     if (e.w <= 0) {
       continue;
     }
@@ -368,7 +368,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
   fout.close();
 
   printf("kept %ld events (requested %ld) -> %s; equivalent luminosity %.4g pb^-1 (filtered cross section)\n",
-         nKept, nOut, out, nKept / (sigmaSelected * 1e3));
+         nKept, nOut, out, nKept / (sigmaFiltered * 1e3));
   printf("kept events: x_L 10/50/90%% %.2f %.2f %.2f; |t| %.2f %.2f %.2f GeV2; Lambda angle %.1f %.1f %.1f mrad\n",
          Quantile(keptXL, .1), Quantile(keptXL, .5), Quantile(keptXL, .9),
          Quantile(keptMinusT, .1), Quantile(keptMinusT, .5), Quantile(keptMinusT, .9),
@@ -376,7 +376,7 @@ void msf_reweight(const char* in, const char* out, double nTrials, long nOut, in
   const double keptDenominator = std::max(1L, nKept);
   printf("kept events with the Lambda at 5.5-20 mrad: %ld (%.1f %%), and x_L > 0.6: %ld (%.1f %%)\n",
          nKeptB0, 100. * nKeptB0 / keptDenominator, nKeptB0HighXL, 100. * nKeptB0HighXL / keptDenominator);
-  const double excessFraction = sumWSelected > 0 ? excessAboveWmax / sumWSelected : 0.;
+  const double excessFraction = sumWFiltered > 0 ? excessAboveWmax / sumWFiltered : 0.;
   printf("MSF_SUMMARY sigma_nb %.6g sigmaF_nb %.6g nTrials %.0f nRead %zu nKept %ld wmax %.6g nAboveWmax %ld excessFrac %.4g\n",
-         sigma, sigmaSelected, nTrials, nEvents, nKept, wmax, nAboveWmax, excessFraction);
+         sigma, sigmaFiltered, nTrials, nEvents, nKept, wmax, nAboveWmax, excessFraction);
 }

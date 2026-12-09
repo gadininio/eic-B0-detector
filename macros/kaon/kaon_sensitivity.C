@@ -48,6 +48,7 @@
 // Do not load in the same ROOT session as kaon_kinematics.C (it has local copies of the KaonKin.h names).
 #include "../common/LambdaB0.h"
 #include "KaonKin.h"
+#include "SampleTitle.h"
 #include "TObjArray.h"
 #include "TObjString.h"
 #include "TH1D.h"
@@ -303,11 +304,13 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
   gStyle->SetOptStat(0);
   TCanvas c("c", "", 1500, 700);
-  TString sample = fsn.Contains("msf_") ? "Sullivan (eic_mesonsf_generator, reweighted)" : "#Lambda-tagged DIS (Pythia8)";
+  // sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies
+  const TString sample = kaontitle::Generator(fsn);
+  const TString beam = kaontitle::Beam(fsn, Ep);
   TString geometry = fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "";
   TString options = TString(recoE ? ", reco e^{-}" : "") + (useE ? ", electron method" : "");
-  TString title = TString::Format("%s, ep 9#times130 GeV%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
-                                  sample.Data(), geometry.Data(), xLMin, yMin, useE ? "e" : "DA", yMax, options.Data());
+  TString title = TString::Format("%s, %s%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
+                                  sample.Data(), beam.Data(), geometry.Data(), xLMin, yMin, useE ? "e" : "DA", yMax, options.Data());
   TLatex tl;
   tl.SetNDC();
   tl.SetTextAlign(22);
