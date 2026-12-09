@@ -1047,3 +1047,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (3 events, KEEP_SIM=0): ALL_OK, only edm4eic files in DEST.
 - Cluster 20806589 removed; the 166 seeds without ALL_OK resubmitted with KEEP_SIM=0: condor 20806883
   (~0.58 GB per job, ~190 GB of quota).
+
+## 2026-12-09: decision on the background
+- User: signal-only precision as the main result, Pythia (inclusive DIS) only as a bound. Next: step 4 explained
+  (unfolding, |t| extrapolation and kaon-flux model, new-B0 acceptance) before implementing.

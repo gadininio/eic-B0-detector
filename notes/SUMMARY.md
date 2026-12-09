@@ -542,6 +542,9 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
+- **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC
+  statistics); Pythia inclusive DIS is shown only as a pessimistic bound (its forward Lambdas partly describe the same
+  physics). Real backgrounds still to study: Sigma0 -> Lambda gamma, other exchanges (K*), fragmentation Lambdas.
 - Old-B0 acceptance with the afterburner: resolved as a statistical fluctuation (step 8); the 111k sample (step 9,
   in production) will bound any residual effect (< ~3 points now).
 - Sullivan vs fragmentation Lambdas: separation by x_L / t shape; B = Pythia is an upper bound (double counting).
