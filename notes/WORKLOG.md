@@ -982,3 +982,30 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   5-21 mrad, x_L > 0.55, wmax 1), identical printout.
 - Noted: the constant 3.881e5 nb GeV2 comes from tagged-Lambda-DIS; (hbar c)^2 = 3.894e5 => all Sullivan cross sections
   0.3 % low (kept, documented in the header).
+
+## 2026-12-09: all code reformatted (user style), and the 111k Sullivan sample generated
+- User: reformat all other code files like msf_reweight.C (header, short `// ===== Name =====` titles, one statement
+  per line, braced bodies, one declaration per line). Done in three git worktrees by three agents, each verifying
+  old-vs-new output on small inputs:
+  - refmt-gun (f3a4b27): LambdaB0.h + acceptance/efficiency/mass/exploration macros: all printouts identical.
+  - refmt-kaon (695b08e): macros/kaon/* + lambda_dis.C: 29 printouts identical, 34 PNGs same md5.
+  - refmt-scripts (0f525c5): all scripts/: hepmc_split/msf_combine/msf_sullivan/Pythia generation byte-identical,
+    b0area identical, make_results.sh: all 106 macro calls identical (mock run) + sections 03, 10 rerun with no diff,
+    dis_lambda_sample.sh smoke run ALL_OK. Merged only after the condor jobs that run these scripts are finished
+    (on AFS a script must not be replaced under a running job).
+- Merged refmt-gun and refmt-kaon into main; combined check (new kaon macros with the new LambdaB0.h vs b9b141a):
+  lambda_dis, kaon_kinematics, kaon_sensitivity, compare_acc, compare_ab, electron_id printouts identical, PNG md5 identical.
+- Issues in the original code noticed by the agents (not fixed, to decide with the user):
+  kaon_kinematics.C titles always say "Lambda-tagged DIS (Pythia8)" and "x_L > 0.6" (also for Sullivan / other xLMin);
+  kaon_sensitivity.C title always "ep 9x130"; electron_id.C prints "x_L > 0.6" for any xLMin; compare_ab/compare_acc/
+  ab_acceptance print NaN for empty samples; ab_acceptance fills vertex histograms never drawn; lambda_vs_momentum.C
+  table clamps momenta outside 50-275 GeV into the edge rows while the plots drop them; compare_tracks.C counts only
+  generatorStatus 1 Lambdas (campaign files use 2); LambdaB0.h relies on ROOT for <cstdio>/<cstdlib>; scripts: under
+  set -e "mkdir -p X && cd X" does not stop on failure; dis_lambda_sample.sh "wait p1 && wait p2" orphans the second chain
+  if the first fails; hepmc_split.py / msf_combine.py drop an optional "@ x y z t" event position on the E line (matters
+  only for afterburner output, which is not split).
+- Generation (condor 20806206): 10 chunks x 2 M raw, all MSF_DONE, sigma_F 0.805-0.812 nb per chunk, no weight above
+  wmax = 1. msf_combine.py: 184 270 945 trials, sigma 3.265 nb, sigma_F 0.808447 nb, 111 632 events = 138.1 pb^-1
+  (33 x the first sample) -> $EIC_DATA/msf_9x130_xl55/gen/msf_9x130_xl55_s601..824.hepmc (+ _gen.txt).
+- Afterburner: scripts/gen/afterburner.sh on all 224 files (2 min) -> $EIC_DATA/msf_9x130_xl55_ab/gen/msf_9x130_xl55_ab_s*.hepmc.
+- Next: merge refmt-scripts once the last no-AB resimulation jobs end, then submit the 224 sim/reco jobs (XBOOST=0).
