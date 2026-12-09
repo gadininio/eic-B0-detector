@@ -1009,3 +1009,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (33 x the first sample) -> $EIC_DATA/msf_9x130_xl55/gen/msf_9x130_xl55_s601..824.hepmc (+ _gen.txt).
 - Afterburner: scripts/gen/afterburner.sh on all 224 files (2 min) -> $EIC_DATA/msf_9x130_xl55_ab/gen/msf_9x130_xl55_ab_s*.hepmc.
 - Next: merge refmt-scripts once the last no-AB resimulation jobs end, then submit the 224 sim/reco jobs (XBOOST=0).
+- Point 1 (2026-12-09): no-afterburner sample re-simulated with new Geant4 seeds (msf_9x130_r2, condor 20806157, 20/20 OK).
+  Old B0 acceptance (both daughters) run 1 44.9 +- 1.7 %, run 2 49.9 +- 1.7 % (same generated events!), afterburner 52.3 %:
+  run 1 vs run 2 differ by 5.0 points (~2 sigma) from Geant4 randomness alone; afterburner vs run 2 is 2.4 +- 2.4 (~1 sigma).
+  => the "afterburner gain" was mostly a downward fluctuation of run 1. Mean theta_x of accepted Lambdas 1.09 -> 0.50 mrad
+  (afterburner 0.37). New B0: 15.4 / 15.0 %. results/12_kaon_sullivan/ab_acceptance_rerun_noab_9x130_{old,new}.
+  Pending: afterburner re-simulation (msf_9x130_ab_r2, condor 20806158) and the 111k sample (condor 20806589, 224 jobs).

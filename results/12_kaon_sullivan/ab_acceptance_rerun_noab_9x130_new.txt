@@ -1,0 +1,18 @@
+== no afterburner, run 1
+   primary vertex (10000 events): x 0.000 +- 0.000 mm, y 0.000 +- 0.000 mm, z 0.00 +- 0.00 mm (mean +- RMS)
+   B0-direction Lambda -> p pi- (x_L > 0.6): 826, both accepted 15.4 +- 1.3 %
+   mean #theta_{x} = p_{x}/p_{z} of the #Lambda (beam frame) [mrad] all   -0.111   accepted   -2.863
+   mean #theta_{y} = p_{y}/p_{z} of the #Lambda [mrad]             all   -0.153   accepted   -0.556
+   mean #phi of the #Lambda (beam frame) [rad]                     all   -0.105   accepted   -0.190
+   mean #Lambda decay z [m]                                        all    3.646   accepted    2.866
+   mean #Lambda x at z_{ref} (beam frame) [mm]                     all   -0.668   accepted  -17.181
+   mean #Lambda y at z_{ref} [mm]                                  all   -0.916   accepted   -3.337
+== no afterburner, run 2
+   primary vertex (10000 events): x 0.000 +- 0.000 mm, y 0.000 +- 0.000 mm, z 0.00 +- 0.00 mm (mean +- RMS)
+   B0-direction Lambda -> p pi- (x_L > 0.6): 868, both accepted 15.0 +- 1.2 %
+   mean #theta_{x} = p_{x}/p_{z} of the #Lambda (beam frame) [mrad] all    0.105   accepted   -2.861
+   mean #theta_{y} = p_{y}/p_{z} of the #Lambda [mrad]             all   -0.143   accepted    0.064
+   mean #phi of the #Lambda (beam frame) [rad]                     all   -0.060   accepted    0.134
+   mean #Lambda decay z [m]                                        all    3.535   accepted    2.947
+   mean #Lambda x at z_{ref} (beam frame) [mm]                     all    0.630   accepted  -17.165
+   mean #Lambda y at z_{ref} [mm]                                  all   -0.858   accepted    0.382
