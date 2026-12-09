@@ -763,8 +763,23 @@ window.MathJax = {
             </div>
             <ul>
               <li>The beam-only \(|t|\) smearing matches an estimate: 0.18 mrad × ~87 GeV gives \(\delta p_T \approx 16\) MeV and \(\delta t \approx 2p_T\,\delta p_T \approx 0.03\) GeV², small next to the detector part.</li>
-              <li><b>Not understood yet:</b> the old-B0 acceptance rises with the afterburner (about 3σ), at the smallest angles (5.5–8 mrad) where the acceptance edge is steep, although the Λ distributions are identical. The new B0 shows no such change. Since both samples contain the same generated events, an event-by-event comparison can find which Λs change.</li>
+              <li><b>Old-B0 acceptance (follow-up, 2026-12-09):</b> the first comparison showed a rise from 44.9 % to 52.3 % (about 3σ), concentrated at \(\theta_x\) between −7 and 0 mrad. The afterburner moves the vertex by only 0.15 mm in x (36 mm in z) and the Λ direction by less than 0.3 mrad, far too little to move Λs across the B0 edge. Each ddsim job picks its own random seed, so the Λ decays of the two productions are independent. Both samples were therefore simulated again, from the same generated events, with new seeds.</li>
             </ul>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>old B0, both daughters accepted</th><th class="r">run 1</th><th class="r">run 2 (new seeds)</th><th class="r">mean</th></tr></thead>
+                <tbody>
+                  <tr><td>no afterburner</td><td class="r">44.9 ± 1.7 %</td><td class="r">49.9 ± 1.7 %</td><td class="r">47.4 ± 1.2 %</td></tr>
+                  <tr><td>afterburner</td><td class="r">52.3 ± 1.7 %</td><td class="r">49.2 ± 1.8 %</td><td class="r">50.8 ± 1.2 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The same generated events give 44.9 % and 49.9 % without the afterburner, just from the random decays: that spread is as large as the original effect. In run 2 there is no difference (49.9 vs 49.2 %); averaged over both runs it is 3.4 ± 1.7 points, not significant. The new B0 gives 15.4 % and 15.0 % in the two runs.</p>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Old-B0 acceptance vs Λ direction, decay z and position at 6 m (run 1)</span></div>
+              <img src="figs/ab_acceptance_9x130_old.png" alt="Acceptance versus theta_x, theta_y, phi, decay z and x, y at 6 m, without and with the afterburner, old B0." loading="lazy">
+              <figcaption>Black: no afterburner; red: afterburner (run 1). The difference sits at \(\theta_x\) from −7 to 0 mrad; the re-simulation shows it is a fluctuation.</figcaption>
+            </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Resolution, without vs with the afterburner</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_ab_9x130_new.png">new B0</button></div></div>
@@ -779,7 +794,7 @@ window.MathJax = {
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The beam divergence adds about 0.03 GeV² to the \(|t|\) resolution, small next to the detector's 0.05–0.08 GeV², so our earlier \(|t|\) resolution was only slightly optimistic. \(x_L\), x and \(Q^2\) are unaffected. The old-B0 acceptance gain with the afterburner is still to be understood.</p></div>
+          <div><p class="conclusion">The beam divergence adds about 0.03 GeV² to the \(|t|\) resolution, small next to the detector's 0.05–0.08 GeV², so our earlier \(|t|\) resolution was only slightly optimistic. \(x_L\), x and \(Q^2\) are unaffected. The apparent old-B0 acceptance gain was a statistical fluctuation of the Λ decays, as a re-simulation with new seeds showed: the afterburner has no significant effect on the acceptance. The 111k-event sample (in production) will tighten this.</p></div>
         </div>
       </article>
     </section>
