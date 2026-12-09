@@ -970,3 +970,15 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   sigma_F 0.819 / 0.795 nb -> 0.807 nb, 219 events, split OK.
 - Submitted: condor 20806206, sample msf_9x130_xl55, 10 chunks x 2 M raw (expected ~110k events) ->
   $EIC_DATA/msf_9x130_xl55/gen/chunks. Next: combine -> afterburner -> ~220 sim/reco jobs (XBOOST=0).
+
+## 2026-12-09: msf_reweight.C rewritten for readability
+- User asked for more readable code, starting with scripts/gen/msf_reweight.C only. New structure: header with the steps,
+  formulas, generator sampling, selection, usage and arguments; small functions (HepMCReader, EventKinematics, KaonF2,
+  KaonFlux, SullivanCrossSection, Weight, PassesSelection); main function in labelled blocks. User style: one statement
+  per line, every if/for body on its own lines in braces, one declaration per line (no "{ a; b; }" one-liners).
+- Wording: the angle / x_L cut is a SELECTION of generated events applied in the reweighting (weight 0), not a filter
+  inside the generator (as the user pointed out); the printout keeps "filtered" / sigmaF because scripts read it.
+- Check: byte-identical output to the 2026-11-30 version (old arguments) and to the streaming version (selection
+  5-21 mrad, x_L > 0.55, wmax 1), identical printout.
+- Noted: the constant 3.881e5 nb GeV2 comes from tagged-Lambda-DIS; (hbar c)^2 = 3.894e5 => all Sullivan cross sections
+  0.3 % low (kept, documented in the header).
