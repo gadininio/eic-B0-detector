@@ -952,3 +952,21 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - User questions answered: samples table, precision definition (1/sqrt(S) per bin, or sqrt(S+B)/S with Pythia as B),
   Pythia as background is not right (it is inclusive DIS whose forward Lambdas are partly the same physics: upper bound only),
   afterburner impact per geometry, more Sullivan events (proposed: ~100k with a tighter generator filter).
+
+## 2026-12-09: larger Sullivan sample (point 5, in parallel with the resimulation)
+- User: go ahead with more Sullivan events. Plan: ~100k events with a tighter generator-level filter, with the afterburner.
+- scripts/gen/msf_reweight.C: two passes over the input (memory independent of the number of events); new arguments xLMin
+  (filter on x_L) and wmaxFix (common fixed wmax, so chunks with different seeds give equally weighted events; the excess of
+  weights above it is printed as the bias); nOut < 0 keeps all accepted events. Check: with the old arguments the output
+  is byte-identical to the old version (first attempt was not: weights stored as float underflow to 0 for a few events,
+  which skips their random number and shifts all later decisions; fixed by keeping the weights in double).
+- Filter 5-21 mrad and x_L > 0.55 (margins around the analysis cuts 5.5-20 mrad, x_L > 0.6, for resolution): 24.5 % of the
+  Sullivan cross section (0.80 nb); kept events 86 % at 5.5-20 mrad and 56 % at x_L > 0.6 (old filter: 51 %, 18 %);
+  with wmax = 1 (largest weight seen 0.57 in 20k, 0.998 in the old 1M) 0.55 % of the raw events are kept.
+- scripts/gen/msf_sullivan.sh: XLMIN, WMAX, NOUT=-1, NPER=0 (no split); the generator is compiled in the work folder
+  (parallel jobs must not share the ACLiC build in the source folder).
+- New scripts/condor/msf_gen.sub + msf_gen_job.sh (one chunk per job, seeds = chunk number) and scripts/gen/msf_combine.py
+  (checks equal wmax, sigma_F = sum sigma_F,i nTrials_i / sum nTrials_i, concatenates and splits). Test with 2 x 20k raw:
+  sigma_F 0.819 / 0.795 nb -> 0.807 nb, 219 events, split OK.
+- Submitted: condor 20806206, sample msf_9x130_xl55, 10 chunks x 2 M raw (expected ~110k events) ->
+  $EIC_DATA/msf_9x130_xl55/gen/chunks. Next: combine -> afterburner -> ~220 sim/reco jobs (XBOOST=0).

@@ -10,9 +10,12 @@
 #   scripts/gen/msf_sullivan.sh [VAR=value ...]
 #     EP, EE          beam energies in GeV (130, 9)
 #     NRAW, GSEED     generator events (1000000, ~2 min) and seed (23456)
-#     NOUT, RSEED     unweighted events to keep (10000) and seed of the unweighting (1)
-#     Q2MIN Q2MAX     GeV^2 (1 500); XMIN XMAX (1e-4 1); THMIN THMAX Lambda angle filter in mrad (3 25)
-#     NPER, FIRST     events per file (500) and number of the first file (501): <PREFIX>_s<FIRST>.hepmc, ...
+#     NOUT, RSEED     unweighted events to keep (10000; -1 = all accepted) and seed of the unweighting (1)
+#     Q2MIN Q2MAX     GeV^2 (1 500); XMIN XMAX (1e-4 1)
+#     THMIN THMAX     generator-level filter: Lambda angle in mrad (3 25), XLMIN x_L (0 = none)
+#     WMAX            fixed maximum weight for the unweighting (0 = the largest weight of this run); give the same value
+#                     to all chunks of one sample (scripts/condor/msf_gen.sub, combined with scripts/gen/msf_combine.py)
+#     NPER, FIRST     events per file (500; 0 = do not split) and number of the first file (501): <PREFIX>_s<FIRST>.hepmc, ...
 #     PREFIX          (msf_<EE>x<EP>);  OUTDIR ($EIC_DATA/<PREFIX>/gen);  WORK (/tmp/$USER/msf_<PREFIX>)
 #     MSF_SRC         generator sources ($EIC_TOP/eic_mesonsf_generator/src)
 #     TLD             tagged-Lambda-DIS clone with piIMParton.cpp and grid_*.dat ($EIC_TOP/tagged-Lambda-DIS)
@@ -26,6 +29,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 EP=${EP:-130}; EE=${EE:-9}
 NRAW=${NRAW:-1000000}; GSEED=${GSEED:-23456}; NOUT=${NOUT:-10000}; RSEED=${RSEED:-1}
 Q2MIN=${Q2MIN:-1}; Q2MAX=${Q2MAX:-500}; XMIN=${XMIN:-1e-4}; XMAX=${XMAX:-1}; THMIN=${THMIN:-3}; THMAX=${THMAX:-25}
+XLMIN=${XLMIN:-0}; WMAX=${WMAX:-0}
 NPER=${NPER:-500}; FIRST=${FIRST:-501}
 PREFIX=${PREFIX:-msf_${EE}x${EP}}; OUTDIR=${OUTDIR:-$EIC_DATA/$PREFIX/gen}; WORK=${WORK:-/tmp/$USER/msf_$PREFIX}
 MSF_SRC=${MSF_SRC:-$EIC_TOP/eic_mesonsf_generator/src}; TLD=${TLD:-$EIC_TOP/tagged-Lambda-DIS}
@@ -38,23 +42,28 @@ rm -f OUTPUTS/k_lambda_crossing_*
 ln -sfn "$MSF_SRC/cteq-tbls" cteq-tbls                  # the generator reads ./cteq-tbls
 for f in "$TLD"/grid_*.dat; do ln -sfn "$f" .; done     # IMParton grids, read from the current folder
 echo "== 1. generator: $NRAW events, ${EE}x${EP}, seed $GSEED"
-root -l -b -q -e "gSystem->AddIncludePath(\"-I$MSF_SRC\"); gROOT->ProcessLine(\".L $MSF_SRC/EIC_mesonMC_Lambda.cpp+\");" \
+cp "$MSF_SRC/EIC_mesonMC_Lambda.cpp" .                  # compiled here: parallel jobs must not share the build
+root -l -b -q -e "gSystem->AddIncludePath(\"-I$MSF_SRC\"); gROOT->ProcessLine(\".L EIC_mesonMC_Lambda.cpp+\");" \
   -e "mainx($XMIN,$XMAX,$Q2MIN,$Q2MAX,$GSEED,$NRAW,$EP,$EE,false)" > gen.log 2>&1 || true   # root exits with mainx's return value
 TRIALS=$(awk '/^TRIALS_ALL/{print $2}' gen.log)
 RAW=$(ls OUTPUTS/k_lambda_crossing_*_hepmc.dat)
 [ -n "$TRIALS" ] && [ -f "$RAW" ] || { echo "generator failed, see $WORK/gen.log" >&2; tail -20 gen.log >&2; exit 1; }
 grep "^TRIALS_ALL" gen.log
-echo "== 2. Sullivan reweighting and unweighting to $NOUT events"
+echo "== 2. Sullivan reweighting and unweighting (NOUT $NOUT; filter $THMIN-$THMAX mrad, x_L > $XLMIN; WMAX $WMAX)"
 cp "$EIC_REPO/scripts/gen/msf_reweight.C" .
-OUT=${PREFIX}_$NOUT.hepmc
+TAG=$PREFIX; [ "$NOUT" -gt 0 ] && TAG=${PREFIX}_$NOUT
+OUT=$TAG.hepmc
 root -l -b -q -e "gSystem->AddIncludePath(\"-I$TLD\");" -e "gROOT->ProcessLine(\".L msf_reweight.C+\");" \
-  -e "msf_reweight(\"$RAW\",\"$OUT\",$TRIALS,$NOUT,$RSEED,$EP,$EE,$Q2MIN,$Q2MAX,$XMIN,$XMAX,true,$THMIN,$THMAX)" > reweight.log 2>&1 || true
+  -e "msf_reweight(\"$RAW\",\"$OUT\",$TRIALS,$NOUT,$RSEED,$EP,$EE,$Q2MIN,$Q2MAX,$XMIN,$XMAX,true,$THMIN,$THMAX,$XLMIN,$WMAX)" > reweight.log 2>&1 || true
 grep -q "^MSF_SUMMARY" reweight.log || { echo "reweighting failed, see $WORK/reweight.log" >&2; tail -20 reweight.log >&2; exit 1; }
-grep -E "^(Sullivan cross section|kept|MSF_SUMMARY)" reweight.log
-echo "== 3. split into files of $NPER events"
-python3 "$EIC_REPO/scripts/gen/hepmc_split.py" "$OUT" "$PREFIX" "$NPER" "$FIRST"
+grep -E "^(Sullivan cross section|fixed wmax|kept|MSF_SUMMARY)" reweight.log
 mkdir -p "$OUTDIR"
-cp "$OUT" ${PREFIX}_s*.hepmc "$OUTDIR/"
-{ echo "# scripts/gen/msf_sullivan.sh $*"; echo "# ---- generator"; cat gen.log; echo "# ---- reweighting"; cat reweight.log; } \
-  > "$OUTDIR/${PREFIX}_${NOUT}_gen.txt"
+if [ "$NPER" -gt 0 ]; then
+  echo "== 3. split into files of $NPER events"
+  python3 "$EIC_REPO/scripts/gen/hepmc_split.py" "$OUT" "$PREFIX" "$NPER" "$FIRST"
+  cp ${PREFIX}_s*.hepmc "$OUTDIR/"
+fi
+cp "$OUT" "$OUTDIR/"
+{ echo "# scripts/gen/msf_sullivan.sh $*"; echo "# ---- generator"; grep -v "^\[=" gen.log; echo "# ---- reweighting"; cat reweight.log; } \
+  > "$OUTDIR/${TAG}_gen.txt"
 echo "MSF_DONE -> $OUTDIR"
