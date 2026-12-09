@@ -538,7 +538,7 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
   compute them in the head-on frame (`macros/kaon/KaonKin.h`) or use the afterburner.
 - abconv refuses 9x130 in automatic mode: `--preset=ip6_ep_130x9` (hidden preset, identical to ip6_ep_130x10).
 - Never pin `SIF` to a CVMFS nightly path (it disappears after a week): use the snapshot.
-- EOS quota is 2 TB, shared with other projects: estimate the output (~1.3 GB per 500-event job with sim files, 0.58 GB with `KEEP_SIM=0`; EOS charges ~2x) before submitting. Sullivan simulation files and the point-1 re-simulations were deleted on 2026-12-09 (reconstruction files kept).
+- EOS quota is 2 TB, shared with other projects: estimate the output (per 500-event job, both geometries: ~2.6 GB with sim files, ~1.16 GB with `KEEP_SIM=0`; EOS charges ~2x) before submitting. Sullivan simulation files and the point-1 re-simulations were deleted on 2026-12-09 (reconstruction files kept).
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points

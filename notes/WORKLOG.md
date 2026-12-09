@@ -1051,3 +1051,12 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 ## 2026-12-09: decision on the background
 - User: signal-only precision as the main result, Pythia (inclusive DIS) only as a bound. Next: step 4 explained
   (unfolding, |t| extrapolation and kaon-flux model, new-B0 acceptance) before implementing.
+
+## 2026-12-09: 111k production done (445/448 + s824 rerun); section 13
+- Condor 20806883: 165/166 ALL_OK; s824 (the short last file, 132 events) failed in the old-geometry reconstruction (log
+  not kept: dis_lambda_sample.sh copies logs only after success) -> resubmitted alone, condor 20807400.
+- My size estimate was off by 2x again: 0.58 GB is per reconstruction FILE, a job writes two (old, new): 1.16 GB per job
+  reco only; msf_9x130_xl55_ab = 262 GB; EOS at 97.9 % (~40 GB margin). Fixed in SUMMARY pitfalls and memory.
+- make_results.sh section 13 (results/13_kaon_sullivan_111k): lambda_dis, kaon_kinematics, kaon_sensitivity (electron
+  method, truth/reco e; nGen 111632, sigma 0.808447 nb), compare_acc 10k-AB vs 111k-AB (normalization check in the common
+  region). Runs when s824 is done.
