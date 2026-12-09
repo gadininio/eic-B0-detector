@@ -1,14 +1,13 @@
 // kaon_kinematics.C
 //
-// Kaon structure function: DIS kinematics (x, Q2, y) and x_K = x / (1 - x_L) for Lambda-tagged DIS
-// events (Pythia8, scripts/gen/), EICrecon#3116 output.
+// Kaon structure function: DIS kinematics (x, Q2, y) and x_K = x / (1 - x_L) for Lambda-tagged DIS events (Pythia8,
+// scripts/gen/), EICrecon#3116 output.
 //
-// Frame. Our samples are Pythia head-on events boosted by ddsim --crossingAngleBoost -0.025, a pure
-// Lorentz boost along x that tilts BOTH beams (beam e- px/|pz| = -0.025; in the ePIC campaign files,
-// made with the afterburner, the electron beam is along -z). EICrecon's InclusiveKinematics* and
-// HadronicFinalState put the beams into the ePIC frame and are therefore wrong for our samples.
-// Here every event is boosted back by beta_x = -(px / E) of the summed true beams (MCParticles,
-// generatorStatus 4), which restores the head-on frame exactly (beam |px| < 1e-10 GeV afterwards).
+// Frame: our samples are Pythia head-on events boosted by ddsim --crossingAngleBoost -0.025, a pure Lorentz boost along x
+//   that tilts BOTH beams (beam e- px/|pz| = -0.025; in the ePIC campaign files, made with the afterburner, the electron
+//   beam is along -z). EICrecon's InclusiveKinematics* and HadronicFinalState put the beams into the ePIC frame and are
+//   therefore wrong for our samples. Here every event is boosted back by beta_x = -(px / E) of the summed true beams
+//   (MCParticles, generatorStatus 4), which restores the head-on frame exactly (beam |px| < 1e-10 GeV afterwards).
 //
 // Methods (head-on frame, proton along +z, electron along -z, theta = scattered-electron angle):
 //   electron  Q2 = 2 Ee E' (1 + cos theta), y = 1 - E' (1 - cos theta) / (2 Ee)
@@ -18,23 +17,35 @@
 //   eSigma    Q2 from the electron, x from Sigma
 //   hybrid    DA if its y < yHybrid (default 0.05), else electron
 //   x = Q2 / (s y) in all cases. Sigma_h = sum (E - pz), pT_h = |sum pT| of the hadronic final state.
-// Inputs: scattered electron = the reconstructed charged particle EICrecon uses for
-// InclusiveKinematicsElectron (ScatteredElectronsTruth: truth-matched track; electron mass); hadronic
-// final state = all ReconstructedParticles (tracks + ECal clusters, no HCal) except that electron.
+// Inputs: scattered electron = the reconstructed charged particle EICrecon uses for InclusiveKinematicsElectron
+//   (ScatteredElectronsTruth: truth-matched track; electron mass), or with electron = "reco" the one found without truth
+//   (KaonKin.h PickElectron); hadronic final state = all ReconstructedParticles (tracks + ECal clusters, no HCal) except
+//   that electron.
 // True kinematics: beams and MCScatteredElectrons (identical to InclusiveKinematicsTruth[Bare], checked).
-// Closure: the same formulas on the generated final state reproduce the true x (up to -6% at
-// y < 0.01: the proton-mass term in sum(E - pz) is neglected).
+// Closure: the same formulas on the generated final state reproduce the true x (up to -6% at y < 0.01: the proton-mass
+//   term in sum(E - pz) is neglected).
 //
 // Lambda: generated = B0-direction Lambda (5.5-20 mrad from the proton beam) with x_L > xLMin;
-// reconstructed (no truth) = forward (+,-) pair of hit-seeded tracks (beam-frame theta < 30 mrad),
-// + as proton, - as pi-, p(+)/p(-) > minRatio, x_L(pair) > xLMin, |M - M_Lambda| < mWin; per event the
-// pair closest to the Lambda mass. Signal = both tracks from the same Lambda -> p pi- (truth label).
-// x_L = p_z(beam frame) / E_p, E_p from the file name (9x130, 10x100, 5x41, else 275 GeV).
+//   reconstructed (no truth) = forward (+,-) pair of hit-seeded tracks (beam-frame theta < 30 mrad), + as proton, - as
+//   pi-, p(+)/p(-) > minRatio, x_L(pair) > xLMin, |M - M_Lambda| < mWin; per event the pair closest to the Lambda mass.
+//   Signal = both tracks from the same Lambda -> p pi- (truth label).
+//   x_L = p_z(beam frame) / E_p, E_p from the file name (9x130, 10x100, 5x41, else 275 GeV).
 //
-// Output: printout, <outbase>.png (4 x 2) and <outbase>_xK.png (3 x 2: x_K distributions, reco vs true,
-// resolution per method, x_K vs Q2).
+// Output: printout, <outbase>.png (4 x 2) and <outbase>_xK.png (3 x 2: x_K distributions, reco vs true, resolution per
+//   method, x_K vs Q2).
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_kinematics.C+("/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root","results/11_kaon_sf/kin_9x130_old")'
+//   Normally run through scripts/make_results.sh (sections 11 and 12).
+// Arguments
+//   files              comma-separated list of EICrecon output files or patterns
+//   outbase            output name without extension
+//   xLMin              x_L cut (generated Lambda and candidate pair)
+//   minRatio, mWin     p(+)/p(-) cut and mass window [GeV] of the candidate pair
+//   yHybrid            DA / electron switch of the hybrid method
+//   yMin               cut on the reconstructed y_DA of the candidates (and on the true y in the x_K figure)
+//   electron           "truth" (ScatteredElectronsTruth track) or "reco" (found without truth)
+// This macro keeps local copies of the KaonKin.h names (kMassElectron, Kin, Methods, ...): do not load it in the same
+// ROOT session as kaon_sensitivity.C.
 #include "../common/LambdaB0.h"
 #include "TObjArray.h"
 #include "TObjString.h"
@@ -51,39 +62,162 @@
 #include <cstdio>
 
 namespace {
-const double kMassElectron = 0.000511;   // GeV
+
+// ===== Constants (local copies of KaonKin.h) =====
+const double kMassElectron = 0.000511;             // GeV
 const unsigned int kColRecoCharged = 0x538857ff;   // podio collection ID of ReconstructedChargedParticles
 enum { kE, kJB, kDA, kSig, kESig, kHyb, kNM };
 const char* kMName[kNM] = {"electron", "JB", "DA", "Sigma", "eSigma", "hybrid"};
 
-struct Kin { double Q2 = -1, x = -1, y = -1; bool ok = false; };
-// all methods; e = scattered electron, S = Sigma_h, pt = pT_h (head-on frame); Ee, s of the beams
+// ===== Kinematics (local copies of KaonKin.h) =====
+struct Kin {
+  double Q2 = -1;    // GeV^2
+  double x = -1;
+  double y = -1;
+  bool ok = false;   // valid result
+};
+
+// All methods; e = scattered electron, S = Sigma_h, pt = pT_h (head-on frame); Ee, s of the beams
 void Methods(const TLorentzVector& e, double S, double pt, double Ee, double s, double yHybrid, Kin k[kNM]) {
-  for (int m = 0; m < kNM; ++m) k[m] = Kin();
-  double Ep = e.E(), c = std::cos(e.Theta()), sn = std::sin(e.Theta());
-  auto fin = [&](Kin& q) { q.ok = q.ok && q.y > 0 && q.y < 1 && q.Q2 > 0; if (q.ok) q.x = q.Q2 / (s * q.y); };
-  k[kE].Q2 = 2 * Ee * Ep * (1 + c); k[kE].y = 1 - Ep * (1 - c) / (2 * Ee); k[kE].ok = true; fin(k[kE]);
-  if (S > 0 && pt > 0) {
-    k[kJB].y = S / (2 * Ee); k[kJB].Q2 = pt * pt / (1 - k[kJB].y); k[kJB].ok = k[kJB].y < 1; fin(k[kJB]);
-    double tg = std::tan(0.5 * std::acos((pt * pt - S * S) / (pt * pt + S * S))), te = std::tan(0.5 * e.Theta());
-    k[kDA].y = tg / (tg + te); k[kDA].Q2 = 4 * Ee * Ee / te / (tg + te); k[kDA].ok = true; fin(k[kDA]);
-    k[kSig].y = S / (S + Ep * (1 - c)); k[kSig].Q2 = Ep * Ep * sn * sn / (1 - k[kSig].y); k[kSig].ok = true; fin(k[kSig]);
-    if (k[kSig].ok && k[kE].Q2 > 0) { k[kESig].Q2 = k[kE].Q2; k[kESig].x = k[kSig].x; k[kESig].y = k[kE].Q2 / (s * k[kSig].x); k[kESig].ok = true; }
+  for (int m = 0; m < kNM; ++m) {
+    k[m] = Kin();
   }
+  double ePrime = e.E();   // scattered-electron energy
+  double cosTh = std::cos(e.Theta());
+  double sinTh = std::sin(e.Theta());
+  // common final step: validity and x = Q2 / (s y)
+  auto finish = [&](Kin& q) {
+    q.ok = q.ok && q.y > 0 && q.y < 1 && q.Q2 > 0;
+    if (q.ok) {
+      q.x = q.Q2 / (s * q.y);
+    }
+  };
+
+  // electron
+  k[kE].Q2 = 2 * Ee * ePrime * (1 + cosTh);
+  k[kE].y = 1 - ePrime * (1 - cosTh) / (2 * Ee);
+  k[kE].ok = true;
+  finish(k[kE]);
+
+  if (S > 0 && pt > 0) {
+    // Jacquet-Blondel
+    k[kJB].y = S / (2 * Ee);
+    k[kJB].Q2 = pt * pt / (1 - k[kJB].y);
+    k[kJB].ok = k[kJB].y < 1;
+    finish(k[kJB]);
+
+    // double angle
+    double tanHalfGamma = std::tan(0.5 * std::acos((pt * pt - S * S) / (pt * pt + S * S)));
+    double tanHalfTheta = std::tan(0.5 * e.Theta());
+    k[kDA].y = tanHalfGamma / (tanHalfGamma + tanHalfTheta);
+    k[kDA].Q2 = 4 * Ee * Ee / tanHalfTheta / (tanHalfGamma + tanHalfTheta);
+    k[kDA].ok = true;
+    finish(k[kDA]);
+
+    // Sigma
+    k[kSig].y = S / (S + ePrime * (1 - cosTh));
+    k[kSig].Q2 = ePrime * ePrime * sinTh * sinTh / (1 - k[kSig].y);
+    k[kSig].ok = true;
+    finish(k[kSig]);
+
+    // eSigma: Q2 from the electron, x from Sigma
+    if (k[kSig].ok && k[kE].Q2 > 0) {
+      k[kESig].Q2 = k[kE].Q2;
+      k[kESig].x = k[kSig].x;
+      k[kESig].y = k[kE].Q2 / (s * k[kSig].x);
+      k[kESig].ok = true;
+    }
+  }
+
+  // hybrid: DA at low y, else electron
   k[kHyb] = (k[kDA].ok && k[kDA].y < yHybrid) ? k[kDA] : k[kE];
 }
+
+// ===== Helpers =====
 // "median [16%, 84%]" of a sample
 TString Spread(std::vector<double> v) {
-  if (v.size() < 3) return TString::Format("n=%zu", v.size());
+  if (v.size() < 3) {
+    return TString::Format("n=%zu", v.size());
+  }
   std::sort(v.begin(), v.end());
-  auto q = [&](double f) { return v[(size_t)(f * (v.size() - 1))]; };
-  return TString::Format("%+.2f [%+.2f, %+.2f]", q(0.5), q(0.16), q(0.84));
+  auto quantile = [&](double f) {
+    return v[(size_t)(f * (v.size() - 1))];
+  };
+  return TString::Format("%+.2f [%+.2f, %+.2f]", quantile(0.5), quantile(0.16), quantile(0.84));
 }
+
+// median (upper middle element) of a sample, 0 if empty
+double Median(std::vector<double> v) {
+  std::sort(v.begin(), v.end());
+  return v.empty() ? 0. : v[v.size() / 2];
+}
+
+// n + 1 logarithmically spaced bin edges from lo to hi
 std::vector<double> LogBins(int n, double lo, double hi) {
   std::vector<double> b(n + 1);
-  for (int i = 0; i <= n; ++i) b[i] = lo * std::pow(hi / lo, double(i) / n);
+  for (int i = 0; i <= n; ++i) {
+    b[i] = lo * std::pow(hi / lo, double(i) / n);
+  }
   return b;
 }
+
+// median of a histogram's content, each entry placed at its bin centre (bin contents taken as integer counts)
+double HistMedian(const TH1D& h) {
+  std::vector<double> v;
+  for (int b = 1; b <= h.GetNbinsX(); ++b) {
+    for (int i = 0; i < h.GetBinContent(b); ++i) {
+      v.push_back(h.GetBinCenter(b));
+    }
+  }
+  return Median(v);
+}
+
+// Lambda candidate without truth: among the forward reconstructed particles (beam-frame theta < thFwd), the (+,-)
+// pair (+ as proton, - as pi-) with p(+)/p(-) > minRatio and x_L(pair) > xLMin closest to the Lambda mass, within mWin.
+// Sets iProton, iPion (both -1 if none).
+void BestLambdaPair(lb0::RecoEvent& reco, double thFwd, double Ep, double xLMin, double minRatio, double mWin,
+                    int& iProton, int& iPion) {
+  auto XL = [&](const TVector3& p) {
+    return lb0::BeamFrame(p).Z() / Ep;
+  };
+  std::vector<int> fwd;
+  for (int k = 0; k < reco.N(); ++k) {
+    if (lb0::BeamFrame(reco.P(k)).Theta() * 1000 < thFwd) {
+      fwd.push_back(k);
+    }
+  }
+  iProton = -1;
+  iPion = -1;
+  double bestDm = mWin;
+  for (int a : fwd) {
+    for (int b : fwd) {
+      if (!(reco.q[a] > 0 && reco.q[b] < 0)) {
+        continue;
+      }
+      TLorentzVector vp;
+      TLorentzVector vpi;
+      vp.SetVectM(reco.P(a), lb0::kMassProton);
+      vpi.SetVectM(reco.P(b), lb0::kMassPion);
+      if (vp.P() / vpi.P() <= minRatio || XL(vp.Vect() + vpi.Vect()) < xLMin) {
+        continue;
+      }
+      double dm = std::fabs((vp + vpi).M() - lb0::kMassLambda);
+      if (dm < bestDm) {
+        bestDm = dm;
+        iProton = a;
+        iPion = b;
+      }
+    }
+  }
+}
+
+// line colour, width 2 and style of a histogram
+void LineH(TH1D& h, int col, int sty = 1) {
+  h.SetLineColor(col);
+  h.SetLineWidth(2);
+  h.SetLineStyle(sty);
+}
+
 }  // namespace
 
 void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root",
@@ -91,14 +225,21 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
                      double yHybrid = 0.05, double yMin = 0.01, const char* electron = "truth")
 {
   using namespace lb0;
-  const double thLo = 5.5, thHi = 20, thFwd = 30;   // mrad
+  const double thLo = 5.5;   // mrad, B0 direction
+  const double thHi = 20;
+  const double thFwd = 30;   // mrad, forward tracks
   TString fsn(files);
   const double Ep = fsn.Contains("9x130") ? 130 : fsn.Contains("10x100") ? 100 : fsn.Contains("5x41") ? 41 : 275;   // GeV
-  auto XL = [&](const TVector3& p) { return BeamFrame(p).Z() / Ep; };
+  auto XL = [&](const TVector3& p) {
+    return BeamFrame(p).Z() / Ep;
+  };
 
+  // ===== Input =====
   TChain* ch = new TChain("events");
   TObjArray* list = fsn.Tokenize(",");
-  for (auto* o : *list) ch->Add(((TObjString*)o)->GetString());
+  for (auto* o : *list) {
+    ch->Add(((TObjString*)o)->GetString());
+  }
   TTreeReader r(ch);
   MCEvent ev(r);
   RecoEvent reco(r, Seeding("hit"));   // ReconstructedChargedParticles: also holds the scattered electron
@@ -106,310 +247,643 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   TTreeReaderArray<int> mcScat(r, "MCScatteredElectrons_objIdx.index");
   TTreeReaderArray<int> scatIdx(r, "_InclusiveKinematicsElectron_scat.index");
   TTreeReaderArray<unsigned int> scatCol(r, "_InclusiveKinematicsElectron_scat.collectionID");
-  TTreeReaderArray<float> rpx(r, "ReconstructedParticles.momentum.x"), rpy(r, "ReconstructedParticles.momentum.y"),
-                          rpz(r, "ReconstructedParticles.momentum.z"), rpE(r, "ReconstructedParticles.energy"),
-                          rq(r, "ReconstructedParticles.charge");
+  TTreeReaderArray<float> rpx(r, "ReconstructedParticles.momentum.x");
+  TTreeReaderArray<float> rpy(r, "ReconstructedParticles.momentum.y");
+  TTreeReaderArray<float> rpz(r, "ReconstructedParticles.momentum.z");
+  TTreeReaderArray<float> rpE(r, "ReconstructedParticles.energy");
+  TTreeReaderArray<float> rq(r, "ReconstructedParticles.charge");
   TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
   const bool recoE = TString(electron) == "reco";   // "reco": electron found without truth (KaonKin.h PickElectron)
   // newer EICrecon: InclusiveKinematicsTruth is only an index into InclusiveKinematicsTruthBare
   const TString truthKin = ch->GetBranch("InclusiveKinematicsTruthBare") ? "InclusiveKinematicsTruthBare" : "InclusiveKinematicsTruth";
-  TTreeReaderArray<float> tQ2(r, truthKin + ".Q2"), eQ2(r, "InclusiveKinematicsElectron.Q2");
+  TTreeReaderArray<float> tQ2(r, truthKin + ".Q2");
+  TTreeReaderArray<float> eQ2(r, "InclusiveKinematicsElectron.Q2");
 
-  const int ny = 5; const double yb[ny + 1] = {0, 0.01, 0.05, 0.2, 0.5, 1};
-  auto YBin = [&](double y) { for (int k = 0; k < ny; ++k) if (y >= yb[k] && y < yb[k + 1]) return k; return -1; };
-  std::vector<double> rX[kNM][ny], rQ[kNM][ny], rXL[kNM][ny], gX[kNM][ny], eicQ[ny];   // all events / high-x_L events / closure
-  long nEv = 0, nScat = 0, nScatOther = 0, nTruthMismatch = 0, nEvY[ny] = {0}, nFail[kNM][ny] = {{0}};
+  // ===== Bins, counters, samples =====
+  const int ny = 5;
+  const double yb[ny + 1] = {0, 0.01, 0.05, 0.2, 0.5, 1};   // true y bins
+  auto YBin = [&](double y) {
+    for (int k = 0; k < ny; ++k) {
+      if (y >= yb[k] && y < yb[k + 1]) {
+        return k;
+      }
+    }
+    return -1;
+  };
+  // per method and true y bin
+  std::vector<double> rX[kNM][ny];    // x reco/true - 1, all events
+  std::vector<double> rQ[kNM][ny];    // Q2 reco/true - 1, all events
+  std::vector<double> rXL[kNM][ny];   // x reco/true - 1, events with a high-x_L Lambda
+  std::vector<double> gX[kNM][ny];    // closure: x on the generated final state / true - 1
+  std::vector<double> eicQ[ny];       // EICrecon InclusiveKinematicsElectron Q2 reco/true - 1
+  long nEv = 0;
+  long nScat = 0;             // events with a scattered electron
+  long nScatOther = 0;        // ScatteredElectronsTruth linked to another collection (skipped)
+  long nTruthMismatch = 0;    // own true Q2 differs from InclusiveKinematicsTruth
+  long nEvY[ny] = {0};
+  long nFail[kNM][ny] = {{0}};   // no valid result
   double maxBeamPx = 0;
   // Lambda side
-  long nSel = 0, nSelY[ny] = {0}, nCand = 0, nCandSig = 0, nCandY[ny] = {0}, nCandSigY[ny] = {0}, nCandCut = 0, nCandCutSig = 0;
-  std::vector<double> dXK[kNM], dXKcut[kNM], dXL;
+  long nSel = 0;              // events with a generated B0-direction Lambda at x_L > xLMin
+  long nSelY[ny] = {0};
+  long nCand = 0;             // events with a Lambda candidate
+  long nCandSig = 0;
+  long nCandY[ny] = {0};
+  long nCandSigY[ny] = {0};
+  long nCandCut = 0;          // ... and y_DA > yMin
+  long nCandCutSig = 0;
+  std::vector<double> dXK[kNM];      // x_K reco/true - 1, signal
+  std::vector<double> dXKcut[kNM];   // ... with y_DA > yMin
+  std::vector<double> dXL;           // x_L reco - true, signal
 
-  auto bx = LogBins(30, 1e-4, 1), bq = LogBins(20, 1, 100), byy = LogBins(32, 1e-4, 1);
+  // ===== Histograms =====
+  auto bx = LogBins(30, 1e-4, 1);
+  auto bq = LogBins(20, 1, 100);
+  auto byy = LogBins(32, 1e-4, 1);
+  // first figure
   TH2D hQx("hQx", "events with a B0-direction #Lambda, x_{L} > 0.6 (true);x (true);Q^{2} (true) [GeV^{2}]", 30, bx.data(), 20, bq.data());
   TH2D hQxR("hQxR", "", 30, bx.data(), 20, bq.data());
   TH1D hY("hY", "events with a B0-direction #Lambda, x_{L} > 0.6;y (true);events", 32, byy.data());
   TH1D hYR("hYR", "", 32, byy.data());
-  TH1D hdQ("hdQ", "Q^{2}, electron method, all events;Q^{2}_{reco} / Q^{2}_{true} - 1;events", 50, -0.5, 0.5), hdQe("hdQe", "", 50, -0.5, 0.5);
+  TH1D hdQ("hdQ", "Q^{2}, electron method, all events;Q^{2}_{reco} / Q^{2}_{true} - 1;events", 50, -0.5, 0.5);
+  TH1D hdQe("hdQe", "", 50, -0.5, 0.5);
   TH2D hdXyE("hdXyE", "x, electron method, all events;log_{10} y (true);x_{reco} / x_{true} - 1", 20, -4, 0, 50, -1, 1);
   TH2D hdXyD("hdXyD", "x, double-angle method, all events;log_{10} y (true);x_{reco} / x_{true} - 1", 20, -4, 0, 50, -1, 1);
   TH1D hXK("hXK", "x_{K} = x / (1 - x_{L});x_{K};events", 20, 0., 1.);
-  TH1D hXKR("hXKR", "", 20, 0., 1.), hXKRS("hXKRS", "", 20, 0., 1.);
+  TH1D hXKR("hXKR", "", 20, 0., 1.);
+  TH1D hXKRS("hXKRS", "", 20, 0., 1.);
   // x_K figure
   TH1D hXKg("hXKg", "x_{K}, events with a B0-direction #Lambda (x_{L} > 0.6);x_{K} (true);events", 20, 0., 1.);
-  TH1D hXKgY("hXKgY", "", 20, 0., 1.), hXKs("hXKs", "", 20, 0., 1.), hXKsC("hXKsC", "", 20, 0., 1.);
+  TH1D hXKgY("hXKgY", "", 20, 0., 1.);
+  TH1D hXKs("hXKs", "", 20, 0., 1.);
+  TH1D hXKsC("hXKsC", "", 20, 0., 1.);
   TH1D hXKrH("hXKrH", "x_{K}, signal candidates with y_{DA} > cut;x_{K};candidates", 20, 0., 1.);
-  TH1D hXKrE("hXKrE", "", 20, 0., 1.), hXKrD("hXKrD", "", 20, 0., 1.), hXKtC("hXKtC", "", 20, 0., 1.);
+  TH1D hXKrE("hXKrE", "", 20, 0., 1.);
+  TH1D hXKrD("hXKrD", "", 20, 0., 1.);
+  TH1D hXKtC("hXKtC", "", 20, 0., 1.);
   TH1D hdXKm[3] = {TH1D("hdXKm0", "x_{K} resolution, signal candidates, y_{DA} > cut;x_{K}^{reco} / x_{K}^{true} - 1;candidates", 20, -1, 1),
                    TH1D("hdXKm1", "", 20, -1, 1), TH1D("hdXKm2", "", 20, -1, 1)};   // electron, DA, hybrid
   TH2D hXKQ("hXKQ", "x_{K} vs Q^{2} (true), B0-direction #Lambda, x_{L} > 0.6;x_{K} (true);Q^{2} (true) [GeV^{2}]", 20, 0., 1., 20, bq.data());
-  std::vector<double> gT, gR, gTf, gRf, cXK, cQ2;   // reco vs true (pass / fail the y cut); candidate (x_K, Q2) true
-  TH1D hdXKh("hdXKh", TString::Format("x_{K}, #Lambda candidates (signal);x_{K}^{reco} / x_{K}^{true} - 1;candidates"), 20, -1, 1), hdXKe("hdXKe", "", 20, -1, 1);
+  // reco vs true x_K (pass / fail the y cut); candidate (x_K, Q2) true
+  std::vector<double> gT;
+  std::vector<double> gR;
+  std::vector<double> gTf;
+  std::vector<double> gRf;
+  std::vector<double> cXK;
+  std::vector<double> cQ2;
+  TH1D hdXKh("hdXKh", TString::Format("x_{K}, #Lambda candidates (signal);x_{K}^{reco} / x_{K}^{true} - 1;candidates"), 20, -1, 1);
+  TH1D hdXKe("hdXKe", "", 20, -1, 1);
 
+  // ===== Event loop =====
   while (r.Next()) {
     ++nEv;
-    TLorentzVector eb, pb;
-    for (size_t i = 0; i < ev.pdg.GetSize(); ++i) {
-      if (ev.status[i] != 4) continue;
-      if (ev.pdg[i] == 11) eb.SetXYZM(ev.px[i], ev.py[i], ev.pz[i], kMassElectron);
-      if (ev.pdg[i] == 2212) pb.SetXYZM(ev.px[i], ev.py[i], ev.pz[i], kMassProton);
-    }
+    // --- 1. Beams and head-on frame
+    TLorentzVector eb;
+    TLorentzVector pb;
+    kk::TrueBeams(ev, kMassProton, eb, pb);
     TLorentzVector tot = eb + pb;
     const TVector3 toHeadOn(-tot.Px() / tot.E(), 0, 0);
-    TLorentzVector ebh = eb, pbh = pb; ebh.Boost(toHeadOn); pbh.Boost(toHeadOn);
-    maxBeamPx = std::max({maxBeamPx, std::fabs(ebh.Px()), std::fabs(pbh.Px())});
-    const double Ee = ebh.E(), s = tot.M2();
-    if (!mcScat.GetSize() || mcScat[0] < 0) continue;
-    int im = mcScat[0];
-    TLorentzVector et; et.SetXYZM(ev.px[im], ev.py[im], ev.pz[im], kMassElectron);
-    TLorentzVector q = eb - et;
-    Kin kt; kt.Q2 = -q.M2(); kt.y = pb.Dot(q) / pb.Dot(eb); kt.x = kt.Q2 / (2 * pb.Dot(q)); kt.ok = kt.Q2 > 0 && kt.y > 0;
-    if (!kt.ok) continue;
-    if (tQ2.GetSize() && std::fabs(tQ2[0] / kt.Q2 - 1) > 1e-3) ++nTruthMismatch;
-    int iy = YBin(kt.y);
-    if (iy < 0) continue;
-    ++nEvY[iy];
-    TLorentzVector eth = et; eth.Boost(toHeadOn);
+    TLorentzVector ebHeadOn = eb;
+    TLorentzVector pbHeadOn = pb;
+    ebHeadOn.Boost(toHeadOn);
+    pbHeadOn.Boost(toHeadOn);
+    maxBeamPx = std::max({maxBeamPx, std::fabs(ebHeadOn.Px()), std::fabs(pbHeadOn.Px())});
+    const double Ee = ebHeadOn.E();
+    const double s = tot.M2();
 
-    // closure: the methods on the generated final state
+    // --- 2. True kinematics (beams and MCScatteredElectrons)
+    if (!mcScat.GetSize() || mcScat[0] < 0) {
+      continue;
+    }
+    int im = mcScat[0];
+    TLorentzVector et;
+    et.SetXYZM(ev.px[im], ev.py[im], ev.pz[im], kMassElectron);
+    TLorentzVector q = eb - et;
+    Kin kinTrue;
+    kinTrue.Q2 = -q.M2();
+    kinTrue.y = pb.Dot(q) / pb.Dot(eb);
+    kinTrue.x = kinTrue.Q2 / (2 * pb.Dot(q));
+    kinTrue.ok = kinTrue.Q2 > 0 && kinTrue.y > 0;
+    if (!kinTrue.ok) {
+      continue;
+    }
+    if (tQ2.GetSize() && std::fabs(tQ2[0] / kinTrue.Q2 - 1) > 1e-3) {
+      ++nTruthMismatch;
+    }
+    int iy = YBin(kinTrue.y);
+    if (iy < 0) {
+      continue;
+    }
+    ++nEvY[iy];
+    TLorentzVector etHeadOn = et;
+    etHeadOn.Boost(toHeadOn);
+
+    // --- 3. Closure: the methods on the generated final state
     {
-      double S = 0, sx = 0, sy = 0;
+      double sigmaH = 0;
+      double sumPx = 0;
+      double sumPy = 0;
       for (size_t i = 0; i < ev.pdg.GetSize(); ++i) {
-        if (ev.status[i] != 1 || (int)i == im) continue;
-        TLorentzVector v; v.SetXYZM(ev.px[i], ev.py[i], ev.pz[i], mcMass[i]); v.Boost(toHeadOn);
-        S += v.E() - v.Pz(); sx += v.Px(); sy += v.Py();
+        if (ev.status[i] != 1 || (int)i == im) {
+          continue;
+        }
+        TLorentzVector v;
+        v.SetXYZM(ev.px[i], ev.py[i], ev.pz[i], mcMass[i]);
+        v.Boost(toHeadOn);
+        sigmaH += v.E() - v.Pz();
+        sumPx += v.Px();
+        sumPy += v.Py();
       }
-      Kin kg[kNM]; Methods(eth, S, std::hypot(sx, sy), Ee, s, yHybrid, kg);
-      for (int m = 0; m < kNM; ++m) if (kg[m].ok) gX[m][iy].push_back(kg[m].x / kt.x - 1);
+      Kin kinGen[kNM];
+      Methods(etHeadOn, sigmaH, std::hypot(sumPx, sumPy), Ee, s, yHybrid, kinGen);
+      for (int m = 0; m < kNM; ++m) {
+        if (kinGen[m].ok) {
+          gX[m][iy].push_back(kinGen[m].x / kinTrue.x - 1);
+        }
+      }
     }
 
-    // generated B0-direction Lambda with x_L > xLMin
-    double xLt = -1;
+    // --- 4. Generated B0-direction Lambda with x_L > xLMin (largest x_L)
+    double xLTrue = -1;
     for (auto& L : ev.Lambdas()) {
       TVector3 pl = ev.P(L.idx);
       double th = BeamFrame(pl).Theta() * 1000;
-      if (th < thLo || th > thHi || XL(pl) < xLMin) continue;
-      xLt = std::max(xLt, XL(pl));
+      if (th < thLo || th > thHi || XL(pl) < xLMin) {
+        continue;
+      }
+      xLTrue = std::max(xLTrue, XL(pl));
     }
-    if (xLt > 0) {
-      ++nSel; ++nSelY[iy]; hQx.Fill(kt.x, kt.Q2); hY.Fill(kt.y); hXK.Fill(kt.x / (1 - xLt));
-      double xKg = kt.x / (1 - xLt);
-      hXKg.Fill(xKg); if (kt.y > yMin) hXKgY.Fill(xKg); hXKQ.Fill(xKg, kt.Q2);
+    if (xLTrue > 0) {
+      ++nSel;
+      ++nSelY[iy];
+      hQx.Fill(kinTrue.x, kinTrue.Q2);
+      hY.Fill(kinTrue.y);
+      hXK.Fill(kinTrue.x / (1 - xLTrue));
+      double xKGen = kinTrue.x / (1 - xLTrue);
+      hXKg.Fill(xKGen);
+      if (kinTrue.y > yMin) {
+        hXKgY.Fill(xKGen);
+      }
+      hXKQ.Fill(xKGen, kinTrue.Q2);
     }
 
-    // reconstructed kinematics
-    Kin kr[kNM];
-    TVector3 e3; bool haveE = false;
+    // --- 5. Reconstructed kinematics
+    Kin kinReco[kNM];
+    TVector3 e3;
+    bool haveE = false;
     if (recoE) {
       int ke = kk::PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
-      if (ke >= 0) { e3.SetXYZ(rpx[ke], rpy[ke], rpz[ke]); haveE = true; }
+      if (ke >= 0) {
+        e3.SetXYZ(rpx[ke], rpy[ke], rpz[ke]);
+        haveE = true;
+      }
     } else {
       haveE = scatIdx.GetSize() && scatIdx[0] >= 0 && scatIdx[0] < reco.N();
-      if (haveE && scatCol[0] != kColRecoCharged) { ++nScatOther; haveE = false; }
-      if (haveE) e3 = reco.P(scatIdx[0]);
+      if (haveE && scatCol[0] != kColRecoCharged) {
+        ++nScatOther;
+        haveE = false;
+      }
+      if (haveE) {
+        e3 = reco.P(scatIdx[0]);
+      }
     }
     if (haveE) {
       ++nScat;
-      double S = 0, sx = 0, sy = 0;
-      for (size_t k = 0; k < rpx.GetSize(); ++k) {
-        TVector3 p3(rpx[k], rpy[k], rpz[k]);
-        if ((p3 - e3).Mag() < 1e-4 * e3.Mag()) continue;   // the scattered electron (same track)
-        TLorentzVector v(p3, rpE[k]); v.Boost(toHeadOn);
-        S += v.E() - v.Pz(); sx += v.Px(); sy += v.Py();
-      }
-      TLorentzVector er; er.SetVectM(e3, kMassElectron); er.Boost(toHeadOn);
-      Methods(er, S, std::hypot(sx, sy), Ee, s, yHybrid, kr);
+      double sigmaH = 0;
+      double sumPx = 0;
+      double sumPy = 0;
+      kk::HadronicSums(rpx, rpy, rpz, rpE, e3, toHeadOn, sigmaH, sumPx, sumPy);
+      TLorentzVector er;
+      er.SetVectM(e3, kMassElectron);
+      er.Boost(toHeadOn);
+      Methods(er, sigmaH, std::hypot(sumPx, sumPy), Ee, s, yHybrid, kinReco);
       for (int m = 0; m < kNM; ++m) {
-        if (!kr[m].ok) { ++nFail[m][iy]; continue; }
-        rX[m][iy].push_back(kr[m].x / kt.x - 1); rQ[m][iy].push_back(kr[m].Q2 / kt.Q2 - 1);
-        if (xLt > 0) rXL[m][iy].push_back(kr[m].x / kt.x - 1);
+        if (!kinReco[m].ok) {
+          ++nFail[m][iy];
+          continue;
+        }
+        rX[m][iy].push_back(kinReco[m].x / kinTrue.x - 1);
+        rQ[m][iy].push_back(kinReco[m].Q2 / kinTrue.Q2 - 1);
+        if (xLTrue > 0) {
+          rXL[m][iy].push_back(kinReco[m].x / kinTrue.x - 1);
+        }
       }
-      if (kr[kE].ok) { hdQ.Fill(kr[kE].Q2 / kt.Q2 - 1); hdXyE.Fill(std::log10(kt.y), kr[kE].x / kt.x - 1); }
-      if (kr[kDA].ok) hdXyD.Fill(std::log10(kt.y), kr[kDA].x / kt.x - 1);
-      if (eQ2.GetSize()) { eicQ[iy].push_back(eQ2[0] / kt.Q2 - 1); hdQe.Fill(eQ2[0] / kt.Q2 - 1); }
+      if (kinReco[kE].ok) {
+        hdQ.Fill(kinReco[kE].Q2 / kinTrue.Q2 - 1);
+        hdXyE.Fill(std::log10(kinTrue.y), kinReco[kE].x / kinTrue.x - 1);
+      }
+      if (kinReco[kDA].ok) {
+        hdXyD.Fill(std::log10(kinTrue.y), kinReco[kDA].x / kinTrue.x - 1);
+      }
+      if (eQ2.GetSize()) {
+        eicQ[iy].push_back(eQ2[0] / kinTrue.Q2 - 1);
+        hdQe.Fill(eQ2[0] / kinTrue.Q2 - 1);
+      }
     }
 
-    // reconstructed Lambda candidate (no truth): best forward (+,-) pair in the mass window
-    std::vector<int> mc = reco.BestMC(), fwd;
-    for (int k = 0; k < reco.N(); ++k) if (BeamFrame(reco.P(k)).Theta() * 1000 < thFwd) fwd.push_back(k);
-    int ba = -1, bb = -1; double bdm = mWin;
-    for (int a : fwd) for (int b : fwd) {
-      if (!(reco.q[a] > 0 && reco.q[b] < 0)) continue;
-      TLorentzVector vp, vpi;
-      vp.SetVectM(reco.P(a), kMassProton); vpi.SetVectM(reco.P(b), kMassPion);
-      if (vp.P() / vpi.P() <= minRatio || XL(vp.Vect() + vpi.Vect()) < xLMin) continue;
-      double dm = std::fabs((vp + vpi).M() - kMassLambda);
-      if (dm < bdm) { bdm = dm; ba = a; bb = b; }
+    // --- 6. Reconstructed Lambda candidate (no truth): best forward (+,-) pair in the mass window
+    std::vector<int> mc = reco.BestMC();
+    int iProton;
+    int iPion;
+    BestLambdaPair(reco, thFwd, Ep, xLMin, minRatio, mWin, iProton, iPion);
+    if (iProton < 0) {
+      continue;
     }
-    if (ba >= 0) {
-      int lp = ev.LambdaOf(mc[ba], 2212), lpi = ev.LambdaOf(mc[bb], -211);
-      bool sig = lp >= 0 && lp == lpi;
-      ++nCand; nCandSig += sig; ++nCandY[iy]; nCandSigY[iy] += sig;
-      hQxR.Fill(kt.x, kt.Q2); hYR.Fill(kt.y);
-      double xLr = XL(reco.P(ba) + reco.P(bb));
-      bool pass = kr[kDA].ok && kr[kDA].y > yMin;   // y cut on the reconstructed (DA) y
-      if (pass) { ++nCandCut; nCandCutSig += sig; }
-      if (kr[kHyb].ok) { hXKR.Fill(kr[kHyb].x / (1 - xLr)); if (sig) hXKRS.Fill(kr[kHyb].x / (1 - xLr)); }
+    int lambdaOfP = ev.LambdaOf(mc[iProton], 2212);
+    int lambdaOfPi = ev.LambdaOf(mc[iPion], -211);
+    bool sig = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
+    ++nCand;
+    nCandSig += sig;
+    ++nCandY[iy];
+    nCandSigY[iy] += sig;
+    hQxR.Fill(kinTrue.x, kinTrue.Q2);
+    hYR.Fill(kinTrue.y);
+    double xLReco = XL(reco.P(iProton) + reco.P(iPion));
+    bool pass = kinReco[kDA].ok && kinReco[kDA].y > yMin;   // y cut on the reconstructed (DA) y
+    if (pass) {
+      ++nCandCut;
+      nCandCutSig += sig;
+    }
+    if (kinReco[kHyb].ok) {
+      hXKR.Fill(kinReco[kHyb].x / (1 - xLReco));
       if (sig) {
-        double xKt = kt.x / (1 - XL(ev.P(lp)));
-        dXL.push_back(xLr - XL(ev.P(lp)));
-        for (int m = 0; m < kNM; ++m) if (kr[m].ok) {
-          double d = kr[m].x / (1 - xLr) / xKt - 1;
-          dXK[m].push_back(d); if (pass) dXKcut[m].push_back(d);
-        }
-        if (pass && kr[kHyb].ok) hdXKh.Fill(kr[kHyb].x / (1 - xLr) / xKt - 1);
-        hXKs.Fill(xKt); cXK.push_back(xKt); cQ2.push_back(kt.Q2);
-        if (kr[kHyb].ok) { (pass ? gT : gTf).push_back(xKt); (pass ? gR : gRf).push_back(kr[kHyb].x / (1 - xLr)); }
-        if (pass) {
-          hXKsC.Fill(xKt); hXKtC.Fill(xKt);
-          if (kr[kHyb].ok) { hXKrH.Fill(kr[kHyb].x / (1 - xLr)); hdXKm[2].Fill(kr[kHyb].x / (1 - xLr) / xKt - 1); }
-          if (kr[kE].ok)   { hXKrE.Fill(kr[kE].x / (1 - xLr));   hdXKm[0].Fill(kr[kE].x / (1 - xLr) / xKt - 1); }
-          if (kr[kDA].ok)  { hXKrD.Fill(kr[kDA].x / (1 - xLr));  hdXKm[1].Fill(kr[kDA].x / (1 - xLr) / xKt - 1); }
-        }
-        if (pass && kr[kE].ok) hdXKe.Fill(kr[kE].x / (1 - xLr) / xKt - 1);
+        hXKRS.Fill(kinReco[kHyb].x / (1 - xLReco));
       }
+    }
+    if (!sig) {
+      continue;
+    }
+
+    // --- 7. Signal candidate: x_K and x_L resolution
+    double xKTrue = kinTrue.x / (1 - XL(ev.P(lambdaOfP)));
+    dXL.push_back(xLReco - XL(ev.P(lambdaOfP)));
+    for (int m = 0; m < kNM; ++m) {
+      if (kinReco[m].ok) {
+        double d = kinReco[m].x / (1 - xLReco) / xKTrue - 1;
+        dXK[m].push_back(d);
+        if (pass) {
+          dXKcut[m].push_back(d);
+        }
+      }
+    }
+    if (pass && kinReco[kHyb].ok) {
+      hdXKh.Fill(kinReco[kHyb].x / (1 - xLReco) / xKTrue - 1);
+    }
+    hXKs.Fill(xKTrue);
+    cXK.push_back(xKTrue);
+    cQ2.push_back(kinTrue.Q2);
+    if (kinReco[kHyb].ok) {
+      (pass ? gT : gTf).push_back(xKTrue);
+      (pass ? gR : gRf).push_back(kinReco[kHyb].x / (1 - xLReco));
+    }
+    if (pass) {
+      hXKsC.Fill(xKTrue);
+      hXKtC.Fill(xKTrue);
+      if (kinReco[kHyb].ok) {
+        hXKrH.Fill(kinReco[kHyb].x / (1 - xLReco));
+        hdXKm[2].Fill(kinReco[kHyb].x / (1 - xLReco) / xKTrue - 1);
+      }
+      if (kinReco[kE].ok) {
+        hXKrE.Fill(kinReco[kE].x / (1 - xLReco));
+        hdXKm[0].Fill(kinReco[kE].x / (1 - xLReco) / xKTrue - 1);
+      }
+      if (kinReco[kDA].ok) {
+        hXKrD.Fill(kinReco[kDA].x / (1 - xLReco));
+        hdXKm[1].Fill(kinReco[kDA].x / (1 - xLReco) / xKTrue - 1);
+      }
+    }
+    if (pass && kinReco[kE].ok) {
+      hdXKe.Fill(kinReco[kE].x / (1 - xLReco) / xKTrue - 1);
     }
   }
 
+  // ===== Printout =====
   printf("%s\n", files);
   printf("events %ld (E_p = %.0f GeV); head-on frame: beam |px| after the inverse boost < %.1e GeV\n", nEv, Ep, maxBeamPx);
+  TString linkedElsewhere = nScatOther ? TString::Format(", %ld linked elsewhere (skipped)", nScatOther) : TString("");
   printf("scattered electron (%s) in %ld (%.1f%%)%s; own truth vs InclusiveKinematicsTruth: %ld events differ\n",
-         recoE ? "found without truth" : "ScatteredElectronsTruth track", nScat, Pct(nScat, nEv), nScatOther ? TString::Format(", %ld linked elsewhere (skipped)", nScatOther).Data() : "", nTruthMismatch);
+         recoE ? "found without truth" : "ScatteredElectronsTruth track", nScat, Pct(nScat, nEv), linkedElsewhere.Data(), nTruthMismatch);
+  // closure
   printf("closure (methods on the generated final state), x/x_true - 1, median:\n");
   for (int k = 0; k < ny; ++k) {
     printf("  y %.2f-%.2f:", yb[k], yb[k + 1]);
-    for (int m = 0; m < kNM; ++m) { auto v = gX[m][k]; std::sort(v.begin(), v.end()); printf("  %s %+.3f", kMName[m], v.empty() ? 0. : v[v.size() / 2]); }
+    for (int m = 0; m < kNM; ++m) {
+      printf("  %s %+.3f", kMName[m], Median(gX[m][k]));
+    }
     printf("\n");
   }
+  // x resolution, all events
   printf("x reco/true - 1, median [16%%, 84%%], all events (failed = no valid result):\n");
   printf("  %-10s %6s", "y (true)", "events");
-  for (int m = 0; m < kNM; ++m) printf(" | %-23s", kMName[m]);
+  for (int m = 0; m < kNM; ++m) {
+    printf(" | %-23s", kMName[m]);
+  }
   printf("\n");
   for (int k = 0; k < ny; ++k) {
     printf("  %.2f-%.2f  %6ld", yb[k], yb[k + 1], nEvY[k]);
-    for (int m = 0; m < kNM; ++m) printf(" | %-23s", Spread(rX[m][k]).Data());
+    for (int m = 0; m < kNM; ++m) {
+      printf(" | %-23s", Spread(rX[m][k]).Data());
+    }
     printf("\n");
   }
   printf("  failed:          ");
-  for (int m = 0; m < kNM; ++m) { long f = 0; for (int k = 0; k < ny; ++k) f += nFail[m][k]; printf(" | %-23ld", f); }
+  for (int m = 0; m < kNM; ++m) {
+    long failed = 0;
+    for (int k = 0; k < ny; ++k) {
+      failed += nFail[m][k];
+    }
+    printf(" | %-23ld", failed);
+  }
+  // Q2 resolution, all events
   printf("\nQ2 reco/true - 1, median [16%%, 84%%], all events (EICrecon = its electron method, ePIC frame assumed):\n");
-  printf("  %-10s", "y (true)"); for (int m : {kE, kDA, kSig, kESig}) printf(" | %-23s", kMName[m]); printf(" | %-23s\n", "EICrecon");
+  printf("  %-10s", "y (true)");
+  for (int m : {kE, kDA, kSig, kESig}) {
+    printf(" | %-23s", kMName[m]);
+  }
+  printf(" | %-23s\n", "EICrecon");
   for (int k = 0; k < ny; ++k) {
     printf("  %.2f-%.2f", yb[k], yb[k + 1]);
-    for (int m : {kE, kDA, kSig, kESig}) printf(" | %-23s", Spread(rQ[m][k]).Data());
+    for (int m : {kE, kDA, kSig, kESig}) {
+      printf(" | %-23s", Spread(rQ[m][k]).Data());
+    }
     printf(" | %-23s\n", Spread(eicQ[k]).Data());
   }
+  // x resolution, events with a high-x_L Lambda
   printf("x reco/true - 1 for the events with a B0-direction Lambda at x_L > %.2f:\n", xLMin);
   for (int k = 0; k < ny; ++k) {
     printf("  %.2f-%.2f  %6ld", yb[k], yb[k + 1], nSelY[k]);
-    for (int m = 0; m < kNM; ++m) printf(" | %-23s", Spread(rXL[m][k]).Data());
+    for (int m = 0; m < kNM; ++m) {
+      printf(" | %-23s", Spread(rXL[m][k]).Data());
+    }
     printf("\n");
   }
+  // Lambda candidates
   printf("Lambda candidates (hit seeding, +-%.0f MeV, x_L > %.2f): %ld, signal %ld; with y_DA > %.2f: %ld, signal %ld\n",
          mWin * 1000, xLMin, nCand, nCandSig, yMin, nCandCut, nCandCutSig);
-  printf("  per true y bin:"); for (int k = 0; k < ny; ++k) printf("  %.2f-%.2f %ld (%ld)", yb[k], yb[k + 1], nCandY[k], nCandSigY[k]); printf("\n");
+  printf("  per true y bin:");
+  for (int k = 0; k < ny; ++k) {
+    printf("  %.2f-%.2f %ld (%ld)", yb[k], yb[k + 1], nCandY[k], nCandSigY[k]);
+  }
+  printf("\n");
   printf("  x_K reco/true - 1 (signal), all / with y_DA > %.2f:\n", yMin);
-  for (int m = 0; m < kNM; ++m) printf("    %-8s %-23s / %s\n", kMName[m], Spread(dXK[m]).Data(), Spread(dXKcut[m]).Data());
+  for (int m = 0; m < kNM; ++m) {
+    printf("    %-8s %-23s / %s\n", kMName[m], Spread(dXK[m]).Data(), Spread(dXKcut[m]).Data());
+  }
   printf("  x_L reco - true (signal): %s\n", Spread(dXL).Data());
 
-  // ---- plots ----
+  // ===== Figure 1: DIS kinematics (4 x 2) =====
   gStyle->SetOptStat(0);
   TString beam = Ep == 130 ? "ep 9#times130 GeV" : Ep == 275 ? "ep 18#times275 GeV" : TString::Format("E_{p} = %.0f GeV", Ep);
-  TString title = "#Lambda-tagged DIS (Pythia8), " + beam + (fsn.Contains("_old_") ? ", old B0 geometry" : fsn.Contains("_new_") ? ", new B0 geometry" : "")
-                + TString::Format(", x_{L} > %.2g: DIS kinematics and x_{K}", xLMin);
+  TString geometry = fsn.Contains("_old_") ? ", old B0 geometry" : fsn.Contains("_new_") ? ", new B0 geometry" : "";
+  TString title = "#Lambda-tagged DIS (Pythia8), " + beam + geometry + TString::Format(", x_{L} > %.2g: DIS kinematics and x_{K}", xLMin);
   TCanvas c("c", "", 2600, 1250);
-  TLatex tl; tl.SetNDC(); tl.SetTextAlign(22); tl.SetTextSize(0.028); tl.SetTextFont(62); tl.DrawLatex(0.5, 0.97, title);
-  TPad pm("pm", "", 0, 0, 1, 0.94); pm.Draw(); pm.Divide(4, 2);
-  pm.cd(1); gPad->SetLogx(); gPad->SetLogy(); gPad->SetRightMargin(0.13);
-  hQx.Draw("colz"); hQxR.SetLineColor(kRed); hQxR.Draw("box same");
-  TLegend l1(0.14, 0.8, 0.6, 0.88); l1.SetBorderSize(0); l1.AddEntry(&hQxR, "#Lambda candidate reconstructed", "f"); l1.Draw();
-  pm.cd(2); gPad->SetLogx();
-  hY.SetLineColor(kBlack); hY.SetLineWidth(2); hYR.SetLineColor(kRed); hYR.SetLineWidth(2);
-  hY.SetMinimum(0); hY.Draw("hist"); hYR.Draw("hist same");
-  TLegend l2(0.14, 0.75, 0.6, 0.88); l2.SetBorderSize(0);
-  l2.AddEntry(&hY, "generated", "l"); l2.AddEntry(&hYR, "#Lambda candidate reconstructed", "l"); l2.Draw();
+  TLatex tl;
+  tl.SetNDC();
+  tl.SetTextAlign(22);
+  tl.SetTextSize(0.028);
+  tl.SetTextFont(62);
+  tl.DrawLatex(0.5, 0.97, title);
+  TPad pm("pm", "", 0, 0, 1, 0.94);
+  pm.Draw();
+  pm.Divide(4, 2);
+
+  // --- 1. x, Q2 of the events with a high-x_L Lambda; boxes: with a candidate
+  pm.cd(1);
+  gPad->SetLogx();
+  gPad->SetLogy();
+  gPad->SetRightMargin(0.13);
+  hQx.Draw("colz");
+  hQxR.SetLineColor(kRed);
+  hQxR.Draw("box same");
+  TLegend l1(0.14, 0.8, 0.6, 0.88);
+  l1.SetBorderSize(0);
+  l1.AddEntry(&hQxR, "#Lambda candidate reconstructed", "f");
+  l1.Draw();
+
+  // --- 2. true y
+  pm.cd(2);
+  gPad->SetLogx();
+  hY.SetLineColor(kBlack);
+  hY.SetLineWidth(2);
+  hYR.SetLineColor(kRed);
+  hYR.SetLineWidth(2);
+  hY.SetMinimum(0);
+  hY.Draw("hist");
+  hYR.Draw("hist same");
+  TLegend l2(0.14, 0.75, 0.6, 0.88);
+  l2.SetBorderSize(0);
+  l2.AddEntry(&hY, "generated", "l");
+  l2.AddEntry(&hYR, "#Lambda candidate reconstructed", "l");
+  l2.Draw();
+
+  // --- 3. x_K: true and candidates
   pm.cd(3);
-  hXK.SetLineColor(kBlack); hXK.SetLineWidth(2); hXKR.SetLineColor(kRed); hXKR.SetLineWidth(2); hXKRS.SetLineColor(kGreen + 2); hXKRS.SetLineWidth(2);
-  hXK.SetMinimum(0); hXK.Draw("hist"); hXKR.Draw("hist same"); hXKRS.Draw("hist same");
-  TLegend l3(0.14, 0.72, 0.62, 0.88); l3.SetBorderSize(0);
-  l3.AddEntry(&hXK, "true (generated #Lambda)", "l"); l3.AddEntry(&hXKR, "candidates, hybrid x", "l"); l3.AddEntry(&hXKRS, "  of which signal", "l"); l3.Draw();
+  hXK.SetLineColor(kBlack);
+  hXK.SetLineWidth(2);
+  hXKR.SetLineColor(kRed);
+  hXKR.SetLineWidth(2);
+  hXKRS.SetLineColor(kGreen + 2);
+  hXKRS.SetLineWidth(2);
+  hXK.SetMinimum(0);
+  hXK.Draw("hist");
+  hXKR.Draw("hist same");
+  hXKRS.Draw("hist same");
+  TLegend l3(0.14, 0.72, 0.62, 0.88);
+  l3.SetBorderSize(0);
+  l3.AddEntry(&hXK, "true (generated #Lambda)", "l");
+  l3.AddEntry(&hXKR, "candidates, hybrid x", "l");
+  l3.AddEntry(&hXKRS, "  of which signal", "l");
+  l3.Draw();
+
+  // --- 4. x_K resolution, hybrid and electron
   pm.cd(4);
-  hdXKh.SetLineColor(kViolet + 1); hdXKh.SetLineWidth(2); hdXKe.SetLineColor(kBlue); hdXKe.SetLineWidth(2);
-  hdXKh.SetMaximum(1.3 * std::max(hdXKh.GetMaximum(), hdXKe.GetMaximum()) + 1); hdXKh.Draw("hist"); hdXKe.Draw("hist same");
-  TLegend l4(0.12, 0.75, 0.62, 0.88); l4.SetBorderSize(0);
-  l4.AddEntry(&hdXKh, TString::Format("hybrid, y_{DA} > %.2g", yMin), "l"); l4.AddEntry(&hdXKe, TString::Format("electron, y_{DA} > %.2g", yMin), "l"); l4.Draw();
+  hdXKh.SetLineColor(kViolet + 1);
+  hdXKh.SetLineWidth(2);
+  hdXKe.SetLineColor(kBlue);
+  hdXKe.SetLineWidth(2);
+  hdXKh.SetMaximum(1.3 * std::max(hdXKh.GetMaximum(), hdXKe.GetMaximum()) + 1);
+  hdXKh.Draw("hist");
+  hdXKe.Draw("hist same");
+  TLegend l4(0.12, 0.75, 0.62, 0.88);
+  l4.SetBorderSize(0);
+  l4.AddEntry(&hdXKh, TString::Format("hybrid, y_{DA} > %.2g", yMin), "l");
+  l4.AddEntry(&hdXKe, TString::Format("electron, y_{DA} > %.2g", yMin), "l");
+  l4.Draw();
+
+  // --- 5. Q2 resolution, own and EICrecon
   pm.cd(5);
-  hdQ.SetLineColor(kBlue); hdQ.SetLineWidth(2); hdQe.SetLineColor(kGray + 2); hdQe.SetLineWidth(2);
-  hdQ.SetMaximum(1.15 * std::max(hdQ.GetMaximum(), hdQe.GetMaximum())); hdQ.Draw("hist"); hdQe.Draw("hist same");
-  TLegend l5(0.12, 0.75, 0.6, 0.88); l5.SetBorderSize(0);
-  l5.AddEntry(&hdQ, "own (head-on frame from the true beams)", "l"); l5.AddEntry(&hdQe, "EICrecon (ePIC beam frame assumed)", "l"); l5.Draw();
-  pm.cd(6); gPad->SetRightMargin(0.13); hdXyE.Draw("colz");
-  pm.cd(7); gPad->SetRightMargin(0.13); hdXyD.Draw("colz");
+  hdQ.SetLineColor(kBlue);
+  hdQ.SetLineWidth(2);
+  hdQe.SetLineColor(kGray + 2);
+  hdQe.SetLineWidth(2);
+  hdQ.SetMaximum(1.15 * std::max(hdQ.GetMaximum(), hdQe.GetMaximum()));
+  hdQ.Draw("hist");
+  hdQe.Draw("hist same");
+  TLegend l5(0.12, 0.75, 0.6, 0.88);
+  l5.SetBorderSize(0);
+  l5.AddEntry(&hdQ, "own (head-on frame from the true beams)", "l");
+  l5.AddEntry(&hdQe, "EICrecon (ePIC beam frame assumed)", "l");
+  l5.Draw();
+
+  // --- 6. + 7. x resolution vs y, electron and DA
+  pm.cd(6);
+  gPad->SetRightMargin(0.13);
+  hdXyE.Draw("colz");
+  pm.cd(7);
+  gPad->SetRightMargin(0.13);
+  hdXyD.Draw("colz");
+
+  // --- 8. numbers
   pm.cd(8);
-  TPaveText t(0.03, 0.03, 0.97, 0.97, "NDC"); t.SetFillColor(0); t.SetBorderSize(0); t.SetTextAlign(12); t.SetTextFont(42); t.SetTextSize(0.034);
+  TPaveText t(0.03, 0.03, 0.97, 0.97, "NDC");
+  t.SetFillColor(0);
+  t.SetBorderSize(0);
+  t.SetTextAlign(12);
+  t.SetTextFont(42);
+  t.SetTextSize(0.034);
   t.AddText(TString::Format("%ld events, scattered e^{-} found in %.1f%%", nEv, Pct(nScat, nEv)));
   t.AddText("x reco/true - 1, median [16%, 84%]:");
-  for (int k = 0; k < ny; ++k)
+  for (int k = 0; k < ny; ++k) {
     t.AddText(TString::Format("  y %.2f-%.2f: e %s, DA %s", yb[k], yb[k + 1], Spread(rX[kE][k]).Data(), Spread(rX[kDA][k]).Data()));
+  }
   t.AddText(TString::Format("x_{L} > %.2g #Lambda: %ld events, %ld with y < 0.01", xLMin, nSel, nSelY[0]));
   t.AddText(TString::Format("candidates %ld (signal %ld); y_{DA} > %.2g: %ld (%ld)", nCand, nCandSig, yMin, nCandCut, nCandCutSig));
   t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, Spread(dXKcut[kHyb]).Data()));
   t.Draw();
   c.SaveAs(TString(outbase) + ".png");
 
-  // ---- x_K figure ----
+  // ===== Figure 2: x_K (3 x 2) =====
   TCanvas c2("c2", "", 2100, 1250);
-  TLatex t2; t2.SetNDC(); t2.SetTextAlign(22); t2.SetTextSize(0.028); t2.SetTextFont(62);
-  t2.DrawLatex(0.5, 0.97, "#Lambda-tagged DIS (Pythia8), " + beam + (fsn.Contains("_old_") ? ", old B0 geometry" : fsn.Contains("_new_") ? ", new B0 geometry" : "")
-               + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin));
-  TPad p2("p2", "", 0, 0, 1, 0.94); p2.Draw(); p2.Divide(3, 2);
-  auto LineH = [](TH1D& h, int col, int sty = 1) { h.SetLineColor(col); h.SetLineWidth(2); h.SetLineStyle(sty); };
-  // 1: generated and reconstructed (at true x_K)
+  TLatex t2;
+  t2.SetNDC();
+  t2.SetTextAlign(22);
+  t2.SetTextSize(0.028);
+  t2.SetTextFont(62);
+  t2.DrawLatex(0.5, 0.97, "#Lambda-tagged DIS (Pythia8), " + beam + geometry + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin));
+  TPad p2("p2", "", 0, 0, 1, 0.94);
+  p2.Draw();
+  p2.Divide(3, 2);
+
+  // --- 1. generated and reconstructed (at true x_K)
   p2.cd(1);
-  LineH(hXKg, kBlack); LineH(hXKgY, kGray + 2, 2); LineH(hXKs, kRed); LineH(hXKsC, kGreen + 2);
-  hXKg.SetMinimum(0); hXKg.Draw("hist"); hXKgY.Draw("hist same"); hXKs.Draw("hist same"); hXKsC.Draw("hist same");
-  TLegend k1(0.4, 0.66, 0.88, 0.88); k1.SetBorderSize(0); k1.SetTextSize(0.035);
-  k1.AddEntry(&hXKg, "generated", "l"); k1.AddEntry(&hXKgY, TString::Format("generated, y > %.2g", yMin), "l");
+  LineH(hXKg, kBlack);
+  LineH(hXKgY, kGray + 2, 2);
+  LineH(hXKs, kRed);
+  LineH(hXKsC, kGreen + 2);
+  hXKg.SetMinimum(0);
+  hXKg.Draw("hist");
+  hXKgY.Draw("hist same");
+  hXKs.Draw("hist same");
+  hXKsC.Draw("hist same");
+  TLegend k1(0.4, 0.66, 0.88, 0.88);
+  k1.SetBorderSize(0);
+  k1.SetTextSize(0.035);
+  k1.AddEntry(&hXKg, "generated", "l");
+  k1.AddEntry(&hXKgY, TString::Format("generated, y > %.2g", yMin), "l");
   k1.AddEntry(&hXKs, "#Lambda reconstructed (signal), true x_{K}", "l");
-  k1.AddEntry(&hXKsC, TString::Format("  and y_{DA} > %.2g", yMin), "l"); k1.Draw();
-  // 2: reconstructed x_K per method vs true, same candidates
+  k1.AddEntry(&hXKsC, TString::Format("  and y_{DA} > %.2g", yMin), "l");
+  k1.Draw();
+
+  // --- 2. reconstructed x_K per method vs true, same candidates
   p2.cd(2);
-  LineH(hXKtC, kGreen + 2); LineH(hXKrH, kViolet + 1); LineH(hXKrE, kBlue, 2); LineH(hXKrD, kOrange + 7, 2);
+  LineH(hXKtC, kGreen + 2);
+  LineH(hXKrH, kViolet + 1);
+  LineH(hXKrE, kBlue, 2);
+  LineH(hXKrD, kOrange + 7, 2);
   hXKrH.SetMaximum(1.4 * std::max({hXKtC.GetMaximum(), hXKrH.GetMaximum(), hXKrE.GetMaximum(), hXKrD.GetMaximum()}) + 1);
   hXKrH.SetTitle(TString::Format("x_{K}, signal candidates with y_{DA} > %.2g;x_{K};candidates", yMin));
-  hXKrH.Draw("hist"); hXKtC.Draw("hist same"); hXKrE.Draw("hist same"); hXKrD.Draw("hist same");
-  TLegend k2(0.13, 0.68, 0.55, 0.88); k2.SetBorderSize(0); k2.SetTextSize(0.035);
-  k2.AddEntry(&hXKtC, "true", "l"); k2.AddEntry(&hXKrH, "reco, hybrid", "l"); k2.AddEntry(&hXKrE, "reco, electron", "l"); k2.AddEntry(&hXKrD, "reco, DA", "l"); k2.Draw();
-  // 3: reco vs true, event by event
+  hXKrH.Draw("hist");
+  hXKtC.Draw("hist same");
+  hXKrE.Draw("hist same");
+  hXKrD.Draw("hist same");
+  TLegend k2(0.13, 0.68, 0.55, 0.88);
+  k2.SetBorderSize(0);
+  k2.SetTextSize(0.035);
+  k2.AddEntry(&hXKtC, "true", "l");
+  k2.AddEntry(&hXKrH, "reco, hybrid", "l");
+  k2.AddEntry(&hXKrE, "reco, electron", "l");
+  k2.AddEntry(&hXKrD, "reco, DA", "l");
+  k2.Draw();
+
+  // --- 3. reco vs true, event by event
   p2.cd(3);
-  TH2D fr("fr", "x_{K}, signal candidates;x_{K} (true);x_{K} (reco, hybrid)", 10, 0, 1, 10, 0, 1.5); fr.SetStats(0); fr.Draw();
-  TGraph g1(gT.size(), gT.data(), gR.data()), g2(gTf.size(), gTf.data(), gRf.data());
-  g1.SetMarkerStyle(20); g1.SetMarkerColor(kViolet + 1); g2.SetMarkerStyle(24); g2.SetMarkerColor(kGray + 2);
-  if (g2.GetN()) g2.Draw("P same"); if (g1.GetN()) g1.Draw("P same");
-  TF1 diag("diag", "x", 0, 1); diag.SetLineColor(kBlack); diag.SetLineStyle(2); diag.Draw("same");
-  TLegend k3(0.13, 0.76, 0.55, 0.88); k3.SetBorderSize(0); k3.SetTextSize(0.035);
-  k3.AddEntry(&g1, TString::Format("y_{DA} > %.2g", yMin), "p"); k3.AddEntry(&g2, TString::Format("y_{DA} #leq %.2g", yMin), "p"); k3.Draw();
-  // 4: resolution per method
+  TH2D fr("fr", "x_{K}, signal candidates;x_{K} (true);x_{K} (reco, hybrid)", 10, 0, 1, 10, 0, 1.5);
+  fr.SetStats(0);
+  fr.Draw();
+  TGraph g1(gT.size(), gT.data(), gR.data());
+  TGraph g2(gTf.size(), gTf.data(), gRf.data());
+  g1.SetMarkerStyle(20);
+  g1.SetMarkerColor(kViolet + 1);
+  g2.SetMarkerStyle(24);
+  g2.SetMarkerColor(kGray + 2);
+  if (g2.GetN()) {
+    g2.Draw("P same");
+  }
+  if (g1.GetN()) {
+    g1.Draw("P same");
+  }
+  TF1 diag("diag", "x", 0, 1);
+  diag.SetLineColor(kBlack);
+  diag.SetLineStyle(2);
+  diag.Draw("same");
+  TLegend k3(0.13, 0.76, 0.55, 0.88);
+  k3.SetBorderSize(0);
+  k3.SetTextSize(0.035);
+  k3.AddEntry(&g1, TString::Format("y_{DA} > %.2g", yMin), "p");
+  k3.AddEntry(&g2, TString::Format("y_{DA} #leq %.2g", yMin), "p");
+  k3.Draw();
+
+  // --- 4. resolution per method
   p2.cd(4);
-  LineH(hdXKm[0], kBlue); LineH(hdXKm[1], kOrange + 7); LineH(hdXKm[2], kViolet + 1);
+  LineH(hdXKm[0], kBlue);
+  LineH(hdXKm[1], kOrange + 7);
+  LineH(hdXKm[2], kViolet + 1);
   hdXKm[0].SetMaximum(1.4 * std::max({hdXKm[0].GetMaximum(), hdXKm[1].GetMaximum(), hdXKm[2].GetMaximum()}) + 1);
-  hdXKm[0].Draw("hist"); hdXKm[1].Draw("hist same"); hdXKm[2].Draw("hist same");
-  TLegend k4(0.13, 0.7, 0.62, 0.88); k4.SetBorderSize(0); k4.SetTextSize(0.035);
-  k4.AddEntry(&hdXKm[0], "electron " + Spread(dXKcut[kE]), "l"); k4.AddEntry(&hdXKm[1], "DA " + Spread(dXKcut[kDA]), "l");
-  k4.AddEntry(&hdXKm[2], "hybrid " + Spread(dXKcut[kHyb]), "l"); k4.Draw();
-  // 5: x_K vs Q2 (true) with the reconstructed candidates
-  p2.cd(5); gPad->SetLogy(); gPad->SetRightMargin(0.13);
-  hXKQ.SetStats(0); hXKQ.Draw("colz");
-  TGraph g3(cXK.size(), cXK.data(), cQ2.data()); g3.SetMarkerStyle(24); g3.SetMarkerColor(kRed); if (g3.GetN()) g3.Draw("P same");
-  TLegend k5(0.13, 0.8, 0.6, 0.88); k5.SetBorderSize(0); k5.SetTextSize(0.035); k5.AddEntry(&g3, "#Lambda reconstructed (signal)", "p"); k5.Draw();
-  // 6: numbers
+  hdXKm[0].Draw("hist");
+  hdXKm[1].Draw("hist same");
+  hdXKm[2].Draw("hist same");
+  TLegend k4(0.13, 0.7, 0.62, 0.88);
+  k4.SetBorderSize(0);
+  k4.SetTextSize(0.035);
+  k4.AddEntry(&hdXKm[0], "electron " + Spread(dXKcut[kE]), "l");
+  k4.AddEntry(&hdXKm[1], "DA " + Spread(dXKcut[kDA]), "l");
+  k4.AddEntry(&hdXKm[2], "hybrid " + Spread(dXKcut[kHyb]), "l");
+  k4.Draw();
+
+  // --- 5. x_K vs Q2 (true) with the reconstructed candidates
+  p2.cd(5);
+  gPad->SetLogy();
+  gPad->SetRightMargin(0.13);
+  hXKQ.SetStats(0);
+  hXKQ.Draw("colz");
+  TGraph g3(cXK.size(), cXK.data(), cQ2.data());
+  g3.SetMarkerStyle(24);
+  g3.SetMarkerColor(kRed);
+  if (g3.GetN()) {
+    g3.Draw("P same");
+  }
+  TLegend k5(0.13, 0.8, 0.6, 0.88);
+  k5.SetBorderSize(0);
+  k5.SetTextSize(0.035);
+  k5.AddEntry(&g3, "#Lambda reconstructed (signal)", "p");
+  k5.Draw();
+
+  // --- 6. numbers
   p2.cd(6);
-  TPaveText t3(0.03, 0.03, 0.97, 0.97, "NDC"); t3.SetFillColor(0); t3.SetBorderSize(0); t3.SetTextAlign(12); t3.SetTextFont(42); t3.SetTextSize(0.045);
+  TPaveText t3(0.03, 0.03, 0.97, 0.97, "NDC");
+  t3.SetFillColor(0);
+  t3.SetBorderSize(0);
+  t3.SetTextAlign(12);
+  t3.SetTextFont(42);
+  t3.SetTextSize(0.045);
   t3.AddText(TString::Format("%ld events, %ld with a B0-direction #Lambda at x_{L} > %.2g", nEv, nSel, xLMin));
   t3.AddText(TString::Format("  of which y > %.2g (true): %.0f", yMin, hXKgY.GetEntries()));
   t3.AddText(TString::Format("signal candidates %.0f; with y_{DA} > %.2g: %.0f", hXKs.GetEntries(), yMin, hXKsC.GetEntries()));
   t3.AddText(TString::Format("x_{K} reco/true - 1 (y_{DA} > %.2g), median [16%%, 84%%]:", yMin));
-  t3.AddText("  electron " + Spread(dXKcut[kE])); t3.AddText("  DA " + Spread(dXKcut[kDA])); t3.AddText("  hybrid " + Spread(dXKcut[kHyb]));
-  t3.AddText(TString::Format("x_{K} true: generated median %.2f", [&] { std::vector<double> v; for (int b = 1; b <= hXKg.GetNbinsX(); ++b) for (int i = 0; i < hXKg.GetBinContent(b); ++i) v.push_back(hXKg.GetBinCenter(b)); std::sort(v.begin(), v.end()); return v.empty() ? 0. : v[v.size() / 2]; }()));
+  t3.AddText("  electron " + Spread(dXKcut[kE]));
+  t3.AddText("  DA " + Spread(dXKcut[kDA]));
+  t3.AddText("  hybrid " + Spread(dXKcut[kHyb]));
+  t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
   t3.Draw();
   c2.SaveAs(TString(outbase) + "_xK.png");
 }
