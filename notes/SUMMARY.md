@@ -400,8 +400,13 @@ compare_acc_ab_*). Same 10 000 generated events through abconv 0.2.1 (--preset=i
 - compare_ab.C (reco with nominal beams, truth with event beams): |t| beam-only part +-0.03 GeV2 (0.18 mrad x 87 GeV =>
   dpT ~ 16 MeV); total |t| (68 %) old [-0.052, +0.084] -> [-0.056, +0.086], new [-0.026, +0.046] -> [-0.054, +0.048] GeV2;
   x_L, x, Q2 unchanged. Our earlier |t| resolution was only slightly optimistic.
-- Acceptance: old B0 both accepted 44.9 -> 52.3 %, A x eff 34.6 -> 40.7 % (gain at 5.5-8 mrad), ~3 sigma, not understood;
-  new B0 15.4 -> 13.8 % (consistent).
+- Acceptance: old B0 both accepted 44.9 -> 52.3 %, A x eff 34.6 -> 40.7 % (gain at theta_x = -7 ... 0 mrad); new B0
+  15.4 -> 13.8 %. Checked (2026-12-09, macros/kaon/ab_acceptance.C, results/12_kaon_sullivan/ab_acceptance_*): the
+  afterburner moves the vertex by 0.15 mm (x) / 36 mm (z) and the Lambda direction by < 0.3 mrad, too little to matter.
+  Both samples re-simulated with new Geant4 seeds (same generated events): old B0 no AB 44.9 / 49.9 %, AB 52.3 / 49.2 %
+  (run 1 / run 2); new B0 no AB 15.4 / 15.0 %. The run-to-run spread on identical events (5 points, from the random
+  decays) is as large as the original effect: **no significant afterburner effect on the acceptance** (3.4 +- 1.7 points
+  averaged over the two runs, none in run 2). ddsim picks its own random seed per job (not set by our scripts).
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
@@ -500,8 +505,8 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
-- Old-B0 acceptance higher with the afterburner (44.9 -> 52.3 %, same events): event-by-event comparison to find which
-  Lambdas change.
+- Old-B0 acceptance with the afterburner: resolved as a statistical fluctuation (step 8); the 111k sample (step 9,
+  in production) will bound any residual effect (< ~3 points now).
 - Sullivan vs fragmentation Lambdas: separation by x_L / t shape; B = Pythia is an upper bound (double counting).
 - Software is now pinned to a snapshot ($EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs); never pin to a CVMFS nightly path.
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).
