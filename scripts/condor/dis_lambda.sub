@@ -29,4 +29,4 @@ RequestCpus    = 4
 # ===== Environment =====
 getenv         = False
 # optional: chain settings (empty = the defaults of dis_lambda_sample.sh)
-environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG) HEPMC=$(HEPMC) PREFIX=$(PREFIX) XBOOST=$(XBOOST)"
+environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG) HEPMC=$(HEPMC) PREFIX=$(PREFIX) XBOOST=$(XBOOST) KEEP_SIM=$(KEEP_SIM)"

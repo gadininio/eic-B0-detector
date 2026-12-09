@@ -18,6 +18,8 @@
 #            scripts/gen/msf_reweight.C); N is then ignored
 #     XBOOST crossing-angle boost in ddsim (default -0.025; 0 for afterburner input)
 #     PREFIX file-name prefix instead of dis_lambda[_<BEAM>] (e.g. msf_9x130)
+#     KEEP_SIM 1 (default): copy the simulation file (edm4hep) to DEST too; 0: only the reconstruction file
+#            (the analysis reads only edm4eic, which also holds the simulated B0 hits; saves ~55 % of the space)
 #   Printout: "done: <log>" per step, last line ALL_OK when both geometries are done.
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
@@ -88,7 +90,11 @@ sim_reco() {
   local sim=$EIC_WORK/$name/$name.edm4hep.root
   step ${which}_reco.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
        OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root || return 1
-  cp "$sim" "$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root" "$DEST/"
+  local outputs=("$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root")
+  if [ "${KEEP_SIM:-1}" != 0 ]; then
+    outputs=("$sim" "${outputs[@]}")
+  fi
+  cp "${outputs[@]}" "$DEST/"
   for l in sim reco; do
     cp "$GEN_DIR/${which}_$l.log" "$DEST/logs/${name}_$l.log"
   done
