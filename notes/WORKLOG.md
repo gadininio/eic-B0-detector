@@ -1033,3 +1033,17 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (Filter, PassesFilter, comments); the header still says it is applied in the reweighting, not inside the generator.
   Output byte-identical.
 - Section 12 results rerun so that the Sullivan plots get the right titles.
+
+## 2026-12-09: EOS quota full during the 111k production; refmt-scripts merged
+- Condor 20806589 (224 jobs, msf_9x130_xl55_ab): 58 ALL_OK, 137 failed at the copy to EOS ("Disk quota exceeded"),
+  29 held. EOS quota 2.00 TB (shared with other projects), used 2.03 TB. My mistake: no estimate of the output size
+  (per job ~0.72 GB sim + 0.58 GB reco; ~480 GB for 111k events with sim files; EOS counts ~2x per stored byte).
+- User chose: delete the simulation files (edm4hep) of the Sullivan samples msf_9x130, msf_9x130_ab, msf_9x130_xl55_ab
+  (211 files) and all ROOT files of msf_9x130_r2 and msf_9x130_ab_r2 (156 files; point-1 results are committed).
+  HepMC copies and logs kept. EOS: 2.03 -> 1.67 TB (83 %). The analysis reads only edm4eic (it also holds the simulated
+  B0TrackerHits); only re-reconstruction without re-simulation is lost for these samples.
+- refmt-scripts (reformatted scripts) merged into main (e49fa05) while no job was running.
+- New KEEP_SIM option (dis_lambda_sample.sh, passed by dis_lambda.sub): 0 = copy only the reconstruction file. Smoke test
+  (3 events, KEEP_SIM=0): ALL_OK, only edm4eic files in DEST.
+- Cluster 20806589 removed; the 166 seeds without ALL_OK resubmitted with KEEP_SIM=0: condor 20806883
+  (~0.58 GB per job, ~190 GB of quota).

@@ -479,6 +479,8 @@ first pitfalls: `README.md`.
 | `msf_9x130` | its simulation + reconstruction | condor, `RECO=container OLD=epic_43f427e_n1127 NEW=epic-26.11.0 RTAG=nightly1127 PREFIX=msf_9x130`, HEPMC per job; cluster 20353352 |
 | `msf_9x130_ab/gen` | the same events through the afterburner | `scripts/gen/afterburner.sh OUTDIR=$EIC_DATA/msf_9x130_ab/gen $EIC_DATA/msf_9x130/gen/msf_9x130_s5??.hepmc` (preset ip6_ep_130x9) |
 | `msf_9x130_ab` | its simulation + reconstruction | condor as `msf_9x130` with `PREFIX=msf_9x130_ab XBOOST=0`; cluster 20353449 |
+| `msf_9x130_xl55/gen`, `msf_9x130_xl55_ab/gen` | Sullivan, filter 5-21 mrad and x_L > 0.55, 111 632 events, sigma_F = 0.808447 nb (138.1 pb^-1), then the afterburner | condor `msf_gen.sub` (20806206: 10 chunks x 2 M raw, WMAX=1), `msf_combine.py`, `afterburner.sh` |
+| `msf_9x130_xl55_ab` | its simulation + reconstruction, reconstruction files only | condor as `msf_9x130_ab` with `PREFIX=msf_9x130_xl55_ab KEEP_SIM=0`, seeds 601-824; clusters 20806589 (58 OK) + 20806883 (166 reruns) |
 
 HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
 ```bash
@@ -517,6 +519,7 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
   compute them in the head-on frame (`macros/kaon/KaonKin.h`) or use the afterburner.
 - abconv refuses 9x130 in automatic mode: `--preset=ip6_ep_130x9` (hidden preset, identical to ip6_ep_130x10).
 - Never pin `SIF` to a CVMFS nightly path (it disappears after a week): use the snapshot.
+- EOS quota is 2 TB, shared with other projects: estimate the output (~1.3 GB per 500-event job with sim files, 0.58 GB with `KEEP_SIM=0`; EOS charges ~2x) before submitting. Sullivan simulation files and the point-1 re-simulations were deleted on 2026-12-09 (reconstruction files kept).
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
