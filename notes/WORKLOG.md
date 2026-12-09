@@ -1,7 +1,7 @@
 # Work log (chronological)
 
 What was tried, decisions and their reasons, questions and answers, by date. Results and how to reproduce them:
-`summary.md`. Until 2026-12-09 this file was `claude_log.md`; the commands file `claude_commands.md` was folded into
+`SUMMARY.md`. Until 2026-12-09 this file was `claude_log.md`; the commands file `claude_commands.md` was folded into
 the "Reproducing" section of the summary.
 
 ## 2026-11-02
@@ -919,9 +919,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 
 ## 2026-12-09: documentation reorganized
 - User asked for my default way of keeping track. Proposal, accepted: website = results and conclusions with plots;
-  notes/summary.md = the same as text + "Reproducing" section; notes/worklog.md = chronological record; commands live in
+  notes/SUMMARY.md = the same as text + "Reproducing" section; notes/WORKLOG.md = chronological record; commands live in
   scripts and make_results.sh (git keeps the history), not in a separate md file.
-- Renamed notes/claude_summary.md -> notes/summary.md, notes/claude_log.md -> notes/worklog.md (notes/log.md is the
+- Renamed notes/claude_summary.md -> notes/SUMMARY.md, notes/claude_log.md -> notes/WORKLOG.md (notes/log.md is the
   user's own first log, now log_old.md, left untouched); claude_commands.md folded into the summary and removed
   (last version: git show 1e4dec8:notes/claude_commands.md).
 - The two Sullivan steps done by hand on 2026-11-30 are now scripts:
@@ -934,3 +934,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Fix found in the test: root -q exits with the macro's return value (mainx returns the event count), so the script
   ignores root's exit code and checks the printout (TRIALS_ALL, MSF_SUMMARY) instead.
 - Order at the end of each step from now on: commit scripts/results -> summary -> worklog -> website -> push.
+- Same day: the user asked for capital letters (my default convention): notes/SUMMARY.md and notes/WORKLOG.md;
+  all references updated; workflow guide PDF re-rendered.

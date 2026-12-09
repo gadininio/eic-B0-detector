@@ -143,7 +143,7 @@ if want 11; then
 fi
 
 # 10: B0 geometry, old vs new: sensitive area per station and straight-line coverage maps, from the B0 tracker
-# xml of both epic commits (downloaded from GitHub into $EIC_TOP/b0geo, see notes/summary.md, Reproducing);
+# xml of both epic commits (downloaded from GitHub into $EIC_TOP/b0geo, see notes/SUMMARY.md, Reproducing);
 # writes b0_coverage_maps{,_beamline}.png (the second with the beam pipe, electron quadrupole and B0 magnet bore)
 # 12: Sullivan signal model (2026-11-30): eic_mesonsf_generator v1.0.0 + Sullivan reweighting (scripts/gen/msf_reweight.C),
 # 10 000 events at 9x130 = 2.38941 nb (msf_9x130_s501..520, nightly 2026-11-27, RECO=container, RTAG=nightly1127).

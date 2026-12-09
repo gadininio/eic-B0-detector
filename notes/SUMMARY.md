@@ -1,7 +1,7 @@
 # Summary: Λ and kaon studies with the ePIC B0 tracker (2026-11-02 – )
 
 Current state, results and conclusions of each study, and how to reproduce them (section "Reproducing" at the end).
-The chronological record (what was tried, decisions, questions and answers) is `worklog.md`; the same content as this
+The chronological record (what was tried, decisions, questions and answers) is `WORKLOG.md`; the same content as this
 file, with plots, is on the website (`docs/site/`, "EIC B0 Notebook"). Macros and scripts referred to below are in
 this repository.
 
@@ -521,7 +521,7 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 ## Next studies (planned 2026-11-19, each in its own session, in this repository)
 All three build on the forward Λ reconstructed through Λ → p π⁻ in the B0 (`macros/common/LambdaB0.h`,
 the DIS production and condor scripts, `make_results.sh`); each gets its own macro folder and
-`results/1x_…` section. Start a session with "read notes/summary.md and start the … study".
+`results/1x_…` section. Start a session with "read notes/SUMMARY.md and start the … study".
 1. **Λ polarization** (first: can start from the existing DIS samples). Needs the proton angle in
    the Λ rest frame, i.e. the full p π⁻ reconstruction and its angular acceptance × efficiency.
    Pythia does not polarize the Λ: reweight the decay angle, or use a generator with polarization.

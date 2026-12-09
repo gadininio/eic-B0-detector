@@ -14,8 +14,8 @@ geometries' **sensitive area and coverage** with the beamline around them.
 - **Update** (12 Nov 2026: hit seeding, 5 keV default, 100–275 GeV, changes w.r.t. the first report):
   [`docs/report_update/report_update.pdf`](docs/report_update/report_update.pdf),
   slides [`docs/slides_update/slides_update.pdf`](docs/slides_update/slides_update.pdf)
-- Summary of the work, with how to reproduce every sample and result: [`notes/summary.md`](notes/summary.md);
-  chronological work log: [`notes/worklog.md`](notes/worklog.md)
+- Summary of the work, with how to reproduce every sample and result: [`notes/SUMMARY.md`](notes/SUMMARY.md);
+  chronological work log: [`notes/WORKLOG.md`](notes/WORKLOG.md)
 
 ## Setup
 
@@ -230,7 +230,7 @@ scripts/
 results/                 plots (png) and printouts (txt) of every macro, by topic (01–10)
 docs/report, docs/slides                first report and slides (3 Nov 2026)
 docs/report_update, docs/slides_update  update (12 Nov 2026)
-notes/                   summary.md (results, reproducing), worklog.md (chronological)
+notes/                   SUMMARY.md (results, reproducing), WORKLOG.md (chronological)
 ```
 
 ## Reproducing
@@ -256,7 +256,7 @@ nohup setsid scripts/production/dis_lambda_sample.sh 301 500 > /tmp/$USER/dis_s3
 condor_submit -a "queue BEAM,SEED,N,DEST from (9x130 402 500 default)" scripts/condor/dis_lambda.sub
 scripts/production/campaign_fetch.sh <campaign RECO folder> 100 $EIC_DATA/campaign/sidis_9x130
 # B0 geometry files for results/10 (once): B0_tracker.xml of both commits from GitHub into $EIC_TOP/b0geo
-#   (command in notes/summary.md, Reproducing)
+#   (command in notes/SUMMARY.md, Reproducing)
 # analysis
 scripts/make_results.sh                     # all of results/ (or e.g. scripts/make_results.sh 07 08)
 # documents

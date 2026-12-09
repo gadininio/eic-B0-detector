@@ -1,6 +1,6 @@
 # Sensitive area and angular coverage of the B0 tracker, old (epic 43f427e) vs new (ec774d8) geometry.
 # Usage: python3 b0area.py <dir with {43f427e,ec774d8}_B0_tracker.xml> [out.png]   (also writes out_beamline.png)
-#        (see notes/summary.md, Reproducing); with out.png also draws the maps.
+#        (see notes/SUMMARY.md, Reproducing); with out.png also draws the maps.
 # Rasterizes each station's sensors in the plane perpendicular to the ion axis (local x = beam-frame x,
 # +x = electron side), then maps to theta = atan(r / z_station) from the IP along the ion axis.
 import re, sys, math
