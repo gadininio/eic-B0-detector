@@ -123,7 +123,7 @@ section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 
 .tbl { overflow-x: auto; max-width: 100%; }
 table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; min-width: 100%; }
-th, td { text-align: left; padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th, td { text-align: left; padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--line); white-space: normal; overflow-wrap: break-word; }
 th { font-weight: 600; color: var(--muted); font-size: 0.8rem; }
 td.r, th.r { text-align: right; }
 tr.hl td { background: var(--accent-soft); }
@@ -777,7 +777,8 @@ window.MathJax = {
             </div>
             <p>The same generated events give 44.9 % and 49.9 % without the afterburner, just from the random decays: that spread is as large as the original effect. In run 2 there is no difference (49.9 vs 49.2 %); averaged over both runs it is 3.4 ± 1.7 points, not significant. The new B0 gives 15.4 % and 15.0 % in the two runs.</p>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">Old-B0 acceptance vs Λ direction, decay z and position at 6 m (run 1)</span></div>
+              <div class="fig-bar"><span class="label">Acceptance vs Λ direction, decay z and position at 6 m (run 1)</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ab_acceptance_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ab_acceptance_9x130_new.png">new B0</button></div></div>
               <img src="figs/ab_acceptance_9x130_old.png" alt="Acceptance versus theta_x, theta_y, phi, decay z and x, y at 6 m, without and with the afterburner, old B0." loading="lazy">
               <figcaption>Black: no afterburner; red: afterburner (run 1). The difference sits at \(\theta_x\) from −7 to 0 mrad; the re-simulation shows it is a fluctuation.</figcaption>
             </figure>
@@ -873,7 +874,8 @@ window.MathJax = {
               <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin at 10 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method, true electron. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
             </figure>
             <figure data-fig>
-              <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section (old B0)</span></div>
+              <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_10k_111k_9x130_old_xsec.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_10k_111k_9x130_new_xsec.png">new B0</button></div></div>
               <img src="figs/compare_acc_10k_111k_9x130_old_xsec.png" alt="d sigma / dX of the Lambda angle, |t|, momentum and decay z for the 10k and 111k Sullivan samples." loading="lazy">
               <figcaption>dσ/dX for B0-direction Λ → pπ⁻ with \(x_L > 0.6\): all decays (top) and both daughters reconstructed (bottom), 10k (black) and 111k (red) samples, both with the afterburner.</figcaption>
             </figure>
