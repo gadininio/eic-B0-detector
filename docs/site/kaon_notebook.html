@@ -845,33 +845,53 @@ window.MathJax = {
             <p>Compared with the first sample (10 000 events, old filter: 51 % in the angle window, 18 % usable), the usable statistics grow from about 1 800 to about 58 000 events (×32).</p>
           </div>
           <span class="label">Result (full sample)</span>
-          <div><p><b>Results with the full sample</b> (all 224 jobs, both geometries; <code>results/13_kaon_sullivan_111k</code>; a first submission filled the EOS quota and was rerun keeping only the reconstruction files):</p>
+          <div><p><b>Results with the full sample</b> (all 224 jobs, both geometries; <code>results/13_kaon_sullivan_111k</code>). Projected to <b>1 fb⁻¹</b>, the expected 9×130 luminosity: each simulated event stands for \(L/L_{MC}\) = 1,000 / 138.1 = 7.24 events (\(L_{MC} = N_{gen}/\sigma_F\) is the luminosity of the simulation). A first submission filled the EOS quota and was rerun keeping only the reconstruction files.</p>
+            <p><b>Normalization check:</b> in the region both filters cover (Λ → pπ⁻ at 5.5–20 mrad, \(x_L > 0.6\)) the 111k sample gives 202.2 pb against 200.2 pb from the 10k sample (old-B0 files; 203.4 vs 205.5 pb for the new B0): the chunked generation with a fixed \(w_{max}\) is correctly normalized.</p>
+            <p><b>Signal cutflow</b> (electron method, true electron; percentages are of the previous step):</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>step</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <tbody>
+                  <tr><td>0 · true Λ → pπ⁻ at 5.5–20 mrad, \(x_L > 0.6\)</td><td class="r">27,914 (202 pb)</td><td class="r">28,089 (203 pb)</td></tr>
+                  <tr class="hl"><td>1 · both daughters accepted (own hits in ≥ 3 B0 layers): <b>acceptance</b></td><td class="r">13,383 (47.9 %)</td><td class="r">4,666 (16.6 %)</td></tr>
+                  <tr class="hl"><td>2 · both daughters reconstructed (truth-matched tracks): <b>tracking efficiency</b></td><td class="r">10,146 (75.8 %)</td><td class="r">3,345 (71.7 %)</td></tr>
+                  <tr><td>&nbsp;&nbsp;&nbsp;acceptance × efficiency</td><td class="r">36.3 %</td><td class="r">11.9 %</td></tr>
+                  <tr><td>3 · scattered electron reconstructed (true e⁻ / reco e⁻)</td><td class="r">97.2 % / 80.1 %</td><td class="r">96.9 % / 80.1 %</td></tr>
+                  <tr><td>4 · y cut, 0.05 &lt; \(y_e\) &lt; 0.95</td><td class="r">57.4 %</td><td class="r">57.4 %</td></tr>
+                  <tr><td>5 · Λ candidate found without truth (pair within 30 mrad, \(p_+/p_- &gt; 2.5\), \(x_L^{reco} &gt; 0.6\), mass ± 10 MeV)</td><td class="r">62.7 %</td><td class="r">74.3 %</td></tr>
+                  <tr><td>6 · the candidate is this Λ's p and π⁻</td><td class="r">100 %</td><td class="r">100 %</td></tr>
+                  <tr><td>7 · reconstructed \((x_K, Q^2)\) inside the bins</td><td class="r">2,127 (59.8 %) = 15.4 pb</td><td class="r">794 (57.5 %) = 5.75 pb</td></tr>
+                  <tr><td>+ selected in the bins from Λs outside step 0 (migration in)</td><td class="r">280</td><td class="r">67</td></tr>
+                  <tr class="hl"><td>= selected signal in the bins (true e⁻ / reco e⁻)</td><td class="r">2,407 = 17.4 pb / 1,894 = 13.7 pb</td><td class="r">861 = 6.24 pb / 691 = 5.0 pb</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The tracking efficiency counts only whether both daughters exist as tracks (found with truth); the analysis itself uses no truth (steps 3–7). The y cut and the bin range remove the most.</p>
+            <p><b>Expected statistical precision at 1 fb⁻¹</b> (signal only, true electron):</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
-                  <tr><td>σ(Λ → pπ⁻, 5.5–20 mrad, \(x_L > 0.6\)): 111k vs 10k sample</td><td class="r">202.2 vs 200.2 pb</td><td class="r">203.4 vs 205.5 pb</td></tr>
-                  <tr><td>both daughters accepted (afterburner)</td><td class="r">47.9 ± 0.3 %</td><td class="r">16.6 %</td></tr>
-                  <tr><td>acceptance × efficiency</td><td class="r">36.4 %</td><td class="r">12.0 %</td></tr>
-                  <tr><td>selected MC events (in bins)</td><td class="r">4053 (2407)</td><td class="r">1519 (861)</td></tr>
-                  <tr class="hl"><td>selected signal σ, true / reco e⁻</td><td class="r">17.4 / 13.7 pb</td><td class="r">6.2 / 5.0 pb</td></tr>
-                  <tr class="hl"><td>integrated 1/√S at 10 fb⁻¹, true / reco e⁻</td><td class="r">0.24 / 0.27 %</td><td class="r">0.40 / 0.45 %</td></tr>
-                  <tr><td>MC statistics per populated bin</td><td class="r">5–22 % (was 24–100 %)</td><td class="r"></td></tr>
-                  <tr><td>purity per bin</td><td class="r">0.20–0.88</td><td class="r"></td></tr>
+                  <tr class="hl"><td>per bin, bins with ≥ 20 MC events</td><td class="r">1.8–8.3 % (16 of 20 bins)</td><td class="r">3.2–7.7 % (10 of 19 bins)</td></tr>
+                  <tr><td>integrated over all bins (true e⁻ / reco e⁻)</td><td class="r">0.76 / 0.86 %</td><td class="r">1.27 / 1.42 %</td></tr>
+                  <tr><td>MC statistical uncertainty per bin (same bins)</td><td class="r">5–22 %</td><td class="r">9–21 %</td></tr>
+                  <tr><td>purity per bin (same bins)</td><td class="r">0.20–0.76</td><td class="r">0.19–0.83</td></tr>
                 </tbody>
               </table>
             </div>
             <ul>
-              <li><b>Normalization:</b> in the region both filters cover, the 111k sample reproduces the cross section of the 10k sample within 1 %, so the chunked generation with a fixed \(w_{max}\) is correctly normalized.</li>
-              <li><b>Afterburner and acceptance (step 8):</b> 47.9 ± 0.3 % with the afterburner against 47.4 ± 1.2 % without (two 10k runs): any effect is below about 2 points.</li>
-              <li><b>Per bin:</b> 17 of 20 populated bins now have at least 20 MC events. The purity is lowest at \(Q^2\) = 1–2 GeV² (0.20–0.33) and at least 0.6 above 5 GeV², so the low-\(Q^2\) bins will need a matrix unfolding.</li>
-              <li>Only 18 of the 4071 selected candidates are not true Λs (wrong p π⁻ pairings).</li>
+              <li><b>Per bin vs integrated:</b> both are \(1/\sqrt{S}\); the integrated value uses all selected events together (17,400 at 1 fb⁻¹, old B0), a bin only its share. \(F_2^K\) is measured per bin; the integrated value is a summary.</li>
+              <li><b>MC statistics:</b> the simulation (138 pb⁻¹) is smaller than the data (1 fb⁻¹), so its uncertainty per bin is larger than the data's. The acceptance correction needs a simulation of several times the data luminosity.</li>
+              <li><b>Purity and stability</b> (among selected signal events in a bin): purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin. They measure migration only. The purity is 0.20–0.33 at \(Q^2\) = 1–2 GeV² and at least 0.6 above 5 GeV², so the low-\(Q^2\) bins need a matrix unfolding.</li>
+              <li><b>Afterburner and acceptance:</b> 47.9 % with the afterburner (111k) against 47.4 % without (two 10k runs) for the old B0, 16.6 % against 15.2 % for the new B0: differences of 0.5 and 1.4 points, not significant given the small samples without the afterburner.</li>
+              <li>Only 18 of the 4,071 selected candidates are not true Λs (wrong p π⁻ pairings).</li>
+              <li>Steps 5–8 were projected to 10 fb⁻¹; for 1 fb⁻¹ their precisions are larger by \(\sqrt{10}\) = 3.16.</li>
             </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, 111k sample (signal only)</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_msf111k_9x130_old_eme_truth.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_truth.png">new B0</button></div></div>
               <img src="figs/sens_msf111k_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
-              <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin at 10 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method, true electron. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
+              <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method, true electron. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section</span>
@@ -881,7 +901,7 @@ window.MathJax = {
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The 111k sample is correctly normalized and brings the MC uncertainty per bin from 24–100 % down to 5–22 %. The signal-only statistical precision at 10 fb⁻¹ is 0.24 % integrated (old B0) and 0.40 % (new B0), 0.6–2.6 % per bin. The measurement is not statistics-limited: the next questions are the unfolding at low \(Q^2\), where the purity is 0.2–0.3, and the kaon-flux and \(|t|\)-extrapolation systematics.</p></div>
+          <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–22 %. At the expected 1 fb⁻¹ the signal-only statistical precision is 1.8–8.3 % per bin (old B0) and 3.2–7.7 % (new B0), 0.76 % and 1.27 % integrated. Two limits now dominate: the simulation statistics, smaller than the data at 1 fb⁻¹ (a 10× sample needs slimmer output files to fit on EOS), and the unfolding at low \(Q^2\), where the purity is 0.2–0.3; then the kaon-flux and \(|t|\)-extrapolation systematics.</p></div>
         </div>
       </article>
     </section>
