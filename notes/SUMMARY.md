@@ -441,19 +441,38 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   time (~15 min per 2 M chunk); simulation sees only kept events. Usable statistics x32 (1 800 -> 58 000).
 - Simulation + reconstruction with the afterburner (XBOOST=0), reconstruction files only (KEEP_SIM=0): condor 20806589
   (58 OK, the rest failed on the EOS quota) + 20806883 (166 reruns).
-- **Results** (2026-12-10; make_results.sh 13, results/13_kaon_sullivan_111k; all 448 files, s824 rerun 20807400):
+- **Results** (2026-12-10; make_results.sh 13, results/13_kaon_sullivan_111k; all 448 files; projected to **1 fb^-1**, the
+  expected 9x130 luminosity: each MC event stands for L / L_MC = 1,000 / 138.1 = 7.24 events).
   - Normalization check vs the 10k afterburner sample, region common to both filters (5.5-20 mrad, x_L > 0.6, Lambda ->
-    p pi-): 202.2 vs 200.2 pb (old B0 files), 203.4 vs 205.5 pb (new): agree within 1 % (10k stat. ~3.5 %). The chunked
-    generation with fixed wmax reproduces the cross section.
-  - Acceptance with the afterburner, 27 914 Lambda -> p pi- (old B0): both accepted 47.9 +- 0.3 %, A x eff 36.4 %; new B0
-    16.6 % / 12.0 %. Compared with no afterburner (47.4 +- 1.2 %, two runs of 10k): the afterburner effect on the old-B0
-    acceptance is < ~2 points; the 52.3 % of the first 10k afterburner run was a fluctuation. (Closes point 1.)
-  - Expected precision (signal only, electron method, 10 fb^-1): old B0 4053 selected MC events (2407 in bins), 17.4 pb,
-    integrated 0.24 % (true e) / 13.7 pb, 0.27 % (reco e); new B0 1519 events, 6.24 pb, 0.40 % / 5.0 pb, 0.45 %.
-  - Per bin (old B0, true e): 17 of 20 populated bins have >= 20 MC events; MC statistics 5-22 % (was 24-100 % with
-    10k); statistical precision at 10 fb^-1 0.6-2.6 %. Purity 0.20-0.88: lowest at Q2 1-2 GeV2 (0.20-0.33), >= 0.6
-    for Q2 > 5 GeV2 => unfolding needed at low Q2 (step 4a).
-  - Only 18 of 4071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).
+    p pi-): 202.2 vs 200.2 pb (old B0 files), 203.4 vs 205.5 pb (new): agree within 1 %.
+  - Signal cutflow (kaon_sensitivity.C; electron method, true electron; old B0 / new B0; % = of the previous step):
+    | step | old B0 | new B0 |
+    |---|---|---|
+    | 0 true Lambda -> p pi-, 5.5-20 mrad, x_L > 0.6 | 27,914 (202 pb) | 28,089 (203 pb) |
+    | 1 both daughters accepted (>= 3 B0 layers) = acceptance | 13,383 (47.9 %) | 4,666 (16.6 %) |
+    | 2 both daughters reconstructed = tracking efficiency | 10,146 (75.8 %) | 3,345 (71.7 %) |
+    |   acceptance x efficiency | 36.3 % | 11.9 % |
+    | 3 scattered electron reconstructed (true e / reco e) | 97.2 % / 80.1 % | 96.9 % / 80.1 % |
+    | 4 y cut (0.05 < y_e < 0.95) | 57.4 % | 57.4 % |
+    | 5 Lambda candidate found (pair, mass, ratio, x_L reco) | 62.7 % | 74.3 % |
+    | 6 candidate = this Lambda's p and pi- | 100 % | 100 % |
+    | 7 reconstructed (x_K, Q2) inside the bins | 2,127 (59.8 %), 15.4 pb | 794 (57.5 %), 5.75 pb |
+    | + selected in the bins from Lambdas outside step 0 (migration in) | 280 | 67 |
+    | = selected signal in the bins | 2,407 = 17.4 pb | 861 = 6.24 pb |
+    With the reconstructed electron: 1,894 = 13.7 pb (old), 691 = 5.0 pb (new). The tracking efficiency counts only
+    tracks (truth-matched); the analysis selection without truth is steps 3-7. The y cut and the bin range lose most.
+  - Expected statistical precision at 1 fb^-1 (signal only, true e): per bin with >= 20 MC events 1.8-8.3 % (old B0,
+    16 of 20 populated bins) and 3.2-7.7 % (new B0, 10 of 19); integrated over all bins 0.76 % (old) / 1.27 % (new);
+    with the reconstructed electron 0.86 % / 1.42 %. (Integrated = 1/sqrt of all selected events; F2K is measured per bin.)
+  - MC statistics per bin 5-22 % (old) / 9-21 % (new): LARGER than the data statistics at 1 fb^-1, since the simulation
+    is only 138 pb^-1. The acceptance correction needs a simulation of several times the data luminosity (open point).
+  - Purity 0.20-0.33 at Q2 = 1-2 GeV2, >= 0.6 above 5 GeV2 (definitions: among selected signal events in a bin,
+    purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the
+    bin / true in the bin; migration only) => matrix unfolding needed at low Q2.
+  - Afterburner effect on the acceptance (same region): old B0 47.9 % (AB, 111k) vs 47.4 % (no AB, two 10k runs),
+    new B0 16.6 % vs 15.2 %: differences of 0.5 and 1.4 points, not significant with the small no-AB samples.
+  - Only 18 of 4,071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).
+  - Earlier steps (5-8) were projected to 10 fb^-1: for 1 fb^-1 multiply their precisions by sqrt(10) = 3.16.
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
@@ -555,6 +574,9 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
+- MC statistics at 1 fb^-1: the 111k sample (138 pb^-1) has 5-22 % MC uncertainty per bin, more than the data
+  (1.8-8.3 %). A 10x sample does not fit on EOS as is (1.25 MB/event/geometry, 77 % MCParticles): slim the output
+  (fewer stored MC particles, only the needed collections) and decide old+new or new B0 only.
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC
   statistics); Pythia inclusive DIS is shown only as a pessimistic bound (its forward Lambdas partly describe the same
   physics). Real backgrounds still to study: Sigma0 -> Lambda gamma, other exchanges (K*), fragmentation Lambdas.

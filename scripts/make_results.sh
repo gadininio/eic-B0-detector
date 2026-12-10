@@ -256,7 +256,8 @@ fi
 # ===== 13 Kaon structure function: the 111k Sullivan sample =====
 # Step 9 (2026-12-09): 111 632 Sullivan events, generator filter 5-21 mrad and x_L > 0.55, sigma_F = 0.808447 nb
 # (138.1 pb^-1), through the afterburner (msf_9x130_xl55_ab, reconstruction files only). Lambda side, kinematics,
-# expected precision (electron method, true and reconstructed electron), and a normalization check: in the region common
+# expected precision at 1 fb^-1 (the expected 9x130 luminosity; electron method, true and reconstructed electron),
+# and a normalization check: in the region common
 # to both filters (5.5-20 mrad, x_L > 0.6) the cross section must agree with the 10k afterburner sample (msf_9x130_ab).
 if want 13; then
   R=results/13_kaon_sullivan_111k
@@ -267,7 +268,7 @@ if want 13; then
     run macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_$g "$MSF_111K" "\"$R/kin_msf111k_9x130_$g\""
     for e in truth reco; do
       run macros/kaon/kaon_sensitivity.C $R/sens_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
-          "\"$R/sens_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+          "\"$R/sens_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
     done
     run macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "\"Sullivan 10k, afterburner\"" \
         "\"$MSF_111K\"" "\"Sullivan 111k, afterburner\"" "\"$R/compare_acc_10k_111k_9x130_$g\"" "\"9#times130, $g B0\"" \

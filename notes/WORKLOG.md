@@ -1065,3 +1065,16 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - s824 rerun OK; 448/448 files; make_results.sh 13 done. Key numbers in SUMMARY step 9: normalization agrees with the 10k
   sample within 1 %; old-B0 acceptance with AB 47.9 +- 0.3 % (closes point 1); precision 0.24 % (old) / 0.40 % (new)
   integrated, MC statistics 5-22 % per populated bin; purity 0.20-0.33 at Q2 1-2 GeV2.
+
+## 2026-12-10: 1 fb^-1, signal cutflow, storage for 10x
+- User: the expected 9x130 luminosity is 1 fb^-1. make_results.sh section 13 now projects to 1 fb^-1 (the 10 fb^-1
+  rerun was stopped; only the 4 kaon_sensitivity.C runs redone). Earlier steps keep 10 fb^-1 (scale by sqrt(10)).
+- Signal cutflow added to kaon_sensitivity.C (checked against compare_acc on 4 files: identical steps 0-2; existing
+  printout unchanged). Full-sample cutflow in SUMMARY step 9. Note: steps 1-2 require acceptance AND tracking per
+  Lambda (13,383 / 10,146) vs compare_acc's independent counts (13,371 accepted, 10,161 reconstructed; a few tracks are
+  reconstructed without own hits in 3 layers).
+- User questions answered: binomial uncertainties (dropped from now on), why the selection is not 100 % after tracking,
+  weight = L / L_MC (not circular), purity/stability definitions, table vs plot.
+- User asked for x10 more events: does not fit (needs ~2.8 TB logical, ~5.6 TB quota; 40 GB free). One edm4eic file:
+  1.25 MB/event, 77 % MCParticles. Proposed: store fewer MC particles + only needed collections (test first), new B0
+  only?, free space. Waiting for the user's decisions.

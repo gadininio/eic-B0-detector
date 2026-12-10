@@ -1,25 +1,36 @@
 /eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root
 method: electron
 scattered electron: reconstructed without truth (largest-pT ReconstructedElectrons candidate)
-events 111632; nGen 111632, sigma 0.8 nb => L_MC = 138.082 pb^-1; projection to 10 fb^-1 (x 72)
+events 111632; nGen 111632, sigma 0.8 nb => L_MC = 138.082 pb^-1; projection to 1 fb^-1 (x 7)
 selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 1143, signal 1140; outside the bins 450
-  x_K bin        Q2 bin      | MC S   B | expected S at   10 fb^-1 | stat. prec. | purity stability | MC stat.
-  0.005-0.010      1-2      |  132   0 |     9.56e+03              |    1.023 %  |  0.30   0.41      |     9 %
-  0.005-0.010      2-5      |  108   0 |     7.82e+03              |    1.131 %  |  0.66   0.71      |    10 %
-  0.005-0.010      5-20     |   11   0 |          797              |    3.543 %  |  0.82   0.75      |    30 %
-  0.010-0.020      1-2      |  122   0 |     8.84e+03              |    1.064 %  |  0.19   0.28      |     9 %
-  0.010-0.020      2-5      |  109   0 |     7.89e+03              |    1.126 %  |  0.45   0.60      |    10 %
-  0.010-0.020      5-20     |   20   0 |     1.45e+03              |    2.628 %  |  0.85   0.71      |    22 %
-  0.020-0.050      1-2      |   13   0 |          941              |    3.259 %  |  0.00   0.00      |    28 %
-  0.020-0.050      2-5      |   98   2 |      7.1e+03              |    1.199 %  |  0.42   0.46      |    10 %
-  0.020-0.050      5-20     |   35   0 |     2.53e+03              |    1.986 %  |  0.60   0.70      |    17 %
-  0.050-0.100      2-5      |    5   0 |          362              |    5.255 %  |  0.60   0.09      |    45 %
-  0.050-0.100      5-20     |   21   0 |     1.52e+03              |    2.564 %  |  0.48   0.83      |    22 %
-  0.050-0.100     20-100    |    1   0 |         72.4              |   11.751 %  |  1.00   1.00      |   100 %
-  0.100-0.200      2-5      |    1   0 |         72.4              |   11.751 %  |  0.00   0.00      |   100 %
-  0.100-0.200      5-20     |    7   0 |          507              |    4.441 %  |  0.71   0.33      |    38 %
-  0.100-0.200     20-100    |    4   0 |          290              |    5.875 %  |  0.75   0.75      |    50 %
-  0.200-0.500      5-20     |    1   0 |         72.4              |   11.751 %  |  1.00   0.17      |   100 %
-  0.200-0.500     20-100    |    3   0 |          217              |    6.784 %  |  1.00   0.75      |    58 %
-total in bins: MC S 691 B 2; expected S 5e+04 at 10 fb^-1 (5e+05 at 100 fb^-1); integrated stat. prec. 0.4477 %
+  x_K bin        Q2 bin      | MC S   B | expected S at    1 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.005-0.010      1-2      |  132   0 |          956              |    3.234 %  |  0.30   0.41      |     9 %
+  0.005-0.010      2-5      |  108   0 |          782              |    3.576 %  |  0.66   0.71      |    10 %
+  0.005-0.010      5-20     |   11   0 |         79.7              |   11.204 %  |  0.82   0.75      |    30 %
+  0.010-0.020      1-2      |  122   0 |          884              |    3.364 %  |  0.19   0.28      |     9 %
+  0.010-0.020      2-5      |  109   0 |          789              |    3.559 %  |  0.45   0.60      |    10 %
+  0.010-0.020      5-20     |   20   0 |          145              |    8.309 %  |  0.85   0.71      |    22 %
+  0.020-0.050      1-2      |   13   0 |         94.1              |   10.306 %  |  0.00   0.00      |    28 %
+  0.020-0.050      2-5      |   98   2 |          710              |    3.792 %  |  0.42   0.46      |    10 %
+  0.020-0.050      5-20     |   35   0 |          253              |    6.281 %  |  0.60   0.70      |    17 %
+  0.050-0.100      2-5      |    5   0 |         36.2              |   16.618 %  |  0.60   0.09      |    45 %
+  0.050-0.100      5-20     |   21   0 |          152              |    8.109 %  |  0.48   0.83      |    22 %
+  0.050-0.100     20-100    |    1   0 |         7.24              |   37.159 %  |  1.00   1.00      |   100 %
+  0.100-0.200      2-5      |    1   0 |         7.24              |   37.159 %  |  0.00   0.00      |   100 %
+  0.100-0.200      5-20     |    7   0 |         50.7              |   14.045 %  |  0.71   0.33      |    38 %
+  0.100-0.200     20-100    |    4   0 |           29              |   18.580 %  |  0.75   0.75      |    50 %
+  0.200-0.500      5-20     |    1   0 |         7.24              |   37.159 %  |  1.00   0.17      |   100 %
+  0.200-0.500     20-100    |    3   0 |         21.7              |   21.454 %  |  1.00   0.75      |    58 %
+total in bins: MC S 691 B 2; expected S 5e+03 at 1 fb^-1 (5e+05 at 100 fb^-1); integrated stat. prec. 1.4157 %
 expected selected signal cross section: 5 pb
+signal cutflow (events with a true B0-direction Lambda -> p pi-; cross section = count / L_MC):
+  step                                                  events  of prev.  sigma [pb]
+  0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut         28089    100.0%       203.4
+  1 both daughters accepted (>= 3 B0 layers)              4666     16.6%       33.79
+  2 both daughters reconstructed (tracking)               3345     71.7%       24.22
+  3 scattered electron reconstructed                      2680     80.1%       19.41
+  4 y cut                                                 1406     52.5%       10.18
+  5 Lambda candidate found (pair, mass, ratio, x_L)       1035     73.6%       7.496
+  6 candidate = this Lambda's p and pi-                   1035    100.0%       7.496
+  7 reconstructed (x_K, Q2) inside the bins                636     61.4%       4.606
+  selected signal in the bins from Lambdas outside the true region above (migration in): 55
