@@ -231,7 +231,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–8 done at 9×130, step 9 (111k Sullivan sample) in production: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–9 done at 9×130, including a 111k-event Sullivan sample with the afterburner: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -815,7 +815,7 @@ window.MathJax = {
 
       <!-- STEP 9 -->
       <article class="step" id="ksf-step9">
-        <div class="step-head"><span class="label">Step 9 · 2026-12-09 · in production</span><h3>A 111k-event Sullivan sample</h3></div>
+        <div class="step-head"><span class="label">Step 9 · 2026-12-09/10</span><h3>A 111k-event Sullivan sample</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>With 10 000 Sullivan events only 1–17 MC events fall in each \((x_K, Q^2)\) bin, so the acceptance correction has a 24–100 % MC uncertainty per bin. How do we get enough simulated signal, cheaply?</p></div>
@@ -843,8 +843,43 @@ window.MathJax = {
             <p>All rejected attempts are counted in the normalization (\(\sigma = V/N_{trials}\sum w\)), so nothing is lost: the 111 632 kept events represent \(\sigma_F = 0.808\) nb, i.e. 138 pb⁻¹, without weights. The 10 chunks agree within ±0.4 % in \(\sigma_F\) and no weight exceeded \(w_{max}\). The low efficiency costs only generation time (about 15 minutes per chunk, in parallel); the expensive step, the simulation, sees only the kept events.</p>
             <p>Compared with the first sample (10 000 events, old filter: 51 % in the angle window, 18 % usable), the usable statistics grow from about 1 800 to about 58 000 events (×32).</p>
           </div>
+          <span class="label">Result (full sample)</span>
+          <div><p><b>Results with the full sample</b> (all 224 jobs, both geometries; <code>results/13_kaon_sullivan_111k</code>; a first submission filled the EOS quota and was rerun keeping only the reconstruction files):</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <tbody>
+                  <tr><td>σ(Λ → pπ⁻, 5.5–20 mrad, \(x_L > 0.6\)): 111k vs 10k sample</td><td class="r">202.2 vs 200.2 pb</td><td class="r">203.4 vs 205.5 pb</td></tr>
+                  <tr><td>both daughters accepted (afterburner)</td><td class="r">47.9 ± 0.3 %</td><td class="r">16.6 %</td></tr>
+                  <tr><td>acceptance × efficiency</td><td class="r">36.4 %</td><td class="r">12.0 %</td></tr>
+                  <tr><td>selected MC events (in bins)</td><td class="r">4053 (2407)</td><td class="r">1519 (861)</td></tr>
+                  <tr class="hl"><td>selected signal σ, true / reco e⁻</td><td class="r">17.4 / 13.7 pb</td><td class="r">6.2 / 5.0 pb</td></tr>
+                  <tr class="hl"><td>integrated 1/√S at 10 fb⁻¹, true / reco e⁻</td><td class="r">0.24 / 0.27 %</td><td class="r">0.40 / 0.45 %</td></tr>
+                  <tr><td>MC statistics per populated bin</td><td class="r">5–22 % (was 24–100 %)</td><td class="r"></td></tr>
+                  <tr><td>purity per bin</td><td class="r">0.20–0.88</td><td class="r"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><b>Normalization:</b> in the region both filters cover, the 111k sample reproduces the cross section of the 10k sample within 1 %, so the chunked generation with a fixed \(w_{max}\) is correctly normalized.</li>
+              <li><b>Afterburner and acceptance (step 8):</b> 47.9 ± 0.3 % with the afterburner against 47.4 ± 1.2 % without (two 10k runs): any effect is below about 2 points.</li>
+              <li><b>Per bin:</b> 17 of 20 populated bins now have at least 20 MC events. The purity is lowest at \(Q^2\) = 1–2 GeV² (0.20–0.33) and at least 0.6 above 5 GeV², so the low-\(Q^2\) bins will need a matrix unfolding.</li>
+              <li>Only 18 of the 4071 selected candidates are not true Λs (wrong p π⁻ pairings).</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Expected precision per bin, 111k sample (signal only)</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_msf111k_9x130_old_eme_truth.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_truth.png">new B0</button></div></div>
+              <img src="figs/sens_msf111k_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
+              <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin at 10 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method, true electron. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section (old B0)</span></div>
+              <img src="figs/compare_acc_10k_111k_9x130_old_xsec.png" alt="d sigma / dX of the Lambda angle, |t|, momentum and decay z for the 10k and 111k Sullivan samples." loading="lazy">
+              <figcaption>dσ/dX for B0-direction Λ → pπ⁻ with \(x_L > 0.6\): all decays (top) and both daughters reconstructed (bottom), 10k (black) and 111k (red) samples, both with the afterburner.</figcaption>
+            </figure>
+          </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">In production: generation and afterburner done; simulation and reconstruction running on condor (a first submission filled the EOS quota; rerun keeping only the reconstruction files). Next: acceptance, kinematics and per-bin precision with this sample.</p></div>
+          <div><p class="conclusion">The 111k sample is correctly normalized and brings the MC uncertainty per bin from 24–100 % down to 5–22 %. The signal-only statistical precision at 10 fb⁻¹ is 0.24 % integrated (old B0) and 0.40 % (new B0), 0.6–2.6 % per bin. The measurement is not statistics-limited: the next questions are the unfolding at low \(Q^2\), where the purity is 0.2–0.3, and the kaon-flux and \(|t|\)-extrapolation systematics.</p></div>
         </div>
       </article>
     </section>
