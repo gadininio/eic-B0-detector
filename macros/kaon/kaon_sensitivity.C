@@ -26,6 +26,12 @@
 //   reconstructed in the bin that is also true in the bin) and stability (true-in-bin signal that is also reconstructed
 //   in the bin); the simulation's own statistical uncertainty on the bin, 1/sqrt(S_MC).
 //   The relative statistical uncertainty of F2^K equals that of the tagged cross section (the flux is a factor).
+// Signal cutflow (printed after the bin table): events with a true B0-direction Lambda -> p pi- (5.5-20 mrad from the
+//   proton beam, true x_L > xLMin), and how many pass each step in turn: both daughters accepted (own simulated hits in
+//   >= 3 B0 layers), both reconstructed (tracking, truth-matched), scattered electron reconstructed, y cut, Lambda
+//   candidate found, candidate = this Lambda's p and pi-, reconstructed (x_K, Q2) inside the bins; with the fraction of
+//   the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
+//   (migration in) is printed separately.
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
 //   the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
@@ -111,6 +117,37 @@ void BestLambdaPair(lb0::RecoEvent& reco, double thFwd, double Ep, double xLMin,
   }
 }
 
+// ===== Signal cutflow =====
+// Steps, in order; an event counts in step k if it passed steps 0..k
+const int kNSteps = 8;
+const char* kStepName[kNSteps] = {
+    "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
+    "both daughters accepted (>= 3 B0 layers)",
+    "both daughters reconstructed (tracking)",
+    "scattered electron reconstructed",
+    "y cut",
+    "Lambda candidate found (pair, mass, ratio, x_L)",
+    "candidate = this Lambda's p and pi-",
+    "reconstructed (x_K, Q2) inside the bins"};
+
+// Steps passed by one event. Filled while the event is processed; added to the counts when the loop iteration ends
+// (the destructor), so that every `continue` of the event loop is counted correctly.
+struct CutflowEvent {
+  long* counts;               // counts of the whole sample, one per step
+  bool passed[kNSteps] = {};  // step reached by this event
+
+  explicit CutflowEvent(long* c) : counts(c) {}
+
+  ~CutflowEvent() {
+    for (int k = 0; k < kNSteps; ++k) {
+      if (!passed[k]) {
+        break;
+      }
+      counts[k]++;
+    }
+  }
+};
+
 // one (x_K, Q2) bin with signal, for the figure
 struct BinPoint {
   double xc;       // x_K bin centre (geometric)
@@ -168,6 +205,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   TTreeReaderArray<float> rq(r, "ReconstructedParticles.charge");
   TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
   long nEv = 0;
+  long cutflow[kNSteps] = {0};   // signal cutflow (see CutflowEvent)
   long nSel = 0;
   long nSelSig = 0;
   long nSelOut = 0;
@@ -175,6 +213,25 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   // ===== Event loop =====
   while (r.Next()) {
     ++nEv;
+    // --- 0. Signal cutflow: the true B0-direction Lambda -> p pi- of this event (if any), its acceptance and tracking
+    CutflowEvent flow(cutflow);
+    int trueLambda = -1;
+    std::vector<int> recoOfMC = reco.RecoOfMC(ev.pdg.GetSize());
+    for (auto& L : ev.Lambdas()) {
+      if (L.fate != MCEvent::kPPi) {
+        continue;
+      }
+      const TVector3 pBeamFrame = BeamFrame(ev.P(L.idx));
+      const double thetaMrad = pBeamFrame.Theta() * 1000;
+      if (thetaMrad < 5.5 || thetaMrad > 20 || pBeamFrame.Z() / Ep < xLMin) {
+        continue;
+      }
+      trueLambda = L.idx;
+      flow.passed[0] = true;
+      flow.passed[1] = ev.SimLayers(L.p) >= kMinLayers && ev.SimLayers(L.pi) >= kMinLayers;
+      flow.passed[2] = recoOfMC[L.p] >= 0 && recoOfMC[L.pi] >= 0;
+      break;
+    }
     // --- 1. True kinematics (beams and MCScatteredElectrons)
     TLorentzVector eb;
     TLorentzVector pb;
@@ -209,6 +266,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       }
       e3 = reco.P(scatIdx[0]);
     }
+    flow.passed[3] = true;
     double sigmaH = 0;
     double sumPx = 0;
     double sumPy = 0;
@@ -223,6 +281,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     if (!kinReco[mi].ok || ycut < yMin || kinReco[mi].y > yMax) {
       continue;
     }
+    flow.passed[4] = true;
 
     // --- 3. Lambda candidate (no truth)
     std::vector<int> mc = reco.BestMC();
@@ -232,6 +291,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     if (iProton < 0) {
       continue;
     }
+    flow.passed[5] = true;
 
     // --- 4. Reconstructed and true bin; signal label from truth
     double xLReco = XL(reco.P(iProton) + reco.P(iPion));
@@ -243,6 +303,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     int lambdaOfPi = ev.LambdaOf(mc[iPion], -211);
     bool sig = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
     nSelSig += sig;
+    flow.passed[6] = sig && lambdaOfP == trueLambda;
     int jx = -1;
     int jq = -1;
     if (sig) {
@@ -256,6 +317,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       ++nSelOut;
       continue;
     }
+    flow.passed[7] = true;
     int b = ix * nq + iq;
     (sig ? sigMC : bkgMC)[b] += 1;
     if (sig && jx == ix && jq == iq) {
@@ -300,6 +362,16 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   printf("total in bins: MC S %.0f B %.0f; expected S %.3g at %.0f fb^-1 (%.3g at 100 fb^-1); integrated stat. prec. %.4f %%\n",
          totS, totB, totS * scale, lumi, totS * scale * 100 / lumi, 100 * precTotal);
   printf("expected selected signal cross section: %.3g pb\n", totS / (lumiMC / 1e3));
+
+  // --- Signal cutflow
+  printf("signal cutflow (events with a true B0-direction Lambda -> p pi-; cross section = count / L_MC):\n");
+  printf("  %-50s %9s %9s %11s\n", "step", "events", "of prev.", "sigma [pb]");
+  for (int k = 0; k < kNSteps; ++k) {
+    const double ofPrevious = k > 0 && cutflow[k - 1] > 0 ? 100. * cutflow[k] / cutflow[k - 1] : 100.;
+    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
+  }
+  printf("  selected signal in the bins from Lambdas outside the true region above (migration in): %.0f\n",
+         totS - cutflow[kNSteps - 1]);
 
   // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
   gStyle->SetOptStat(0);
