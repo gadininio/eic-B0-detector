@@ -441,6 +441,19 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   time (~15 min per 2 M chunk); simulation sees only kept events. Usable statistics x32 (1 800 -> 58 000).
 - Simulation + reconstruction with the afterburner (XBOOST=0), reconstruction files only (KEEP_SIM=0): condor 20806589
   (58 OK, the rest failed on the EOS quota) + 20806883 (166 reruns).
+- **Results** (2026-12-10; make_results.sh 13, results/13_kaon_sullivan_111k; all 448 files, s824 rerun 20807400):
+  - Normalization check vs the 10k afterburner sample, region common to both filters (5.5-20 mrad, x_L > 0.6, Lambda ->
+    p pi-): 202.2 vs 200.2 pb (old B0 files), 203.4 vs 205.5 pb (new): agree within 1 % (10k stat. ~3.5 %). The chunked
+    generation with fixed wmax reproduces the cross section.
+  - Acceptance with the afterburner, 27 914 Lambda -> p pi- (old B0): both accepted 47.9 +- 0.3 %, A x eff 36.4 %; new B0
+    16.6 % / 12.0 %. Compared with no afterburner (47.4 +- 1.2 %, two runs of 10k): the afterburner effect on the old-B0
+    acceptance is < ~2 points; the 52.3 % of the first 10k afterburner run was a fluctuation. (Closes point 1.)
+  - Expected precision (signal only, electron method, 10 fb^-1): old B0 4053 selected MC events (2407 in bins), 17.4 pb,
+    integrated 0.24 % (true e) / 13.7 pb, 0.27 % (reco e); new B0 1519 events, 6.24 pb, 0.40 % / 5.0 pb, 0.45 %.
+  - Per bin (old B0, true e): 17 of 20 populated bins have >= 20 MC events; MC statistics 5-22 % (was 24-100 % with
+    10k); statistical precision at 10 fb^-1 0.6-2.6 %. Purity 0.20-0.88: lowest at Q2 1-2 GeV2 (0.20-0.33), >= 0.6
+    for Q2 > 5 GeV2 => unfolding needed at low Q2 (step 4a).
+  - Only 18 of 4071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
@@ -545,8 +558,8 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC
   statistics); Pythia inclusive DIS is shown only as a pessimistic bound (its forward Lambdas partly describe the same
   physics). Real backgrounds still to study: Sigma0 -> Lambda gamma, other exchanges (K*), fragmentation Lambdas.
-- Old-B0 acceptance with the afterburner: resolved as a statistical fluctuation (step 8); the 111k sample (step 9,
-  in production) will bound any residual effect (< ~3 points now).
+- Old-B0 acceptance with the afterburner: resolved; the 111k sample gives 47.9 +- 0.3 % with the afterburner vs
+  47.4 +- 1.2 % without (step 9): effect < ~2 points.
 - Sullivan vs fragmentation Lambdas: separation by x_L / t shape; B = Pythia is an upper bound (double counting).
 - Software is now pinned to a snapshot ($EIC_DATA/containers/eic_xl_nightly_2026-11-27.sqfs); never pin to a CVMFS nightly path.
 - Why the CKF loses soft π⁻ (rerun with CKF debug output on a few events).

@@ -1060,3 +1060,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - make_results.sh section 13 (results/13_kaon_sullivan_111k): lambda_dis, kaon_kinematics, kaon_sensitivity (electron
   method, truth/reco e; nGen 111632, sigma 0.808447 nb), compare_acc 10k-AB vs 111k-AB (normalization check in the common
   region). Runs when s824 is done.
+
+## 2026-12-10: results of the 111k Sullivan sample (section 13)
+- s824 rerun OK; 448/448 files; make_results.sh 13 done. Key numbers in SUMMARY step 9: normalization agrees with the 10k
+  sample within 1 %; old-B0 acceptance with AB 47.9 +- 0.3 % (closes point 1); precision 0.24 % (old) / 0.40 % (new)
+  integrated, MC statistics 5-22 % per populated bin; purity 0.20-0.33 at Q2 1-2 GeV2.
