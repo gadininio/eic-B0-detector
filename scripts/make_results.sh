@@ -61,6 +61,14 @@ run() {
   tail -n +1 "$out.txt" | head -40
 }
 
+# precompile <macro ...>: compile the macros once (ACLiC), so that several runs can then start in parallel without
+# compiling the same library at the same time
+precompile() {
+  for macro in "$@"; do
+    root -l -b -q -e "gROOT->ProcessLine(\".L $macro+\")" > /dev/null 2>&1
+  done
+}
+
 # ngen <seed...>: number of generated DIS events (GEN_SUMMARY) of the 9x130 Pythia samples with these seeds
 ngen() {
   for s in "$@"; do
@@ -291,10 +299,12 @@ fi
 # reconstruction files that exist when it runs: the normalization is computed from them, per geometry,
 #   L = 111,632 / sigma_F(111k) + N_new / sigma_F(new),  nGen = 111,632 + N_new,  sigma_eff = nGen / L,
 # with N_new = generated events in the new files present (from their HepMC files) and sigma_F from the _gen.txt summaries.
-# Same macros and arguments as section 13 (1 fb^-1).
+# Same macros and arguments as section 13 (1 fb^-1). The runs of one geometry go in parallel (reading the 111k files,
+# ~140 GB per run, takes ~25 min).
 if want 14; then
   R=results/14_kaon_sullivan_combined
   mkdir -p $R
+  precompile macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C
   SIGMA_111K=0.808447
   SIGMA_NEW=$(awk '/^MSF_COMBINED/{print $3}' "$EIC_DATA/msf_9x130_xl55_2/gen/msf_9x130_xl55_2_gen.txt")
   for g in old new; do
@@ -314,13 +324,14 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
     echo "== $R normalization ($g B0): new events $N_NEW, nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1" \
         | tee $R/normalization_9x130_$g.txt
     FILES="$MSF_111K,$MSF_NEW"
-    run macros/dis/lambda_dis.C $R/dis_msfall_9x130_${g}_xl06 "$FILES" "\"$R/dis_msfall_9x130_${g}_xl06\"" 3 2.5 0.6
+    run macros/dis/lambda_dis.C $R/dis_msfall_9x130_${g}_xl06 "$FILES" "\"$R/dis_msfall_9x130_${g}_xl06\"" 3 2.5 0.6 &
     for e in truth reco; do
       run macros/kaon/kaon_kinematics.C $R/kin_msfall_9x130_${g}_$e "$FILES" "\"$R/kin_msfall_9x130_${g}_$e\"" \
-          0.6 2.5 0.010 0.05 0.01 "\"$e\""
+          0.6 2.5 0.010 0.05 0.01 "\"$e\"" &
       run macros/kaon/kaon_sensitivity.C $R/sens_msfall_9x130_${g}_eme_$e "$FILES" \
-          "\"$R/sens_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+          "\"$R/sens_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" &
     done
+    wait
   done
 fi
 

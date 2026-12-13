@@ -33,8 +33,8 @@
 // Signal cutflow (printed after the bin table): events with a true B0-direction Lambda -> p pi- (5.5-20 mrad from the
 //   proton beam, true x_L > xLMin), and how many pass each step in turn: both daughters accepted (own simulated hits in
 //   >= 3 B0 layers), both reconstructed (tracking, truth-matched), scattered electron reconstructed, y cut, Lambda
-//   candidate found, candidate = this Lambda's p and pi-, reconstructed (x_K, Q2) inside the bins; with the fraction of
-//   the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
+//   reconstructed Lambda (from this Lambda's p and pi-), 0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2 (the bin range); with the
+//   fraction of the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
 //   (migration in) is printed separately.
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
 //   the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
@@ -131,16 +131,18 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
 
 // ===== Signal cutflow =====
 // Steps, in order; an event counts in step k if it passed steps 0..k
-const int kNSteps = 8;
+// Steps 0-2 are truth-level bookkeeping (signal definition, acceptance, tracking), not cuts; steps 3-6 are the analysis
+// cuts (no truth). Step 5 counts the reconstructed Lambda only if it is made of this Lambda's p and pi- (always so in the
+// Sullivan sample).
+const int kNSteps = 7;
 const char* kStepName[kNSteps] = {
     "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
     "both daughters accepted (>= 3 B0 layers)",
     "both daughters reconstructed (tracking)",
     "scattered electron reconstructed",
     "y cut",
-    "Lambda candidate found (pair, mass, ratio, x_L)",
-    "candidate = this Lambda's p and pi-",
-    "reconstructed (x_K, Q2) inside the bins"};
+    "reconstructed Lambda (pair, mass, ratio, x_L)",
+    "0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2"};
 
 // Steps passed by one event. Filled while the event is processed; added to the counts when the loop iteration ends
 // (the destructor), so that every `continue` of the event loop is counted correctly.
@@ -304,7 +306,6 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     if (iProton < 0) {
       continue;
     }
-    flow.passed[5] = true;
 
     // --- 4. Reconstructed and true bin; signal label from truth
     double xLReco = XL(reco.P(iProton) + reco.P(iPion));
@@ -317,7 +318,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     const bool samePair = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
     const bool sig = samePair && InTrueRegion(ev, lambdaOfP, Ep, xLMin);
     nSelSig += sig;
-    flow.passed[6] = sig && lambdaOfP == trueLambda;
+    flow.passed[5] = sig && lambdaOfP == trueLambda;
     int jx = -1;
     int jq = -1;
     if (sig) {
@@ -331,7 +332,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       ++nSelOut;
       continue;
     }
-    flow.passed[7] = true;
+    flow.passed[6] = true;
     int b = ix * nq + iq;
     (sig ? sigMC : bkgMC)[b] += 1;
     if (!sig) {
@@ -384,17 +385,25 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
          totS, totB, totS * scale, lumi, totS * scale * 100 / lumi, 100 * precTotal);
   printf("expected selected signal cross section: %.3g pb\n", totS / (lumiMC / 1e3));
 
-  // --- Signal cutflow
-  printf("signal cutflow (events with a true B0-direction Lambda -> p pi-; cross section = count / L_MC):\n");
-  printf("  %-50s %9s %9s %11s\n", "step", "events", "of prev.", "sigma [pb]");
-  for (int k = 0; k < kNSteps; ++k) {
-    const double ofPrevious = k > 0 && cutflow[k - 1] > 0 ? 100. * cutflow[k] / cutflow[k - 1] : 100.;
-    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
+  // --- Signal cutflow, in two tables: detector (truth level, not cuts) and analysis selection (no truth, on the events
+  //     with both daughter tracks); total efficiency = acceptance x tracking x analysis selection
+  auto Ratio = [&](int k, int j) {
+    return cutflow[j] > 0 ? 100. * cutflow[k] / cutflow[j] : 0.;
+  };
+  const int last = kNSteps - 1;
+  printf("signal cutflow, events with a true B0-direction Lambda -> p pi- (cross section = count / L_MC):\n");
+  printf(" detector (truth level, not cuts)                       events  of prev.  sigma [pb]\n");
+  for (int k = 0; k <= 2; ++k) {
+    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], k > 0 ? Ratio(k, k - 1) : 100., cutflow[k] / (lumiMC / 1e3));
   }
-  const double totalEfficiency = cutflow[0] > 0 ? 100. * cutflow[kNSteps - 1] / cutflow[0] : 0;
-  const double efficiencyAfterAcceptance = cutflow[1] > 0 ? 100. * cutflow[kNSteps - 1] / cutflow[1] : 0;
-  printf("  total efficiency: step 7 / step 0 = %.1f %%; after the acceptance, step 7 / step 1 = %.1f %%\n",
-         totalEfficiency, efficiencyAfterAcceptance);
+  printf("    acceptance x tracking efficiency (2 / 0)                     %8.1f%%\n", Ratio(2, 0));
+  printf(" analysis selection (no truth), on the events above         events  of prev.  sigma [pb]\n");
+  for (int k = 3; k <= last; ++k) {
+    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], Ratio(k, k - 1), cutflow[k] / (lumiMC / 1e3));
+  }
+  printf("    analysis selection efficiency (%d / 2)                       %8.1f%%\n", last, Ratio(last, 2));
+  printf("  efficiencies: total (step %d / 0) %.1f %%; acceptance (1 / 0) %.1f %%; tracking (2 / 1) %.1f %%;"
+         " analysis selection (%d / 2) %.1f %%\n", last, Ratio(last, 0), Ratio(1, 0), Ratio(2, 1), last, Ratio(last, 2));
   printf("  background in the bins: %ld wrong pairings, %ld Lambdas generated outside the true region (moved in by resolution)\n",
          bkgWrongPairInBins, bkgOutsideInBins);
 
