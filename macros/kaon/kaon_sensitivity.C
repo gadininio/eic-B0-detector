@@ -135,9 +135,9 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
 //   detector (truth level, not cuts): 0 -> 1 acceptance -> 2 tracking
 //   analysis selection: 0 -> 3 electron -> 4 y -> 5 both daughter tracks reconstructed (= acceptance x tracking, the
 //     analysis can only use existing tracks) -> 6-10 the Lambda quality cuts, evaluated on this Lambda's own p and pi-
-//     tracks -> 11 this pair chosen as the candidate (closest to the Lambda mass) -> 12 x_K, Q2 range; 12 / 0 = total
+//     tracks -> 11 this pair chosen as the candidate (closest to the Lambda mass) -> 12 Q2 range -> 13 x_K range; 13 / 0 = total
 //     efficiency (= the product of all the step efficiencies of this sequence).
-const int kNSteps = 13;
+const int kNSteps = 14;
 const char* kStepName[kNSteps] = {
     "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
     "both daughters accepted (>= 3 B0 layers)",
@@ -151,11 +151,12 @@ const char* kStepName[kNSteps] = {
     "x_L(p + pi) > 0.6",
     "|M(p pi) - M_Lambda| < 10 MeV",
     "chosen as the Lambda candidate",
-    "0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2"};
+    "1 < Q2 < 100 GeV2",
+    "0.001 < x_K < 0.5"};
 
 // The two sequences (step numbers)
 const std::vector<int> kDetectorSteps = {0, 1, 2};
-const std::vector<int> kAnalysisSteps = {0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+const std::vector<int> kAnalysisSteps = {0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 
 // Steps passed by one event. Filled while the event is processed; added to the counts when the loop iteration ends
 // (the destructor), so that every `continue` of the event loop is counted correctly. counts[k] = events that passed
@@ -365,11 +366,12 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
         trueInBin[jx * nq + jq] += 1;
       }
     }
+    flow.passed[12] = iq >= 0;
+    flow.passed[13] = ix >= 0;
     if (ix < 0 || iq < 0) {
       ++nSelOut;
       continue;
     }
-    flow.passed[12] = true;
     int b = ix * nq + iq;
     (sig ? sigMC : bkgMC)[b] += 1;
     if (!sig) {
