@@ -18,7 +18,11 @@
 //   reconstructed x_K = x / (1 - x_L,reco).
 // Scattered electron (`electron`): "truth" = the truth-matched scattered-electron track (ScatteredElectronsTruth);
 //   "reco" = found without truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate).
-// Truth only labels signal (both tracks from one Lambda -> p pi-) and gives the true bin (true x from beams and
+// Truth only labels signal and gives the true bin. Signal (since 2026-12-10) = both tracks from one Lambda -> p pi-
+//   generated inside the true region (5.5-20 mrad from the proton beam, true x_L > xLMin); a pair from a Lambda generated
+//   outside it (moved in by resolution) is background, like a wrong pairing: both are in the data and are subtracted
+//   with the simulation. Before, every Lambda pair counted as signal.
+// (The true bin (true x from beams and
 //   MCScatteredElectrons, true x_L of that Lambda, true Q2).
 //
 // Per (x_K, Q2) bin: simulated counts (signal S, background B); expected counts at `lumi` fb^-1; statistical
@@ -117,6 +121,14 @@ void BestLambdaPair(lb0::RecoEvent& reco, double thFwd, double Ep, double xLMin,
   }
 }
 
+// ===== Signal region =====
+// True region of the signal: a Lambda generated at 5.5-20 mrad from the proton beam with true x_L > xLMin
+bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
+  const TVector3 pBeamFrame = lb0::BeamFrame(ev.P(lambdaIndex));
+  const double thetaMrad = pBeamFrame.Theta() * 1000;
+  return thetaMrad >= 5.5 && thetaMrad <= 20 && pBeamFrame.Z() / Ep >= xLMin;
+}
+
 // ===== Signal cutflow =====
 // Steps, in order; an event counts in step k if it passed steps 0..k
 const int kNSteps = 8;
@@ -177,7 +189,8 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   const bool useE = TString(method) == "electron";
 
   // ===== Bins: reconstructed (and true) x_K and Q2 =====
-  const std::vector<double> xb = {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5};
+  // x_K edges: down to 0.001 since 2026-12-10 (before: from 0.005; most selected events outside the bins were below it)
+  const std::vector<double> xb = {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5};
   const std::vector<double> qb = {1, 2, 5, 20, 100};
   const int nx = xb.size() - 1;
   const int nq = qb.size() - 1;
@@ -209,6 +222,8 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   long nSel = 0;
   long nSelSig = 0;
   long nSelOut = 0;
+  long bkgWrongPairInBins = 0;   // background in the bins: tracks not from one Lambda
+  long bkgOutsideInBins = 0;     // background in the bins: a Lambda generated outside the true region
 
   // ===== Event loop =====
   while (r.Next()) {
@@ -221,9 +236,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       if (L.fate != MCEvent::kPPi) {
         continue;
       }
-      const TVector3 pBeamFrame = BeamFrame(ev.P(L.idx));
-      const double thetaMrad = pBeamFrame.Theta() * 1000;
-      if (thetaMrad < 5.5 || thetaMrad > 20 || pBeamFrame.Z() / Ep < xLMin) {
+      if (!InTrueRegion(ev, L.idx, Ep, xLMin)) {
         continue;
       }
       trueLambda = L.idx;
@@ -301,7 +314,8 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     ++nSel;
     int lambdaOfP = ev.LambdaOf(mc[iProton], 2212);
     int lambdaOfPi = ev.LambdaOf(mc[iPion], -211);
-    bool sig = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
+    const bool samePair = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
+    const bool sig = samePair && InTrueRegion(ev, lambdaOfP, Ep, xLMin);
     nSelSig += sig;
     flow.passed[6] = sig && lambdaOfP == trueLambda;
     int jx = -1;
@@ -320,6 +334,13 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     flow.passed[7] = true;
     int b = ix * nq + iq;
     (sig ? sigMC : bkgMC)[b] += 1;
+    if (!sig) {
+      if (samePair) {
+        ++bkgOutsideInBins;
+      } else {
+        ++bkgWrongPairInBins;
+      }
+    }
     if (sig && jx == ix && jq == iq) {
       sameBin[b] += 1;
     }
@@ -370,8 +391,12 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     const double ofPrevious = k > 0 && cutflow[k - 1] > 0 ? 100. * cutflow[k] / cutflow[k - 1] : 100.;
     printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
   }
-  printf("  selected signal in the bins from Lambdas outside the true region above (migration in): %.0f\n",
-         totS - cutflow[kNSteps - 1]);
+  const double totalEfficiency = cutflow[0] > 0 ? 100. * cutflow[kNSteps - 1] / cutflow[0] : 0;
+  const double efficiencyAfterAcceptance = cutflow[1] > 0 ? 100. * cutflow[kNSteps - 1] / cutflow[1] : 0;
+  printf("  total efficiency: step 7 / step 0 = %.1f %%; after the acceptance, step 7 / step 1 = %.1f %%\n",
+         totalEfficiency, efficiencyAfterAcceptance);
+  printf("  background in the bins: %ld wrong pairings, %ld Lambdas generated outside the true region (moved in by resolution)\n",
+         bkgWrongPairInBins, bkgOutsideInBins);
 
   // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
   gStyle->SetOptStat(0);

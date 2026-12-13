@@ -1113,3 +1113,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   within 0.06 %), 704,948 events = 871.4 pb^-1 -> 1,410 files msf_9x130_xl55_2_s825..2234; afterburner AB_ALL_OK (1,410);
   condor 21173927: 1,410 simulation jobs (both geometries, SLIM=1, KEEP_SIM=0, XBOOST=0). With the 111k: 816,580 events
   = 1.01 fb^-1.
+
+## 2026-12-13: final section-13 sensitivity (x_K from 0.001, migration-in as background, total efficiency)
+- kaon_sensitivity.C: x_K bins from 0.001 (step 7 kept 59.8 -> 85.4 %, old B0); signal = Lambda generated inside the true
+  region (user: count the migration-in Lambdas as background); total-efficiency line in the cutflow. Results in SUMMARY
+  step 9; website step 9 updated (tables, precision plots; kinematic figures of the 111k sample added).

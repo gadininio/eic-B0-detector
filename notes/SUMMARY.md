@@ -445,30 +445,36 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   expected 9x130 luminosity: each MC event stands for L / L_MC = 1,000 / 138.1 = 7.24 events).
   - Normalization check vs the 10k afterburner sample, region common to both filters (5.5-20 mrad, x_L > 0.6, Lambda ->
     p pi-): 202.2 vs 200.2 pb (old B0 files), 203.4 vs 205.5 pb (new): agree within 1 %.
-  - Signal cutflow (kaon_sensitivity.C; electron method, true electron; old B0 / new B0; % = of the previous step):
+  - Signal definition (since 2026-12-10): a pair from a Lambda generated inside the true region (5.5-20 mrad, true
+    x_L > 0.6); Lambdas generated outside it but reconstructed inside are background (with the wrong pairings).
+    x_K bins from 0.001 (edges 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5 x Q2 1, 2, 5, 20, 100 GeV2): before,
+    from 0.005, ~90 % of the selected events outside the bins were below it.
+  - Signal cutflow (kaon_sensitivity.C; electron method, true electron; % = of the previous step):
     | step | old B0 | new B0 |
     |---|---|---|
     | 0 true Lambda -> p pi-, 5.5-20 mrad, x_L > 0.6 | 27,914 (202 pb) | 28,089 (203 pb) |
     | 1 both daughters accepted (>= 3 B0 layers) = acceptance | 13,383 (47.9 %) | 4,666 (16.6 %) |
     | 2 both daughters reconstructed = tracking efficiency | 10,146 (75.8 %) | 3,345 (71.7 %) |
-    |   acceptance x efficiency | 36.3 % | 11.9 % |
     | 3 scattered electron reconstructed (true e / reco e) | 97.2 % / 80.1 % | 96.9 % / 80.1 % |
     | 4 y cut (0.05 < y_e < 0.95) | 57.4 % | 57.4 % |
     | 5 Lambda candidate found (pair, mass, ratio, x_L reco) | 62.7 % | 74.3 % |
     | 6 candidate = this Lambda's p and pi- | 100 % | 100 % |
-    | 7 reconstructed (x_K, Q2) inside the bins | 2,127 (59.8 %), 15.4 pb | 794 (57.5 %), 5.75 pb |
-    | + selected in the bins from Lambdas outside step 0 (migration in) | 280 | 67 |
-    | = selected signal in the bins | 2,407 = 17.4 pb | 861 = 6.24 pb |
-    With the reconstructed electron: 1,894 = 13.7 pb (old), 691 = 5.0 pb (new). The tracking efficiency counts only
-    tracks (truth-matched); the analysis selection without truth is steps 3-7. The y cut and the bin range lose most.
-  - Expected statistical precision at 1 fb^-1 (signal only, true e): per bin with >= 20 MC events 1.8-8.3 % (old B0,
-    16 of 20 populated bins) and 3.2-7.7 % (new B0, 10 of 19); integrated over all bins 0.76 % (old) / 1.27 % (new);
-    with the reconstructed electron 0.86 % / 1.42 %. (Integrated = 1/sqrt of all selected events; F2K is measured per bin.)
-  - MC statistics per bin 5-22 % (old) / 9-21 % (new): LARGER than the data statistics at 1 fb^-1, since the simulation
-    is only 138 pb^-1. The acceptance correction needs a simulation of several times the data luminosity (open point).
-  - Purity 0.20-0.33 at Q2 = 1-2 GeV2, >= 0.6 above 5 GeV2 (definitions: among selected signal events in a bin,
-    purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the
-    bin / true in the bin; migration only) => matrix unfolding needed at low Q2.
+    | 7 reconstructed (x_K, Q2) inside the bins | 3,036 (85.4 %) = 22.0 pb | 1,161 (84.0 %) = 8.41 pb |
+    | total efficiency, step 7 / step 0 (true e / reco e) | 10.9 % / 8.4 % | 4.1 % / 3.2 % |
+    | after the acceptance, step 7 / step 1 (true e / reco e) | 22.7 % / 17.5 % | 24.9 % / 19.4 % |
+    | background in the bins: wrong pairings + Lambdas from outside the region | 14 + 419 (B/S 0.14) | 3 + 102 (B/S 0.09) |
+    With the reconstructed electron: 2,343 = 17.0 pb (old), 903 = 6.54 pb (new). The tracking efficiency counts only
+    tracks (truth-matched); the analysis selection without truth is steps 3-7; the y cut loses the most.
+  - Expected statistical precision at 1 fb^-1 (signal only, sqrt(S+B)/S, true e): per bin with >= 20 MC events
+    2.0-8.1 % (old B0, 19 of 25 populated bins) and 3.3-8.1 % (new B0, 13 of 24); integrated over all bins 0.72 % /
+    1.14 % (true e), 0.82 % / 1.29 % (reco e). The new lowest-x_K bins (0.001-0.005) are among the best: 2.0-2.6 %
+    (old B0), purity 0.55-0.65. (Integrated = 1/sqrt of all selected events; F2K is measured per bin.)
+  - MC statistics per bin (same bins) 5-21 % (old) / 9-21 % (new): larger than the data statistics at 1 fb^-1 (the
+    simulation is 138 pb^-1) -> the 0.81 M sample (step 10).
+  - Purity (same bins) 0.22-0.90 (old) / 0.19-0.84 (new): lowest at x_K 0.005-0.05 and Q2 = 1-2 GeV2 (0.19-0.33), >= 0.5
+    at x_K < 0.005 and for Q2 > 5 GeV2 (definitions: among selected signal events in a bin, purity = reconstructed and
+    true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin;
+    migration only) => matrix unfolding needed at low Q2.
   - Afterburner effect on the acceptance (same region): old B0 47.9 % (AB, 111k) vs 47.4 % (no AB, two 10k runs),
     new B0 16.6 % vs 15.2 %: differences of 0.5 and 1.4 points, not significant with the small no-AB samples.
   - Only 18 of 4,071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).
