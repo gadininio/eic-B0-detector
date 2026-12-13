@@ -1,0 +1,388 @@
+// kaon_pdf_band.C
+//
+// Projected uncertainty band of the kaon valence distribution x_K u_v^K(x_K) measured with a Lambda tag in the B0,
+// drawn with the two DSE calculations (DSE-SCI, DSE-CSM; DSEKaon.h), in the style of B. Fraisse et al., ePIC physics
+// readiness workshop, Lehigh 2026, slide 19.
+//
+// Method (the meson-structure group's recipe, github.com/JeffersonLab/meson-structure commit 5e8cfe680ce7,
+// analysis/common/model_plotting.py plot_dse):
+//   1. per x_K bin: S = expected selected signal events at the projected luminosity, summed over Q^2
+//      (S = S_MC x lumi / L_MC, from a kaon_sensitivity.C printout made with these x_K bins);
+//   2. central value = (SCI + CSM) / 2 at the geometric bin centre;
+//   3. relative uncertainty = sqrt(1/S + 0.025^2): data statistics and a 2.5 % point-to-point systematic;
+//      variant (dashed): sqrt(1/S + 1/S_MC + 0.025^2), adding the statistics of the simulation used for the
+//      acceptance correction (S_MC = selected simulated signal events in the bin);
+//   4. band = central x (1 +- uncertainty), joined linearly between bin centres.
+// Assumptions: delta(x u_v^K) / (x u_v^K) = delta F2^K / F2^K = relative uncertainty of the tagged cross section (the
+//   kaon flux is a common factor and the valence u quark dominates F2^K at these x_K); the Q^2-summed measurement is
+//   evolved to the scale of the curves (zeta = 5.2 GeV). Not included: flux-model and t-extrapolation uncertainties,
+//   unfolding, other systematics. Bins without simulated signal are not drawn.
+//
+// Output: <outbase>_<geometry>.png (left: linear x_K as on the slide; right: log x_K), <outbase>_both.png (both
+//   geometries) and <outbase>.txt (the band values, also printed).
+// Usage (from the repository top):
+//   root -l -b -q 'macros/kaon/kaon_pdf_band.C+("<old.txt>","<new.txt>","<outbase>","<label>")'
+//   Normally run through scripts/make_results.sh.
+// Arguments
+//   oldTxt, newTxt   kaon_sensitivity.C printouts for the old and the new B0 ("" = geometry not shown)
+//   outbase          output name without extension
+//   label            extra line on the plots, e.g. "true scattered e^{-}"
+//   p2p              point-to-point systematic (0.025)
+#include "DSEKaon.h"
+#include "TCanvas.h"
+#include "TGraph.h"
+#include "TH1D.h"
+#include "TLatex.h"
+#include "TLegend.h"
+#include "TPad.h"
+#include "TStyle.h"
+#include "TString.h"
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace {
+
+// ===== Band per x_K bin =====
+// one x_K bin of the band
+struct BandBin {
+  double xLow;       // lower x_K edge
+  double xHigh;      // upper x_K edge
+  double xc;         // geometric bin centre
+  double sMC;        // selected simulated signal events (summed over Q2)
+  double sExp;       // expected signal events at lumi
+  double relStat;    // 1 / sqrt(S)
+  double relMC;      // 1 / sqrt(S_MC)
+  double relMain;    // sqrt(1/S + p2p^2)
+  double relWithMC;  // sqrt(1/S + 1/S_MC + p2p^2)
+  double central;    // (SCI + CSM) / 2 at xc
+};
+
+// one geometry: its printout read into bins
+struct Geometry {
+  TString name;                // "old B0" or "new B0"
+  double lumi = 0;             // projected luminosity [fb^-1]
+  double lumiMC = 0;           // luminosity of the simulation [pb^-1]
+  std::vector<BandBin> bins;   // bins with simulated signal, in x_K order
+};
+
+// Read a kaon_sensitivity.C printout: the luminosities and, per x_K bin, the simulated signal summed over Q2 bins
+bool ReadPrintout(const char* fileName, Geometry& g) {
+  std::ifstream in(fileName);
+  if (!in) {
+    printf("kaon_pdf_band: cannot open %s\n", fileName);
+    return false;
+  }
+  std::map<double, std::pair<double, double>> edges;   // lower edge -> (lower, upper)
+  std::map<double, double> sum;                        // lower edge -> S_MC
+  std::string line;
+  while (std::getline(in, line)) {
+    // "events ...; nGen ..., sigma ... nb => L_MC = 138.082 pb^-1; projection to 1 fb^-1 (x 7)"
+    const size_t pos = line.find("L_MC = ");
+    if (pos != std::string::npos) {
+      sscanf(line.c_str() + pos, "L_MC = %lf pb^-1; projection to %lf fb^-1", &g.lumiMC, &g.lumi);
+      continue;
+    }
+    // bin row: "  0.001-0.002      1-500    |  236  30 | ..."
+    double x0;
+    double x1;
+    double q0;
+    double q1;
+    double s;
+    double b;
+    if (sscanf(line.c_str(), " %lf-%lf %lf-%lf | %lf %lf |", &x0, &x1, &q0, &q1, &s, &b) == 6) {
+      edges[x0] = {x0, x1};
+      sum[x0] += s;
+    }
+  }
+  if (g.lumiMC <= 0 || g.lumi <= 0) {
+    printf("kaon_pdf_band: no luminosity line in %s\n", fileName);
+    return false;
+  }
+  for (auto& e : edges) {
+    if (sum[e.first] <= 0) {
+      continue;
+    }
+    BandBin bin;
+    bin.xLow = e.second.first;
+    bin.xHigh = e.second.second;
+    bin.xc = std::sqrt(bin.xLow * bin.xHigh);
+    bin.sMC = sum[e.first];
+    bin.sExp = bin.sMC * g.lumi * 1e3 / g.lumiMC;
+    g.bins.push_back(bin);
+  }
+  return !g.bins.empty();
+}
+
+// Fill the uncertainties and the central value of every bin
+void ComputeBand(Geometry& g, double p2p) {
+  for (auto& bin : g.bins) {
+    bin.relStat = 1 / std::sqrt(bin.sExp);
+    bin.relMC = 1 / std::sqrt(bin.sMC);
+    bin.relMain = std::sqrt(1 / bin.sExp + p2p * p2p);
+    bin.relWithMC = std::sqrt(1 / bin.sExp + 1 / bin.sMC + p2p * p2p);
+    bin.central = dsekaon::XUvMean(bin.xc);
+  }
+}
+
+// ===== Graphs =====
+// closed polygon: central x (1 + rel) left to right, then central x (1 - rel) right to left
+TGraph* BandPolygon(const Geometry& g, bool withMC) {
+  TGraph* poly = new TGraph();
+  const int n = g.bins.size();
+  for (int i = 0; i < n; ++i) {
+    const BandBin& bin = g.bins[i];
+    const double rel = withMC ? bin.relWithMC : bin.relMain;
+    poly->SetPoint(poly->GetN(), bin.xc, bin.central * (1 + rel));
+  }
+  for (int i = n - 1; i >= 0; --i) {
+    const BandBin& bin = g.bins[i];
+    const double rel = withMC ? bin.relWithMC : bin.relMain;
+    poly->SetPoint(poly->GetN(), bin.xc, bin.central * (1 - rel));
+  }
+  return poly;
+}
+
+// one edge of the band (upper: sign +1, lower: -1), as an open line
+TGraph* BandEdge(const Geometry& g, bool withMC, int sign) {
+  TGraph* line = new TGraph();
+  for (const auto& bin : g.bins) {
+    const double rel = withMC ? bin.relWithMC : bin.relMain;
+    line->SetPoint(line->GetN(), bin.xc, bin.central * (1 + sign * rel));
+  }
+  return line;
+}
+
+// a model curve on a grid in x (log-spaced, so that it is smooth on both axes)
+TGraph* ModelCurve(double (*f)(double)) {
+  TGraph* curve = new TGraph();
+  const int n = 600;
+  for (int i = 0; i <= n; ++i) {
+    const double x = std::pow(10., -4 + 4. * i / n);
+    curve->SetPoint(curve->GetN(), x, f(x));
+  }
+  return curve;
+}
+
+// ===== Drawing =====
+const int kBandColor[2] = {kBlue - 9, kOrange - 4};   // fill: old, new
+const int kEdgeColor[2] = {kBlue + 2, kOrange + 7};   // dashed variant: old, new
+
+// frame and the two model curves on the current pad; returns the curves for the legend
+void DrawFrame(bool logX, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm) {
+  const double xMin = logX ? 1e-3 : 0;
+  TH1D* frame = new TH1D(TString::Format("frame%zu", keep.size()), ";x_{K};x_{K} u_{v}^{K}(x_{K})", 100, xMin, 1);
+  frame->SetMinimum(0);
+  frame->SetMaximum(0.65);
+  frame->GetXaxis()->SetTitleSize(0.05);
+  frame->GetYaxis()->SetTitleSize(0.05);
+  frame->GetXaxis()->SetLabelSize(0.045);
+  frame->GetYaxis()->SetLabelSize(0.045);
+  frame->GetYaxis()->SetTitleOffset(1.2);
+  frame->Draw();
+  keep.push_back(frame);
+  if (logX) {
+    gPad->SetLogx();
+  }
+  sci = ModelCurve(dsekaon::XUvSCI);
+  csm = ModelCurve(dsekaon::XUvCSM);
+  keep.push_back(sci);
+  keep.push_back(csm);
+}
+
+// the band of one geometry: filled (main) and dashed (with the simulation statistics)
+void DrawBand(const Geometry& g, int colorIndex, bool withMCVariant, std::vector<TObject*>& keep, TGraph*& fill,
+              TGraph*& dashed) {
+  fill = BandPolygon(g, false);
+  fill->SetFillColorAlpha(kBandColor[colorIndex], 0.75);
+  fill->SetLineColor(kBandColor[colorIndex]);
+  fill->Draw("F same");
+  keep.push_back(fill);
+  dashed = nullptr;
+  if (!withMCVariant) {
+    return;
+  }
+  for (int sign = -1; sign <= 1; sign += 2) {
+    TGraph* edge = BandEdge(g, true, sign);
+    edge->SetLineColor(kEdgeColor[colorIndex]);
+    edge->SetLineStyle(2);
+    edge->SetLineWidth(2);
+    edge->Draw("L same");
+    keep.push_back(edge);
+    dashed = edge;
+  }
+}
+
+// the model curves on top of the bands
+void DrawCurves(TGraph* sci, TGraph* csm) {
+  sci->SetLineColor(kGreen + 2);
+  sci->SetLineStyle(2);
+  sci->SetLineWidth(3);
+  sci->Draw("L same");
+  csm->SetLineColor(kRed + 1);
+  csm->SetLineWidth(3);
+  csm->Draw("L same");
+}
+
+// labels at the top left of the pad, and the generator above the frame
+void DrawLabels(double lumi, const char* label, const TString& geometryText) {
+  TLatex t;
+  t.SetNDC();
+  t.SetTextFont(62);
+  t.SetTextSize(0.046);
+  t.DrawLatex(0.17, 0.86, "ePIC B0 study (simulation)");
+  t.SetTextFont(42);
+  t.SetTextSize(0.036);
+  t.DrawLatex(0.17, 0.81, "e+p 9#times130 GeV, #sqrt{s} = 68 GeV");
+  t.DrawLatex(0.17, 0.765, TString::Format("L_{proj} = %g fb^{-1}, %s", lumi, geometryText.Data()));
+  t.DrawLatex(0.17, 0.72, "#Lambda#rightarrowp#pi^{-} in the B0, x_{L} > 0.6");
+  if (label && *label) {
+    t.DrawLatex(0.17, 0.675, label);
+  }
+  t.SetTextSize(0.034);
+  t.DrawLatex(0.13, 0.935, "Sullivan: eic_mesonsf_generator v1.0.0 (reweighted)");
+}
+
+// pad margins used by every panel
+void SetMargins() {
+  gPad->SetLeftMargin(0.13);
+  gPad->SetRightMargin(0.05);
+  gPad->SetBottomMargin(0.13);
+  gPad->SetTopMargin(0.08);
+}
+
+// one geometry: left linear x_K (as on the slide), right log x_K
+void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p2p, const TString& png) {
+  TCanvas c("c", "", 1600, 650);
+  c.Divide(2, 1);
+  std::vector<TObject*> keep;
+  for (int panel = 0; panel < 2; ++panel) {
+    c.cd(panel + 1);
+    SetMargins();
+    TGraph* sci = nullptr;
+    TGraph* csm = nullptr;
+    TGraph* fill = nullptr;
+    TGraph* dashed = nullptr;
+    DrawFrame(panel == 1, keep, sci, csm);
+    DrawBand(g, colorIndex, true, keep, fill, dashed);
+    DrawCurves(sci, csm);
+    gPad->RedrawAxis();
+    DrawLabels(g.lumi, label, g.name);
+    TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
+    lg->SetBorderSize(0);
+    lg->SetFillStyle(0);
+    lg->SetTextSize(0.034);
+    lg->SetHeader("DSE at #zeta = 5.2 GeV:");
+    lg->AddEntry(sci, "DSE-SCI", "l");
+    lg->AddEntry(csm, "DSE-CSM", "l");
+    lg->AddEntry(fill, TString::Format("EIC %g fb^{-1}: stat #oplus %g%%", g.lumi, 100 * p2p), "f");
+    lg->AddEntry(dashed, TString::Format("#oplus MC stat (%.0f pb^{-1})", g.lumiMC), "l");
+    lg->Draw();
+    keep.push_back(lg);
+  }
+  c.SaveAs(png);
+  for (auto* o : keep) {
+    delete o;
+  }
+}
+
+// both geometries on one plot (main band only), left linear, right log x_K
+void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, const TString& png) {
+  TCanvas c("c", "", 1600, 650);
+  c.Divide(2, 1);
+  std::vector<TObject*> keep;
+  for (int panel = 0; panel < 2; ++panel) {
+    c.cd(panel + 1);
+    SetMargins();
+    TGraph* sci = nullptr;
+    TGraph* csm = nullptr;
+    DrawFrame(panel == 1, keep, sci, csm);
+    std::vector<TGraph*> fills;
+    for (size_t i = 0; i < geos.size(); ++i) {
+      TGraph* fill = nullptr;
+      TGraph* dashed = nullptr;
+      DrawBand(geos[i], geos[i].name.Contains("new") ? 1 : 0, false, keep, fill, dashed);
+      fills.push_back(fill);
+    }
+    DrawCurves(sci, csm);
+    gPad->RedrawAxis();
+    DrawLabels(geos[0].lumi, label, "old and new B0");
+    TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
+    lg->SetBorderSize(0);
+    lg->SetFillStyle(0);
+    lg->SetTextSize(0.034);
+    lg->SetHeader("DSE at #zeta = 5.2 GeV:");
+    lg->AddEntry(sci, "DSE-SCI", "l");
+    lg->AddEntry(csm, "DSE-CSM", "l");
+    for (size_t i = 0; i < geos.size(); ++i) {
+      lg->AddEntry(fills[i], TString::Format("%s: stat #oplus %g%%", geos[i].name.Data(), 100 * p2p), "f");
+    }
+    lg->Draw();
+    keep.push_back(lg);
+  }
+  c.SaveAs(png);
+  for (auto* o : keep) {
+    delete o;
+  }
+}
+
+// ===== Table =====
+void WriteTable(const std::vector<Geometry>& geos, double p2p, const TString& txt) {
+  FILE* out = fopen(txt.Data(), "w");
+  for (const auto& g : geos) {
+    for (FILE* f : {stdout, out}) {
+      fprintf(f, "# %s: %g fb^-1, simulation %.3f pb^-1; band = (SCI + CSM)/2 x (1 +- sqrt(1/S + %g^2)); "
+                 "with MC: + 1/S_MC\n", g.name.Data(), g.lumi, g.lumiMC, p2p);
+      fprintf(f, "#  x_K bin      x_c     S_MC   S_exp    | stat%%   MC%%   | band%%  +MC%%  | central  low     high\n");
+      for (const auto& b : g.bins) {
+        fprintf(f, "  %5.3f-%5.3f  %6.4f  %5.0f  %8.4g | %6.2f %6.2f | %6.2f %6.2f | %6.4f  %6.4f  %6.4f\n",
+                b.xLow, b.xHigh, b.xc, b.sMC, b.sExp, 100 * b.relStat, 100 * b.relMC, 100 * b.relMain,
+                100 * b.relWithMC, b.central, b.central * (1 - b.relMain), b.central * (1 + b.relMain));
+      }
+    }
+  }
+  fclose(out);
+}
+
+}  // namespace
+
+void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, const char* label = "",
+                   double p2p = 0.025)
+{
+  gStyle->SetOptStat(0);
+
+  // ===== Read the printouts =====
+  std::vector<Geometry> geos;
+  const char* files[2] = {oldTxt, newTxt};
+  const char* names[2] = {"old B0", "new B0"};
+  for (int i = 0; i < 2; ++i) {
+    if (!files[i] || !*files[i]) {
+      continue;
+    }
+    Geometry g;
+    g.name = names[i];
+    if (!ReadPrintout(files[i], g)) {
+      continue;
+    }
+    ComputeBand(g, p2p);
+    geos.push_back(g);
+  }
+  if (geos.empty()) {
+    printf("kaon_pdf_band: nothing to draw\n");
+    return;
+  }
+
+  // ===== Outputs =====
+  WriteTable(geos, p2p, TString(outbase) + ".txt");
+  for (size_t i = 0; i < geos.size(); ++i) {
+    const int colorIndex = geos[i].name.Contains("new") ? 1 : 0;
+    const TString tag = geos[i].name.Contains("new") ? "new" : "old";
+    PlotGeometry(geos[i], colorIndex, label, p2p, TString(outbase) + "_" + tag + ".png");
+  }
+  if (geos.size() == 2) {
+    PlotBoth(geos, label, p2p, TString(outbase) + "_both.png");
+  }
+}
