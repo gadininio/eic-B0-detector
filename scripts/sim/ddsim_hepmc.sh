@@ -12,6 +12,10 @@
 #   XBOOST crossing-angle boost applied by ddsim (default -0.025 = head-on generator input, pure Lorentz boost,
 #          which also tilts the electron beam; no beam divergence or vertex spread). XBOOST=0: no boost, for input
 #          that went through the afterburner (abconv: crossing angle, beam divergence, vertex smearing).
+#   SIMSEED  Geant4 random seed (default: ddsim chooses one per job; set it to reproduce a simulation)
+#   MINEKIN  minimal kinetic energy of Geant4 secondaries kept in the MC truth record, e.g. "100*MeV" (default: ddsim's
+#            default). Most of the record are low-energy secondaries from the far-forward region (79 % at z > 4.5 m,
+#            96 % below 100 MeV, Sullivan 9x130); a threshold makes the output much smaller.
 # Output
 #   $EIC_WORK/<OUT without .edm4hep.root>/<OUT>; last printed line SIM_OK.
 set -e
@@ -26,6 +30,14 @@ else
   BOOSTARG=()
 fi
 echo "crossing-angle boost: ${BOOSTARG[*]:-none}"
+EXTRAARG=()
+if [ -n "$SIMSEED" ]; then
+  EXTRAARG+=(--random.seed "$SIMSEED")
+fi
+if [ -n "$MINEKIN" ]; then
+  EXTRAARG+=(--part.minimalKineticEnergy "$MINEKIN")
+fi
+echo "extra ddsim options: ${EXTRAARG[*]:-none}"
 JOB=$EIC_WORK/${OUT%.edm4hep.root}
 mkdir -p "$JOB" && cd "$JOB"
 
@@ -51,6 +63,7 @@ ddsim \
     --inputFiles "$IN" \
     --numberOfEvents "$N" \
     "${BOOSTARG[@]}" \
+    "${EXTRAARG[@]}" \
     --part.userParticleHandler "Geant4TVUserParticleHandler" \
     --outputFile "$JOB/$OUT"
 echo SIM_OK

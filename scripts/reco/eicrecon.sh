@@ -18,6 +18,8 @@
 #              -Ptracking:B0TrackerTruthSeeds:MomentumSmear=0         (no seed momentum smearing)
 #            Parameter keys need the plugin prefix ("tracking:", "B0TRK:"); an unknown key makes
 #            eicrecon stop at start-up ("appears to be unused") and leaves an empty output file.
+#   OUTCOLL  comma-separated list of the collections to write (default: EICrecon's full default list); e.g. only
+#            those the analysis reads (scripts/production/dis_lambda_sample.sh SLIM=1)
 # Output
 #   OUT; eicrecon runs in the folder <dir of OUT>/work_<OUT name>/; last printed line RECO_OK.
 set -e
@@ -55,5 +57,9 @@ fi
 echo "DETECTOR_PATH=$DETECTOR_PATH"
 command -v eicrecon            # "which" in the container fails under set -e
 GEOM="$DETECTOR_PATH/epic_craterlake_${BEAM:-18x275}.xml"
-eicrecon -Pjana:nevents=-1 -Pdd4hep:xml_files="$GEOM" $EXTRA -Ppodio:output_file="$OUT" "$IN"
+COLLARG=()
+if [ -n "$OUTCOLL" ]; then
+  COLLARG=(-Ppodio:output_collections="$OUTCOLL")
+fi
+eicrecon -Pjana:nevents=-1 -Pdd4hep:xml_files="$GEOM" $EXTRA "${COLLARG[@]}" -Ppodio:output_file="$OUT" "$IN"
 echo RECO_OK

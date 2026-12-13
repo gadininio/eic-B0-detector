@@ -20,6 +20,10 @@
 #     PREFIX file-name prefix instead of dis_lambda[_<BEAM>] (e.g. msf_9x130)
 #     KEEP_SIM 1 (default): copy the simulation file (edm4hep) to DEST too; 0: only the reconstruction file
 #            (the analysis reads only edm4eic, which also holds the simulated B0 hits; saves ~55 % of the space)
+#     GEOMS  which geometries to run: "old new" (default) or "new" (new B0 only) or "old"
+#     SLIM   1: slimmed output (since 2026-12-13): ddsim keeps only Geant4 secondaries above 100 MeV in the MC truth
+#            record (MINEKIN) and EICrecon writes only the collections the analysis reads (OUTCOLL); 33x smaller
+#            reconstruction files, identical analysis results (slimming test, notes/SUMMARY.md step 9)
 #   Printout: "done: <log>" per step, last line ALL_OK when both geometries are done.
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
@@ -81,15 +85,30 @@ step() {
 }
 
 # sim_reco <old|new> <GEO>: simulate and reconstruct in one geometry, copy the outputs to DEST
+# slimmed output (SLIM=1): collections read by the analysis macros (macros/common/LambdaB0.h, macros/kaon, macros/dis)
+SLIM_COLLECTIONS=MCParticles,MCScatteredElectrons,InclusiveKinematicsTruth,InclusiveKinematicsTruthBare
+SLIM_COLLECTIONS+=,ScatteredElectronsTruth,B0TrackerHits,B0TrackerRawHits,B0TrackerRawHitAssociations,B0TrackerRecHits
+SLIM_COLLECTIONS+=,B0TrackerCKFTrackAssociations,B0TrackerCKFTrackUnfilteredAssociations
+SLIM_COLLECTIONS+=,B0TrackerCKFTruthSeededTrackAssociations,B0TrackerCKFTruthSeededTrackUnfilteredAssociations
+SLIM_COLLECTIONS+=,ReconstructedParticles,ReconstructedChargedParticles,ReconstructedChargedParticleAssociations
+SLIM_COLLECTIONS+=,ReconstructedTruthSeededChargedParticles,ReconstructedTruthSeededChargedParticleAssociations
+SLIM_COLLECTIONS+=,ReconstructedElectrons,InclusiveKinematicsElectron
+SIM_SLIM=()
+RECO_SLIM=()
+if [ "${SLIM:-0}" = 1 ]; then
+  SIM_SLIM=("MINEKIN=100*MeV")
+  RECO_SLIM=("OUTCOLL=$SLIM_COLLECTIONS")
+fi
+
 sim_reco() {
   local which=$1
   local geo=$2
   local name=${FILE_PREFIX}_$1_s$SEED
   step ${which}_sim.log SIM_OK "$SCRIPTS/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$GEN_DIR/$GEN_NAME.hepmc \
-       OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} || return 1
+       OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} "${SIM_SLIM[@]}" || return 1
   local sim=$EIC_WORK/$name/$name.edm4hep.root
   step ${which}_reco.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
-       OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root || return 1
+       OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root "${RECO_SLIM[@]}" || return 1
   local outputs=("$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root")
   if [ "${KEEP_SIM:-1}" != 0 ]; then
     outputs=("$sim" "${outputs[@]}")
@@ -125,9 +144,19 @@ cp "$GEN_DIR/$GEN_NAME.hepmc" "$DEST/"
 cp "$GEN_DIR/gen.log" "$DEST/logs/${GEN_NAME}_gen.log"
 
 # ===== 2. Simulation and reconstruction, old and new geometry in parallel =====
-sim_reco old "$OLD" &
-pid_old=$!
-sim_reco new "$NEW" &
-pid_new=$!
-# exit status of the script: failure if a chain failed (ALL_OK only if both succeeded)
-wait $pid_old && wait $pid_new && echo ALL_OK
+pids=()
+for which in ${GEOMS:-old new}; do
+  if [ "$which" = old ]; then
+    geo=$OLD
+  else
+    geo=$NEW
+  fi
+  sim_reco "$which" "$geo" &
+  pids+=($!)
+done
+# exit status of the script: failure if a chain failed (ALL_OK only if all geometries succeeded)
+all_ok=1
+for pid in "${pids[@]}"; do
+  wait "$pid" || all_ok=0
+done
+[ "$all_ok" = 1 ] && echo ALL_OK

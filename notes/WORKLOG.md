@@ -1078,3 +1078,22 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - User asked for x10 more events: does not fit (needs ~2.8 TB logical, ~5.6 TB quota; 40 GB free). One edm4eic file:
   1.25 MB/event, 77 % MCParticles. Proposed: store fewer MC particles + only needed collections (test first), new B0
   only?, free space. Waiting for the user's decisions.
+
+## 2026-12-13: deletion, slimmed output, new-B0-only production prepared
+- EOS quota is 1 TB logical (user; eos quota -m maxlogicalbytes; the 2 TB maxbytes counts 2 replicas).
+- User: delete the simulation files not used by the analysis: lambda_dis_9x130 (84 files, 88 GB), lambda_dis (4, 9 GB),
+  lambda_100to275 (4, 6 GB) edm4hep deleted; their edm4eic kept; gun sim files used by make_results 01-06 kept.
+  EOS 979 -> 870 GB used (130 GB free).
+- Why the reconstruction files are big: MCParticles = 77 % (10,583 particles per event, 5 from the generator; 79 % of
+  the secondaries produced at z > 4.5 m, 96 % below 100 MeV kinetic energy).
+- New options: ddsim_hepmc.sh SIMSEED (fixed Geant4 seed) and MINEKIN (--part.minimalKineticEnergy); eicrecon.sh OUTCOLL
+  (-Ppodio:output_collections); dis_lambda_sample.sh GEOMS (default "old new") and SLIM=1 (MINEKIN=100*MeV + the 20
+  collections the analysis reads), waits for all chains (fixes the orphaned second chain); dis_lambda.sub passes them.
+- Slimming test (scripts/tests/slim_test.sh): the same 500 Sullivan events (s700, afterburner), new B0, SIMSEED=12345:
+  A standard 602 MB reco (741 MB sim), B slimmed 18 MB reco (284 MB sim): 33x smaller.
+  Analysis-level comparison (scripts/tests/slim_compare.sh): kaon_sensitivity (true/reco e), kaon_kinematics (true/reco e),
+  lambda_dis, electron_id printouts IDENTICAL; compare_acc identical (116 Lambdas, 22.4 % accepted, 15.5 % reconstructed).
+  (A first comparison was trivially identical: test files without "9x130" in the name made the macros use E_p = 275 GeV,
+  so no Lambda passed x_L > 0.6; rerun with production-style links.)
+- Smoke test of the production chain with GEOMS=new SLIM=1 (3 events): ALL_OK, only the new geometry, slim settings applied.
+- Capacity (new B0 only, 0.037 MB/event, 20 GB margin): 0.7 M more events ~26 GB, 1.5 M ~55 GB, 2.4 M ~88 GB.
