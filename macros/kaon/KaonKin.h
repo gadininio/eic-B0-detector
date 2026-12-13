@@ -2,12 +2,13 @@
 //
 // DIS kinematics shared by the kaon structure function macros (macros/kaon/), namespace kk.
 //
-// Frame: our samples are Pythia head-on events boosted by ddsim --crossingAngleBoost -0.025 (a pure x boost that also
-//   tilts the electron beam). HeadOnBoost() gives the boost back to the head-on frame from the event's beams
-//   (MCParticles, generatorStatus 4); after it both beams are along z (|px| < 1e-10 GeV).
+// Frame: the samples are either head-on events boosted by ddsim --crossingAngleBoost -0.025 (both beams tilted alike) or
+//   afterburner samples (abconv: electron beam along -z, only the proton tilted by -25 mrad, plus divergence).
+//   HeadOnFrame() gives the Lorentz transformation to the head-on frame from the event's beams (MCParticles,
+//   generatorStatus 4) for both cases; after it both beams are along z.
 // Contents
 //   Kin, Invariant()   kinematics (Q2, x, y) from beams and scattered electron, Lorentz-invariant (any frame)
-//   HeadOnBoost()      boost from the lab (ddsim-boosted) frame to the head-on frame
+//   HeadOnFrame()      Lorentz transformation from the lab to the head-on frame (any beams)
 //   Methods()          electron, JB, DA, Sigma, eSigma and the hybrid (DA if y_DA < yHybrid, else electron), all in the
 //                      head-on frame (proton +z, electron -z): e = scattered electron, S = Sigma_h = sum(E - pz),
 //                      pt = |sum pT| of the hadronic final state; x = Q2 / (s y).
@@ -18,6 +19,7 @@
 //   Spread()           "median [16%, 84%]" of a sample
 #pragma once
 #include "TLorentzVector.h"
+#include "TLorentzRotation.h"
 #include "TString.h"
 #include <cmath>
 #include <vector>
@@ -57,9 +59,24 @@ inline Kin Invariant(const TLorentzVector& eb, const TLorentzVector& pb, const T
 }
 
 // boost from the lab (ddsim-boosted) frame to the head-on frame of the beams
-inline TVector3 HeadOnBoost(const TLorentzVector& eb, const TLorentzVector& pb) {
-  TLorentzVector total = eb + pb;
-  return TVector3(-total.Px() / total.E(), 0, 0);
+// Lorentz transformation from the lab to the head-on frame (proton beam along +z, electron beam along -z), for any beams:
+// boost to the e-p centre-of-mass frame, rotate the proton direction onto +z (the electron is then along -z), boost back
+// along z with the longitudinal velocity of the beam system (energies close to the lab ones). Apply with v.Transform().
+// (Until 2026-12-13: a pure x boost, HeadOnBoost(), which is head-on only when both beams are tilted alike, as in the
+// ddsim-boosted samples; with the afterburner only the proton is tilted, and it tilted the electron beam by ~23 mrad,
+// which spoiled the electron method: Q2 resolution +-22 % instead of a few %.)
+inline TLorentzRotation HeadOnFrame(const TLorentzVector& eb, const TLorentzVector& pb) {
+  const TLorentzVector total = eb + pb;
+  TLorentzRotation frame;
+  frame.Boost(-total.BoostVector());
+  const TVector3 proton = (frame * pb).Vect();
+  const TVector3 zAxis(0, 0, 1);
+  const TVector3 rotationAxis = proton.Cross(zAxis);
+  if (rotationAxis.Mag() > 0) {
+    frame.Rotate(proton.Angle(zAxis), rotationAxis);
+  }
+  frame.Boost(0, 0, total.Pz() / total.E());
+  return frame;
 }
 
 // ===== Reconstruction methods =====
@@ -141,7 +158,7 @@ inline void TrueBeams(MC& ev, double massProton, TLorentzVector& eb, TLorentzVec
 // Hadronic final state in the head-on frame: all ReconstructedParticles (px, py, pz, E) except the scattered electron
 // (the particle with momentum e3, within 1e-4 relative); adds sum(E - pz) to S and sum px, sum py to sumPx, sumPy.
 template <class F>
-inline void HadronicSums(const F& px, const F& py, const F& pz, const F& E, const TVector3& e3, const TVector3& toHeadOn,
+inline void HadronicSums(const F& px, const F& py, const F& pz, const F& E, const TVector3& e3, const TLorentzRotation& toHeadOn,
                          double& S, double& sumPx, double& sumPy) {
   for (size_t k = 0; k < px.GetSize(); ++k) {
     TVector3 p3(px[k], py[k], pz[k]);
@@ -150,7 +167,7 @@ inline void HadronicSums(const F& px, const F& py, const F& pz, const F& E, cons
       continue;
     }
     TLorentzVector v(p3, E[k]);
-    v.Boost(toHeadOn);
+    v.Transform(toHeadOn);
     S += v.E() - v.Pz();
     sumPx += v.Px();
     sumPy += v.Py();
@@ -163,7 +180,7 @@ inline void HadronicSums(const F& px, const F& py, const F& pz, const F& E, cons
 // Returns the index in ReconstructedParticles, or -1. (The true electron is a candidate in ~86 % of events; when there is
 // a candidate in the kaon-SF sample (y < 0.2) it is the true electron in > 99 %.)
 template <class I, class F>
-inline int PickElectron(const I& eleIdx, const F& px, const F& py, const F& pz, const F& q, const TVector3& toHeadOn) {
+inline int PickElectron(const I& eleIdx, const F& px, const F& py, const F& pz, const F& q, const TLorentzRotation& toHeadOn) {
   int best = -1;
   double bestPt = -1;
   for (size_t j = 0; j < eleIdx.GetSize(); ++j) {
@@ -173,7 +190,7 @@ inline int PickElectron(const I& eleIdx, const F& px, const F& py, const F& pz, 
     }
     TLorentzVector v;
     v.SetXYZM(px[k], py[k], pz[k], kMassElectron);
-    v.Boost(toHeadOn);
+    v.Transform(toHeadOn);
     if (v.Pt() > bestPt) {
       bestPt = v.Pt();
       best = k;

@@ -316,9 +316,9 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     if (!kinTrue.ok) {
       continue;
     }
-    const TVector3 toHeadOn = HeadOnBoost(eb, pb);
+    const TLorentzRotation toHeadOn = HeadOnFrame(eb, pb);
     TLorentzVector ebHeadOn = eb;
-    ebHeadOn.Boost(toHeadOn);
+    ebHeadOn.Transform(toHeadOn);
     const double Ee = ebHeadOn.E();
     const double s = (eb + pb).M2();
 
@@ -343,7 +343,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     HadronicSums(rpx, rpy, rpz, rpE, e3, toHeadOn, sigmaH, sumPx, sumPy);
     TLorentzVector er;
     er.SetVectM(e3, kMassElectron);
-    er.Boost(toHeadOn);
+    er.Transform(toHeadOn);
     Kin kinReco[kNM];
     Methods(er, sigmaH, std::hypot(sumPx, sumPy), Ee, s, yHybrid, kinReco);
     const int mi = useE ? kE : kHyb;   // method used for x, Q2

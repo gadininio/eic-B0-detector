@@ -1146,3 +1146,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   commit). Default-bin rerun byte-identical to the committed printout. make_results.sh: PDFBAND_XK/Q2, pdfband() helper,
   in sections 13 and 14.
 - Results in SUMMARY step 11.
+
+## 2026-12-13: BUG FIX, head-on frame for afterburner samples (found in another session)
+- KaonKin.h HeadOnBoost() was a pure x boost (beta = -sum px / sum E of the beams): head-on only when both beams are
+  tilted alike (ddsim crossing-angle boost: Pythia, Sullivan 10k without afterburner). With the afterburner only the
+  proton is tilted; the boost then tilted the electron beam by ~23 mrad (beam |px| after it up to 0.22 GeV) and spoiled
+  the electron method: Q2 resolution [-0.25, +0.22] instead of [-0.05, +0.02]. (EICrecon assumes the ePIC frame: right
+  for afterburner samples, wrong for ddsim-boosted ones; ours was the opposite.)
+- Fix: HeadOnFrame() = TLorentzRotation: boost to the e-p CM frame, rotate the proton onto +z, boost back along z
+  (any beams). Used in kaon_sensitivity.C, kaon_kinematics.C (had its own copy of the boost), electron_id.C, KaonKin.h
+  (HadronicSums, PickElectron).
+- Validation (old vs new code): afterburner 111k (10 files): beam |px| 0.22 GeV -> 4e-13, Q2 resolution (y 0.05-0.2)
+  [-0.25, +0.22] -> [-0.05, +0.02], x (y 0.2-0.5) [-0.21, +0.19] -> [-0.12, +0.05], equal to the no-AB sample.
+  No-afterburner Sullivan and Pythia: identical output (except the printed beam |px| at 1e-13).
+- Affected and rerun: section 13 (sensitivity, kinematics, electron finding), section 12 afterburner sensitivity
+  (sens_msfab). Not affected: Pythia and no-AB results, Lambda side (x_L, |t|, acceptance, tracking), compare_ab.C
+  (invariant formulas), the truth kinematics (Lorentz invariants). Section 14 (06:00) uses the fixed code.

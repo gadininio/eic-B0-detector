@@ -107,9 +107,9 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
         sel = true;
       }
     }
-    const TVector3 toHeadOn = HeadOnBoost(eb, pb);
+    const TLorentzRotation toHeadOn = HeadOnFrame(eb, pb);
     TLorentzVector ebHeadOn = eb;
-    ebHeadOn.Boost(toHeadOn);
+    ebHeadOn.Transform(toHeadOn);
     const double Ee = ebHeadOn.E();
     const double s = (eb + pb).M2();
 
@@ -119,7 +119,7 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
     double sumEmP = 0;
     for (int k = 0; k < n; ++k) {
       P[k] = TLorentzVector(rpx[k], rpy[k], rpz[k], rpE[k]);
-      P[k].Boost(toHeadOn);
+      P[k].Transform(toHeadOn);
       sumEmP += P[k].E() - P[k].Pz();
     }
 
@@ -151,7 +151,7 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
       // i.e. choose by |sum(E - pz) - 2 Ee| computed with the candidate given the electron mass.
       TLorentzVector ek;
       ek.SetVectM(TVector3(rpx[k], rpy[k], rpz[k]), kMassElectron);
-      ek.Boost(toHeadOn);
+      ek.Transform(toHeadOn);
       double tot = sumEmP - (P[k].E() - P[k].Pz()) + (ek.E() - ek.Pz());
       if (std::fabs(tot - 2 * Ee) < best) {
         best = std::fabs(tot - 2 * Ee);
@@ -204,7 +204,7 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
       }
       TLorentzVector er;
       er.SetVectM(TVector3(rpx[k], rpy[k], rpz[k]), kMassElectron);
-      er.Boost(toHeadOn);
+      er.Transform(toHeadOn);
       Methods(er, sigmaH, std::hypot(sumPx, sumPy), Ee, s, yHybrid, kinReco);
       return kinReco[kHyb].ok ? kinReco[kHyb].x / kinTrue.x - 1 : -9.;
     };

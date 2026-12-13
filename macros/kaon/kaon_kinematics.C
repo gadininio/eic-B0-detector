@@ -342,15 +342,14 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
     TLorentzVector eb;
     TLorentzVector pb;
     kk::TrueBeams(ev, kMassProton, eb, pb);
-    TLorentzVector tot = eb + pb;
-    const TVector3 toHeadOn(-tot.Px() / tot.E(), 0, 0);
+    const TLorentzRotation toHeadOn = kk::HeadOnFrame(eb, pb);   // head-on frame for any beams (KaonKin.h)
     TLorentzVector ebHeadOn = eb;
     TLorentzVector pbHeadOn = pb;
-    ebHeadOn.Boost(toHeadOn);
-    pbHeadOn.Boost(toHeadOn);
+    ebHeadOn.Transform(toHeadOn);
+    pbHeadOn.Transform(toHeadOn);
     maxBeamPx = std::max({maxBeamPx, std::fabs(ebHeadOn.Px()), std::fabs(pbHeadOn.Px())});
     const double Ee = ebHeadOn.E();
-    const double s = tot.M2();
+    const double s = (eb + pb).M2();
 
     // --- 2. True kinematics (beams and MCScatteredElectrons)
     if (!mcScat.GetSize() || mcScat[0] < 0) {
@@ -377,7 +376,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
     }
     ++nEvY[iy];
     TLorentzVector etHeadOn = et;
-    etHeadOn.Boost(toHeadOn);
+    etHeadOn.Transform(toHeadOn);
 
     // --- 3. Closure: the methods on the generated final state
     {
@@ -390,7 +389,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
         }
         TLorentzVector v;
         v.SetXYZM(ev.px[i], ev.py[i], ev.pz[i], mcMass[i]);
-        v.Boost(toHeadOn);
+        v.Transform(toHeadOn);
         sigmaH += v.E() - v.Pz();
         sumPx += v.Px();
         sumPy += v.Py();
@@ -456,7 +455,7 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
       kk::HadronicSums(rpx, rpy, rpz, rpE, e3, toHeadOn, sigmaH, sumPx, sumPy);
       TLorentzVector er;
       er.SetVectM(e3, kMassElectron);
-      er.Boost(toHeadOn);
+      er.Transform(toHeadOn);
       Methods(er, sigmaH, std::hypot(sumPx, sumPy), Ee, s, yHybrid, kinReco);
       for (int m = 0; m < kNM; ++m) {
         if (!kinReco[m].ok) {
