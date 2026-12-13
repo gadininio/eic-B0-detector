@@ -489,7 +489,8 @@ data's); 0.81 M events = 1 fb^-1 of simulation, MC = data statistics. ~700,000 n
   (33x), all analysis outputs identical (sensitivity, cutflow, kinematics, Lambda side, electron finding, acceptance).
 - Space: EOS quota 1 TB logical; unused simulation files deleted (Pythia 9x130 / 18x275, gun 100-275 GeV: 103 GB);
   the production needs ~52 GB (both geometries, slimmed).
-- Status: generation condor 21170971 (63 chunks x 2 M raw, seeds 11-73) -> automatic pipeline (combine from s825,
+- Generation done (condor 21170971): 704,948 events, sigma_F 0.80894 nb (= 871 pb^-1; with the 111k: 816,580 events =
+  1.01 fb^-1), 1,410 files s825-s2234, afterburner done; simulation condor 21173927 (1,410 jobs). Status: was 
   afterburner, condor submission); analysis of the files finished by then: make_results.sh section 14 (111k + new,
   normalization computed from the files present), scheduled 2026-12-14 06:00.
 

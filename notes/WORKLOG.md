@@ -1109,3 +1109,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - User questions: what the fixed wmax is for (equivalent events -> samples add up); whether the reweighting is needed
   (yes: the generator weight has no kaon flux, the Lambda x_L, |t|, angle would be flat). Both written in SUMMARY step 10.
 - Notes: SUMMARY Reproducing has the Sullivan production workflow (5 steps with commands), step 10, new production rows.
+- 12:30: pipeline done: 63/63 chunks, 1,160,949,705 trials, sigma 3.26695 nb, sigma_F 0.80894 nb (111k: 0.808447, agree
+  within 0.06 %), 704,948 events = 871.4 pb^-1 -> 1,410 files msf_9x130_xl55_2_s825..2234; afterburner AB_ALL_OK (1,410);
+  condor 21173927: 1,410 simulation jobs (both geometries, SLIM=1, KEEP_SIM=0, XBOOST=0). With the 111k: 816,580 events
+  = 1.01 fb^-1.
