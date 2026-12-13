@@ -131,9 +131,11 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
 
 // ===== Signal cutflow =====
 // Steps, in order; an event counts in step k if it passed steps 0..k
-// Steps 0-2 are truth-level bookkeeping (signal definition, acceptance, tracking), not cuts; steps 3-6 are the analysis
-// cuts (no truth). Step 5 counts the reconstructed Lambda only if it is made of this Lambda's p and pi- (always so in the
-// Sullivan sample).
+// Two sequences on the same true signal Lambdas (step 0):
+//   detector (truth level, not cuts): 0 -> 1 acceptance -> 2 tracking
+//   analysis selection (the real cuts, no truth): 0 -> 3 electron -> 4 y -> 5 reconstructed Lambda -> 6 x_K, Q2 range;
+//     not conditioned on steps 1-2, so step 5 also contains the acceptance and tracking losses; 6 / 0 = total efficiency.
+// Step 5 counts the reconstructed Lambda only if it is made of this Lambda's p and pi- (always so in the Sullivan sample).
 const int kNSteps = 7;
 const char* kStepName[kNSteps] = {
     "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
@@ -141,24 +143,37 @@ const char* kStepName[kNSteps] = {
     "both daughters reconstructed (tracking)",
     "scattered electron reconstructed",
     "y cut",
-    "reconstructed Lambda (pair, mass, ratio, x_L)",
+    "reconstructed Lambda (incl. acceptance, tracking)",
     "0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2"};
 
+// The two sequences (step numbers)
+const std::vector<int> kDetectorSteps = {0, 1, 2};
+const std::vector<int> kAnalysisSteps = {0, 3, 4, 5, 6};
+
 // Steps passed by one event. Filled while the event is processed; added to the counts when the loop iteration ends
-// (the destructor), so that every `continue` of the event loop is counted correctly.
+// (the destructor), so that every `continue` of the event loop is counted correctly. counts[k] = events that passed
+// step k and all the earlier steps of its sequence.
 struct CutflowEvent {
   long* counts;               // counts of the whole sample, one per step
-  bool passed[kNSteps] = {};  // step reached by this event
+  bool passed[kNSteps] = {};  // steps passed by this event
 
   explicit CutflowEvent(long* c) : counts(c) {}
 
-  ~CutflowEvent() {
-    for (int k = 0; k < kNSteps; ++k) {
+  void CountSequence(const std::vector<int>& steps) {
+    for (size_t i = 0; i < steps.size(); ++i) {
+      const int k = steps[i];
       if (!passed[k]) {
         break;
       }
-      counts[k]++;
+      if (i > 0 || &steps == &kDetectorSteps) {   // step 0 is counted once (with the detector sequence)
+        counts[k]++;
+      }
     }
+  }
+
+  ~CutflowEvent() {
+    CountSequence(kDetectorSteps);
+    CountSequence(kAnalysisSteps);
   }
 };
 
@@ -385,25 +400,27 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
          totS, totB, totS * scale, lumi, totS * scale * 100 / lumi, 100 * precTotal);
   printf("expected selected signal cross section: %.3g pb\n", totS / (lumiMC / 1e3));
 
-  // --- Signal cutflow, in two tables: detector (truth level, not cuts) and analysis selection (no truth, on the events
-  //     with both daughter tracks); total efficiency = acceptance x tracking x analysis selection
+  // --- Signal cutflow, in two tables on the same true signal Lambdas (step 0): detector (truth level, not cuts) and
+  //     analysis selection (the real cuts, no truth; its last step / step 0 = total efficiency)
   auto Ratio = [&](int k, int j) {
     return cutflow[j] > 0 ? 100. * cutflow[k] / cutflow[j] : 0.;
   };
+  auto PrintSequence = [&](const std::vector<int>& steps) {
+    for (size_t i = 0; i < steps.size(); ++i) {
+      const int k = steps[i];
+      const double ofPrevious = i > 0 ? Ratio(k, steps[i - 1]) : 100.;
+      printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
+    }
+  };
   const int last = kNSteps - 1;
-  printf("signal cutflow, events with a true B0-direction Lambda -> p pi- (cross section = count / L_MC):\n");
+  printf("signal cutflow (cross section = count / L_MC); all simulated events %ld = %.4g pb\n", nEv, nEv / (lumiMC / 1e3));
   printf(" detector (truth level, not cuts)                       events  of prev.  sigma [pb]\n");
-  for (int k = 0; k <= 2; ++k) {
-    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], k > 0 ? Ratio(k, k - 1) : 100., cutflow[k] / (lumiMC / 1e3));
-  }
-  printf("    acceptance x tracking efficiency (2 / 0)                     %8.1f%%\n", Ratio(2, 0));
-  printf(" analysis selection (no truth), on the events above         events  of prev.  sigma [pb]\n");
-  for (int k = 3; k <= last; ++k) {
-    printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], Ratio(k, k - 1), cutflow[k] / (lumiMC / 1e3));
-  }
-  printf("    analysis selection efficiency (%d / 2)                       %8.1f%%\n", last, Ratio(last, 2));
-  printf("  efficiencies: total (step %d / 0) %.1f %%; acceptance (1 / 0) %.1f %%; tracking (2 / 1) %.1f %%;"
-         " analysis selection (%d / 2) %.1f %%\n", last, Ratio(last, 0), Ratio(1, 0), Ratio(2, 1), last, Ratio(last, 2));
+  PrintSequence(kDetectorSteps);
+  printf("    acceptance (1 / 0) %.1f %%, tracking efficiency (2 / 1) %.1f %%, acceptance x efficiency (2 / 0) %.1f %%\n",
+         Ratio(1, 0), Ratio(2, 1), Ratio(2, 0));
+  printf(" analysis selection (no truth), same true Lambdas        events  of prev.  sigma [pb]\n");
+  PrintSequence(kAnalysisSteps);
+  printf("    total efficiency (%d / 0) %.1f %%\n", last, Ratio(last, 0));
   printf("  background in the bins: %ld wrong pairings, %ld Lambdas generated outside the true region (moved in by resolution)\n",
          bkgWrongPairInBins, bkgOutsideInBins);
 
