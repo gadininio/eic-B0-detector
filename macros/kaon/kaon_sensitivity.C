@@ -133,22 +133,29 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
 // Steps, in order; an event counts in step k if it passed steps 0..k
 // Two sequences on the same true signal Lambdas (step 0):
 //   detector (truth level, not cuts): 0 -> 1 acceptance -> 2 tracking
-//   analysis selection (the real cuts, no truth): 0 -> 3 electron -> 4 y -> 5 reconstructed Lambda -> 6 x_K, Q2 range;
-//     not conditioned on steps 1-2, so step 5 also contains the acceptance and tracking losses; 6 / 0 = total efficiency.
-// Step 5 counts the reconstructed Lambda only if it is made of this Lambda's p and pi- (always so in the Sullivan sample).
-const int kNSteps = 7;
+//   analysis selection: 0 -> 3 electron -> 4 y -> 5 both daughter tracks reconstructed (= acceptance x tracking, the
+//     analysis can only use existing tracks) -> 6-10 the Lambda quality cuts, evaluated on this Lambda's own p and pi-
+//     tracks -> 11 this pair chosen as the candidate (closest to the Lambda mass) -> 12 x_K, Q2 range; 12 / 0 = total
+//     efficiency (= the product of all the step efficiencies of this sequence).
+const int kNSteps = 13;
 const char* kStepName[kNSteps] = {
     "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
     "both daughters accepted (>= 3 B0 layers)",
     "both daughters reconstructed (tracking)",
     "scattered electron reconstructed",
     "y cut",
-    "reconstructed Lambda (incl. acceptance, tracking)",
+    "both daughter tracks reconstructed (acc x eff)",
+    "charges: p track +, pi track -",
+    "both tracks within 30 mrad of the proton beam",
+    "p(+) / p(-) > 2.5",
+    "x_L(p + pi) > 0.6",
+    "|M(p pi) - M_Lambda| < 10 MeV",
+    "chosen as the Lambda candidate",
     "0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2"};
 
 // The two sequences (step numbers)
 const std::vector<int> kDetectorSteps = {0, 1, 2};
-const std::vector<int> kAnalysisSteps = {0, 3, 4, 5, 6};
+const std::vector<int> kAnalysisSteps = {0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
 
 // Steps passed by one event. Filled while the event is processed; added to the counts when the loop iteration ends
 // (the destructor), so that every `continue` of the event loop is counted correctly. counts[k] = events that passed
@@ -260,6 +267,21 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       flow.passed[0] = true;
       flow.passed[1] = ev.SimLayers(L.p) >= kMinLayers && ev.SimLayers(L.pi) >= kMinLayers;
       flow.passed[2] = recoOfMC[L.p] >= 0 && recoOfMC[L.pi] >= 0;
+      // the Lambda quality cuts on this Lambda's own tracks (the same cuts as BestLambdaPair)
+      flow.passed[5] = flow.passed[2];
+      if (flow.passed[5]) {
+        const int kp = recoOfMC[L.p];
+        const int kpi = recoOfMC[L.pi];
+        TLorentzVector vp;
+        TLorentzVector vpi;
+        vp.SetVectM(reco.P(kp), kMassProton);
+        vpi.SetVectM(reco.P(kpi), kMassPion);
+        flow.passed[6] = reco.q[kp] > 0 && reco.q[kpi] < 0;
+        flow.passed[7] = BeamFrame(reco.P(kp)).Theta() * 1000 < thFwd && BeamFrame(reco.P(kpi)).Theta() * 1000 < thFwd;
+        flow.passed[8] = vp.P() / vpi.P() > minRatio;
+        flow.passed[9] = XL(vp.Vect() + vpi.Vect()) >= xLMin;
+        flow.passed[10] = std::fabs((vp + vpi).M() - kMassLambda) < mWin;
+      }
       break;
     }
     // --- 1. True kinematics (beams and MCScatteredElectrons)
@@ -333,7 +355,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     const bool samePair = lambdaOfP >= 0 && lambdaOfP == lambdaOfPi;
     const bool sig = samePair && InTrueRegion(ev, lambdaOfP, Ep, xLMin);
     nSelSig += sig;
-    flow.passed[5] = sig && lambdaOfP == trueLambda;
+    flow.passed[11] = sig && lambdaOfP == trueLambda;
     int jx = -1;
     int jq = -1;
     if (sig) {
@@ -347,7 +369,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
       ++nSelOut;
       continue;
     }
-    flow.passed[6] = true;
+    flow.passed[12] = true;
     int b = ix * nq + iq;
     (sig ? sigMC : bkgMC)[b] += 1;
     if (!sig) {
@@ -409,7 +431,7 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
     for (size_t i = 0; i < steps.size(); ++i) {
       const int k = steps[i];
       const double ofPrevious = i > 0 ? Ratio(k, steps[i - 1]) : 100.;
-      printf("  %d %-48s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
+      printf("  %2d %-47s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
     }
   };
   const int last = kNSteps - 1;
