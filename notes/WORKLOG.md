@@ -1166,3 +1166,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   12 afterburner sensitivity; also the section-12 no-afterburner sensitivity (new bins and signal definition) for a
   like-for-like step-8 comparison: selected sigma (true e) old B0 22.2 (no AB, 10k) / 24.4 (AB, 10k) / 23.0 pb (AB, 111k),
   new B0 9.8 / 7.2 / 9.0 pb: no significant afterburner effect.
+
+## 2026-12-13: mass resolution of the Sullivan sample
+- User: Gaussian fit +-15 MeV of the truth-matched pairs in lambda_dis.C (as lambda_mass_reco.C for the gun), on the
+  111k sample, compared with the gun (6.8 / 6.3 MeV, hit seeding). Added (dedicated 2 MeV histogram, 1.06-1.17 GeV, fit
+  "QR0"); printout otherwise unchanged. Sigma: old B0 7.4 (truth) / 8.2 (hit) MeV, new B0 6.1 / 6.6 MeV; ratios to the
+  gun 1.07 / 1.21 / 0.90 / 1.05. Table in SUMMARY step 9 and on the website.

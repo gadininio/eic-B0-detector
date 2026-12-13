@@ -488,6 +488,19 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   - Purity (same bins) 0.29-0.90 (old) / 0.24-0.94 (new): lowest at x_K 0.005-0.05 with Q2 = 1-2 GeV2 (0.24-0.42),
     >= 0.55 elsewhere (definitions: among selected signal events in a bin, purity = reconstructed and true in the bin /
     reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin; migration only).
+  - Mass resolution (lambda_dis.C, Gaussian fit within +-15 MeV of the truth-matched pairs, 2 MeV bins, as
+    lambda_mass_reco.C for the gun; 2026-12-13):
+    | | old B0 truth seeding | old B0 hit seeding | new B0 truth seeding | new B0 hit seeding |
+    |---|---|---|---|---|
+    | Sullivan 111k (9x130, AB): pairs, mean | 9,314, 1.1161 GeV | 10,186, 1.1161 | 2,999, 1.1163 | 3,363, 1.1164 |
+    | Sullivan 111k: mass sigma | 7.4 +- 0.1 MeV | 8.2 +- 0.1 | 6.1 +- 0.1 | 6.6 +- 0.1 |
+    | Lambda gun (18x275, 50-100 GeV; results/07_hit_seeding): mass sigma | 6.9 +- 0.5 MeV | 6.8 +- 0.5 | 6.8 +- 1.0 | 6.3 +- 0.7 |
+    | ratio Sullivan / gun | 1.07 | 1.21 | 0.90 | 1.05 |
+    New B0 consistent with the gun and better than the old B0; old B0 with hit seeding ~20 % wider (2.5 sigma), matching
+    the lower mass-window efficiency (72 % vs 81 %). The old-geometry +2 MeV shift of the gun (1.1175) is absent here
+    (1.1161). Caveat: the gun used the 18x275 geometry / beam settings (different B0 magnet settings) and a flat 50-100 GeV
+    spectrum; the ratio compares detector and beam setup. Pairs after the forward, p+/p- and x_L cuts (> 99 % of the
+    truth-matched pairs pass them).
   - Head-on frame fix (2026-12-13): KaonKin.h used a pure x boost to the head-on frame, correct only for ddsim-boosted
     samples; with the afterburner it tilted the electron beam by ~23 mrad and spoiled the electron method (Q2 resolution
     +-22 % instead of a few %). Now a full Lorentz transformation (HeadOnFrame). The afterburner results (steps 8, 9)
