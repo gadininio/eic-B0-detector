@@ -116,6 +116,9 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
   const double mHi = 1.26;
   TH1D hS[2] = {TH1D("hS0", "", nm, mLo, mHi), TH1D("hS1", "", nm, mLo, mHi)};
   TH1D hB[2] = {TH1D("hB0", "", nm, mLo, mHi), TH1D("hB1", "", nm, mLo, mHi)};
+  // truth-matched signal pairs with the binning of macros/mass/lambda_mass_reco.C (2 MeV, 1.06-1.17 GeV), for the
+  // Gaussian fit of the mass resolution (comparable to the single-Lambda gun)
+  TH1D hFit[2] = {TH1D("hFit0", ";M [GeV];pairs / 2 MeV", 55, 1.06, 1.17), TH1D("hFit1", ";M [GeV];pairs / 2 MeV", 55, 1.06, 1.17)};
   // kaon-SF figure
   TH1D hXLg("hXLg", "selected B0-direction #Lambda;x_{L} (true);#Lambda / 0.025", 24, 0.4, 1.0);
   TH1D hXLr("hXLr", "", 24, 0.4, 1.0);
@@ -268,6 +271,9 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
           ++nPair[s];
           nPairS[s] += sig;
           (sig ? hS[s] : hB[s]).Fill((vp + vpi).M());
+          if (sig) {
+            hFit[s].Fill((vp + vpi).M());
+          }
         }
       }
     }
@@ -301,6 +307,19 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
     double B = hB[s].Integral(b1, b2);
     printf("%-14s forward tracks / event %.2f; (+,-) pairs with p+/p- > %.1f: %ld, signal %ld; in +-10 MeV: S %.0f B %.0f\n",
            seed[s].Name(), double(nFwdTrk[s]) / nEv, minRatio, nPair[s], nPairS[s], S, B);
+  }
+  // mass resolution: Gaussian fit of the truth-matched pairs within +-15 MeV of the Lambda mass, as
+  // macros/mass/lambda_mass_reco.C does for the gun (pairs after the forward, p+/p- and x_L cuts above)
+  for (int s = 0; s < 2; ++s) {
+    TF1 gaussian(TString::Format("massFit%d", s), "gaus", kMassLambda - 0.015, kMassLambda + 0.015);
+    if (hFit[s].GetEntries() < 30) {
+      printf("%-14s mass of truth-matched pairs: too few pairs for a fit (%.0f)\n", seed[s].Name(), hFit[s].GetEntries());
+      continue;
+    }
+    hFit[s].Fit(&gaussian, "QR0");
+    printf("%-14s mass of truth-matched pairs (%.0f): Gaussian fit (+-15 MeV): mean %.4f +- %.4f GeV  sigma %.4f +- %.4f GeV\n",
+           seed[s].Name(), hFit[s].GetEntries(), gaussian.GetParameter(1), gaussian.GetParError(1),
+           gaussian.GetParameter(2), gaussian.GetParError(2));
   }
   if (kSF) {
     printf("selected Lambdas: x_L mean %.3f, |t| mean %.3f GeV^2; both reconstructed (hit seeding) %.0f: x_L mean %.3f, |t| mean %.3f GeV^2\n",
