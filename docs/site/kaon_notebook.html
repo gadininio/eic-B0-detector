@@ -808,7 +808,7 @@ window.MathJax = {
                   <tr><td>beam-only part of \(|t|\)</td><td class="r">±0.03 GeV²</td><td class="r">±0.03 GeV²</td><td>the source: proton-beam divergence 0.18 mrad</td></tr>
                   <tr><td>\(x_L\), x, \(Q^2\) resolution</td><td class="r">unchanged</td><td class="r">unchanged</td><td>no</td></tr>
                   <tr><td>acceptance, both daughters</td><td class="r">47.4 → 50.8 % (2 runs)</td><td class="r">15.4 → 13.8 %</td><td>not significant (3.4 ± 1.7 points)</td></tr>
-                  <tr><td>selected signal σ, electron method</td><td class="r">18.6 → 17.4 pb</td><td class="r">7.7 → 5.5 pb</td><td>not significant (32 vs 23 MC events)</td></tr>
+                  <tr><td>selected signal σ, electron method, true e⁻ (10k no AB → 10k AB; 111k AB)</td><td class="r">22.2 → 24.4 pb; 23.0 pb</td><td class="r">9.8 → 7.2 pb; 9.0 pb</td><td>not significant (10k samples ±10 % / ±18 %; the 111k agrees with no AB)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -871,43 +871,44 @@ window.MathJax = {
                 <tbody>
                   <tr><td>0 · true Λ → pπ⁻ at 5.5–20 mrad, \(x_L &gt; 0.6\)</td><td class="r">27,914</td><td class="r">28,089</td></tr>
                   <tr><td>3 · scattered electron reconstructed</td><td class="r">27,079 (97.0 %)</td><td class="r">27,243 (97.0 %)</td></tr>
-                  <tr><td>4 · y cut, 0.05 &lt; \(y_e\) &lt; 0.95</td><td class="r">15,449 (57.1 %)</td><td class="r">15,470 (56.8 %)</td></tr>
-                  <tr><td>5 · both daughter tracks reconstructed (acceptance × efficiency)</td><td class="r">5,672 (36.7 %)</td><td class="r">1,879 (12.1 %)</td></tr>
-                  <tr><td>6 · charges: p track +, π track −</td><td class="r">5,654 (99.7 %)</td><td class="r">1,869 (99.5 %)</td></tr>
-                  <tr><td>7 · both tracks within 30 mrad of the proton beam</td><td class="r">5,645 (99.8 %)</td><td class="r">1,855 (99.3 %)</td></tr>
-                  <tr><td>8 · \(p_+/p_- &gt; 2.5\)</td><td class="r">5,614 (99.5 %)</td><td class="r">1,845 (99.5 %)</td></tr>
-                  <tr><td>9 · \(x_L(p+\pi) &gt; 0.6\)</td><td class="r">4,925 (87.7 %)</td><td class="r">1,717 (93.1 %)</td></tr>
-                  <tr><td>10 · \(|M(p\pi) - M_\Lambda| &lt; 10\) MeV</td><td class="r">3,554 (72.2 %)</td><td class="r">1,391 (81.0 %)</td></tr>
-                  <tr><td>11 · chosen as the Λ candidate</td><td class="r">3,554 (100 %)</td><td class="r">1,391 (100 %)</td></tr>
-                  <tr><td>12 · 1 &lt; \(Q^2\) &lt; 100 GeV²</td><td class="r">3,079 (86.6 %)</td><td class="r">1,179 (84.8 %)</td></tr>
-                  <tr><td>13 · 0.001 &lt; \(x_K\) &lt; 0.5</td><td class="r">3,036 (98.6 %) = 22.0 pb</td><td class="r">1,168 (99.1 %) = 8.46 pb</td></tr>
-                  <tr class="hl"><td><b>total efficiency</b> (13 / 0), true e⁻ / reco e⁻</td><td class="r"><b>10.9 % / 8.4 %</b></td><td class="r"><b>4.2 % / 3.2 %</b></td></tr>
-                  <tr><td>background in the bins: wrong pairings + Λs generated outside the region</td><td class="r">14 + 419 (B/S = 0.14)</td><td class="r">3 + 102 (B/S = 0.09)</td></tr>
+                  <tr><td>4 · y cut, 0.05 &lt; \(y_e\) &lt; 0.95</td><td class="r">15,433 (57.0 %)</td><td class="r">15,459 (56.7 %)</td></tr>
+                  <tr><td>5 · both daughter tracks reconstructed (acceptance × efficiency)</td><td class="r">5,667 (36.7 %)</td><td class="r">1,878 (12.1 %)</td></tr>
+                  <tr><td>6 · charges: p track +, π track −</td><td class="r">5,649 (99.7 %)</td><td class="r">1,868 (99.5 %)</td></tr>
+                  <tr><td>7 · both tracks within 30 mrad of the proton beam</td><td class="r">5,640 (99.8 %)</td><td class="r">1,854 (99.3 %)</td></tr>
+                  <tr><td>8 · \(p_+/p_- &gt; 2.5\)</td><td class="r">5,609 (99.5 %)</td><td class="r">1,844 (99.5 %)</td></tr>
+                  <tr><td>9 · \(x_L(p+\pi) &gt; 0.6\)</td><td class="r">4,921 (87.7 %)</td><td class="r">1,716 (93.1 %)</td></tr>
+                  <tr><td>10 · \(|M(p\pi) - M_\Lambda| &lt; 10\) MeV</td><td class="r">3,551 (72.2 %)</td><td class="r">1,391 (81.1 %)</td></tr>
+                  <tr><td>11 · chosen as the Λ candidate</td><td class="r">3,551 (100 %)</td><td class="r">1,391 (100 %)</td></tr>
+                  <tr><td>12 · 1 &lt; \(Q^2\) &lt; 100 GeV²</td><td class="r">3,233 (91.0 %)</td><td class="r">1,266 (91.0 %)</td></tr>
+                  <tr><td>13 · 0.001 &lt; \(x_K\) &lt; 0.5</td><td class="r">3,175 (98.2 %) = 23.0 pb</td><td class="r">1,245 (98.3 %) = 9.02 pb</td></tr>
+                  <tr class="hl"><td><b>total efficiency</b> (13 / 0), true e⁻ / reco e⁻</td><td class="r"><b>11.4 % / 8.9 %</b></td><td class="r"><b>4.4 % / 3.5 %</b></td></tr>
+                  <tr><td>background in the bins: wrong pairings + Λs generated outside the region</td><td class="r">16 + 451 (B/S = 0.15)</td><td class="r">3 + 111 (B/S = 0.09)</td></tr>
                 </tbody>
               </table>
             </div>
             <ul>
               <li><b>How to read them:</b> table 1 tells where in the detector the Λs are lost; table 2 is the analysis, and its last row divided by step 0 is the total efficiency (the product of all its step efficiencies). Step 0 is the signal definition, necessarily from the simulation; steps 3–13 use no truth. Do not multiply the two tables: step 5 already contains the acceptance and tracking losses.</li>
-              <li><b>Largest losses:</b> the y cut, acceptance × efficiency, the mass window (72 % old / 81 % new B0, where the new B0's better momentum resolution shows), the reconstructed \(x_L\) of the pair (88 % / 93 %: Λs with true \(x_L\) near 0.6) and the \(Q^2\) range (87 % / 85 %: events reconstructed below 1 GeV²). Charges, the 30 mrad cut, the momentum ratio and the candidate choice cost almost nothing.</li>
-              <li>With the reconstructed electron the selected signal is 2,343 events = 17.0 pb (old B0) and 907 = 6.57 pb (new B0).</li>
+              <li><b>Largest losses:</b> the y cut, acceptance × efficiency, the mass window (72 % old / 81 % new B0, where the new B0's better momentum resolution shows), the reconstructed \(x_L\) of the pair (88 % / 93 %: Λs with true \(x_L\) near 0.6) and the \(Q^2\) range (91 %: events reconstructed below 1 GeV²). Charges, the 30 mrad cut, the momentum ratio and the candidate choice cost almost nothing.</li>
+              <li>With the reconstructed electron the selected signal is 2,482 events = 18.0 pb (old B0) and 980 = 7.10 pb (new B0).</li>
             </ul>
             <p><b>Expected statistical precision at 1 fb⁻¹</b> (signal only, \(\sqrt{S+B}/S\), true electron):</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
-                  <tr class="hl"><td>per bin, bins with ≥ 20 MC events</td><td class="r">2.0–8.1 % (19 of 25 bins)</td><td class="r">3.3–8.1 % (13 of 24 bins)</td></tr>
-                  <tr><td>integrated over all bins (true e⁻ / reco e⁻)</td><td class="r">0.72 / 0.82 %</td><td class="r">1.14 / 1.29 %</td></tr>
-                  <tr><td>MC statistical uncertainty per bin (same bins)</td><td class="r">5–21 %</td><td class="r">9–21 %</td></tr>
-                  <tr><td>purity per bin (same bins)</td><td class="r">0.22–0.90</td><td class="r">0.19–0.84</td></tr>
+                  <tr class="hl"><td>per bin, bins with ≥ 20 MC events</td><td class="r">1.9–7.4 % (18 of 25 bins)</td><td class="r">3.0–7.1 % (12 of 24 bins)</td></tr>
+                  <tr><td>integrated over all bins (true e⁻ / reco e⁻)</td><td class="r">0.71 / 0.80 %</td><td class="r">1.10 / 1.24 %</td></tr>
+                  <tr><td>MC statistical uncertainty per bin (same bins)</td><td class="r">5–18 %</td><td class="r">8–18 %</td></tr>
+                  <tr><td>purity per bin (same bins)</td><td class="r">0.29–0.90</td><td class="r">0.24–0.94</td></tr>
                 </tbody>
               </table>
             </div>
-            <p>The new lowest-\(x_K\) bins (0.001–0.005) are among the best: 236–390 MC events, 2.0–2.6 % precision and purity 0.55–0.65 (old B0), since the electron method resolves x well at the high y these events have.</p>
+            <p>The lowest-\(x_K\) bins (0.001–0.005) are among the best: 230–459 MC events, 1.9–2.7 % precision and purity 0.66–0.81 (old B0), since the electron method resolves x well at the high y these events have.</p>
+            <p><b>Head-on frame fix (2026-12-13).</b> The kinematics were computed in a "head-on" frame reached by a pure x boost, which is correct only when both beams are tilted alike (the ddsim-boosted Pythia and no-afterburner samples). With the afterburner only the proton is tilted, and that boost tilted the electron beam by about 23 mrad, which spoiled the electron method (\(Q^2\) resolution ±22 % instead of a few %). The frame is now a full Lorentz transformation (centre-of-mass boost, rotation of the proton onto +z, boost back along z). For the afterburner samples the \(Q^2\) and x resolution are now the same as without the afterburner (and as EICrecon's); the numbers on this page are after the fix. The Pythia and no-afterburner results are unchanged.</p>
             <ul>
               <li><b>Per bin vs integrated:</b> both are \(1/\sqrt{S}\); the integrated value uses all selected events together (17,400 at 1 fb⁻¹, old B0), a bin only its share. \(F_2^K\) is measured per bin; the integrated value is a summary.</li>
               <li><b>MC statistics:</b> the simulation (138 pb⁻¹) is smaller than the data (1 fb⁻¹), so its uncertainty per bin is larger than the data's. The acceptance correction needs a simulation of several times the data luminosity.</li>
-              <li><b>Purity and stability</b> (among selected signal events in a bin): purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin. They measure migration only. The purity is lowest (0.19–0.33) at \(x_K\) = 0.005–0.05 with \(Q^2\) = 1–2 GeV², and at least about 0.5 at \(x_K &lt; 0.005\) and above 5 GeV², so the low-\(Q^2\) bins need a matrix unfolding.</li>
+              <li><b>Purity and stability</b> (among selected signal events in a bin): purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin. They measure migration only. The purity is lowest (0.24–0.42) at \(x_K\) = 0.005–0.05 with \(Q^2\) = 1–2 GeV² and at least about 0.55 elsewhere, so the lowest-\(Q^2\) bins still need a matrix unfolding.</li>
               <li><b>Afterburner and acceptance:</b> 47.9 % with the afterburner (111k) against 47.4 % without (two 10k runs) for the old B0, 16.6 % against 15.2 % for the new B0: differences of 0.5 and 1.4 points, not significant given the small samples without the afterburner.</li>
               <li><b>Background:</b> almost all of it is Λs generated just outside the region (mostly true \(x_L\) slightly below 0.6) and moved in by the \(x_L\) resolution; wrong pairings are rare (14 and 3).</li>
               <li>Steps 5–8 were projected to 10 fb⁻¹; for 1 fb⁻¹ their precisions are larger by \(\sqrt{10}\) = 3.16.</li>
@@ -957,7 +958,7 @@ window.MathJax = {
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–21 %. With \(x_K\) bins from 0.001, 85 % of the selected signal falls in the bins, and the total efficiency (true Λ in the region → selected in the bins) is 10.9 % for the old B0 and 4.2 % for the new B0 (true electron; 8.4 % and 3.2 % with the reconstructed electron). At the expected 1 fb⁻¹ the statistical precision is 2.0–8.1 % per bin (old B0) and 3.3–8.1 % (new B0), 0.72 % and 1.14 % integrated. The simulation statistics still exceed the data's, hence the 0.81 M sample (step 10); the unfolding at low \(Q^2\) and the kaon-flux and \(|t|\)-extrapolation systematics come next.</p></div>
+          <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–18 %. With \(x_K\) bins from 0.001 and the corrected head-on frame, the total efficiency (true Λ in the region → selected in the bins) is 11.4 % for the old B0 and 4.4 % for the new B0 (true electron; 8.9 % and 3.5 % with the reconstructed electron). At the expected 1 fb⁻¹ the statistical precision is 1.9–7.4 % per bin (old B0) and 3.0–7.1 % (new B0), 0.71 % and 1.10 % integrated. The simulation statistics still exceed the data's, hence the 0.81 M sample (step 10); the unfolding at low \(Q^2\) and the kaon-flux and \(|t|\)-extrapolation systematics come next.</p></div>
         </div>
       </article>
 
