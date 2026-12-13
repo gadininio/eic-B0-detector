@@ -16,7 +16,8 @@
 // Assumptions: delta(x u_v^K) / (x u_v^K) = delta F2^K / F2^K = relative uncertainty of the tagged cross section (the
 //   kaon flux is a common factor and the valence u quark dominates F2^K at these x_K); the Q^2-summed measurement is
 //   evolved to the scale of the curves (zeta = 5.2 GeV). Not included: flux-model and t-extrapolation uncertainties,
-//   unfolding, other systematics. Bins without simulated signal are not drawn.
+//   unfolding, other systematics. Bins with fewer than minMC simulated signal events are not drawn (they are listed in
+//   the table): with a handful of events neither the acceptance nor the migration is known.
 //
 // Output: <outbase>_<geometry>.png (left: linear x_K as on the slide; right: log x_K), <outbase>_both.png (both
 //   geometries) and <outbase>.txt (the band values, also printed).
@@ -28,6 +29,7 @@
 //   outbase          output name without extension
 //   label            extra line on the plots, e.g. "true scattered e^{-}"
 //   p2p              point-to-point systematic (0.025)
+//   minMC            smallest number of simulated signal events for a bin to be drawn (10)
 #include "DSEKaon.h"
 #include "TCanvas.h"
 #include "TGraph.h"
@@ -37,6 +39,7 @@
 #include "TPad.h"
 #include "TStyle.h"
 #include "TString.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -59,6 +62,7 @@ struct BandBin {
   double relMain;    // sqrt(1/S + p2p^2)
   double relWithMC;  // sqrt(1/S + 1/S_MC + p2p^2)
   double central;    // (SCI + CSM) / 2 at xc
+  bool drawn;        // S_MC >= minMC
 };
 
 // one geometry: its printout read into bins
@@ -67,6 +71,7 @@ struct Geometry {
   double lumi = 0;             // projected luminosity [fb^-1]
   double lumiMC = 0;           // luminosity of the simulation [pb^-1]
   std::vector<BandBin> bins;   // bins with simulated signal, in x_K order
+  std::vector<BandBin> drawn;  // the bins that are drawn (S_MC >= minMC)
 };
 
 // Read a kaon_sensitivity.C printout: the luminosities and, per x_K bin, the simulated signal summed over Q2 bins
@@ -117,14 +122,18 @@ bool ReadPrintout(const char* fileName, Geometry& g) {
   return !g.bins.empty();
 }
 
-// Fill the uncertainties and the central value of every bin
-void ComputeBand(Geometry& g, double p2p) {
+// Fill the uncertainties and the central value of every bin, and select the bins to draw
+void ComputeBand(Geometry& g, double p2p, double minMC) {
   for (auto& bin : g.bins) {
     bin.relStat = 1 / std::sqrt(bin.sExp);
     bin.relMC = 1 / std::sqrt(bin.sMC);
     bin.relMain = std::sqrt(1 / bin.sExp + p2p * p2p);
     bin.relWithMC = std::sqrt(1 / bin.sExp + 1 / bin.sMC + p2p * p2p);
     bin.central = dsekaon::XUvMean(bin.xc);
+    bin.drawn = bin.sMC >= minMC;
+    if (bin.drawn) {
+      g.drawn.push_back(bin);
+    }
   }
 }
 
@@ -132,16 +141,16 @@ void ComputeBand(Geometry& g, double p2p) {
 // closed polygon: central x (1 + rel) left to right, then central x (1 - rel) right to left
 TGraph* BandPolygon(const Geometry& g, bool withMC) {
   TGraph* poly = new TGraph();
-  const int n = g.bins.size();
+  const int n = g.drawn.size();
   for (int i = 0; i < n; ++i) {
-    const BandBin& bin = g.bins[i];
+    const BandBin& bin = g.drawn[i];
     const double rel = withMC ? bin.relWithMC : bin.relMain;
     poly->SetPoint(poly->GetN(), bin.xc, bin.central * (1 + rel));
   }
   for (int i = n - 1; i >= 0; --i) {
-    const BandBin& bin = g.bins[i];
+    const BandBin& bin = g.drawn[i];
     const double rel = withMC ? bin.relWithMC : bin.relMain;
-    poly->SetPoint(poly->GetN(), bin.xc, bin.central * (1 - rel));
+    poly->SetPoint(poly->GetN(), bin.xc, std::max(0., bin.central * (1 - rel)));
   }
   return poly;
 }
@@ -149,9 +158,9 @@ TGraph* BandPolygon(const Geometry& g, bool withMC) {
 // one edge of the band (upper: sign +1, lower: -1), as an open line
 TGraph* BandEdge(const Geometry& g, bool withMC, int sign) {
   TGraph* line = new TGraph();
-  for (const auto& bin : g.bins) {
+  for (const auto& bin : g.drawn) {
     const double rel = withMC ? bin.relWithMC : bin.relMain;
-    line->SetPoint(line->GetN(), bin.xc, bin.central * (1 + sign * rel));
+    line->SetPoint(line->GetN(), bin.xc, std::max(0., bin.central * (1 + sign * rel)));
   }
   return line;
 }
@@ -300,12 +309,11 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     TGraph* sci = nullptr;
     TGraph* csm = nullptr;
     DrawFrame(panel == 1, keep, sci, csm);
-    std::vector<TGraph*> fills;
-    for (size_t i = 0; i < geos.size(); ++i) {
-      TGraph* fill = nullptr;
+    // the new B0 (wider band) first, so that the old B0 band stays visible on top of it
+    std::vector<TGraph*> fills(geos.size(), nullptr);
+    for (int i = geos.size() - 1; i >= 0; --i) {
       TGraph* dashed = nullptr;
-      DrawBand(geos[i], geos[i].name.Contains("new") ? 1 : 0, false, keep, fill, dashed);
-      fills.push_back(fill);
+      DrawBand(geos[i], geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], dashed);
     }
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
@@ -330,16 +338,16 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
 }
 
 // ===== Table =====
-void WriteTable(const std::vector<Geometry>& geos, double p2p, const TString& txt) {
+void WriteTable(const std::vector<Geometry>& geos, double p2p, double minMC, const TString& txt) {
   FILE* out = fopen(txt.Data(), "w");
   for (const auto& g : geos) {
     for (FILE* f : {stdout, out}) {
       fprintf(f, "# %s: %g fb^-1, simulation %.3f pb^-1; band = (SCI + CSM)/2 x (1 +- sqrt(1/S + %g^2)); "
-                 "with MC: + 1/S_MC\n", g.name.Data(), g.lumi, g.lumiMC, p2p);
+                 "with MC: + 1/S_MC; * = not drawn (S_MC < %g)\n", g.name.Data(), g.lumi, g.lumiMC, p2p, minMC);
       fprintf(f, "#  x_K bin      x_c     S_MC   S_exp    | stat%%   MC%%   | band%%  +MC%%  | central  low     high\n");
       for (const auto& b : g.bins) {
-        fprintf(f, "  %5.3f-%5.3f  %6.4f  %5.0f  %8.4g | %6.2f %6.2f | %6.2f %6.2f | %6.4f  %6.4f  %6.4f\n",
-                b.xLow, b.xHigh, b.xc, b.sMC, b.sExp, 100 * b.relStat, 100 * b.relMC, 100 * b.relMain,
+        fprintf(f, "%c %5.3f-%5.3f  %6.4f  %5.0f  %8.4g | %6.2f %6.2f | %6.2f %6.2f | %6.4f  %6.4f  %6.4f\n",
+                b.drawn ? ' ' : '*', b.xLow, b.xHigh, b.xc, b.sMC, b.sExp, 100 * b.relStat, 100 * b.relMC, 100 * b.relMain,
                 100 * b.relWithMC, b.central, b.central * (1 - b.relMain), b.central * (1 + b.relMain));
       }
     }
@@ -350,7 +358,7 @@ void WriteTable(const std::vector<Geometry>& geos, double p2p, const TString& tx
 }  // namespace
 
 void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, const char* label = "",
-                   double p2p = 0.025)
+                   double p2p = 0.025, double minMC = 10)
 {
   gStyle->SetOptStat(0);
 
@@ -367,7 +375,7 @@ void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, 
     if (!ReadPrintout(files[i], g)) {
       continue;
     }
-    ComputeBand(g, p2p);
+    ComputeBand(g, p2p, minMC);
     geos.push_back(g);
   }
   if (geos.empty()) {
@@ -376,7 +384,7 @@ void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, 
   }
 
   // ===== Outputs =====
-  WriteTable(geos, p2p, TString(outbase) + ".txt");
+  WriteTable(geos, p2p, minMC, TString(outbase) + ".txt");
   for (size_t i = 0; i < geos.size(); ++i) {
     const int colorIndex = geos[i].name.Contains("new") ? 1 : 0;
     const TString tag = geos[i].name.Contains("new") ? "new" : "old";

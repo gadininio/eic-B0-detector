@@ -69,6 +69,27 @@ precompile() {
   done
 }
 
+# x_K u_v^K band (kaon_pdf_band.C): kaon_sensitivity.C with the x_K bins of the meson-structure group's projections
+# (github.com/JeffersonLab/meson-structure, kaon-lambda/config.py) and all Q2 in one bin
+PDFBAND_XK='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1"'
+PDFBAND_Q2='"1,500"'
+
+# pdfband <dir> <tag>: x_K u_v^K plots from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
+# (kaon_pdf_band.C writes its own .txt, so it is not run through run())
+pdfband() {
+  local dir=$1
+  local tag=$2
+  for e in truth reco; do
+    local label="true scattered e^{-}"
+    [ "$e" = reco ] && label="reconstructed scattered e^{-}"
+    local out=$dir/pdfband_${tag}_eme_$e
+    echo "== $out"
+    root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$dir/sens_pdfbins_${tag}_old_eme_$e.txt\",\"$dir/sens_pdfbins_${tag}_new_eme_$e.txt\",\"$out\",\"$label\")" \
+      > /dev/null 2>&1
+    cat "$out.txt"
+  done
+}
+
 # ngen <seed...>: number of generated DIS events (GEN_SUMMARY) of the 9x130 Pythia samples with these seeds
 ngen() {
   for s in "$@"; do
@@ -277,6 +298,10 @@ if want 13; then
     for e in truth reco; do
       run macros/kaon/kaon_sensitivity.C $R/sens_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
           "\"$R/sens_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      # the same with the x_K bins of the x_K u_v^K band, Q2 summed (step 11, 2026-12-13)
+      run macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
+          "\"$R/sens_pdfbins_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" \
+          "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     done
     # kinematics with the reconstructed electron (no truth), and the electron-finding study (20 files = 10,000 events),
     # as for the Pythia sample in section 11; the Sullivan sample has no hadronic system X (only the generator's K+), so
@@ -291,6 +316,8 @@ if want 13; then
         "\"$MSF_111K\"" "\"Sullivan 111k, afterburner\"" "\"$R/compare_acc_10k_111k_9x130_$g\"" "\"9#times130, $g B0\"" \
         0.6 130 4.185 138.082
   done
+  # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
+  pdfband $R msf111k_9x130
 fi
 
 # ===== 14 Kaon structure function: the combined Sullivan sample =====
@@ -330,9 +357,13 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
           0.6 2.5 0.010 0.05 0.01 "\"$e\"" &
       run macros/kaon/kaon_sensitivity.C $R/sens_msfall_9x130_${g}_eme_$e "$FILES" \
           "\"$R/sens_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" &
+      run macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall_9x130_${g}_eme_$e "$FILES" \
+          "\"$R/sens_pdfbins_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" \
+          "\"electron\"" $PDFBAND_XK $PDFBAND_Q2 &
     done
     wait
   done
+  pdfband $R msfall_9x130
 fi
 
 # ===== 11b Scattered-electron finding =====

@@ -1127,3 +1127,22 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   parallel (4 processes, ~22 min instead of ~100 min sequential; each run reads ~140 GB of the unslimmed 111k files).
 - New B0 total 1,168 (was 1,161): the analysis table no longer requires the truth acceptance (7 Lambdas reconstructed
   without own hits in 3 layers). Old B0 unchanged (3,036).
+
+## 2026-12-13: x_K u_v^K plot with the DSE-SCI / DSE-CSM curves (step 11)
+- User: make a plot like the left one of slide 19 of the Lehigh talk (Fraisse et al.): the DSE-SCI and DSE-CSM kaon
+  valence distributions with our projected measurement band, central value = average of the two models.
+- Source of the curves: not in a paper as such; analytic fits in github.com/JeffersonLab/meson-structure
+  (analysis/common/model_dse.py, commit 5e8cfe680ce7), with the band recipe in model_plotting.py (plot_dse):
+  central x sqrt(stat^2 + 0.025^2), stat from N summed over Q2 per x_K bin. Copied to macros/kaon/DSEKaon.h.
+- User questions: (1) data statistics vs MC statistics: data = Poisson fluctuation of the measured counts, 1/sqrt(S);
+  MC = the finite simulation used for the acceptance correction and unfolding, 1/sqrt(S_MC); independent, so they add
+  in quadrature; with 138 pb^-1 of simulation for 1 fb^-1 of data the MC term dominates (S_MC = S / 7.2).
+  (2) zeta = the resolution scale (GeV) at which a PDF is defined (zeta^2 ~ Q^2); DSE PDFs start at the hadron scale
+  0.33 GeV and are evolved, here to zeta_5 = 5.2 GeV. "Q2 summed" = count every event of an x_K bin whatever its Q2,
+  assuming the measurement is evolved to one scale.
+- Decisions (user): the group's recipe plus a dashed variant with the MC term; old and new B0; 1 fb^-1; Q2 > 1 summed;
+  their x_K bins; curves at zeta_5. Bins with < 10 simulated events not drawn (my choice: the 0.4-1 bin has 1-4).
+- kaon_sensitivity.C: optional arguments xKEdges, q2Edges (another session had uncommitted changes in it; waited for its
+  commit). Default-bin rerun byte-identical to the committed printout. make_results.sh: PDFBAND_XK/Q2, pdfband() helper,
+  in sections 13 and 14.
+- Results in SUMMARY step 11.

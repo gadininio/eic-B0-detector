@@ -55,6 +55,7 @@
 //   mWin, minRatio     Lambda mass window [GeV] and p(+)/p(-) cut of the candidate pair
 //   electron           "truth" or "reco" (see above)
 //   method             "hybrid" or "electron" (see above)
+//   xKEdges, q2Edges   bin edges, comma-separated (e.g. "0.001,0.01,0.1,1" and "1,500"); "" = the default bins below
 // Do not load in the same ROOT session as kaon_kinematics.C (it has local copies of the KaonKin.h names).
 #include "../common/LambdaB0.h"
 #include "KaonKin.h"
@@ -71,6 +72,20 @@
 #include <cstdio>
 
 namespace {
+
+// bin edges from a comma-separated list; the defaults when the list is empty
+std::vector<double> ParseEdges(const char* list, const std::vector<double>& defaults) {
+  if (!list || !*list) {
+    return defaults;
+  }
+  std::vector<double> edges;
+  TObjArray* parts = TString(list).Tokenize(",");
+  for (int i = 0; i < parts->GetEntriesFast(); ++i) {
+    edges.push_back(((TObjString*)parts->At(i))->GetString().Atof());
+  }
+  delete parts;
+  return edges;
+}
 
 // index of the bin of v between the edges, -1 outside
 int FindBin(const std::vector<double>& edges, double v) {
@@ -198,7 +213,8 @@ struct BinPoint {
 void kaon_sensitivity(const char* files, const char* outbase, double nGen, double sigmaNb = 484.,
                       double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
                       double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
-                      const char* electron = "truth", const char* method = "hybrid")
+                      const char* electron = "truth", const char* method = "hybrid",
+                      const char* xKEdges = "", const char* q2Edges = "")
 {
   using namespace lb0;
   using namespace kk;
@@ -215,8 +231,9 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
 
   // ===== Bins: reconstructed (and true) x_K and Q2 =====
   // x_K edges: down to 0.001 since 2026-12-10 (before: from 0.005; most selected events outside the bins were below it)
-  const std::vector<double> xb = {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5};
-  const std::vector<double> qb = {1, 2, 5, 20, 100};
+  // (other edges through the arguments xKEdges, q2Edges, e.g. for kaon_pdf_band.C)
+  const std::vector<double> xb = ParseEdges(xKEdges, {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5});
+  const std::vector<double> qb = ParseEdges(q2Edges, {1, 2, 5, 20, 100});
   const int nx = xb.size() - 1;
   const int nq = qb.size() - 1;
   // per bin ix * nq + iq

@@ -513,6 +513,38 @@ data's); 0.81 M events = 1 fb^-1 of simulation, MC = data statistics. ~700,000 n
   afterburner, condor submission); analysis of the files finished by then: make_results.sh section 14 (111k + new,
   normalization computed from the files present), scheduled 2026-12-14 06:00.
 
+**Step 11: x_K u_v^K with the DSE models and the projected 1 fb^-1 band** (2026-12-13; macros/kaon/kaon_pdf_band.C,
+DSEKaon.h; results/13_kaon_sullivan_111k/pdfband_*, sens_pdfbins_*). Our version of slide 19 of B. Fraisse et al.
+(3rd ePIC physics readiness workshop, Lehigh 2026), where the kaon valence distribution of two DSE calculations is
+compared with an "EIC 2.5 fb^-1" band.
+- Curves: DSE-CSM (continuum Schwinger function methods, realistic interaction; Cui, Roberts et al., EPJC 80 (2020)
+  1064) and DSE-SCI (symmetry-preserving contact interaction). Taken as the analytic fits of the ePIC meson-structure
+  group, github.com/JeffersonLab/meson-structure commit 5e8cfe680ce7, analysis/common/model_dse.py:
+  x u_v^K = A x^a (1-x)^b exp(c1 x + ... + c4 x^4). Scale not stated there; taken as zeta = 5.2 GeV (the companion glue
+  curves are at zeta_5, and the CSM fit agrees with Cui et al. Table 5 at zeta_5 to 1-3 %). SCI peaks at 0.3205
+  (x = 0.265), CSM at 0.3762 (x = 0.255).
+- Band, the group's recipe (model_plotting.py plot_dse): central = (SCI + CSM)/2 at the geometric x_K bin centre;
+  relative uncertainty sqrt(1/S + 0.025^2), S = expected selected signal at 1 fb^-1 summed over Q2 (1-500 GeV2),
+  0.025 = point-to-point systematic; their x_K bins (.001 .002 .004 .01 .02 .04 .1 .2 .4 1). Our addition (user): a
+  dashed variant with the simulation statistics, sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 10 simulated signal events
+  are not drawn. kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
+  printout checked).
+- Result (111k sample, electron method, 1 fb^-1), relative band per bin from x_K = 0.001 to the 0.2-0.4 bin:
+  | | old B0, true e | new B0, true e | old B0, reco e | new B0, reco e |
+  |---|---|---|---|---|
+  | stat + 2.5 % | 2.8-6.3 % | 3.2-10.6 % | 2.9-10.2 % | 3.3-11.5 % (to 0.2) |
+  | + MC stat | 4.4-16.9 % | 6.2-29.7 % | 4.7-28.6 % | 6.6-32.3 % |
+  | 0.4-1 bin (not drawn) | 4 MC events, 29 expected | 3, 22 | 1, 7 | 0 |
+- The band reaches x_K ~ 0.3 (centre of the 0.2-0.4 bin); above it the B0 at 9x130 with 0.05 < y has almost no events.
+  Stability (true in bin -> reconstructed in bin) is 0.26 / 0.16 / 0.02 in the 0.1-0.2 / 0.2-0.4 / 0.4-1 bins (old B0):
+  migration dominates at high x_K, unfolding is needed there.
+- Model separation, |CSM - SCI| / 2 relative to the mean: 36 / 22 / 14 % at x_K = 0.0014 / 0.0063 / 0.014, 1 % at 0.06,
+  7-8 % at 0.14-0.28. Statistically the low-x_K bins separate the models clearly and the 0.1-0.4 bins at about 1 sigma
+  (old B0); but at x_K < ~0.05 F2^K is sea-dominated, so delta(x u_v)/x u_v = delta F2^K / F2^K (the recipe's assumption)
+  does not hold there, and the valence curves alone do not describe the measurement.
+- Not included (as in the slide): kaon-flux model and t-extrapolation, unfolding, other systematics, the evolution of
+  each Q2 to zeta_5.
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
@@ -632,6 +664,8 @@ acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Su
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
+- x_K u_v^K band (step 11): redo with the 0.81 M sample (section 14) to shrink the MC term; add a flux/t-extrapolation
+  systematic; at x_K < ~0.05 compare F2^K (sea included) rather than the valence curves; unfolding at x_K > 0.1.
 - MC statistics at 1 fb^-1: the 111k sample (138 pb^-1) has 5-22 % MC uncertainty per bin, more than the data
   (1.8-8.3 %). A 10x sample does not fit on EOS as is (1.25 MB/event/geometry, 77 % MCParticles): slim the output
   (fewer stored MC particles, only the needed collections) and decide old+new or new B0 only.
