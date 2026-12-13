@@ -170,7 +170,7 @@ window.MathJax = {
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
     <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 9</b></span>
+    <span>Current study <b>kaon structure function · step 10</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -193,6 +193,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step7">7 · Sullivan signal model</a>
       <a class="sub" href="#ksf-step8">8 · With the afterburner</a>
       <a class="sub" href="#ksf-step9">9 · 111k Sullivan sample</a>
+      <a class="sub" href="#ksf-step10">10 · 0.81 M sample</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -902,6 +903,48 @@ window.MathJax = {
           </div>
           <span class="label">Conclusion</span>
           <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–22 %. At the expected 1 fb⁻¹ the signal-only statistical precision is 1.8–8.3 % per bin (old B0) and 3.2–7.7 % (new B0), 0.76 % and 1.27 % integrated. Two limits now dominate: the simulation statistics, smaller than the data at 1 fb⁻¹ (a 10× sample needs slimmer output files to fit on EOS), and the unfolding at low \(Q^2\), where the purity is 0.2–0.3; then the kaon-flux and \(|t|\)-extrapolation systematics.</p></div>
+        </div>
+      </article>
+
+      <!-- STEP 10 -->
+      <article class="step" id="ksf-step10">
+        <div class="step-head"><span class="label">Step 10 · 2026-12-13 · in production</span><h3>A 0.81 M-event Sullivan sample, both geometries</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>At the expected 1 fb⁻¹ the simulation (111k events = 138 pb⁻¹) limits the precision: its uncertainty per bin is larger than the data's. How do we get a simulation as large as the data (1 fb⁻¹ = 808,447 events) within our 1 TB EOS quota?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <p><b>Production workflow</b> (the same as for the 111k sample; commands in <code>notes/SUMMARY.md</code>, Reproducing):</p>
+            <ol>
+              <li><b>Generation</b> in condor chunks: <code>eic_mesonsf_generator</code> in flat phase space, then <code>msf_reweight.C</code>: the Sullivan weight, the generator filter (Λ at 5–21 mrad, \(x_L &gt; 0.55\)) and the unweighting with a fixed \(w_{max} = 1\). 63 chunks of 2 M generated events, new seeds (11–73), about 700,000 kept events.</li>
+              <li><b>Combine</b> the chunks (<code>msf_combine.py</code>): total cross section \(\sigma_F = \sum_i \sigma_{F,i} N_{trials,i} / \sum_i N_{trials,i}\), split into 500-event files (from s825).</li>
+              <li><b>Afterburner</b> (<code>afterburner.sh</code>, abconv preset ip6_ep_130x9): crossing angle, beam divergence, vertex smearing.</li>
+              <li><b>Simulation and reconstruction</b>, one condor job per file, both B0 geometries, with slimmed output (below); the simulation file stays in the job's scratch area and is never copied to EOS.</li>
+              <li><b>Analysis</b>: <code>make_results.sh</code> section 14 on the 111k sample plus the new files, with the luminosity added up: \(L = 111{,}632/\sigma_F^{111k} + N_{new}/\sigma_F^{new}\).</li>
+            </ol>
+            <p>Steps 2–4 run automatically on lxplus once the generation finishes.</p>
+            <ul>
+              <li><b>Why the reweighting is needed:</b> the generator samples flat phase space (the Λ momentum uniformly in a sphere in the proton rest frame; \(\ln x\), \(\ln Q^2\) flat), and its own event weight depends only on x and \(Q^2\). There is no kaon flux, so the Λ \(x_L\), \(|t|\) and angle would be flat, and the B0 acceptance depends steeply on them. The reweighting multiplies in the Sullivan cross section (kaon flux \(f(x_L, t)\), s-exponential with Λ² = 1 GeV², and IMParton \(F_2^K\)) divided by the sampling density. The flux model is our choice, and a systematic.</li>
+              <li><b>Why the same fixed \(w_{max}\):</b> an event is kept with probability \(w/w_{max}\), so each kept event stands for \(w_{max} \cdot V / N_{trials}\) of cross section. With the same \(w_{max}\) in every chunk and sample, all kept events are equivalent and the samples simply add up. (\(w_{max} = 1\) is above the largest weight seen, 0.57, so there is no bias, only a slightly lower keep fraction.)</li>
+              <li><b>Slimmed output:</b> 77 % of a reconstruction file was the Geant4 truth record (10,583 particles per event, 79 % produced at z &gt; 4.5 m, 96 % below 100 MeV). ddsim now keeps only secondaries above 100 MeV, and EICrecon writes only the 20 collections the analysis reads.</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>slimming test: the same 500 events, the same Geant4 seed, new B0</th><th class="r">standard</th><th class="r">slimmed</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>reconstruction file</td><td class="r">602 MB</td><td class="r">18 MB (33× smaller)</td></tr>
+                  <tr><td>simulation file (job scratch only)</td><td class="r">741 MB</td><td class="r">284 MB</td></tr>
+                  <tr><td>analysis outputs (sensitivity and cutflow with true / reco e⁻, kinematics, Λ side, electron finding, acceptance)</td><td class="r" colspan="2">identical</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>To make room, the simulation files not used by the analysis were deleted (Pythia 9×130 and 18×275, Λ gun 100–275 GeV: 103 GB); EOS now has 130 GB free of 1 TB. The new production needs about 52 GB.</p>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">In production: generation running on condor, then the automatic pipeline (combine, afterburner, about 1,400 simulation jobs). A first analysis of the files finished by then runs on 2026-12-14 at 06:00; the full sample follows in one to two days.</p></div>
         </div>
       </article>
     </section>
