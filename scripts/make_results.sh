@@ -270,9 +270,57 @@ if want 13; then
       run macros/kaon/kaon_sensitivity.C $R/sens_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
           "\"$R/sens_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
     done
+    # kinematics with the reconstructed electron (no truth), and the electron-finding study (20 files = 10,000 events),
+    # as for the Pythia sample in section 11; the Sullivan sample has no hadronic system X (only the generator's K+), so
+    # only the electron method is meaningful in these plots
+    run macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_${g}_recoe "$MSF_111K" "\"$R/kin_msf111k_9x130_${g}_recoe\"" \
+        0.6 2.5 0.010 0.05 0.01 "\"reco\""
+    F20=$(for s in $(seq 601 620); do
+      printf "%s," "$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s$s.eicreconnightly1127.edm4eic.root"
+    done)
+    run macros/kaon/electron_id.C $R/electron_id_msf111k_9x130_$g "$F20" "\"$R/electron_id_msf111k_9x130_$g\""
     run macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "\"Sullivan 10k, afterburner\"" \
         "\"$MSF_111K\"" "\"Sullivan 111k, afterburner\"" "\"$R/compare_acc_10k_111k_9x130_$g\"" "\"9#times130, $g B0\"" \
         0.6 130 4.185 138.082
+  done
+fi
+
+# ===== 14 Kaon structure function: the combined Sullivan sample =====
+# The 111k sample (msf_9x130_xl55_ab, 2026-12-09) plus the second production (msf_9x130_xl55_2_ab, 2026-12-13: same
+# generator filter and the same fixed wmax = 1, so all events are equivalent and simply add up; slimmed output). Uses the
+# reconstruction files that exist when it runs: the normalization is computed from them, per geometry,
+#   L = 111,632 / sigma_F(111k) + N_new / sigma_F(new),  nGen = 111,632 + N_new,  sigma_eff = nGen / L,
+# with N_new = generated events in the new files present (from their HepMC files) and sigma_F from the _gen.txt summaries.
+# Same macros and arguments as section 13 (1 fb^-1).
+if want 14; then
+  R=results/14_kaon_sullivan_combined
+  mkdir -p $R
+  SIGMA_111K=0.808447
+  SIGMA_NEW=$(awk '/^MSF_COMBINED/{print $3}' "$EIC_DATA/msf_9x130_xl55_2/gen/msf_9x130_xl55_2_gen.txt")
+  for g in old new; do
+    MSF_111K="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s???.eicreconnightly1127.edm4eic.root"
+    MSF_NEW="$EIC_DATA/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    N_NEW=0
+    for f in $MSF_NEW; do
+      [ -f "$f" ] || continue
+      seed=${f##*_s}
+      seed=${seed%%.*}
+      N_NEW=$((N_NEW + $(grep -c "^E " "$EIC_DATA/msf_9x130_xl55_2_ab/gen/msf_9x130_xl55_2_ab_s$seed.hepmc")))
+    done
+    read NGEN SIGMA_EFF LUMI_PB < <(python3 -c "
+n1, s1, n2, s2 = 111632, $SIGMA_111K, $N_NEW, ${SIGMA_NEW:-1}
+lumi = n1 / s1 + (n2 / s2 if n2 else 0)       # nb^-1
+print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
+    echo "== $R normalization ($g B0): new events $N_NEW, nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1" \
+        | tee $R/normalization_9x130_$g.txt
+    FILES="$MSF_111K,$MSF_NEW"
+    run macros/dis/lambda_dis.C $R/dis_msfall_9x130_${g}_xl06 "$FILES" "\"$R/dis_msfall_9x130_${g}_xl06\"" 3 2.5 0.6
+    for e in truth reco; do
+      run macros/kaon/kaon_kinematics.C $R/kin_msfall_9x130_${g}_$e "$FILES" "\"$R/kin_msfall_9x130_${g}_$e\"" \
+          0.6 2.5 0.010 0.05 0.01 "\"$e\""
+      run macros/kaon/kaon_sensitivity.C $R/sens_msfall_9x130_${g}_eme_$e "$FILES" \
+          "\"$R/sens_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+    done
   done
 fi
 

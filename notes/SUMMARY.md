@@ -474,6 +474,25 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   - Only 18 of 4,071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).
   - Earlier steps (5-8) were projected to 10 fb^-1: for 1 fb^-1 multiply their precisions by sqrt(10) = 3.16.
 
+**Step 10: a 0.81 M-event Sullivan sample, both geometries** (2026-12-13, in production; $EIC_DATA/msf_9x130_xl55_2{,_ab}).
+Goal: at 1 fb^-1 the simulation (111k events = 138 pb^-1) limits the precision (MC uncertainty per bin larger than the
+data's); 0.81 M events = 1 fb^-1 of simulation, MC = data statistics. ~700,000 new events added to the 111k.
+- Why the reweighting is needed: eic_mesonsf_generator samples flat phase space (Lambda momentum uniform in a sphere in
+  the proton rest frame; ln x, ln Q2 flat) and its own weight (typ = 3) depends only on x and Q2: no kaon flux, so the
+  Lambda x_L, |t| and angle would be flat. msf_reweight.C multiplies in the Sullivan cross section (s-exp. flux,
+  Lambda^2 = 1 GeV2, IMParton F2K) / the sampling density; the flux model is a systematic (step 4b).
+- Why the same fixed wmax (= 1) everywhere: an event is kept with probability w / wmax, so a kept event represents
+  wmax x V / N_trials of cross section; with the same wmax all kept events of all chunks and samples are equivalent and
+  samples simply add up (L = L1 + L2). (wmax = 1 > largest weight seen, 0.57: no bias, slightly lower efficiency.)
+- Slimmed output (SLIM=1): ddsim keeps only secondaries above 100 MeV in the truth record, EICrecon writes only the 20
+  collections the analysis reads. Slimming test (same 500 events, same Geant4 seed): reconstruction file 602 -> 18 MB
+  (33x), all analysis outputs identical (sensitivity, cutflow, kinematics, Lambda side, electron finding, acceptance).
+- Space: EOS quota 1 TB logical; unused simulation files deleted (Pythia 9x130 / 18x275, gun 100-275 GeV: 103 GB);
+  the production needs ~52 GB (both geometries, slimmed).
+- Status: generation condor 21170971 (63 chunks x 2 M raw, seeds 11-73) -> automatic pipeline (combine from s825,
+  afterburner, condor submission); analysis of the files finished by then: make_results.sh section 14 (111k + new,
+  normalization computed from the files present), scheduled 2026-12-14 06:00.
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
@@ -532,6 +551,8 @@ first pitfalls: `README.md`.
 | `msf_9x130_ab` | its simulation + reconstruction | condor as `msf_9x130` with `PREFIX=msf_9x130_ab XBOOST=0`; cluster 20353449 |
 | `msf_9x130_xl55/gen`, `msf_9x130_xl55_ab/gen` | Sullivan, filter 5-21 mrad and x_L > 0.55, 111 632 events, sigma_F = 0.808447 nb (138.1 pb^-1), then the afterburner | condor `msf_gen.sub` (20806206: 10 chunks x 2 M raw, WMAX=1), `msf_combine.py`, `afterburner.sh` |
 | `msf_9x130_xl55_ab` | its simulation + reconstruction, reconstruction files only | condor as `msf_9x130_ab` with `PREFIX=msf_9x130_xl55_ab KEEP_SIM=0`, seeds 601-824; clusters 20806589 (58 OK) + 20806883 (166 reruns) |
+| `msf_9x130_xl55_2/gen`, `msf_9x130_xl55_2_ab/gen` | second Sullivan sample, same filter and wmax, ~700,000 events, then the afterburner | condor `msf_gen.sub` 21170971 (63 chunks, seeds 11-73), pipeline_xl55_2.sh (combine from s825, afterburner) |
+| `msf_9x130_xl55_2_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_2.sh (in production) |
 
 HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
 ```bash
@@ -546,6 +567,23 @@ grep -l ALL_OK ~/private/eic/condor_logs/*.<cluster>.out | wc -l
 Smoke test before a production (10 events, both geometries, into /tmp):
 `BEAM=9x130 RECO=container OLD=epic_43f427e_n1127 NEW=epic-26.11.0 RTAG=nightly1127 scripts/production/dis_lambda_sample.sh 998 10 /tmp/$USER/smoke`
 (add `HEPMC=<file> PREFIX=<name>` for a HepMC input, `XBOOST=0` for afterburner input).
+
+### Sullivan sample production workflow (as used for msf_9x130_xl55 and msf_9x130_xl55_2)
+1. Generation in condor chunks: eic_mesonsf_generator (flat phase space) + msf_reweight.C (Sullivan weight, generator
+   filter Lambda 5-21 mrad and x_L > 0.55, unweighting with the fixed wmax = 1), one chunk per job, seeds = chunk numbers:
+   `condor_submit -a SAMPLE=<name> -a NRAW=2000000 -a THMIN=5 -a THMAX=21 -a XLMIN=0.55 -a WMAX=1 -a "queue CHUNK from seq <first> <last> |" scripts/condor/msf_gen.sub`
+   (2 M raw events per chunk -> ~11,200 kept; ~15 min each).
+2. Combine and split into 500-event files (checks equal wmax; sigma_F = sum sigma_F,i N_trials,i / sum N_trials,i):
+   `python3 scripts/gen/msf_combine.py $EIC_DATA/<name>/gen/chunks $EIC_DATA/<name>/gen <name> 500 <first file number>`
+3. Afterburner (beam effects; abconv in eic-shell, preset ip6_ep_130x9):
+   `scripts/gen/afterburner.sh OUTDIR=$EIC_DATA/<name>_ab/gen $EIC_DATA/<name>/gen/<name>_s*.hepmc`
+4. Simulation + reconstruction, one condor job per file (both geometries unless GEOMS=new; slimmed output; the
+   simulation file stays in the job scratch):
+   `condor_submit -a RECO=container -a OLD=epic_43f427e_n1127 -a NEW=epic-26.11.0 -a RTAG=nightly1127 -a PREFIX=<name>_ab -a XBOOST=0 -a KEEP_SIM=0 -a SLIM=1 -a "queue BEAM,SEED,N,DEST,HEPMC from <queue file>" scripts/condor/dis_lambda.sub`
+   Steps 2-4 for msf_9x130_xl55_2 run automatically after step 1 (~/private/eic/logs/pipeline_xl55_2.sh, detached).
+5. Analysis: make_results.sh section 13 (111k) / 14 (111k + second production).
+Size before submitting: ~0.037 MB per event per geometry slimmed (1.2 MB unslimmed); check `eos quota -m`
+(usedlogicalbytes vs maxlogicalbytes = 1 TB).
 
 ### Analysis
 `scripts/make_results.sh [section ...]` remakes `results/<NN>_*`; each section lists its macro calls with all arguments,

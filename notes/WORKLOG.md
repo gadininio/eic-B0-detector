@@ -1097,3 +1097,15 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   so no Lambda passed x_L > 0.6; rerun with production-style links.)
 - Smoke test of the production chain with GEOMS=new SLIM=1 (3 events): ALL_OK, only the new geometry, slim settings applied.
 - Capacity (new B0 only, 0.037 MB/event, 20 GB margin): 0.7 M more events ~26 GB, 1.5 M ~55 GB, 2.4 M ~88 GB.
+
+## 2026-12-13: 0.81 M production started (both geometries); morning analysis scheduled
+- User: 0.81 M events is enough for now, both old and new B0 (fits: ~52 GB slimmed). Generation condor 21170971
+  (msf_9x130_xl55_2: 63 chunks x 2 M raw, seeds 11-73, filter 5-21 mrad / x_L > 0.55, WMAX=1).
+- Detached pipeline on lxplus (~/private/eic/logs/pipeline_xl55_2.sh): waits for the chunks, msf_combine.py (files from
+  s825), afterburner, condor submission (both geometries, SLIM=1, KEEP_SIM=0, XBOOST=0).
+- User: run the analysis on the finished files tomorrow morning: new make_results.sh section 14 (111k + new files
+  present; normalization L = 111,632/0.808447 + N_new/sigma_F(new) computed per geometry); detached job
+  ~/private/eic/logs/morning14.sh starts it at 2026-12-14 06:00.
+- User questions: what the fixed wmax is for (equivalent events -> samples add up); whether the reweighting is needed
+  (yes: the generator weight has no kaon flux, the Lambda x_L, |t|, angle would be flat). Both written in SUMMARY step 10.
+- Notes: SUMMARY Reproducing has the Sullivan production workflow (5 steps with commands), step 10, new production rows.
