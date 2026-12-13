@@ -449,22 +449,35 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
     x_L > 0.6); Lambdas generated outside it but reconstructed inside are background (with the wrong pairings).
     x_K bins from 0.001 (edges 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5 x Q2 1, 2, 5, 20, 100 GeV2): before,
     from 0.005, ~90 % of the selected events outside the bins were below it.
-  - Signal cutflow (kaon_sensitivity.C; electron method, true electron; % = of the previous step):
+  - Signal cutflow in two tables on the same true signal Lambdas (kaon_sensitivity.C, 2026-12-13; electron method, true
+    electron; % = of the previous step; total efficiency = last / step 0 = product of the step efficiencies).
+    Table 1, detector (truth level, not cuts):
     | step | old B0 | new B0 |
     |---|---|---|
     | 0 true Lambda -> p pi-, 5.5-20 mrad, x_L > 0.6 | 27,914 (202 pb) | 28,089 (203 pb) |
     | 1 both daughters accepted (>= 3 B0 layers) = acceptance | 13,383 (47.9 %) | 4,666 (16.6 %) |
     | 2 both daughters reconstructed = tracking efficiency | 10,146 (75.8 %) | 3,345 (71.7 %) |
-    | 3 scattered electron reconstructed (true e / reco e) | 97.2 % / 80.1 % | 96.9 % / 80.1 % |
-    | 4 y cut (0.05 < y_e < 0.95) | 57.4 % | 57.4 % |
-    | 5 Lambda candidate found (pair, mass, ratio, x_L reco) | 62.7 % | 74.3 % |
-    | 6 candidate = this Lambda's p and pi- | 100 % | 100 % |
-    | 7 reconstructed (x_K, Q2) inside the bins | 3,036 (85.4 %) = 22.0 pb | 1,161 (84.0 %) = 8.41 pb |
-    | total efficiency, step 7 / step 0 (true e / reco e) | 10.9 % / 8.4 % | 4.1 % / 3.2 % |
-    | after the acceptance, step 7 / step 1 (true e / reco e) | 22.7 % / 17.5 % | 24.9 % / 19.4 % |
+    | acceptance x efficiency | 36.3 % | 11.9 % |
+    Table 2, analysis selection (the real cuts; steps 6-10 evaluated on this Lambda's own tracks):
+    | step | old B0 | new B0 |
+    |---|---|---|
+    | 0 true Lambda -> p pi-, 5.5-20 mrad, x_L > 0.6 | 27,914 | 28,089 |
+    | 3 scattered electron reconstructed | 27,079 (97.0 %) | 27,243 (97.0 %) |
+    | 4 y cut (0.05 < y_e < 0.95) | 15,449 (57.1 %) | 15,470 (56.8 %) |
+    | 5 both daughter tracks reconstructed (acc x eff) | 5,672 (36.7 %) | 1,879 (12.1 %) |
+    | 6 charges: p track +, pi track - | 5,654 (99.7 %) | 1,869 (99.5 %) |
+    | 7 both tracks within 30 mrad of the proton beam | 5,645 (99.8 %) | 1,855 (99.3 %) |
+    | 8 p(+) / p(-) > 2.5 | 5,614 (99.5 %) | 1,845 (99.5 %) |
+    | 9 x_L(p + pi) > 0.6 | 4,925 (87.7 %) | 1,717 (93.1 %) |
+    | 10 \|M(p pi) - M_Lambda\| < 10 MeV | 3,554 (72.2 %) | 1,391 (81.0 %) |
+    | 11 chosen as the Lambda candidate | 3,554 (100 %) | 1,391 (100 %) |
+    | 12 1 < Q2 < 100 GeV2 | 3,079 (86.6 %) | 1,179 (84.8 %) |
+    | 13 0.001 < x_K < 0.5 | 3,036 (98.6 %) = 22.0 pb | 1,168 (99.1 %) = 8.46 pb |
+    | total efficiency (13 / 0), true e / reco e | 10.9 % / 8.4 % | 4.2 % / 3.2 % |
     | background in the bins: wrong pairings + Lambdas from outside the region | 14 + 419 (B/S 0.14) | 3 + 102 (B/S 0.09) |
-    With the reconstructed electron: 2,343 = 17.0 pb (old), 903 = 6.54 pb (new). The tracking efficiency counts only
-    tracks (truth-matched); the analysis selection without truth is steps 3-7; the y cut loses the most.
+    With the reconstructed electron: 2,343 = 17.0 pb (old), 907 = 6.57 pb (new). Largest losses: y cut, acc x eff, the
+    mass window (72 % / 81 %: the new B0's better resolution), x_L of the pair (88 % / 93 %), the Q2 range (87 % / 85 %).
+    Do not multiply table 1 by table 2 (step 5 already contains the acceptance and tracking losses).
   - Expected statistical precision at 1 fb^-1 (signal only, sqrt(S+B)/S, true e): per bin with >= 20 MC events
     2.0-8.1 % (old B0, 19 of 25 populated bins) and 3.3-8.1 % (new B0, 13 of 24); integrated over all bins 0.72 % /
     1.14 % (true e), 0.82 % / 1.29 % (reco e). The new lowest-x_K bins (0.001-0.005) are among the best: 2.0-2.6 %

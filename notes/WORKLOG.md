@@ -1118,3 +1118,12 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - kaon_sensitivity.C: x_K bins from 0.001 (step 7 kept 59.8 -> 85.4 %, old B0); signal = Lambda generated inside the true
   region (user: count the migration-in Lambdas as background); total-efficiency line in the cutflow. Results in SUMMARY
   step 9; website step 9 updated (tables, precision plots; kinematic figures of the 111k sample added).
+
+## 2026-12-13: cutflow restructured (user)
+- Two tables on the same true signal Lambdas: detector (acceptance, tracking; truth level, not cuts) and analysis
+  selection starting from all true signal Lambdas (not conditioned on tracks): electron, y, both daughter tracks
+  (acc x eff), then each Lambda quality cut on the true pair (charges, 30 mrad, p ratio, x_L, mass), candidate choice,
+  Q2 range, x_K range (separate). Total efficiency = last / step 0 (= product of step efficiencies). Section 13 rerun in
+  parallel (4 processes, ~22 min instead of ~100 min sequential; each run reads ~140 GB of the unslimmed 111k files).
+- New B0 total 1,168 (was 1,161): the analysis table no longer requires the truth acceptance (7 Lambdas reconstructed
+  without own hits in 3 layers). Old B0 unchanged (3,036).
