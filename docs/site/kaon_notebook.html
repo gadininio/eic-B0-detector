@@ -904,6 +904,19 @@ window.MathJax = {
               </table>
             </div>
             <p>The lowest-\(x_K\) bins (0.001–0.005) are among the best: 230–459 MC events, 1.9–2.7 % precision and purity 0.66–0.81 (old B0), since the electron method resolves x well at the high y these events have.</p>
+            <p><b>Mass resolution</b> (Gaussian fit within ±15 MeV of the truth-matched p π⁻ pairs, 2 MeV bins, as for the Λ gun):</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th class="r">old B0, truth seeding</th><th class="r">old B0, hit seeding</th><th class="r">new B0, truth seeding</th><th class="r">new B0, hit seeding</th></tr></thead>
+                <tbody>
+                  <tr><td>Sullivan 111k (9×130, afterburner): pairs, mean</td><td class="r">9,314, 1.1161 GeV</td><td class="r">10,186, 1.1161 GeV</td><td class="r">2,999, 1.1163 GeV</td><td class="r">3,363, 1.1164 GeV</td></tr>
+                  <tr class="hl"><td>Sullivan 111k: mass σ</td><td class="r">7.4 ± 0.1 MeV</td><td class="r">8.2 ± 0.1 MeV</td><td class="r">6.1 ± 0.1 MeV</td><td class="r">6.6 ± 0.1 MeV</td></tr>
+                  <tr><td>Λ gun (18×275, 50–100 GeV, step 7 of the Λ study): mass σ</td><td class="r">6.9 ± 0.5 MeV</td><td class="r">6.8 ± 0.5 MeV</td><td class="r">6.8 ± 1.0 MeV</td><td class="r">6.3 ± 0.7 MeV</td></tr>
+                  <tr><td>ratio Sullivan / gun</td><td class="r">1.07</td><td class="r">1.21</td><td class="r">0.90</td><td class="r">1.05</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The new B0 agrees with the gun and is better than the old B0 (50 µm sensors). The old B0 with hit seeding is about 20 % wider than for the gun, consistent with its lower mass-window efficiency in the cutflow (72 % against 81 %). The old-geometry gun peak sat 2 MeV high (1.1175 GeV); here it does not (1.1161 GeV). Caveat: the gun used the 18×275 geometry and beam settings (different B0 magnet settings) and a flat 50–100 GeV spectrum, so the ratio compares the detector together with the beam setup.</p>
             <p><b>Head-on frame fix (2026-12-13).</b> The kinematics were computed in a "head-on" frame reached by a pure x boost, which is correct only when both beams are tilted alike (the ddsim-boosted Pythia and no-afterburner samples). With the afterburner only the proton is tilted, and that boost tilted the electron beam by about 23 mrad, which spoiled the electron method (\(Q^2\) resolution ±22 % instead of a few %). The frame is now a full Lorentz transformation (centre-of-mass boost, rotation of the proton onto +z, boost back along z). For the afterburner samples the \(Q^2\) and x resolution are now the same as without the afterburner (and as EICrecon's); the numbers on this page are after the fix. The Pythia and no-afterburner results are unchanged.</p>
             <ul>
               <li><b>Per bin vs integrated:</b> both are \(1/\sqrt{S}\); the integrated value uses all selected events together (17,400 at 1 fb⁻¹, old B0), a bin only its share. \(F_2^K\) is measured per bin; the integrated value is a summary.</li>
