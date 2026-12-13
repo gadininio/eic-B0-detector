@@ -1,4 +1,5 @@
 <title>EIC B0 Notebook</title>
+<meta name="claude:search" content="A lab notebook of detector and physics studies with the B0 tracker of a future electron-ion collider detector: Lambda reconstruction, the kaon structure function and planned form-factor and polarization studies. Each study is a sequence of dated steps with question, method, result and conclusion, with tables and switchable result figures. Also: research log, analysis notebook.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,6 +195,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step8">8 · With the afterburner</a>
       <a class="sub" href="#ksf-step9">9 · 111k Sullivan sample</a>
       <a class="sub" href="#ksf-step10">10 · 0.81 M sample</a>
+      <a class="sub" href="#ksf-step11">11 · \(x_K u_v^K\) vs DSE</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -213,11 +215,11 @@ window.MathJax = {
         <div class="status-grid">
           <div>
             <span class="label">Where we are</span>
-            <p>Kaon structure function at 9×130 with 20 000 events: 3017 high-\(x_L\) Λs in the B0 direction; 462 reconstructed as clean \(p\pi^-\) pairs (old B0, S/B 503/11 in ±10 MeV), 275 in the new B0.</p>
+            <p>Kaon structure function at 9×130 with the 111k-event Sullivan sample (138 pb⁻¹, afterburner): expected precision at 1 fb⁻¹ and the \(x_K u_v^K\) band against the DSE models (step 11). A 0.81 M-event sample (1 fb⁻¹ of simulation) is in production.</p>
           </div>
           <div>
             <span class="label">Latest conclusion</span>
-            <p>Statistics will not limit the measurement: after all cuts the tagged cross section is about 240 pb (old B0) / 130 pb (new B0), i.e. 2.4 M / 1.3 M events at 10 fb⁻¹ and 0.15–0.8 % statistical precision per \((x_K, Q^2)\) bin (20 000 simulated events). The precision will be set by systematics (above all the kaon flux model and the \(|t|\) extrapolation) and by unfolding.</p>
+            <p>At 1 fb⁻¹ the B0 covers \(x_K\) = 0.001–0.3 with a 3–6 % band on \(x_K u_v^K\) (old B0; 3–11 % new B0, statistics ⊕ 2.5 %). DSE-SCI and DSE-CSM differ by about ±8 % at 0.1–0.4, so they are only marginally separated; \(x_K &gt; 0.4\) is out of reach. The precision will be set by systematics (kaon flux model, \(|t|\) extrapolation), unfolding and, today, the simulation statistics.</p>
           </div>
           <div>
             <span class="label">Next</span>
@@ -232,7 +234,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–9 done at 9×130, including a 111k-event Sullivan sample with the afterburner: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–11 at 9×130, including a 111k-event Sullivan sample with the afterburner: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model, \(x_K u_v^K\) band against the DSE models; 0.81 M sample in production.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -998,6 +1000,50 @@ window.MathJax = {
           </div>
           <span class="label">Conclusion</span>
           <div><p class="conclusion">In production: generation running on condor, then the automatic pipeline (combine, afterburner, about 1,400 simulation jobs). A first analysis of the files finished by then runs on 2026-12-14 at 06:00; the full sample follows in one to two days.</p></div>
+        </div>
+      </article>
+      <!-- STEP 11 -->
+      <article class="step" id="ksf-step11">
+        <div class="step-head"><span class="label">Step 11 · 2026-12-13</span><h3>\(x_K u_v^K\) with the DSE models and the projected 1 fb⁻¹ band</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>How does our B0 measurement at 9×130 compare with the kaon valence distribution of two Dyson–Schwinger calculations, in the form of slide 19 of B. Fraïsse et al. (3rd ePIC physics readiness workshop, Lehigh 2026)? Can it tell the two apart?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Curves:</b> DSE-CSM (continuum Schwinger function methods, realistic interaction; Cui, Roberts et al., EPJC 80 (2020) 1064) and DSE-SCI (symmetry-preserving contact interaction). They are the analytic fits of the ePIC meson-structure group (github.com/JeffersonLab/meson-structure, <code>analysis/common/model_dse.py</code>, commit 5e8cfe6): \(x u_v^K = A\,x^a (1-x)^b \exp(c_1 x + c_2 x^2 + c_3 x^3 + c_4 x^4)\). The scale is not stated there; we take \(\zeta = 5.2\) GeV (the companion gluon curves are at \(\zeta_5\), and the CSM fit agrees with Cui et al. at \(\zeta_5\) to 1–3 %).</li>
+              <li><b>\(\zeta\)</b> is the resolution scale at which a PDF is defined (\(\zeta^2 \approx Q^2\)). The DSE distributions start at the hadron scale (0.33 GeV), where the kaon is only its valence u and \(\bar s\), and are evolved to \(\zeta_5\).</li>
+              <li><b>Band</b> (the group's recipe): central value = (SCI + CSM)/2 at the geometric centre of each \(x_K\) bin; relative uncertainty \(\sqrt{1/S + 0.025^2}\), where S is the expected selected signal at 1 fb⁻¹ in the bin, <b>summed over \(Q^2\)</b> (1–500 GeV²: every event of the bin counts, assuming the measurement is evolved to one scale), and 2.5 % is a point-to-point systematic. Their \(x_K\) bins: 0.001, 0.002, 0.004, 0.01, 0.02, 0.04, 0.1, 0.2, 0.4, 1.</li>
+              <li><b>Data vs MC statistics:</b> 1/√S is the Poisson fluctuation of the measured counts. The acceptance correction and unfolding come from the simulation, which has its own uncertainty \(1/\sqrt{S_{MC}}\). The two are independent and add in quadrature. With 138 pb⁻¹ of simulation for 1 fb⁻¹ of data, \(S_{MC} = S/7.2\) and the MC term dominates. Dashed: the band with it, \(\sqrt{1/S + 1/S_{MC} + 0.025^2}\).</li>
+              <li>Bins with fewer than 10 simulated signal events are not drawn (the 0.4–1 bin has 1–4). Sample: 111k Sullivan, electron method, 0.05 &lt; y &lt; 0.95, \(x_L &gt; 0.6\). Code: <code>macros/kaon/kaon_pdf_band.C</code>, <code>DSEKaon.h</code>; <code>kaon_sensitivity.C</code> now takes bin edges as arguments.</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>relative band per \(x_K\) bin, 0.001 up to the 0.2–0.4 bin, 1 fb⁻¹</th><th class="r">old B0, true e⁻</th><th class="r">new B0, true e⁻</th><th class="r">old B0, reco e⁻</th><th class="r">new B0, reco e⁻</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>stat ⊕ 2.5 %</td><td class="r">2.8–6.3 %</td><td class="r">3.2–10.6 %</td><td class="r">2.9–10.2 %</td><td class="r">3.3–11.5 % (to 0.2)</td></tr>
+                  <tr><td>⊕ MC stat (138 pb⁻¹)</td><td class="r">4.4–16.9 %</td><td class="r">6.2–29.7 %</td><td class="r">4.7–28.6 %</td><td class="r">6.6–32.3 %</td></tr>
+                  <tr><td>0.4–1 bin (not drawn): MC events, expected at 1 fb⁻¹</td><td class="r">4, 29</td><td class="r">3, 22</td><td class="r">1, 7</td><td class="r">0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><b>Reach:</b> the band ends at \(x_K \approx 0.3\) (centre of the 0.2–0.4 bin). Above it the B0 at 9×130 with y &gt; 0.05 sees almost no events. The stability is 0.26 / 0.16 / 0.02 in the 0.1–0.2 / 0.2–0.4 / 0.4–1 bins (old B0): at high \(x_K\) migration dominates and an unfolding is needed.</li>
+              <li><b>Model separation</b>, |CSM − SCI|/2 relative to the mean: 36 / 22 / 14 % at \(x_K\) = 0.0014 / 0.0063 / 0.014, 1 % at 0.06, 7–8 % at 0.14–0.28. Statistically the low-\(x_K\) bins separate the models clearly, and the 0.1–0.4 bins at about 1σ with the old B0. But at \(x_K \lesssim 0.05\) \(F_2^K\) is dominated by the sea, so the recipe's assumption \(\delta(x u_v)/x u_v = \delta F_2^K/F_2^K\) fails there, and the valence curves alone do not describe the measurement.</li>
+              <li>Not included (as in the slide): kaon-flux model and \(|t|\) extrapolation, unfolding, other systematics, the evolution of each \(Q^2\) to \(\zeta_5\).</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 111k sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
+              <img src="figs/pdfband_msf111k_9x130_eme_truth_old.png" alt="x_K u_v^K of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 uncertainty band of the B0 measurement, linear and log x_K." loading="lazy">
+              <figcaption>DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; dashed: with the statistics of the simulation. Left: linear \(x_K\) as on the Lehigh slide; right: log \(x_K\), where most of our bins are.</figcaption>
+            </figure>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">The Λ-in-B0 measurement at 9×130 covers \(x_K\) = 0.001–0.3 with a 3–6 % band (old B0; 3–11 % new B0) at 1 fb⁻¹, data statistics plus the slide's 2.5 % systematic. Between 0.1 and 0.4 the two DSE models differ by about ±8 %, so they are only marginally separated, and \(x_K &gt; 0.4\) is out of reach. Today the simulation statistics widen the band by 1.5–3×; the 0.81 M sample of step 10 removes most of that. Still missing are the flux and \(|t|\)-extrapolation systematics, the unfolding at high \(x_K\), and a comparison at the \(F_2^K\) level (sea included) at low \(x_K\).</p></div>
         </div>
       </article>
     </section>
