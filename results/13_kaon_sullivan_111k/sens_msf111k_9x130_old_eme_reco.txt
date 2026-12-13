@@ -2,35 +2,35 @@
 method: electron
 scattered electron: reconstructed without truth (largest-pT ReconstructedElectrons candidate)
 events 111632; nGen 111632, sigma 0.8 nb => L_MC = 138.082 pb^-1; projection to 1 fb^-1 (x 7)
-selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 3041, signal 2651; outside the bins 368
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 3036, signal 2648; outside the bins 189
   x_K bin        Q2 bin      | MC S   B | expected S at    1 fb^-1 | stat. prec. | purity stability | MC stat.
-  0.001-0.002      1-2      |  178  21 |     1.29e+03              |    2.945 %  |  0.72   0.64      |     7 %
-  0.001-0.002      2-5      |    9   3 |         65.2              |   14.303 %  |  0.33   0.33      |    33 %
-  0.002-0.005      1-2      |  324  48 |     2.35e+03              |    2.212 %  |  0.65   0.56      |     6 %
-  0.002-0.005      2-5      |  155  31 |     1.12e+03              |    3.270 %  |  0.67   0.69      |     8 %
-  0.002-0.005      5-20     |    1   1 |         7.24              |   52.551 %  |  1.00   1.00      |   100 %
-  0.005-0.010      1-2      |  346  54 |     2.51e+03              |    2.148 %  |  0.34   0.44      |     5 %
-  0.005-0.010      2-5      |  203  35 |     1.47e+03              |    2.824 %  |  0.58   0.60      |     7 %
-  0.005-0.010      5-20     |   23   2 |          167              |    8.078 %  |  0.70   0.70      |    21 %
-  0.010-0.020      1-2      |  318  43 |      2.3e+03              |    2.220 %  |  0.22   0.34      |     6 %
-  0.010-0.020      2-5      |  236  36 |     1.71e+03              |    2.597 %  |  0.39   0.53      |     7 %
-  0.010-0.020      5-20     |   64   8 |          463              |    4.927 %  |  0.67   0.67      |    12 %
+  0.001-0.002      1-2      |  199  36 |     1.44e+03              |    2.863 %  |  0.84   0.84      |     7 %
+  0.001-0.002      2-5      |   10   3 |         72.4              |   13.398 %  |  0.50   0.56      |    32 %
+  0.002-0.005      1-2      |  383  61 |     2.77e+03              |    2.044 %  |  0.77   0.79      |     5 %
+  0.002-0.005      2-5      |  156  27 |     1.13e+03              |    3.222 %  |  0.83   0.86      |     8 %
+  0.002-0.005      5-20     |    1   2 |         7.24              |   64.362 %  |  1.00   1.00      |   100 %
+  0.005-0.010      1-2      |  400  68 |      2.9e+03              |    2.010 %  |  0.43   0.64      |     5 %
+  0.005-0.010      2-5      |  203  35 |     1.47e+03              |    2.824 %  |  0.78   0.81      |     7 %
+  0.005-0.010      5-20     |   22   3 |          159              |    8.445 %  |  0.82   0.78      |    21 %
+  0.010-0.020      1-2      |  365  39 |     2.64e+03              |    2.046 %  |  0.29   0.53      |     5 %
+  0.010-0.020      2-5      |  226  41 |     1.64e+03              |    2.687 %  |  0.57   0.74      |     7 %
+  0.010-0.020      5-20     |   61   7 |          442              |    5.023 %  |  0.84   0.80      |    13 %
   0.010-0.020     20-100    |    1   0 |         7.24              |   37.159 %  |  1.00   1.00      |   100 %
-  0.020-0.050      1-2      |   59   3 |          427              |    4.959 %  |  0.29   0.11      |    13 %
-  0.020-0.050      2-5      |  246  31 |     1.78e+03              |    2.514 %  |  0.49   0.58      |     6 %
-  0.020-0.050      5-20     |   55   6 |          398              |    5.277 %  |  0.53   0.57      |    13 %
+  0.020-0.050      1-2      |   47   4 |          340              |    5.646 %  |  0.34   0.11      |    15 %
+  0.020-0.050      2-5      |  240  23 |     1.74e+03              |    2.511 %  |  0.60   0.70      |     6 %
+  0.020-0.050      5-20     |   62   7 |          449              |    4.979 %  |  0.63   0.78      |    13 %
   0.020-0.050     20-100    |    3   0 |         21.7              |   21.454 %  |  1.00   0.75      |    58 %
   0.050-0.100      1-2      |    1   0 |         7.24              |   37.159 %  |  0.00   0.00      |   100 %
-  0.050-0.100      2-5      |   22   1 |          159              |    8.100 %  |  0.27   0.12      |    21 %
-  0.050-0.100      5-20     |   58   5 |          420              |    5.085 %  |  0.59   0.72      |    13 %
+  0.050-0.100      2-5      |   14   1 |          101              |   10.280 %  |  0.21   0.06      |    27 %
+  0.050-0.100      5-20     |   49   6 |          355              |    5.624 %  |  0.63   0.66      |    14 %
   0.050-0.100     20-100    |    5   1 |         36.2              |   18.204 %  |  0.60   1.00      |    45 %
-  0.100-0.200      2-5      |    1   0 |         7.24              |   37.159 %  |  0.00   0.00      |   100 %
-  0.100-0.200      5-20     |   13   1 |         94.1              |   10.695 %  |  0.62   0.29      |    28 %
-  0.100-0.200     20-100    |    7   0 |         50.7              |   14.045 %  |  0.86   0.67      |    38 %
-  0.200-0.500      5-20     |    5   0 |         36.2              |   16.618 %  |  0.80   0.50      |    45 %
-  0.200-0.500     20-100    |   10   0 |         72.4              |   11.751 %  |  0.80   0.89      |    32 %
-total in bins: MC S 2343 B 330; expected S 1.7e+04 at 1 fb^-1 (1.7e+06 at 100 fb^-1); integrated stat. prec. 0.8200 %
-expected selected signal cross section: 17 pb
+  0.100-0.200      2-5      |    2   0 |         14.5              |   26.276 %  |  0.00   0.00      |    71 %
+  0.100-0.200      5-20     |   12   1 |         86.9              |   11.165 %  |  0.58   0.25      |    29 %
+  0.100-0.200     20-100    |    7   0 |         50.7              |   14.045 %  |  1.00   0.78      |    38 %
+  0.200-0.500      5-20     |    4   0 |           29              |   18.580 %  |  0.75   0.38      |    50 %
+  0.200-0.500     20-100    |    9   0 |         65.2              |   12.386 %  |  0.89   0.89      |    33 %
+total in bins: MC S 2482 B 365; expected S 1.8e+04 at 1 fb^-1 (1.8e+06 at 100 fb^-1); integrated stat. prec. 0.7988 %
+expected selected signal cross section: 18 pb
 signal cutflow (cross section = count / L_MC); all simulated events 111632 = 808.4 pb
  detector (truth level, not cuts)                       events  of prev.  sigma [pb]
    0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut        27914    100.0%       202.2
@@ -40,15 +40,15 @@ signal cutflow (cross section = count / L_MC); all simulated events 111632 = 808
  analysis selection (no truth), same true Lambdas        events  of prev.  sigma [pb]
    0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut        27914    100.0%       202.2
    3 scattered electron reconstructed                    22365     80.1%         162
-   4 y cut                                               11627     52.0%        84.2
-   5 both daughter tracks reconstructed (acc x eff)       4263     36.7%       30.87
-   6 charges: p track +, pi track -                       4249     99.7%       30.77
-   7 both tracks within 30 mrad of the proton beam        4241     99.8%       30.71
-   8 p(+) / p(-) > 2.5                                    4218     99.5%       30.55
-   9 x_L(p + pi) > 0.6                                    3693     87.6%       26.74
-  10 |M(p pi) - M_Lambda| < 10 MeV                        2651     71.8%        19.2
-  11 chosen as the Lambda candidate                       2651    100.0%        19.2
-  12 1 < Q2 < 100 GeV2                                    2366     89.2%       17.13
-  13 0.001 < x_K < 0.5                                    2343     99.0%       16.97
-    total efficiency (13 / 0) 8.4 %
-  background in the bins: 13 wrong pairings, 317 Lambdas generated outside the true region (moved in by resolution)
+   4 y cut                                               11614     51.9%       84.11
+   5 both daughter tracks reconstructed (acc x eff)       4258     36.7%       30.84
+   6 charges: p track +, pi track -                       4244     99.7%       30.74
+   7 both tracks within 30 mrad of the proton beam        4236     99.8%       30.68
+   8 p(+) / p(-) > 2.5                                    4213     99.5%       30.51
+   9 x_L(p + pi) > 0.6                                    3689     87.6%       26.72
+  10 |M(p pi) - M_Lambda| < 10 MeV                        2648     71.8%       19.18
+  11 chosen as the Lambda candidate                       2648    100.0%       19.18
+  12 1 < Q2 < 100 GeV2                                    2518     95.1%       18.24
+  13 0.001 < x_K < 0.5                                    2482     98.6%       17.97
+    total efficiency (13 / 0) 8.9 %
+  background in the bins: 15 wrong pairings, 350 Lambdas generated outside the true region (moved in by resolution)

@@ -458,36 +458,41 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
     | 1 both daughters accepted (>= 3 B0 layers) = acceptance | 13,383 (47.9 %) | 4,666 (16.6 %) |
     | 2 both daughters reconstructed = tracking efficiency | 10,146 (75.8 %) | 3,345 (71.7 %) |
     | acceptance x efficiency | 36.3 % | 11.9 % |
-    Table 2, analysis selection (the real cuts; steps 6-10 evaluated on this Lambda's own tracks):
+    Table 2, analysis selection (the real cuts; steps 6-10 evaluated on this Lambda's own tracks; after the head-on
+    frame fix of 2026-12-13, see below):
     | step | old B0 | new B0 |
     |---|---|---|
     | 0 true Lambda -> p pi-, 5.5-20 mrad, x_L > 0.6 | 27,914 | 28,089 |
     | 3 scattered electron reconstructed | 27,079 (97.0 %) | 27,243 (97.0 %) |
-    | 4 y cut (0.05 < y_e < 0.95) | 15,449 (57.1 %) | 15,470 (56.8 %) |
-    | 5 both daughter tracks reconstructed (acc x eff) | 5,672 (36.7 %) | 1,879 (12.1 %) |
-    | 6 charges: p track +, pi track - | 5,654 (99.7 %) | 1,869 (99.5 %) |
-    | 7 both tracks within 30 mrad of the proton beam | 5,645 (99.8 %) | 1,855 (99.3 %) |
-    | 8 p(+) / p(-) > 2.5 | 5,614 (99.5 %) | 1,845 (99.5 %) |
-    | 9 x_L(p + pi) > 0.6 | 4,925 (87.7 %) | 1,717 (93.1 %) |
-    | 10 \|M(p pi) - M_Lambda\| < 10 MeV | 3,554 (72.2 %) | 1,391 (81.0 %) |
-    | 11 chosen as the Lambda candidate | 3,554 (100 %) | 1,391 (100 %) |
-    | 12 1 < Q2 < 100 GeV2 | 3,079 (86.6 %) | 1,179 (84.8 %) |
-    | 13 0.001 < x_K < 0.5 | 3,036 (98.6 %) = 22.0 pb | 1,168 (99.1 %) = 8.46 pb |
-    | total efficiency (13 / 0), true e / reco e | 10.9 % / 8.4 % | 4.2 % / 3.2 % |
-    | background in the bins: wrong pairings + Lambdas from outside the region | 14 + 419 (B/S 0.14) | 3 + 102 (B/S 0.09) |
-    With the reconstructed electron: 2,343 = 17.0 pb (old), 907 = 6.57 pb (new). Largest losses: y cut, acc x eff, the
-    mass window (72 % / 81 %: the new B0's better resolution), x_L of the pair (88 % / 93 %), the Q2 range (87 % / 85 %).
+    | 4 y cut (0.05 < y_e < 0.95) | 15,433 (57.0 %) | 15,459 (56.7 %) |
+    | 5 both daughter tracks reconstructed (acc x eff) | 5,667 (36.7 %) | 1,878 (12.1 %) |
+    | 6 charges: p track +, pi track - | 5,649 (99.7 %) | 1,868 (99.5 %) |
+    | 7 both tracks within 30 mrad of the proton beam | 5,640 (99.8 %) | 1,854 (99.3 %) |
+    | 8 p(+) / p(-) > 2.5 | 5,609 (99.5 %) | 1,844 (99.5 %) |
+    | 9 x_L(p + pi) > 0.6 | 4,921 (87.7 %) | 1,716 (93.1 %) |
+    | 10 \|M(p pi) - M_Lambda\| < 10 MeV | 3,551 (72.2 %) | 1,391 (81.1 %) |
+    | 11 chosen as the Lambda candidate | 3,551 (100 %) | 1,391 (100 %) |
+    | 12 1 < Q2 < 100 GeV2 | 3,233 (91.0 %) | 1,266 (91.0 %) |
+    | 13 0.001 < x_K < 0.5 | 3,175 (98.2 %) = 23.0 pb | 1,245 (98.3 %) = 9.02 pb |
+    | total efficiency (13 / 0), true e / reco e | 11.4 % / 8.9 % | 4.4 % / 3.5 % |
+    | background in the bins: wrong pairings + Lambdas from outside the region | 16 + 451 (B/S 0.15) | 3 + 111 (B/S 0.09) |
+    With the reconstructed electron: 2,482 = 18.0 pb (old), 980 = 7.10 pb (new). Largest losses: y cut, acc x eff, the
+    mass window (72 % / 81 %: the new B0's better resolution), x_L of the pair (88 % / 93 %), the Q2 range (91 %).
     Do not multiply table 1 by table 2 (step 5 already contains the acceptance and tracking losses).
   - Expected statistical precision at 1 fb^-1 (signal only, sqrt(S+B)/S, true e): per bin with >= 20 MC events
-    2.0-8.1 % (old B0, 19 of 25 populated bins) and 3.3-8.1 % (new B0, 13 of 24); integrated over all bins 0.72 % /
-    1.14 % (true e), 0.82 % / 1.29 % (reco e). The new lowest-x_K bins (0.001-0.005) are among the best: 2.0-2.6 %
-    (old B0), purity 0.55-0.65. (Integrated = 1/sqrt of all selected events; F2K is measured per bin.)
-  - MC statistics per bin (same bins) 5-21 % (old) / 9-21 % (new): larger than the data statistics at 1 fb^-1 (the
+    1.9-7.4 % (old B0, 18 of 25 populated bins) and 3.0-7.1 % (new B0, 12 of 24); integrated over all bins 0.71 % /
+    1.10 % (true e), 0.80 % / 1.24 % (reco e). The lowest-x_K bins (0.001-0.005) are among the best: 1.9-2.7 % (old B0),
+    purity 0.66-0.81. (Integrated = 1/sqrt of all selected events; F2K is measured per bin.)
+  - MC statistics per bin (same bins) 5-18 % (old) / 8-18 % (new): larger than the data statistics at 1 fb^-1 (the
     simulation is 138 pb^-1) -> the 0.81 M sample (step 10).
-  - Purity (same bins) 0.22-0.90 (old) / 0.19-0.84 (new): lowest at x_K 0.005-0.05 and Q2 = 1-2 GeV2 (0.19-0.33), >= 0.5
-    at x_K < 0.005 and for Q2 > 5 GeV2 (definitions: among selected signal events in a bin, purity = reconstructed and
-    true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin;
-    migration only) => matrix unfolding needed at low Q2.
+  - Purity (same bins) 0.29-0.90 (old) / 0.24-0.94 (new): lowest at x_K 0.005-0.05 with Q2 = 1-2 GeV2 (0.24-0.42),
+    >= 0.55 elsewhere (definitions: among selected signal events in a bin, purity = reconstructed and true in the bin /
+    reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin; migration only).
+  - Head-on frame fix (2026-12-13): KaonKin.h used a pure x boost to the head-on frame, correct only for ddsim-boosted
+    samples; with the afterburner it tilted the electron beam by ~23 mrad and spoiled the electron method (Q2 resolution
+    +-22 % instead of a few %). Now a full Lorentz transformation (HeadOnFrame). The afterburner results (steps 8, 9)
+    changed: purity at low Q2 up (e.g. 0.33 -> 0.42, 0.22 -> 0.29), the Q2-range step 87 -> 91 %, total efficiency
+    10.9 -> 11.4 % (old B0). Pythia and no-afterburner results are unchanged.
   - Afterburner effect on the acceptance (same region): old B0 47.9 % (AB, 111k) vs 47.4 % (no AB, two 10k runs),
     new B0 16.6 % vs 15.2 %: differences of 0.5 and 1.4 points, not significant with the small no-AB samples.
   - Only 18 of 4,071 selected candidates in the Sullivan sample are not true Lambdas (wrong pairings).

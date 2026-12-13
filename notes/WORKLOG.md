@@ -1162,3 +1162,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Affected and rerun: section 13 (sensitivity, kinematics, electron finding), section 12 afterburner sensitivity
   (sens_msfab). Not affected: Pythia and no-AB results, Lambda side (x_L, |t|, acceptance, tracking), compare_ab.C
   (invariant formulas), the truth kinematics (Lorentz invariants). Section 14 (06:00) uses the fixed code.
+- Rerun after the fix (14 parallel processes, 26 min): section 13 sensitivity / kinematics / electron finding, section
+  12 afterburner sensitivity; also the section-12 no-afterburner sensitivity (new bins and signal definition) for a
+  like-for-like step-8 comparison: selected sigma (true e) old B0 22.2 (no AB, 10k) / 24.4 (AB, 10k) / 23.0 pb (AB, 111k),
+  new B0 9.8 / 7.2 / 9.0 pb: no significant afterburner effect.
