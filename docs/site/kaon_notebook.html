@@ -894,6 +894,37 @@ window.MathJax = {
               <img src="figs/sens_msf111k_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method, true electron. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
             </figure>
+            <p><b>Kinematics of the 111k sample</b> (the same plots as for the Pythia sample in steps 2–6; old and new B0, true and reconstructed scattered electron). The Sullivan sample has no hadronic system X, only the generator's stand-in K⁺, so <b>only the electron method is meaningful</b> here: the JB, DA, Σ and hybrid panels are shown for completeness but have no physical meaning for this sample.</p>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">DIS kinematics, 111k Sullivan sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msf111k_9x130_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_old_recoe.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_recoe.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/kin_msf111k_9x130_old.png" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 111k Sullivan sample." loading="lazy">
+              <figcaption>Coverage in x and \(Q^2\), y, \(x_K\), \(Q^2\) resolution and x resolution against y, for the events with a B0-direction Λ at \(x_L &gt; 0.6\); electron method (the hadronic methods have no meaning for this sample, see above).</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_K\): true and reconstructed, 111k sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msf111k_9x130_old_xK.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_xK.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_old_recoe_xK.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_recoe_xK.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/kin_msf111k_9x130_old_xK.png" alt="x_K distributions, generated and reconstructed, and x_K resolution, 111k Sullivan sample." loading="lazy">
+              <figcaption>\(x_K\) generated (black) and for reconstructed signal Λs, reconstructed vs true \(x_K\), \(x_K\) resolution, and \(x_K\) vs \(Q^2\).</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 111k sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06.png">new B0</button></div></div>
+              <img src="figs/dis_msf111k_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 111k Sullivan sample." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 111k sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06_xl_t.png">new B0</button></div></div>
+              <img src="figs/dis_msf111k_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 111k Sullivan sample." loading="lazy">
+              <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. \(|t|\) starts at about 0.5 GeV²: the B0's smallest angle (5.5 mrad) with \(x_L &gt; 0.6\) sets a minimum \(p_T\).</figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Scattered-electron finding without truth, 111k sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/electron_id_msf111k_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/electron_id_msf111k_9x130_new.png">new B0</button></div></div>
+              <img src="figs/electron_id_msf111k_9x130_old.png" alt="Electron finding efficiency and choice versus true y, 111k Sullivan sample." loading="lazy">
+              <figcaption>Electron finding without truth (largest-\(p_T\) negative EICrecon electron candidate, 0.9 &lt; E/p &lt; 1.2) against true y: candidate found, true electron among the candidates, correct choice; 10,000 events per geometry.</figcaption>
+            </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_10k_111k_9x130_old_xsec.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_10k_111k_9x130_new_xsec.png">new B0</button></div></div>

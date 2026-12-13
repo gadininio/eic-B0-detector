@@ -1,0 +1,22 @@
+/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s601.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s602.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s603.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s604.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s605.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s606.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s607.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s608.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s609.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s610.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s611.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s612.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s613.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s614.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s615.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s616.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s617.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s618.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s619.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s620.eicreconnightly1127.edm4eic.root,
+10000 events
+all events: fractions per true-y bin
+  y (true)    events | >=1 candidate | true e among candidates | chosen = true e: E-pz   max pT
+  0.00-0.01    3173 |     87.7 %    |       87.7 %             |       87.7 %      87.7 %
+  0.01-0.05    2308 |     84.2 %    |       84.2 %             |       84.2 %      84.2 %
+  0.05-0.20    2138 |     80.9 %    |       80.9 %             |       80.9 %      80.9 %
+  0.20-0.50    1386 |     76.3 %    |       76.3 %             |       76.3 %      76.3 %
+  0.50-1.00     995 |     54.3 %    |       54.3 %             |       54.3 %      54.3 %
+events with a B0-direction Lambda at x_L > 0.6: fractions per true-y bin
+  y (true)    events | >=1 candidate | true e among candidates | chosen = true e: E-pz   max pT
+  0.00-0.01    1655 |     87.9 %    |       87.9 %             |       87.9 %      87.9 %
+  0.01-0.05    1232 |     85.7 %    |       85.7 %             |       85.7 %      85.7 %
+  0.05-0.20    1097 |     81.7 %    |       81.7 %             |       81.7 %      81.7 %
+  0.20-0.50     733 |     77.9 %    |       77.9 %             |       77.9 %      77.9 %
+  0.50-1.00     533 |     54.2 %    |       54.2 %             |       54.2 %      54.2 %
+x reco/true - 1, hybrid, all events: truth-matched electron | chosen (E-pz) | chosen (max pT)
+  0.00-0.01: -0.90 [-0.98, -0.50]     | -0.88 [-0.97, -0.45]     | -0.88 [-0.97, -0.45]
+  0.01-0.05: -0.33 [-0.74, +0.47]     | -0.32 [-0.70, +0.55]     | -0.32 [-0.70, +0.55]
+  0.05-0.20: +0.48 [-0.15, +4.81]     | +0.69 [-0.12, +5.07]     | +0.69 [-0.12, +5.07]
+  0.20-0.50: +18.40 [+0.14, +46.83]   | +20.54 [+8.30, +51.67]   | +20.54 [+8.30, +51.67]
+  0.50-1.00: +134.03 [+36.86, +435.79] | +127.83 [+50.31, +320.72] | +127.83 [+50.31, +320.72]
