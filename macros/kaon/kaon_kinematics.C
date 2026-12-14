@@ -31,12 +31,18 @@
 //   Signal = both tracks from the same Lambda -> p pi- (truth label).
 //   x_L = p_z(beam frame) / E_p, E_p from the file name (9x130, 10x100, 5x41, else 275 GeV).
 //
-// Output: printout, <outbase>.png (4 x 2) and <outbase>_xK.png (3 x 2: x_K distributions, reco vs true, resolution per
-//   method, x_K vs Q2).
+// Two steps:
+//   fill (kaon_kinematics): reads the events once, prints, and saves every histogram, graph and number of the plots to
+//     <outbase>.root; then draws the plots from that file (plot step).
+//   plot (kaon_kinematics_plot): reads only <outbase>.root and draws the plots (seconds).
+// Output: printout, <outbase>.root, <outbase>.png (4 x 2) and <outbase>_xK.png (3 x 2: x_K distributions, reco vs true,
+//   resolution per method, x_K vs Q2).
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_kinematics.C+("/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root","results/11_kaon_sf/kin_9x130_old")'
-//   Normally run through scripts/make_results.sh (sections 11 and 12).
-// Arguments
+//   Normally run through scripts/make_results.sh (sections 11, 12 and 13).
+//   Redraw the plots from <outbase>.root:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/kaon_kinematics.C+"); kaon_kinematics_plot("results/11_kaon_sf/kin_9x130_old")'
+// Arguments (kaon_kinematics; kaon_kinematics_plot takes only outbase)
 //   files              comma-separated list of EICrecon output files or patterns
 //   outbase            output name without extension
 //   xLMin              x_L cut (generated Lambda and candidate pair)
@@ -60,6 +66,9 @@
 #include "TGraph.h"
 #include "TF1.h"
 #include "TMarker.h"
+#include "TFile.h"
+#include "TNamed.h"
+#include "TParameter.h"
 #include <cstdio>
 
 namespace {
@@ -219,7 +228,347 @@ void LineH(TH1D& h, int col, int sty = 1) {
   h.SetLineStyle(sty);
 }
 
+// ===== Saved numbers (<outbase>.root) =====
+// counter, real number and text saved to the current directory
+void SaveCount(const char* name, long value) {
+  TParameter<Long64_t>(name, value).Write();
+}
+
+void SaveNumber(const char* name, double value) {
+  TParameter<double>(name, value).Write();
+}
+
+void SaveText(const char* name, const TString& text) {
+  TNamed(name, text.Data()).Write();
+}
+
+// the same read back from a file
+long ReadCount(TFile& file, const char* name) {
+  return (long)file.Get<TParameter<Long64_t>>(name)->GetVal();
+}
+
+double ReadNumber(TFile& file, const char* name) {
+  return file.Get<TParameter<double>>(name)->GetVal();
+}
+
+TString ReadText(TFile& file, const char* name) {
+  return file.Get<TNamed>(name)->GetTitle();
+}
+
+// object read back from a file
+template <class T>
+T& ReadObject(TFile& file, const char* name) {
+  return *file.Get<T>(name);
+}
+
 }  // namespace
+
+// ===== Plot: the two figures from <outbase>.root =====
+void kaon_kinematics_plot(const char* outbase)
+{
+  // --- 1. Objects and numbers saved by the fill step
+  TFile file(TString(outbase) + ".root");
+  TH2D& hQx = ReadObject<TH2D>(file, "hQx");
+  TH2D& hQxR = ReadObject<TH2D>(file, "hQxR");
+  TH1D& hY = ReadObject<TH1D>(file, "hY");
+  TH1D& hYR = ReadObject<TH1D>(file, "hYR");
+  TH1D& hdQ = ReadObject<TH1D>(file, "hdQ");
+  TH1D& hdQe = ReadObject<TH1D>(file, "hdQe");
+  TH2D& hdXyE = ReadObject<TH2D>(file, "hdXyE");
+  TH2D& hdXyD = ReadObject<TH2D>(file, "hdXyD");
+  TH1D& hXK = ReadObject<TH1D>(file, "hXK");
+  TH1D& hXKR = ReadObject<TH1D>(file, "hXKR");
+  TH1D& hXKRS = ReadObject<TH1D>(file, "hXKRS");
+  TH1D& hXKg = ReadObject<TH1D>(file, "hXKg");
+  TH1D& hXKgY = ReadObject<TH1D>(file, "hXKgY");
+  TH1D& hXKs = ReadObject<TH1D>(file, "hXKs");
+  TH1D& hXKsC = ReadObject<TH1D>(file, "hXKsC");
+  TH1D& hXKrH = ReadObject<TH1D>(file, "hXKrH");
+  TH1D& hXKrE = ReadObject<TH1D>(file, "hXKrE");
+  TH1D& hXKrD = ReadObject<TH1D>(file, "hXKrD");
+  TH1D& hXKtC = ReadObject<TH1D>(file, "hXKtC");
+  TH1D* hdXKm[3] = {&ReadObject<TH1D>(file, "hdXKm0"), &ReadObject<TH1D>(file, "hdXKm1"), &ReadObject<TH1D>(file, "hdXKm2")};
+  TH2D& hXKQ = ReadObject<TH2D>(file, "hXKQ");
+  TH1D& hdXKh = ReadObject<TH1D>(file, "hdXKh");
+  TH1D& hdXKe = ReadObject<TH1D>(file, "hdXKe");
+  TGraph& g1 = ReadObject<TGraph>(file, "gPass");
+  TGraph& g2 = ReadObject<TGraph>(file, "gFail");
+  TGraph& g3 = ReadObject<TGraph>(file, "gCand");
+  const TString title = ReadText(file, "title");
+  const TString titleXK = ReadText(file, "titleXK");
+  const double xLMin = ReadNumber(file, "xLMin");
+  const double yMin = ReadNumber(file, "yMin");
+  const long nEv = ReadCount(file, "nEv");
+  const long nScat = ReadCount(file, "nScat");
+  const long nSel = ReadCount(file, "nSel");
+  const long nSelY0 = ReadCount(file, "nSelY0");
+  const long nCand = ReadCount(file, "nCand");
+  const long nCandSig = ReadCount(file, "nCandSig");
+  const long nCandCut = ReadCount(file, "nCandCut");
+  const long nCandCutSig = ReadCount(file, "nCandCutSig");
+  const int ny = 5;   // true y bins
+  TString yBin[ny];
+  TString spreadXE[ny];
+  TString spreadXDA[ny];
+  for (int k = 0; k < ny; ++k) {
+    yBin[k] = ReadText(file, Form("yBin%d", k));
+    spreadXE[k] = ReadText(file, Form("spreadX_electron_y%d", k));
+    spreadXDA[k] = ReadText(file, Form("spreadX_DA_y%d", k));
+  }
+  const TString spreadXKE = ReadText(file, "spreadXK_electron");
+  const TString spreadXKDA = ReadText(file, "spreadXK_DA");
+  const TString spreadXKHyb = ReadText(file, "spreadXK_hybrid");
+
+  // ===== Figure 1: DIS kinematics (4 x 2) =====
+  gStyle->SetOptStat(0);
+  TCanvas c("c", "", 2600, 1250);
+  TLatex tl;
+  tl.SetNDC();
+  tl.SetTextAlign(22);
+  tl.SetTextSize(0.028);
+  tl.SetTextFont(62);
+  tl.DrawLatex(0.5, 0.97, title);
+  TPad pm("pm", "", 0, 0, 1, 0.94);
+  pm.Draw();
+  pm.Divide(4, 2);
+
+  // --- 1. x, Q2 of the events with a high-x_L Lambda; boxes: with a candidate
+  pm.cd(1);
+  gPad->SetLogx();
+  gPad->SetLogy();
+  gPad->SetRightMargin(0.13);
+  hQx.Draw("colz");
+  hQxR.SetLineColor(kRed);
+  hQxR.Draw("box same");
+  TLegend l1(0.14, 0.8, 0.6, 0.88);
+  l1.SetBorderSize(0);
+  l1.AddEntry(&hQxR, "#Lambda candidate reconstructed", "f");
+  l1.Draw();
+
+  // --- 2. true y
+  pm.cd(2);
+  gPad->SetLogx();
+  hY.SetLineColor(kBlack);
+  hY.SetLineWidth(2);
+  hYR.SetLineColor(kRed);
+  hYR.SetLineWidth(2);
+  hY.SetMinimum(0);
+  hY.Draw("hist");
+  hYR.Draw("hist same");
+  TLegend l2(0.14, 0.75, 0.6, 0.88);
+  l2.SetBorderSize(0);
+  l2.AddEntry(&hY, "generated", "l");
+  l2.AddEntry(&hYR, "#Lambda candidate reconstructed", "l");
+  l2.Draw();
+
+  // --- 3. x_K: true and candidates
+  pm.cd(3);
+  hXK.SetLineColor(kBlack);
+  hXK.SetLineWidth(2);
+  hXKR.SetLineColor(kRed);
+  hXKR.SetLineWidth(2);
+  hXKRS.SetLineColor(kGreen + 2);
+  hXKRS.SetLineWidth(2);
+  hXK.SetMinimum(0);
+  hXK.Draw("hist");
+  hXKR.Draw("hist same");
+  hXKRS.Draw("hist same");
+  TLegend l3(0.14, 0.72, 0.62, 0.88);
+  l3.SetBorderSize(0);
+  l3.AddEntry(&hXK, "true (generated #Lambda)", "l");
+  l3.AddEntry(&hXKR, "candidates, hybrid x", "l");
+  l3.AddEntry(&hXKRS, "  of which signal", "l");
+  l3.Draw();
+
+  // --- 4. x_K resolution, hybrid and electron
+  pm.cd(4);
+  hdXKh.SetLineColor(kViolet + 1);
+  hdXKh.SetLineWidth(2);
+  hdXKe.SetLineColor(kBlue);
+  hdXKe.SetLineWidth(2);
+  hdXKh.SetMaximum(1.3 * std::max(hdXKh.GetMaximum(), hdXKe.GetMaximum()) + 1);
+  hdXKh.Draw("hist");
+  hdXKe.Draw("hist same");
+  TLegend l4(0.12, 0.75, 0.62, 0.88);
+  l4.SetBorderSize(0);
+  l4.AddEntry(&hdXKh, TString::Format("hybrid, y_{DA} > %.2g", yMin), "l");
+  l4.AddEntry(&hdXKe, TString::Format("electron, y_{DA} > %.2g", yMin), "l");
+  l4.Draw();
+
+  // --- 5. Q2 resolution, own and EICrecon
+  pm.cd(5);
+  hdQ.SetLineColor(kBlue);
+  hdQ.SetLineWidth(2);
+  hdQe.SetLineColor(kGray + 2);
+  hdQe.SetLineWidth(2);
+  hdQ.SetMaximum(1.15 * std::max(hdQ.GetMaximum(), hdQe.GetMaximum()));
+  hdQ.Draw("hist");
+  hdQe.Draw("hist same");
+  TLegend l5(0.12, 0.75, 0.6, 0.88);
+  l5.SetBorderSize(0);
+  l5.AddEntry(&hdQ, "own (head-on frame from the true beams)", "l");
+  l5.AddEntry(&hdQe, "EICrecon (ePIC beam frame assumed)", "l");
+  l5.Draw();
+
+  // --- 6. + 7. x resolution vs y, electron and DA
+  pm.cd(6);
+  gPad->SetRightMargin(0.13);
+  hdXyE.Draw("colz");
+  pm.cd(7);
+  gPad->SetRightMargin(0.13);
+  hdXyD.Draw("colz");
+
+  // --- 8. numbers
+  pm.cd(8);
+  TPaveText t(0.03, 0.03, 0.97, 0.97, "NDC");
+  t.SetFillColor(0);
+  t.SetBorderSize(0);
+  t.SetTextAlign(12);
+  t.SetTextFont(42);
+  t.SetTextSize(0.034);
+  t.AddText(TString::Format("%ld events, scattered e^{-} found in %.1f%%", nEv, lb0::Pct(nScat, nEv)));
+  t.AddText("x reco/true - 1, median [16%, 84%]:");
+  for (int k = 0; k < ny; ++k) {
+    t.AddText(TString::Format("  y %s: e %s, DA %s", yBin[k].Data(), spreadXE[k].Data(), spreadXDA[k].Data()));
+  }
+  t.AddText(TString::Format("x_{L} > %.2g #Lambda: %ld events, %ld with y < 0.01", xLMin, nSel, nSelY0));
+  t.AddText(TString::Format("candidates %ld (signal %ld); y_{DA} > %.2g: %ld (%ld)", nCand, nCandSig, yMin, nCandCut, nCandCutSig));
+  t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, spreadXKHyb.Data()));
+  t.Draw();
+  c.SaveAs(TString(outbase) + ".png");
+
+  // ===== Figure 2: x_K (3 x 2) =====
+  TCanvas c2("c2", "", 2100, 1250);
+  TLatex t2;
+  t2.SetNDC();
+  t2.SetTextAlign(22);
+  t2.SetTextSize(0.028);
+  t2.SetTextFont(62);
+  t2.DrawLatex(0.5, 0.97, titleXK);
+  TPad p2("p2", "", 0, 0, 1, 0.94);
+  p2.Draw();
+  p2.Divide(3, 2);
+
+  // --- 1. generated and reconstructed (at true x_K)
+  p2.cd(1);
+  LineH(hXKg, kBlack);
+  LineH(hXKgY, kGray + 2, 2);
+  LineH(hXKs, kRed);
+  LineH(hXKsC, kGreen + 2);
+  hXKg.SetMinimum(0);
+  hXKg.Draw("hist");
+  hXKgY.Draw("hist same");
+  hXKs.Draw("hist same");
+  hXKsC.Draw("hist same");
+  TLegend k1(0.4, 0.66, 0.88, 0.88);
+  k1.SetBorderSize(0);
+  k1.SetTextSize(0.035);
+  k1.AddEntry(&hXKg, "generated", "l");
+  k1.AddEntry(&hXKgY, TString::Format("generated, y > %.2g", yMin), "l");
+  k1.AddEntry(&hXKs, "#Lambda reconstructed (signal), true x_{K}", "l");
+  k1.AddEntry(&hXKsC, TString::Format("  and y_{DA} > %.2g", yMin), "l");
+  k1.Draw();
+
+  // --- 2. reconstructed x_K per method vs true, same candidates
+  p2.cd(2);
+  LineH(hXKtC, kGreen + 2);
+  LineH(hXKrH, kViolet + 1);
+  LineH(hXKrE, kBlue, 2);
+  LineH(hXKrD, kOrange + 7, 2);
+  hXKrH.SetMaximum(1.4 * std::max({hXKtC.GetMaximum(), hXKrH.GetMaximum(), hXKrE.GetMaximum(), hXKrD.GetMaximum()}) + 1);
+  hXKrH.SetTitle(TString::Format("x_{K}, signal candidates with y_{DA} > %.2g;x_{K};candidates", yMin));
+  hXKrH.Draw("hist");
+  hXKtC.Draw("hist same");
+  hXKrE.Draw("hist same");
+  hXKrD.Draw("hist same");
+  TLegend k2(0.13, 0.68, 0.55, 0.88);
+  k2.SetBorderSize(0);
+  k2.SetTextSize(0.035);
+  k2.AddEntry(&hXKtC, "true", "l");
+  k2.AddEntry(&hXKrH, "reco, hybrid", "l");
+  k2.AddEntry(&hXKrE, "reco, electron", "l");
+  k2.AddEntry(&hXKrD, "reco, DA", "l");
+  k2.Draw();
+
+  // --- 3. reco vs true, event by event
+  p2.cd(3);
+  TH2D fr("fr", "x_{K}, signal candidates;x_{K} (true);x_{K} (reco, hybrid)", 10, 0, 1, 10, 0, 1.5);
+  fr.SetStats(0);
+  fr.Draw();
+  g1.SetMarkerStyle(20);
+  g1.SetMarkerColor(kViolet + 1);
+  g2.SetMarkerStyle(24);
+  g2.SetMarkerColor(kGray + 2);
+  if (g2.GetN()) {
+    g2.Draw("P same");
+  }
+  if (g1.GetN()) {
+    g1.Draw("P same");
+  }
+  TF1 diag("diag", "x", 0, 1);
+  diag.SetLineColor(kBlack);
+  diag.SetLineStyle(2);
+  diag.Draw("same");
+  TLegend k3(0.13, 0.76, 0.55, 0.88);
+  k3.SetBorderSize(0);
+  k3.SetTextSize(0.035);
+  k3.AddEntry(&g1, TString::Format("y_{DA} > %.2g", yMin), "p");
+  k3.AddEntry(&g2, TString::Format("y_{DA} #leq %.2g", yMin), "p");
+  k3.Draw();
+
+  // --- 4. resolution per method
+  p2.cd(4);
+  LineH(*hdXKm[0], kBlue);
+  LineH(*hdXKm[1], kOrange + 7);
+  LineH(*hdXKm[2], kViolet + 1);
+  hdXKm[0]->SetMaximum(1.4 * std::max({hdXKm[0]->GetMaximum(), hdXKm[1]->GetMaximum(), hdXKm[2]->GetMaximum()}) + 1);
+  hdXKm[0]->Draw("hist");
+  hdXKm[1]->Draw("hist same");
+  hdXKm[2]->Draw("hist same");
+  TLegend k4(0.13, 0.7, 0.62, 0.88);
+  k4.SetBorderSize(0);
+  k4.SetTextSize(0.035);
+  k4.AddEntry(hdXKm[0], "electron " + spreadXKE, "l");
+  k4.AddEntry(hdXKm[1], "DA " + spreadXKDA, "l");
+  k4.AddEntry(hdXKm[2], "hybrid " + spreadXKHyb, "l");
+  k4.Draw();
+
+  // --- 5. x_K vs Q2 (true) with the reconstructed candidates
+  p2.cd(5);
+  gPad->SetLogy();
+  gPad->SetRightMargin(0.13);
+  hXKQ.SetStats(0);
+  hXKQ.Draw("colz");
+  g3.SetMarkerStyle(24);
+  g3.SetMarkerColor(kRed);
+  if (g3.GetN()) {
+    g3.Draw("P same");
+  }
+  TLegend k5(0.13, 0.8, 0.6, 0.88);
+  k5.SetBorderSize(0);
+  k5.SetTextSize(0.035);
+  k5.AddEntry(&g3, "#Lambda reconstructed (signal)", "p");
+  k5.Draw();
+
+  // --- 6. numbers
+  p2.cd(6);
+  TPaveText t3(0.03, 0.03, 0.97, 0.97, "NDC");
+  t3.SetFillColor(0);
+  t3.SetBorderSize(0);
+  t3.SetTextAlign(12);
+  t3.SetTextFont(42);
+  t3.SetTextSize(0.045);
+  t3.AddText(TString::Format("%ld events, %ld with a B0-direction #Lambda at x_{L} > %.2g", nEv, nSel, xLMin));
+  t3.AddText(TString::Format("  of which y > %.2g (true): %.0f", yMin, hXKgY.GetEntries()));
+  t3.AddText(TString::Format("signal candidates %.0f; with y_{DA} > %.2g: %.0f", hXKs.GetEntries(), yMin, hXKsC.GetEntries()));
+  t3.AddText(TString::Format("x_{K} reco/true - 1 (y_{DA} > %.2g), median [16%%, 84%%]:", yMin));
+  t3.AddText("  electron " + spreadXKE);
+  t3.AddText("  DA " + spreadXKDA);
+  t3.AddText("  hybrid " + spreadXKHyb);
+  t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
+  t3.Draw();
+  c2.SaveAs(TString(outbase) + "_xK.png");
+}
 
 void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root",
                      const char* outbase = "kin_9x130_old", double xLMin = 0.6, double minRatio = 2.5, double mWin = 0.010,
@@ -631,261 +980,54 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   }
   printf("  x_L reco - true (signal): %s\n", Spread(dXL).Data());
 
-  // ===== Figure 1: DIS kinematics (4 x 2) =====
-  gStyle->SetOptStat(0);
-  // sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies
+  // ===== Save (<outbase>.root) =====
+  // titles of the two figures: sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner,
+  // beam energies
   const TString generator = kaontitle::Generator(fsn);
   TString beam = kaontitle::Beam(fsn, Ep);
   TString geometry = fsn.Contains("_old_") ? ", old B0 geometry" : fsn.Contains("_new_") ? ", new B0 geometry" : "";
   TString title = generator + ", " + beam + geometry + TString::Format(", x_{L} > %.2g: DIS kinematics and x_{K}", xLMin);
-  TCanvas c("c", "", 2600, 1250);
-  TLatex tl;
-  tl.SetNDC();
-  tl.SetTextAlign(22);
-  tl.SetTextSize(0.028);
-  tl.SetTextFont(62);
-  tl.DrawLatex(0.5, 0.97, title);
-  TPad pm("pm", "", 0, 0, 1, 0.94);
-  pm.Draw();
-  pm.Divide(4, 2);
-
-  // --- 1. x, Q2 of the events with a high-x_L Lambda; boxes: with a candidate
-  pm.cd(1);
-  gPad->SetLogx();
-  gPad->SetLogy();
-  gPad->SetRightMargin(0.13);
-  hQx.Draw("colz");
-  hQxR.SetLineColor(kRed);
-  hQxR.Draw("box same");
-  TLegend l1(0.14, 0.8, 0.6, 0.88);
-  l1.SetBorderSize(0);
-  l1.AddEntry(&hQxR, "#Lambda candidate reconstructed", "f");
-  l1.Draw();
-
-  // --- 2. true y
-  pm.cd(2);
-  gPad->SetLogx();
-  hY.SetLineColor(kBlack);
-  hY.SetLineWidth(2);
-  hYR.SetLineColor(kRed);
-  hYR.SetLineWidth(2);
-  hY.SetMinimum(0);
-  hY.Draw("hist");
-  hYR.Draw("hist same");
-  TLegend l2(0.14, 0.75, 0.6, 0.88);
-  l2.SetBorderSize(0);
-  l2.AddEntry(&hY, "generated", "l");
-  l2.AddEntry(&hYR, "#Lambda candidate reconstructed", "l");
-  l2.Draw();
-
-  // --- 3. x_K: true and candidates
-  pm.cd(3);
-  hXK.SetLineColor(kBlack);
-  hXK.SetLineWidth(2);
-  hXKR.SetLineColor(kRed);
-  hXKR.SetLineWidth(2);
-  hXKRS.SetLineColor(kGreen + 2);
-  hXKRS.SetLineWidth(2);
-  hXK.SetMinimum(0);
-  hXK.Draw("hist");
-  hXKR.Draw("hist same");
-  hXKRS.Draw("hist same");
-  TLegend l3(0.14, 0.72, 0.62, 0.88);
-  l3.SetBorderSize(0);
-  l3.AddEntry(&hXK, "true (generated #Lambda)", "l");
-  l3.AddEntry(&hXKR, "candidates, hybrid x", "l");
-  l3.AddEntry(&hXKRS, "  of which signal", "l");
-  l3.Draw();
-
-  // --- 4. x_K resolution, hybrid and electron
-  pm.cd(4);
-  hdXKh.SetLineColor(kViolet + 1);
-  hdXKh.SetLineWidth(2);
-  hdXKe.SetLineColor(kBlue);
-  hdXKe.SetLineWidth(2);
-  hdXKh.SetMaximum(1.3 * std::max(hdXKh.GetMaximum(), hdXKe.GetMaximum()) + 1);
-  hdXKh.Draw("hist");
-  hdXKe.Draw("hist same");
-  TLegend l4(0.12, 0.75, 0.62, 0.88);
-  l4.SetBorderSize(0);
-  l4.AddEntry(&hdXKh, TString::Format("hybrid, y_{DA} > %.2g", yMin), "l");
-  l4.AddEntry(&hdXKe, TString::Format("electron, y_{DA} > %.2g", yMin), "l");
-  l4.Draw();
-
-  // --- 5. Q2 resolution, own and EICrecon
-  pm.cd(5);
-  hdQ.SetLineColor(kBlue);
-  hdQ.SetLineWidth(2);
-  hdQe.SetLineColor(kGray + 2);
-  hdQe.SetLineWidth(2);
-  hdQ.SetMaximum(1.15 * std::max(hdQ.GetMaximum(), hdQe.GetMaximum()));
-  hdQ.Draw("hist");
-  hdQe.Draw("hist same");
-  TLegend l5(0.12, 0.75, 0.6, 0.88);
-  l5.SetBorderSize(0);
-  l5.AddEntry(&hdQ, "own (head-on frame from the true beams)", "l");
-  l5.AddEntry(&hdQe, "EICrecon (ePIC beam frame assumed)", "l");
-  l5.Draw();
-
-  // --- 6. + 7. x resolution vs y, electron and DA
-  pm.cd(6);
-  gPad->SetRightMargin(0.13);
-  hdXyE.Draw("colz");
-  pm.cd(7);
-  gPad->SetRightMargin(0.13);
-  hdXyD.Draw("colz");
-
-  // --- 8. numbers
-  pm.cd(8);
-  TPaveText t(0.03, 0.03, 0.97, 0.97, "NDC");
-  t.SetFillColor(0);
-  t.SetBorderSize(0);
-  t.SetTextAlign(12);
-  t.SetTextFont(42);
-  t.SetTextSize(0.034);
-  t.AddText(TString::Format("%ld events, scattered e^{-} found in %.1f%%", nEv, Pct(nScat, nEv)));
-  t.AddText("x reco/true - 1, median [16%, 84%]:");
+  TString titleXK = generator + ", " + beam + geometry + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin);
+  TGraph gPass(gT.size(), gT.data(), gR.data());     // reco vs true x_K, y_DA > yMin
+  TGraph gFail(gTf.size(), gTf.data(), gRf.data());  // reco vs true x_K, y_DA <= yMin
+  TGraph gCand(cXK.size(), cXK.data(), cQ2.data());  // signal candidates: true x_K, Q2
+  gPass.SetName("gPass");
+  gFail.SetName("gFail");
+  gCand.SetName("gCand");
+  TFile out(TString(outbase) + ".root", "RECREATE");
+  // --- 1. Histograms and graphs
+  for (TH1* h : std::vector<TH1*>{&hQx, &hQxR, &hY, &hYR, &hdQ, &hdQe, &hdXyE, &hdXyD, &hXK, &hXKR, &hXKRS, &hXKg, &hXKgY,
+                                  &hXKs, &hXKsC, &hXKrH, &hXKrE, &hXKrD, &hXKtC, &hdXKm[0], &hdXKm[1], &hdXKm[2], &hXKQ,
+                                  &hdXKh, &hdXKe}) {
+    h->Write();
+  }
+  gPass.Write();
+  gFail.Write();
+  gCand.Write();
+  // --- 2. Numbers and text of the titles, legends and text boxes
+  SaveText("title", title);
+  SaveText("titleXK", titleXK);
+  SaveNumber("xLMin", xLMin);
+  SaveNumber("yMin", yMin);
+  SaveCount("nEv", nEv);
+  SaveCount("nScat", nScat);
+  SaveCount("nSel", nSel);
+  SaveCount("nSelY0", nSelY[0]);
+  SaveCount("nCand", nCand);
+  SaveCount("nCandSig", nCandSig);
+  SaveCount("nCandCut", nCandCut);
+  SaveCount("nCandCutSig", nCandCutSig);
+  // "median [16%, 84%]" of x reco/true - 1 per true y bin (electron, DA) and of x_K reco/true - 1 with y_DA > yMin
   for (int k = 0; k < ny; ++k) {
-    t.AddText(TString::Format("  y %.2f-%.2f: e %s, DA %s", yb[k], yb[k + 1], Spread(rX[kE][k]).Data(), Spread(rX[kDA][k]).Data()));
+    SaveText(Form("yBin%d", k), TString::Format("%.2f-%.2f", yb[k], yb[k + 1]));
+    SaveText(Form("spreadX_electron_y%d", k), Spread(rX[kE][k]));
+    SaveText(Form("spreadX_DA_y%d", k), Spread(rX[kDA][k]));
   }
-  t.AddText(TString::Format("x_{L} > %.2g #Lambda: %ld events, %ld with y < 0.01", xLMin, nSel, nSelY[0]));
-  t.AddText(TString::Format("candidates %ld (signal %ld); y_{DA} > %.2g: %ld (%ld)", nCand, nCandSig, yMin, nCandCut, nCandCutSig));
-  t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, Spread(dXKcut[kHyb]).Data()));
-  t.Draw();
-  c.SaveAs(TString(outbase) + ".png");
+  SaveText("spreadXK_electron", Spread(dXKcut[kE]));
+  SaveText("spreadXK_DA", Spread(dXKcut[kDA]));
+  SaveText("spreadXK_hybrid", Spread(dXKcut[kHyb]));
+  out.Close();
 
-  // ===== Figure 2: x_K (3 x 2) =====
-  TCanvas c2("c2", "", 2100, 1250);
-  TLatex t2;
-  t2.SetNDC();
-  t2.SetTextAlign(22);
-  t2.SetTextSize(0.028);
-  t2.SetTextFont(62);
-  t2.DrawLatex(0.5, 0.97, generator + ", " + beam + geometry + TString::Format(", x_{L} > %.2g: x_{K} = x / (1 - x_{L})", xLMin));
-  TPad p2("p2", "", 0, 0, 1, 0.94);
-  p2.Draw();
-  p2.Divide(3, 2);
-
-  // --- 1. generated and reconstructed (at true x_K)
-  p2.cd(1);
-  LineH(hXKg, kBlack);
-  LineH(hXKgY, kGray + 2, 2);
-  LineH(hXKs, kRed);
-  LineH(hXKsC, kGreen + 2);
-  hXKg.SetMinimum(0);
-  hXKg.Draw("hist");
-  hXKgY.Draw("hist same");
-  hXKs.Draw("hist same");
-  hXKsC.Draw("hist same");
-  TLegend k1(0.4, 0.66, 0.88, 0.88);
-  k1.SetBorderSize(0);
-  k1.SetTextSize(0.035);
-  k1.AddEntry(&hXKg, "generated", "l");
-  k1.AddEntry(&hXKgY, TString::Format("generated, y > %.2g", yMin), "l");
-  k1.AddEntry(&hXKs, "#Lambda reconstructed (signal), true x_{K}", "l");
-  k1.AddEntry(&hXKsC, TString::Format("  and y_{DA} > %.2g", yMin), "l");
-  k1.Draw();
-
-  // --- 2. reconstructed x_K per method vs true, same candidates
-  p2.cd(2);
-  LineH(hXKtC, kGreen + 2);
-  LineH(hXKrH, kViolet + 1);
-  LineH(hXKrE, kBlue, 2);
-  LineH(hXKrD, kOrange + 7, 2);
-  hXKrH.SetMaximum(1.4 * std::max({hXKtC.GetMaximum(), hXKrH.GetMaximum(), hXKrE.GetMaximum(), hXKrD.GetMaximum()}) + 1);
-  hXKrH.SetTitle(TString::Format("x_{K}, signal candidates with y_{DA} > %.2g;x_{K};candidates", yMin));
-  hXKrH.Draw("hist");
-  hXKtC.Draw("hist same");
-  hXKrE.Draw("hist same");
-  hXKrD.Draw("hist same");
-  TLegend k2(0.13, 0.68, 0.55, 0.88);
-  k2.SetBorderSize(0);
-  k2.SetTextSize(0.035);
-  k2.AddEntry(&hXKtC, "true", "l");
-  k2.AddEntry(&hXKrH, "reco, hybrid", "l");
-  k2.AddEntry(&hXKrE, "reco, electron", "l");
-  k2.AddEntry(&hXKrD, "reco, DA", "l");
-  k2.Draw();
-
-  // --- 3. reco vs true, event by event
-  p2.cd(3);
-  TH2D fr("fr", "x_{K}, signal candidates;x_{K} (true);x_{K} (reco, hybrid)", 10, 0, 1, 10, 0, 1.5);
-  fr.SetStats(0);
-  fr.Draw();
-  TGraph g1(gT.size(), gT.data(), gR.data());
-  TGraph g2(gTf.size(), gTf.data(), gRf.data());
-  g1.SetMarkerStyle(20);
-  g1.SetMarkerColor(kViolet + 1);
-  g2.SetMarkerStyle(24);
-  g2.SetMarkerColor(kGray + 2);
-  if (g2.GetN()) {
-    g2.Draw("P same");
-  }
-  if (g1.GetN()) {
-    g1.Draw("P same");
-  }
-  TF1 diag("diag", "x", 0, 1);
-  diag.SetLineColor(kBlack);
-  diag.SetLineStyle(2);
-  diag.Draw("same");
-  TLegend k3(0.13, 0.76, 0.55, 0.88);
-  k3.SetBorderSize(0);
-  k3.SetTextSize(0.035);
-  k3.AddEntry(&g1, TString::Format("y_{DA} > %.2g", yMin), "p");
-  k3.AddEntry(&g2, TString::Format("y_{DA} #leq %.2g", yMin), "p");
-  k3.Draw();
-
-  // --- 4. resolution per method
-  p2.cd(4);
-  LineH(hdXKm[0], kBlue);
-  LineH(hdXKm[1], kOrange + 7);
-  LineH(hdXKm[2], kViolet + 1);
-  hdXKm[0].SetMaximum(1.4 * std::max({hdXKm[0].GetMaximum(), hdXKm[1].GetMaximum(), hdXKm[2].GetMaximum()}) + 1);
-  hdXKm[0].Draw("hist");
-  hdXKm[1].Draw("hist same");
-  hdXKm[2].Draw("hist same");
-  TLegend k4(0.13, 0.7, 0.62, 0.88);
-  k4.SetBorderSize(0);
-  k4.SetTextSize(0.035);
-  k4.AddEntry(&hdXKm[0], "electron " + Spread(dXKcut[kE]), "l");
-  k4.AddEntry(&hdXKm[1], "DA " + Spread(dXKcut[kDA]), "l");
-  k4.AddEntry(&hdXKm[2], "hybrid " + Spread(dXKcut[kHyb]), "l");
-  k4.Draw();
-
-  // --- 5. x_K vs Q2 (true) with the reconstructed candidates
-  p2.cd(5);
-  gPad->SetLogy();
-  gPad->SetRightMargin(0.13);
-  hXKQ.SetStats(0);
-  hXKQ.Draw("colz");
-  TGraph g3(cXK.size(), cXK.data(), cQ2.data());
-  g3.SetMarkerStyle(24);
-  g3.SetMarkerColor(kRed);
-  if (g3.GetN()) {
-    g3.Draw("P same");
-  }
-  TLegend k5(0.13, 0.8, 0.6, 0.88);
-  k5.SetBorderSize(0);
-  k5.SetTextSize(0.035);
-  k5.AddEntry(&g3, "#Lambda reconstructed (signal)", "p");
-  k5.Draw();
-
-  // --- 6. numbers
-  p2.cd(6);
-  TPaveText t3(0.03, 0.03, 0.97, 0.97, "NDC");
-  t3.SetFillColor(0);
-  t3.SetBorderSize(0);
-  t3.SetTextAlign(12);
-  t3.SetTextFont(42);
-  t3.SetTextSize(0.045);
-  t3.AddText(TString::Format("%ld events, %ld with a B0-direction #Lambda at x_{L} > %.2g", nEv, nSel, xLMin));
-  t3.AddText(TString::Format("  of which y > %.2g (true): %.0f", yMin, hXKgY.GetEntries()));
-  t3.AddText(TString::Format("signal candidates %.0f; with y_{DA} > %.2g: %.0f", hXKs.GetEntries(), yMin, hXKsC.GetEntries()));
-  t3.AddText(TString::Format("x_{K} reco/true - 1 (y_{DA} > %.2g), median [16%%, 84%%]:", yMin));
-  t3.AddText("  electron " + Spread(dXKcut[kE]));
-  t3.AddText("  DA " + Spread(dXKcut[kDA]));
-  t3.AddText("  hybrid " + Spread(dXKcut[kHyb]));
-  t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
-  t3.Draw();
-  c2.SaveAs(TString(outbase) + "_xK.png");
+  // ===== Plots (from <outbase>.root) =====
+  kaon_kinematics_plot(outbase);
 }
