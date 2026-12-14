@@ -39,10 +39,20 @@
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
 //   the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
-// Output: printout (its bin table is read by sens_combine.py) and <outbase>.png.
+// Two steps:
+//   fill (kaon_sensitivity): reads the events once, prints the tables and saves to <outbase>.root everything the figure
+//     needs: the bin edges (TVectorD xKEdges, q2Edges), the bins with signal (TVectorD pointXK: x_K bin centre,
+//     pointPrecision: expected precision at lumi, pointMCPrecision: 1 / sqrt(S_MC), pointQ2Bin: Q2 bin), the title (TNamed
+//     title) and the numbers of the legend and text (TParameter<double> lumi, nEvents, lumiMC [nb^-1], totalSignalMC);
+//     then draws the figure from that file;
+//   plot (kaon_sensitivity_plot): draws <outbase>.png from <outbase>.root only (seconds).
+//
+// Output: printout (its bin table is read by sens_combine.py and kaon_pdf_band.C), <outbase>.root and <outbase>.png.
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_sensitivity.C+("<files>","<outbase>",<nGen>,484.)'
-//   Normally run through scripts/make_results.sh (sections 11 and 12).
+//   Normally run through scripts/make_results.sh (sections 11 to 14).
+//   redraw the figure from <outbase>.root:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/kaon_sensitivity.C+"); kaon_sensitivity_plot("<outbase>")'
 // Arguments
 //   files              comma-separated list of EICrecon output files or patterns (E_p from the names: 9x130, 10x100,
 //                      5x41, else 275 GeV; title from msf_, _old_, _new_)
@@ -69,6 +79,11 @@
 #include "TLatex.h"
 #include "TPaveText.h"
 #include "TLine.h"
+#include "TLegend.h"
+#include "TFile.h"
+#include "TNamed.h"
+#include "TParameter.h"
+#include "TVectorD.h"
 #include <cstdio>
 
 namespace {
@@ -210,6 +225,131 @@ struct BinPoint {
 
 }  // namespace
 
+// ===== Plot =====
+// The figure from <outbase>.root (written by kaon_sensitivity): statistical precision per bin (lumi and 100 fb^-1),
+// simulation statistics
+void kaon_sensitivity_plot(const char* outbase)
+{
+  // --- 0. Objects of the figure
+  TFile* file = TFile::Open(TString(outbase) + ".root");
+  if (!file || file->IsZombie()) {
+    printf("cannot open %s.root\n", outbase);
+    return;
+  }
+  const TVectorD& xKEdges = *file->Get<TVectorD>("xKEdges");
+  const TVectorD& q2Edges = *file->Get<TVectorD>("q2Edges");
+  const TVectorD& pointXK = *file->Get<TVectorD>("pointXK");
+  const TVectorD& pointPrecision = *file->Get<TVectorD>("pointPrecision");
+  const TVectorD& pointMCPrecision = *file->Get<TVectorD>("pointMCPrecision");
+  const TVectorD& pointQ2Bin = *file->Get<TVectorD>("pointQ2Bin");
+  const TString title = file->Get<TNamed>("title")->GetTitle();
+  const double lumi = file->Get<TParameter<double>>("lumi")->GetVal();
+  const double nEvents = file->Get<TParameter<double>>("nEvents")->GetVal();
+  const double lumiMC = file->Get<TParameter<double>>("lumiMC")->GetVal();
+  const double totalSignalMC = file->Get<TParameter<double>>("totalSignalMC")->GetVal();
+  const std::vector<double> xb(xKEdges.GetMatrixArray(), xKEdges.GetMatrixArray() + xKEdges.GetNrows());
+  const std::vector<double> qb(q2Edges.GetMatrixArray(), q2Edges.GetMatrixArray() + q2Edges.GetNrows());
+  const int nq = qb.size() - 1;
+  std::vector<BinPoint> pts;
+  for (int i = 0; i < pointXK.GetNrows(); ++i) {
+    pts.push_back({pointXK[i], pointPrecision[i], pointMCPrecision[i], (int)pointQ2Bin[i]});
+  }
+
+  gStyle->SetOptStat(0);
+  TCanvas c("c", "", 1500, 700);
+  // title: sample and beam from the file names (SampleTitle.h), cuts and options (made by kaon_sensitivity)
+  TLatex tl;
+  tl.SetNDC();
+  tl.SetTextAlign(22);
+  tl.SetTextSize(0.033);
+  tl.SetTextFont(62);
+  tl.DrawLatex(0.5, 0.965, title);
+  TPad pm("pm", "", 0, 0, 1, 0.92);
+  pm.Draw();
+  pm.Divide(2, 1);
+  const int col[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1};
+  const int mk[4] = {20, 21, 22, 23};
+  std::vector<TGraph*> keep;
+
+  // --- 1. Left: expected precision at lumi (filled) and 100 fb^-1 (open), per Q2 bin
+  pm.cd(1);
+  gPad->SetLogx();
+  gPad->SetLogy();
+  gPad->SetGrid();
+  TH1D fr("fr", TString::Format("statistical precision of F_{2}^{K} per bin;x_{K} (reconstructed);#deltaF_{2}^{K} / F_{2}^{K} (stat.) [%%]"), 10, xb.front(), xb.back());
+  fr.SetMinimum(0.01);
+  fr.SetMaximum(10);
+  fr.Draw();
+  TLegend lg(0.13, 0.66, 0.6, 0.88);
+  lg.SetBorderSize(0);
+  lg.SetTextSize(0.033);
+  for (int iq = 0; iq < nq; ++iq) {
+    TGraph* gLumi = new TGraph();
+    TGraph* g100 = new TGraph();
+    keep.push_back(gLumi);
+    keep.push_back(g100);
+    for (auto& p : pts) {
+      if (p.iq == iq) {
+        double off = std::pow(1.08, iq - 1.5);   // small x offset per Q2 bin
+        gLumi->SetPoint(gLumi->GetN(), p.xc * off, 100 * p.prec);
+        g100->SetPoint(g100->GetN(), p.xc * off, 100 * p.prec * std::sqrt(lumi / 100.));
+      }
+    }
+    if (!gLumi->GetN()) {
+      continue;
+    }
+    gLumi->SetMarkerStyle(mk[iq]);
+    gLumi->SetMarkerColor(col[iq]);
+    gLumi->SetMarkerSize(1.4);
+    gLumi->Draw("P same");
+    g100->SetMarkerStyle(mk[iq] + 4);
+    g100->SetMarkerColor(col[iq]);
+    g100->SetMarkerSize(1.4);
+    g100->Draw("P same");
+    lg.AddEntry(gLumi, TString::Format("Q^{2} %.0f-%.0f GeV^{2}, %.0f fb^{-1}", qb[iq], qb[iq + 1], lumi), "p");
+  }
+  lg.AddEntry((TObject*)0, "open markers: 100 fb^{-1}", "");
+  lg.Draw();
+
+  // --- 2. Right: statistical uncertainty of this simulation, per Q2 bin
+  pm.cd(2);
+  gPad->SetLogx();
+  gPad->SetLogy();
+  gPad->SetGrid();
+  TH1D fr2("fr2", "statistical uncertainty of this simulation per bin;x_{K} (reconstructed);1 / #sqrt{N_{MC}} [%]", 10, xb.front(), xb.back());
+  fr2.SetMinimum(1);
+  fr2.SetMaximum(200);
+  fr2.Draw();
+  TLegend lg2(0.55, 0.14, 0.88, 0.34);
+  lg2.SetBorderSize(0);
+  lg2.SetTextSize(0.033);
+  for (int iq = 0; iq < nq; ++iq) {
+    TGraph* g = new TGraph();
+    keep.push_back(g);
+    for (auto& p : pts) {
+      if (p.iq == iq) {
+        g->SetPoint(g->GetN(), p.xc * std::pow(1.08, iq - 1.5), 100 * p.mcprec);
+      }
+    }
+    if (!g->GetN()) {
+      continue;
+    }
+    g->SetMarkerStyle(mk[iq]);
+    g->SetMarkerColor(col[iq]);
+    g->SetMarkerSize(1.4);
+    g->Draw("P same");
+    lg2.AddEntry(g, TString::Format("Q^{2} %.0f-%.0f GeV^{2}", qb[iq], qb[iq + 1]), "p");
+  }
+  lg2.Draw();
+  TLatex t2;
+  t2.SetNDC();
+  t2.SetTextSize(0.032);
+  t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", (long)nEvents, lumiMC / 1e3));
+  t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totalSignalMC / (lumiMC / 1e3)));
+  c.SaveAs(TString(outbase) + ".png");
+}
+
+// ===== Fill, printout, output file, figure =====
 void kaon_sensitivity(const char* files, const char* outbase, double nGen, double sigmaNb = 484.,
                       double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
                       double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
@@ -465,103 +605,40 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   printf("  background in the bins: %ld wrong pairings, %ld Lambdas generated outside the true region (moved in by resolution)\n",
          bkgWrongPairInBins, bkgOutsideInBins);
 
-  // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
-  gStyle->SetOptStat(0);
-  TCanvas c("c", "", 1500, 700);
-  // sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies
+  // ===== Output file: everything the figure needs =====
+  // title: sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies
   const TString sample = kaontitle::Generator(fsn);
   const TString beam = kaontitle::Beam(fsn, Ep);
   TString geometry = fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "";
   TString options = TString(recoE ? ", reco e^{-}" : "") + (useE ? ", electron method" : "");
   TString title = TString::Format("%s, %s%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
                                   sample.Data(), beam.Data(), geometry.Data(), xLMin, yMin, useE ? "e" : "DA", yMax, options.Data());
-  TLatex tl;
-  tl.SetNDC();
-  tl.SetTextAlign(22);
-  tl.SetTextSize(0.033);
-  tl.SetTextFont(62);
-  tl.DrawLatex(0.5, 0.965, title);
-  TPad pm("pm", "", 0, 0, 1, 0.92);
-  pm.Draw();
-  pm.Divide(2, 1);
-  const int col[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1};
-  const int mk[4] = {20, 21, 22, 23};
-  std::vector<TGraph*> keep;
-
-  // --- 1. Left: expected precision at lumi (filled) and 100 fb^-1 (open), per Q2 bin
-  pm.cd(1);
-  gPad->SetLogx();
-  gPad->SetLogy();
-  gPad->SetGrid();
-  TH1D fr("fr", TString::Format("statistical precision of F_{2}^{K} per bin;x_{K} (reconstructed);#deltaF_{2}^{K} / F_{2}^{K} (stat.) [%%]"), 10, xb.front(), xb.back());
-  fr.SetMinimum(0.01);
-  fr.SetMaximum(10);
-  fr.Draw();
-  TLegend lg(0.13, 0.66, 0.6, 0.88);
-  lg.SetBorderSize(0);
-  lg.SetTextSize(0.033);
-  for (int iq = 0; iq < nq; ++iq) {
-    TGraph* gLumi = new TGraph();
-    TGraph* g100 = new TGraph();
-    keep.push_back(gLumi);
-    keep.push_back(g100);
-    for (auto& p : pts) {
-      if (p.iq == iq) {
-        double off = std::pow(1.08, iq - 1.5);   // small x offset per Q2 bin
-        gLumi->SetPoint(gLumi->GetN(), p.xc * off, 100 * p.prec);
-        g100->SetPoint(g100->GetN(), p.xc * off, 100 * p.prec * std::sqrt(lumi / 100.));
-      }
-    }
-    if (!gLumi->GetN()) {
-      continue;
-    }
-    gLumi->SetMarkerStyle(mk[iq]);
-    gLumi->SetMarkerColor(col[iq]);
-    gLumi->SetMarkerSize(1.4);
-    gLumi->Draw("P same");
-    g100->SetMarkerStyle(mk[iq] + 4);
-    g100->SetMarkerColor(col[iq]);
-    g100->SetMarkerSize(1.4);
-    g100->Draw("P same");
-    lg.AddEntry(gLumi, TString::Format("Q^{2} %.0f-%.0f GeV^{2}, %.0f fb^{-1}", qb[iq], qb[iq + 1], lumi), "p");
+  // the bins with signal
+  const int nPoints = pts.size();
+  TVectorD pointXK(nPoints);
+  TVectorD pointPrecision(nPoints);
+  TVectorD pointMCPrecision(nPoints);
+  TVectorD pointQ2Bin(nPoints);
+  for (int i = 0; i < nPoints; ++i) {
+    pointXK[i] = pts[i].xc;
+    pointPrecision[i] = pts[i].prec;
+    pointMCPrecision[i] = pts[i].mcprec;
+    pointQ2Bin[i] = pts[i].iq;
   }
-  lg.AddEntry((TObject*)0, "open markers: 100 fb^{-1}", "");
-  lg.Draw();
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  TVectorD((int)xb.size(), xb.data()).Write("xKEdges");
+  TVectorD((int)qb.size(), qb.data()).Write("q2Edges");
+  pointXK.Write("pointXK");
+  pointPrecision.Write("pointPrecision");
+  pointMCPrecision.Write("pointMCPrecision");
+  pointQ2Bin.Write("pointQ2Bin");
+  TNamed("title", title.Data()).Write();
+  TParameter<double>("lumi", lumi).Write();
+  TParameter<double>("nEvents", nEv).Write();
+  TParameter<double>("lumiMC", lumiMC).Write();
+  TParameter<double>("totalSignalMC", totS).Write();
+  file.Close();
 
-  // --- 2. Right: statistical uncertainty of this simulation, per Q2 bin
-  pm.cd(2);
-  gPad->SetLogx();
-  gPad->SetLogy();
-  gPad->SetGrid();
-  TH1D fr2("fr2", "statistical uncertainty of this simulation per bin;x_{K} (reconstructed);1 / #sqrt{N_{MC}} [%]", 10, xb.front(), xb.back());
-  fr2.SetMinimum(1);
-  fr2.SetMaximum(200);
-  fr2.Draw();
-  TLegend lg2(0.55, 0.14, 0.88, 0.34);
-  lg2.SetBorderSize(0);
-  lg2.SetTextSize(0.033);
-  for (int iq = 0; iq < nq; ++iq) {
-    TGraph* g = new TGraph();
-    keep.push_back(g);
-    for (auto& p : pts) {
-      if (p.iq == iq) {
-        g->SetPoint(g->GetN(), p.xc * std::pow(1.08, iq - 1.5), 100 * p.mcprec);
-      }
-    }
-    if (!g->GetN()) {
-      continue;
-    }
-    g->SetMarkerStyle(mk[iq]);
-    g->SetMarkerColor(col[iq]);
-    g->SetMarkerSize(1.4);
-    g->Draw("P same");
-    lg2.AddEntry(g, TString::Format("Q^{2} %.0f-%.0f GeV^{2}", qb[iq], qb[iq + 1]), "p");
-  }
-  lg2.Draw();
-  TLatex t2;
-  t2.SetNDC();
-  t2.SetTextSize(0.032);
-  t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", nEv, lumiMC / 1e3));
-  t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totS / (lumiMC / 1e3)));
-  c.SaveAs(TString(outbase) + ".png");
+  // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
+  kaon_sensitivity_plot(outbase);
 }
