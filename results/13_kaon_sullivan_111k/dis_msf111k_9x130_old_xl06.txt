@@ -13,3 +13,4 @@ truth seeding  mass of truth-matched pairs (9314): Gaussian fit (+-15 MeV): mean
 hit seeding    mass of truth-matched pairs (10186): Gaussian fit (+-15 MeV): mean 1.1161 +- 0.0001 GeV  sigma 0.0082 +- 0.0001 GeV
 selected Lambdas: x_L mean 0.669, |t| mean 0.933 GeV^2; both reconstructed (hit seeding) 10167: x_L mean 0.666, |t| mean 1.018 GeV^2
 reconstructed Lambda (hit seeding): x_L reco-true mean 0.0002 RMS 0.0351; |t| reco-true mean 0.006 RMS 0.077 GeV^2 (under/overflow 0/47)
+reconstructed Lambda (hit seeding, 10167): x_L reco-true median +0.0002, central 68 % [-0.0342, +0.0380], width 0.0723; |t| reco-true median +0.004, central 68 % [-0.053, +0.064], width 0.117 GeV^2

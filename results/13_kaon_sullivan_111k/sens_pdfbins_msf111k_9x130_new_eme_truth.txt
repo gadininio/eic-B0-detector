@@ -2,19 +2,19 @@
 method: electron
 scattered electron: truth-matched track
 events 111632; nGen 111632, sigma 0.8 nb => L_MC = 138.082 pb^-1; projection to 1 fb^-1 (x 7)
-selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 1522, signal 1391; outside the bins 241
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 1523, signal 1391; outside the bins 155
   x_K bin        Q2 bin      | MC S   B | expected S at    1 fb^-1 | stat. prec. | purity stability | MC stat.
-  0.001-0.002      1-500    |  116  10 |          840              |    3.596 %  |  0.72   0.74      |     9 %
-  0.002-0.004      1-500    |  169  20 |     1.22e+03              |    3.023 %  |  0.73   0.65      |     8 %
-  0.004-0.010      1-500    |  359  31 |      2.6e+03              |    2.044 %  |  0.61   0.73      |     5 %
-  0.010-0.020      1-500    |  259  22 |     1.88e+03              |    2.405 %  |  0.45   0.57      |     6 %
-  0.020-0.040      1-500    |  146  15 |     1.06e+03              |    3.229 %  |  0.53   0.45      |     8 %
-  0.040-0.100      1-500    |   72   4 |          521              |    4.499 %  |  0.60   0.28      |    12 %
-  0.100-0.200      1-500    |   37   3 |          268              |    6.352 %  |  0.78   0.29      |    16 %
-  0.200-0.400      1-500    |   13   1 |         94.1              |   10.695 %  |  1.00   0.16      |    28 %
+  0.001-0.002      1-500    |  126  13 |          913              |    3.477 %  |  0.76   0.86      |     9 %
+  0.002-0.004      1-500    |  197  21 |     1.43e+03              |    2.785 %  |  0.75   0.78      |     7 %
+  0.004-0.010      1-500    |  392  38 |     2.84e+03              |    1.966 %  |  0.61   0.79      |     5 %
+  0.010-0.020      1-500    |  260  22 |     1.88e+03              |    2.400 %  |  0.46   0.59      |     6 %
+  0.020-0.040      1-500    |  159  11 |     1.15e+03              |    3.047 %  |  0.55   0.51      |     8 %
+  0.040-0.100      1-500    |   68   5 |          492              |    4.669 %  |  0.63   0.28      |    12 %
+  0.100-0.200      1-500    |   34   3 |          246              |    6.648 %  |  0.82   0.28      |    17 %
+  0.200-0.400      1-500    |   13   2 |         94.1              |   11.071 %  |  1.00   0.16      |    28 %
   0.400-1.000      1-500    |    3   1 |         21.7              |   24.773 %  |  1.00   0.05      |    58 %
-total in bins: MC S 1174 B 107; expected S 8.5e+03 at 1 fb^-1 (8.5e+05 at 100 fb^-1); integrated stat. prec. 1.1329 %
-expected selected signal cross section: 8.5 pb
+total in bins: MC S 1252 B 116; expected S 9.07e+03 at 1 fb^-1 (9.07e+05 at 100 fb^-1); integrated stat. prec. 1.0978 %
+expected selected signal cross section: 9.07 pb
 signal cutflow (cross section = count / L_MC); all simulated events 111632 = 808.4 pb
  detector (truth level, not cuts)                       events  of prev.  sigma [pb]
    0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut        28089    100.0%       203.4
@@ -24,15 +24,15 @@ signal cutflow (cross section = count / L_MC); all simulated events 111632 = 808
  analysis selection (no truth), same true Lambdas        events  of prev.  sigma [pb]
    0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut        28089    100.0%       203.4
    3 scattered electron reconstructed                    27243     97.0%       197.3
-   4 y cut                                               15470     56.8%         112
-   5 both daughter tracks reconstructed (acc x eff)       1879     12.1%       13.61
-   6 charges: p track +, pi track -                       1869     99.5%       13.54
-   7 both tracks within 30 mrad of the proton beam        1855     99.3%       13.43
-   8 p(+) / p(-) > 2.5                                    1845     99.5%       13.36
-   9 x_L(p + pi) > 0.6                                    1717     93.1%       12.43
-  10 |M(p pi) - M_Lambda| < 10 MeV                        1391     81.0%       10.07
+   4 y cut                                               15459     56.7%         112
+   5 both daughter tracks reconstructed (acc x eff)       1878     12.1%        13.6
+   6 charges: p track +, pi track -                       1868     99.5%       13.53
+   7 both tracks within 30 mrad of the proton beam        1854     99.3%       13.43
+   8 p(+) / p(-) > 2.5                                    1844     99.5%       13.35
+   9 x_L(p + pi) > 0.6                                    1716     93.1%       12.43
+  10 |M(p pi) - M_Lambda| < 10 MeV                        1391     81.1%       10.07
   11 chosen as the Lambda candidate                       1391    100.0%       10.07
-  12 1 < Q2 < 100 GeV2                                    1184     85.1%       8.575
-  13 0.001 < x_K < 0.5                                    1174     99.2%       8.502
-    total efficiency (13 / 0) 4.2 %
-  background in the bins: 3 wrong pairings, 104 Lambdas generated outside the true region (moved in by resolution)
+  12 1 < Q2 < 100 GeV2                                    1271     91.4%       9.205
+  13 0.001 < x_K < 0.5                                    1252     98.5%       9.067
+    total efficiency (13 / 0) 4.5 %
+  background in the bins: 3 wrong pairings, 113 Lambdas generated outside the true region (moved in by resolution)

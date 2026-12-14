@@ -1183,3 +1183,12 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   compare_ab (split-c, 16d0fb9); all verified byte-identical on small inputs.
 - User: stop the combined-sample analysis (section 14), focus on the 111k sample. Section 14 old-B0 outputs of the 06:00
   run are left uncommitted; the new-B0 runs had died at 06:32 (empty outputs, empty log: lost AFS write access overnight).
+
+## 2026-12-14: requests of the slides session (build-b0-tracker-deck)
+- Step 11 band (sens_pdfbins + kaon_pdf_band.C) regenerated for the 111k sample with the head-on frame fix (the files were
+  from before it); SUMMARY step 11 table updated (small changes, e.g. old B0 reco e 2.9-10.2 -> 2.8-11.0 %).
+- lambda_dis.C prints the central 68 % interval [16 %, 84 %] and width of x_L and |t| reco - true (hit seeding); 111k:
+  x_L width 0.0723 (old) / 0.0397 (new), |t| width 0.117 / 0.072 GeV2. SUMMARY step 9.
+- Slide version of the per-bin precision plot (1 fb^-1 only, open markers < 20 MC, short title): sens_slide_plot.C, a plot
+  step reading <sens>.root; user: create the .root files (fill runs of the 4 section-13 sensitivity outputs) rather than
+  parsing the printout.

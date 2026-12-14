@@ -488,6 +488,13 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
   - Purity (same bins) 0.29-0.90 (old) / 0.24-0.94 (new): lowest at x_K 0.005-0.05 with Q2 = 1-2 GeV2 (0.24-0.42),
     >= 0.55 elsewhere (definitions: among selected signal events in a bin, purity = reconstructed and true in the bin /
     reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin; migration only).
+  - Lambda-side resolution as the central 68 % interval [16 %, 84 %] of reco - true (lambda_dis.C, hit seeding, both
+    daughters reconstructed; 2026-12-14):
+    | | x_L: [16 %, 84 %], width | \|t\|: [16 %, 84 %], width |
+    |---|---|---|
+    | old B0 (10,167 Lambdas) | [-0.0342, +0.0380], 0.0723 | [-0.053, +0.064], 0.117 GeV2 |
+    | new B0 (3,381 Lambdas) | [-0.0190, +0.0206], 0.0397 | [-0.032, +0.040], 0.072 GeV2 |
+    (The RMS printed before, 0.0351 / 0.0231 and 0.077 / 0.066 GeV2, is tail-sensitive; the |t| histogram has overflows.)
   - Mass resolution (lambda_dis.C, Gaussian fit within +-15 MeV of the truth-matched pairs, 2 MeV bins, as
     lambda_mass_reco.C for the gun; 2026-12-13):
     | | old B0 truth seeding | old B0 hit seeding | new B0 truth seeding | new B0 hit seeding |
@@ -547,14 +554,15 @@ compared with an "EIC 2.5 fb^-1" band.
   dashed variant with the simulation statistics, sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 10 simulated signal events
   are not drawn. kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
   printout checked).
-- Result (111k sample, electron method, 1 fb^-1), relative band per bin from x_K = 0.001 to the 0.2-0.4 bin:
+- Result (111k sample, electron method, 1 fb^-1; rerun 2026-12-14 with the head-on frame fix), relative band per bin from
+  x_K = 0.001 to the 0.2-0.4 bin:
   | | old B0, true e | new B0, true e | old B0, reco e | new B0, reco e |
   |---|---|---|---|---|
-  | stat + 2.5 % | 2.8-6.3 % | 3.2-10.6 % | 2.9-10.2 % | 3.3-11.5 % (to 0.2) |
-  | + MC stat | 4.4-16.9 % | 6.2-29.7 % | 4.7-28.6 % | 6.6-32.3 % |
-  | 0.4-1 bin (not drawn) | 4 MC events, 29 expected | 3, 22 | 1, 7 | 0 |
+  | stat + 2.5 % | 2.8-6.5 % | 3.1-10.6 % | 2.8-11.0 % | 3.2-11.5 % (to 0.2) |
+  | + MC stat | 4.3-17.5 % | 5.9-29.7 % | 4.5-30.9 % | 6.3-32.3 % |
+  | 0.4-1 bin (not drawn) | 4 MC events, 29 expected | 3, 22 | 1, 7 | 0 (0.2-0.4: 3 MC, not drawn) |
 - The band reaches x_K ~ 0.3 (centre of the 0.2-0.4 bin); above it the B0 at 9x130 with 0.05 < y has almost no events.
-  Stability (true in bin -> reconstructed in bin) is 0.26 / 0.16 / 0.02 in the 0.1-0.2 / 0.2-0.4 / 0.4-1 bins (old B0):
+  Stability (true in bin -> reconstructed in bin) is 0.25 / 0.15 / 0.02 in the 0.1-0.2 / 0.2-0.4 / 0.4-1 bins (old B0):
   migration dominates at high x_K, unfolding is needed there.
 - Model separation, |CSM - SCI| / 2 relative to the mean: 36 / 22 / 14 % at x_K = 0.0014 / 0.0063 / 0.014, 1 % at 0.06,
   7-8 % at 0.14-0.28. Statistically the low-x_K bins separate the models clearly and the 0.1-0.4 bins at about 1 sigma
