@@ -15,9 +15,17 @@
 //   event beams and the true scattered electron; x_K = x / (1 - x_L) with the reconstructed Lambda, for events with
 //   y_e > yMin (reconstructed).
 //
-// Output: printout (median, [16 %, 84 %], RMS) and <outbase>.png (2 x 3, sample A black, sample B red).
+// Two steps:
+//   fill (compare_ab): reads both samples once, prints the numbers, and saves to <outbase>.root everything the figure
+//     needs (the histograms, the central 68 % of each quantity as TVectorD, the labels and the title as TNamed); then
+//     draws the figure from that file (plot step).
+//   plot (compare_ab_plot): reads only <outbase>.root and draws the figure again (seconds).
+//
+// Output: printout (median, [16 %, 84 %], RMS), <outbase>.root, and <outbase>.png (2 x 3, sample A black, sample B red).
 // Usage: root -l -b -q 'macros/kaon/compare_ab.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")'
 //   Normally run through scripts/make_results.sh (section 12).
+//   Redraw the figure from <outbase>.root, without reading the events:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/compare_ab.C+"); compare_ab_plot("results/12_kaon_sullivan/compare_ab_9x130_new")'
 // Arguments
 //   filesA, filesB     comma-separated lists of EICrecon output files or patterns
 //   labelA, labelB     legend labels
@@ -29,6 +37,9 @@
 #include "TObjArray.h"
 #include "TObjString.h"
 #include "TH1D.h"
+#include "TFile.h"
+#include "TNamed.h"
+#include "TVectorD.h"
 #include "TStyle.h"
 #include "TLatex.h"
 #include "TLegend.h"
@@ -114,7 +125,7 @@ double XLOf(const TLorentzVector& P, const TLorentzVector& k, const TLorentzVect
 }
 
 // ===== Reading a sample =====
-void Fill(Sample& S, const char* files, double xLMin, double Ep, double yMin) {
+void ReadSample(Sample& S, const char* files, double xLMin, double Ep, double yMin) {
   TChain* ch = new TChain("events");
   for (auto* o : *TString(files).Tokenize(",")) {
     ch->Add(((TObjString*)o)->GetString());
@@ -200,14 +211,11 @@ void Fill(Sample& S, const char* files, double xLMin, double Ep, double yMin) {
   }
 }
 
-}  // namespace
-
-void compare_ab(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
-                const char* title, double xLMin = 0.6, double Ep = 130, double yMin = 0.05)
-{
-  gStyle->SetOptStat(0);
-
-  // ===== Samples =====
+// ===== Fill =====
+// Both samples: read, print, and save the histograms, the central 68 % of each quantity, labels and title to <outbase>.root
+void Fill(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
+          const char* title, double xLMin, double Ep, double yMin) {
+  // --- 1. Samples
   Sample S[2];
   const char* lab[2] = {labelA, labelB};
   const char* fl[2] = {filesA, filesB};
@@ -216,10 +224,10 @@ void compare_ab(const char* filesA, const char* labelA, const char* filesB, cons
     for (int q = 0; q < kNQ; ++q) {
       S[s].h[q] = TH1D(Form("h%d%d", s, q), Form(";%s;normalized", kQName[q]), 60, kQLo[q], kQHi[q]);
     }
-    Fill(S[s], fl[s], xLMin, Ep, yMin);
+    ReadSample(S[s], fl[s], xLMin, Ep, yMin);
   }
 
-  // ===== Printout =====
+  // --- 2. Printout
   for (int s = 0; s < 2; ++s) {
     printf("== %s: %ld reconstructed B0-direction Lambdas (x_L > %.2g); %ld events with the electron method at y_e > %.2g\n",
            S[s].label.Data(), S[s].nL, xLMin, S[s].nE, yMin);
@@ -228,14 +236,64 @@ void compare_ab(const char* filesA, const char* labelA, const char* filesB, cons
     }
   }
 
-  // ===== Figure (2 x 3) =====
+  // --- 3. Save: histograms h<sample><quantity>, label<sample>, lo68_<sample> / hi68_<sample> (per quantity), title
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  for (int s = 0; s < 2; ++s) {
+    TVectorD lo68(kNQ);
+    TVectorD hi68(kNQ);
+    for (int q = 0; q < kNQ; ++q) {
+      S[s].h[q].Write();
+      // central 68 %: robust against outliers
+      std::vector<double> v = S[s].v[q];
+      std::sort(v.begin(), v.end());
+      lo68[q] = v.empty() ? 0 : v[(size_t)(0.16 * (v.size() - 1))];
+      hi68[q] = v.empty() ? 0 : v[(size_t)(0.84 * (v.size() - 1))];
+    }
+    lo68.Write(TString::Format("lo68_%d", s));
+    hi68.Write(TString::Format("hi68_%d", s));
+    TNamed label(TString::Format("label%d", s), S[s].label);
+    label.Write();
+  }
+  TNamed titleNamed("title", title);
+  titleNamed.Write();
+  file.Close();
+}
+
+}  // namespace
+
+// ===== Plot =====
+// The figure from <outbase>.root (written by the fill step of compare_ab)
+void compare_ab_plot(const char* outbase) {
+  TFile* file = TFile::Open(TString(outbase) + ".root");
+  if (!file || file->IsZombie()) {
+    printf("cannot open %s.root\n", outbase);
+    return;
+  }
+  gStyle->SetOptStat(0);
+
+  // --- 1. Read histograms, central 68 %, labels, title
+  TH1D* h[2][kNQ];
+  TVectorD* lo68[2];
+  TVectorD* hi68[2];
+  TString label[2];
+  for (int s = 0; s < 2; ++s) {
+    for (int q = 0; q < kNQ; ++q) {
+      h[s][q] = file->Get<TH1D>(Form("h%d%d", s, q));
+    }
+    lo68[s] = file->Get<TVectorD>(TString::Format("lo68_%d", s));
+    hi68[s] = file->Get<TVectorD>(TString::Format("hi68_%d", s));
+    label[s] = file->Get<TNamed>(TString::Format("label%d", s))->GetTitle();
+  }
+  const TString title = file->Get<TNamed>("title")->GetTitle();
+
+  // --- 2. Figure (2 x 3)
   TCanvas c("c", "", 2100, 1250);
   TLatex tl;
   tl.SetNDC();
   tl.SetTextAlign(22);
   tl.SetTextSize(0.026);
   tl.SetTextFont(62);
-  tl.DrawLatex(0.5, 0.97, TString(title) + ": reconstruction with nominal beams vs truth with the event beams");
+  tl.DrawLatex(0.5, 0.97, title + ": reconstruction with nominal beams vs truth with the event beams");
   TPad pm("pm", "", 0, 0, 1, 0.94);
   pm.Draw();
   pm.Divide(3, 2);
@@ -246,30 +304,34 @@ void compare_ab(const char* filesA, const char* labelA, const char* filesB, cons
     int q = show[i];
     double mx = 0;
     for (int s = 0; s < 2; ++s) {
-      if (S[s].h[q].Integral() > 0) {
-        S[s].h[q].Scale(1. / S[s].h[q].Integral());
+      if (h[s][q]->Integral() > 0) {
+        h[s][q]->Scale(1. / h[s][q]->Integral());
       }
-      mx = std::max(mx, S[s].h[q].GetMaximum());
+      mx = std::max(mx, h[s][q]->GetMaximum());
     }
     for (int s = 0; s < 2; ++s) {
-      S[s].h[q].SetLineColor(col[s]);
-      S[s].h[q].SetLineWidth(2);
-      S[s].h[q].SetMaximum(1.3 * mx);
-      S[s].h[q].SetMinimum(0);
-      S[s].h[q].Draw(s ? "hist same" : "hist");
+      h[s][q]->SetLineColor(col[s]);
+      h[s][q]->SetLineWidth(2);
+      h[s][q]->SetMaximum(1.3 * mx);
+      h[s][q]->SetMinimum(0);
+      h[s][q]->Draw(s ? "hist same" : "hist");
     }
     TLegend* lg = new TLegend(0.13, 0.72, 0.6, 0.88);
     lg->SetBorderSize(0);
     lg->SetTextSize(0.035);
     for (int s = 0; s < 2; ++s) {
-      // central 68 %: robust against outliers
-      std::vector<double> v = S[s].v[q];
-      std::sort(v.begin(), v.end());
-      double lo = v.empty() ? 0 : v[(size_t)(0.16 * (v.size() - 1))];
-      double hi = v.empty() ? 0 : v[(size_t)(0.84 * (v.size() - 1))];
-      lg->AddEntry(&S[s].h[q], S[s].label + Form(" (68 %%: [%+.3g, %+.3g])", lo, hi), "l");
+      // central 68 % (from the fill step)
+      lg->AddEntry(h[s][q], label[s] + Form(" (68 %%: [%+.3g, %+.3g])", (*lo68[s])[q], (*hi68[s])[q]), "l");
     }
     lg->Draw();
   }
   c.SaveAs(TString(outbase) + ".png");
+}
+
+// ===== Main: fill, print, save, plot =====
+void compare_ab(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
+                const char* title, double xLMin = 0.6, double Ep = 130, double yMin = 0.05)
+{
+  Fill(filesA, labelA, filesB, labelB, outbase, title, xLMin, Ep, yMin);
+  compare_ab_plot(outbase);
 }

@@ -23,12 +23,20 @@
 // (generated and both daughters reconstructed, hit seeding) and the x_L, |t| resolution of the reconstructed Lambda
 // (p + pi- momenta, Lambda mass).
 //
+// Two steps:
+//   fill (lambda_dis): reads the events once, prints the numbers, and saves to <outbase>.root everything the figures need
+//     (histograms, TEfficiency, the counters as TParameter<double>, minRatio, xLMin, and the figure title as TNamed);
+//     then draws the figures from that file (plot step).
+//   plot (lambda_dis_plot): reads only <outbase>.root and draws the figures again (seconds).
+//
 // Input: comma-separated list of EICrecon output files or patterns.
-// Output: printout and <outbase>.png (4 x 2 under a title naming the sample (from the file names); the last pad lists the
-// main numbers); with xLMin > 0 also <outbase>_xl_t.png.
+// Output: printout, <outbase>.root, and <outbase>.png (4 x 2 under a title naming the sample (from the file names); the
+// last pad lists the main numbers); with xLMin > 0 also <outbase>_xl_t.png.
 // Usage (from the repository top):
 //   root -l -b -q 'macros/dis/lambda_dis.C+("/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root","results/09_dis/dis_new")'
-//   Normally run through scripts/make_results.sh (sections 09, 11, 12).
+//   Normally run through scripts/make_results.sh (sections 09, 11, 12, 13).
+//   Redraw the figures from <outbase>.root, without reading the events:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/dis/lambda_dis.C+"); lambda_dis_plot("results/09_dis/dis_new")'
 // Arguments
 //   files       comma-separated list of EICrecon output files or patterns
 //   outbase     output name without extension
@@ -42,15 +50,30 @@
 #include "TH1D.h"
 #include "THStack.h"
 #include "TF1.h"
+#include "TFile.h"
+#include "TNamed.h"
+#include "TParameter.h"
 #include "TStyle.h"
 #include "TPaveText.h"
 #include "TLatex.h"
 #include <cstdio>
 
-void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root",
-                const char* outbase = "dis_new", int minLayers = lb0::kMinLayers, double minRatio = 2.5,
-                double xLMin = 0)
-{
+namespace {
+
+// ===== Saved numbers =====
+// write a number to the current file as TParameter<double>
+void WriteNumber(const TString& name, double value) {
+  TParameter<double> parameter(name, value);
+  parameter.Write();
+}
+
+// read a number written by WriteNumber
+double ReadNumber(TFile* file, const TString& name) {
+  return file->Get<TParameter<double>>(name)->GetVal();
+}
+
+// ===== Fill =====
+void Fill(const char* files, const char* outbase, int minLayers, double minRatio, double xLMin) {
   using namespace lb0;
   const double thLo = 5.5;   // mrad, B0 direction
   const double thHi = 20;
@@ -328,8 +351,7 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
            hdXL.GetMean(), hdXL.GetRMS(), hdT.GetMean(), hdT.GetRMS(), hdT.GetBinContent(0), hdT.GetBinContent(hdT.GetNbinsX() + 1));
   }
 
-  // ===== Figure 1 (4 x 2) =====
-  gStyle->SetOptStat(0);
+  // ===== Saving the figure inputs =====
   // title: beam energies and geometry, from the file names
   TString fs(files);
   TString beam = fs.Contains("9x130") ? "ep 9#times130 GeV" : "ep 18#times275 GeV";
@@ -343,6 +365,120 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
   if (kSF) {
     title += TString::Format(", x_{L} > %.2g", xLMin);
   }
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  // --- 1. Histograms and efficiencies
+  for (TH1D* h : {&hAll, &hBef, &hAcc, &hRec, &hXLg, &hXLr, &hTg, &hTr, &hdXL, &hdT}) {
+    h->Write();
+  }
+  for (int s = 0; s < 2; ++s) {
+    hS[s].Write();
+    hB[s].Write();
+    hFit[s].Write();
+  }
+  for (TEfficiency* e : {&aP, &aPi, &aB}) {
+    e->Write();
+  }
+  for (int s = 0; s < 2; ++s) {
+    eP[s].Write();
+    ePi[s].Write();
+    axe[s].Write();
+    yld[s].Write();
+  }
+  // --- 2. Numbers: cuts, counters (per seeding: _truth, _hit), title
+  WriteNumber("minRatio", minRatio);
+  WriteNumber("xLMin", xLMin);
+  WriteNumber("nEv", nEv);
+  WriteNumber("nB0", nB0);
+  WriteNumber("nPPi", nPPi);
+  WriteNumber("nBef", nBef);
+  WriteNumber("nAccB", nAccB);
+  WriteNumber("nAccP", nAccP);
+  WriteNumber("nAccPi", nAccPi);
+  for (int s = 0; s < 2; ++s) {
+    WriteNumber(TString("nRecP_") + kind[s], nRecP[s]);
+    WriteNumber(TString("nRecPi_") + kind[s], nRecPi[s]);
+    WriteNumber(TString("nRecB_") + kind[s], nRecB[s]);
+    WriteNumber(TString("nFidP_") + kind[s], nFidP[s]);
+    WriteNumber(TString("nFidPi_") + kind[s], nFidPi[s]);
+    WriteNumber(TString("nFidB_") + kind[s], nFidB[s]);
+  }
+  TNamed titleNamed("title", title.Data());
+  titleNamed.Write();
+  file.Close();
+}
+
+}  // namespace
+
+// ===== Plot =====
+// The figures from <outbase>.root (written by the fill step of lambda_dis)
+void lambda_dis_plot(const char* outbase) {
+  using namespace lb0;
+  TFile* file = TFile::Open(TString(outbase) + ".root");
+  if (!file || file->IsZombie()) {
+    printf("cannot open %s.root\n", outbase);
+    return;
+  }
+  Seeding seed[2] = {Seeding("truth"), Seeding("hit")};
+  const char* kind[2] = {"truth", "hit"};
+
+  // --- 1. Read the histograms, efficiencies and numbers
+  TH1D* hAll = file->Get<TH1D>("hAll");
+  TH1D* hBef = file->Get<TH1D>("hBef");
+  TH1D* hAcc = file->Get<TH1D>("hAcc");
+  TH1D* hRec = file->Get<TH1D>("hRec");
+  TH1D* hXLg = file->Get<TH1D>("hXLg");
+  TH1D* hXLr = file->Get<TH1D>("hXLr");
+  TH1D* hTg = file->Get<TH1D>("hTg");
+  TH1D* hTr = file->Get<TH1D>("hTr");
+  TH1D* hdXL = file->Get<TH1D>("hdXL");
+  TH1D* hdT = file->Get<TH1D>("hdT");
+  TH1D* hS[2];
+  TH1D* hB[2];
+  for (int s = 0; s < 2; ++s) {
+    hS[s] = file->Get<TH1D>(TString::Format("hS%d", s));
+    hB[s] = file->Get<TH1D>(TString::Format("hB%d", s));
+  }
+  TEfficiency* aP = file->Get<TEfficiency>("aP");
+  TEfficiency* aPi = file->Get<TEfficiency>("aPi");
+  TEfficiency* aB = file->Get<TEfficiency>("aB");
+  TEfficiency* eP[2];
+  TEfficiency* ePi[2];
+  TEfficiency* axe[2];
+  TEfficiency* yld[2];
+  for (int s = 0; s < 2; ++s) {
+    eP[s] = file->Get<TEfficiency>(TString("eP_") + kind[s]);
+    ePi[s] = file->Get<TEfficiency>(TString("ePi_") + kind[s]);
+    axe[s] = file->Get<TEfficiency>(TString("axe_") + kind[s]);
+    yld[s] = file->Get<TEfficiency>(TString("yld_") + kind[s]);
+  }
+  const double minRatio = ReadNumber(file, "minRatio");
+  const double xLMin = ReadNumber(file, "xLMin");
+  const bool kSF = xLMin > 0;   // kaon-SF selection
+  const long nEv = ReadNumber(file, "nEv");
+  const long nB0 = ReadNumber(file, "nB0");
+  const long nPPi = ReadNumber(file, "nPPi");
+  const long nBef = ReadNumber(file, "nBef");
+  const long nAccB = ReadNumber(file, "nAccB");
+  const long nAccP = ReadNumber(file, "nAccP");
+  const long nAccPi = ReadNumber(file, "nAccPi");
+  long nRecP[2];
+  long nRecPi[2];
+  long nRecB[2];
+  long nFidP[2];
+  long nFidPi[2];
+  long nFidB[2];
+  for (int s = 0; s < 2; ++s) {
+    nRecP[s] = ReadNumber(file, TString("nRecP_") + kind[s]);
+    nRecPi[s] = ReadNumber(file, TString("nRecPi_") + kind[s]);
+    nRecB[s] = ReadNumber(file, TString("nRecB_") + kind[s]);
+    nFidP[s] = ReadNumber(file, TString("nFidP_") + kind[s]);
+    nFidPi[s] = ReadNumber(file, TString("nFidPi_") + kind[s]);
+    nFidB[s] = ReadNumber(file, TString("nFidB_") + kind[s]);
+  }
+  const TString title = file->Get<TNamed>("title")->GetTitle();
+
+  // ===== Figure 1 (4 x 2) =====
+  gStyle->SetOptStat(0);
   TCanvas c("c", "", 2400, 1080);
   TLatex tl;
   tl.SetNDC();
@@ -356,83 +492,83 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
 
   // --- 1. Lambda momentum: all, decayed before the B0, accepted, reconstructed
   pm.cd(1);
-  hAll.SetLineColor(kBlack);
-  hBef.SetLineColor(kBlue);
-  hAcc.SetLineColor(kGreen + 2);
-  hRec.SetLineColor(kRed);
-  for (TH1D* h : {&hAll, &hBef, &hAcc, &hRec}) {
+  hAll->SetLineColor(kBlack);
+  hBef->SetLineColor(kBlue);
+  hAcc->SetLineColor(kGreen + 2);
+  hRec->SetLineColor(kRed);
+  for (TH1D* h : {hAll, hBef, hAcc, hRec}) {
     h->SetLineWidth(2);
   }
-  hAll.SetMinimum(0);
-  hAll.Draw("hist");
-  hBef.Draw("hist same");
-  hAcc.Draw("hist same");
-  hRec.Draw("hist same");
+  hAll->SetMinimum(0);
+  hAll->Draw("hist");
+  hBef->Draw("hist same");
+  hAcc->Draw("hist same");
+  hRec->Draw("hist same");
   TLegend l1(0.42, 0.65, 0.88, 0.88);
   l1.SetBorderSize(0);
-  l1.AddEntry(&hAll, "all", "l");
-  l1.AddEntry(&hBef, "p#pi^{-} decay at z < 5.8 m", "l");
-  l1.AddEntry(&hAcc, "both daughters accepted", "l");
-  l1.AddEntry(&hRec, "both reconstructed (hit seeding)", "l");
+  l1.AddEntry(hAll, "all", "l");
+  l1.AddEntry(hBef, "p#pi^{-} decay at z < 5.8 m", "l");
+  l1.AddEntry(hAcc, "both daughters accepted", "l");
+  l1.AddEntry(hRec, "both reconstructed (hit seeding)", "l");
   l1.Draw();
 
   // --- 2. acceptance
-  Style(aP, kBlue, 20);
-  Style(aPi, kRed, 21);
-  Style(aB, kBlack, 22);
+  Style(*aP, kBlue, 20);
+  Style(*aPi, kRed, 21);
+  Style(*aB, kBlack, 22);
   pm.cd(2);
-  DrawEff({&aP, &aPi, &aB});
+  DrawEff({aP, aPi, aB});
   TLegend l2(0.6, 0.72, 0.88, 0.88);
   l2.SetBorderSize(0);
-  l2.AddEntry(&aP, "proton", "p");
-  l2.AddEntry(&aPi, "#pi^{-}", "p");
-  l2.AddEntry(&aB, "both", "p");
+  l2.AddEntry(aP, "proton", "p");
+  l2.AddEntry(aPi, "#pi^{-}", "p");
+  l2.AddEntry(aB, "both", "p");
   l2.Draw();
 
   // --- 3. tracking efficiency
   for (int s = 0; s < 2; ++s) {
     int m = s ? 24 : 20;   // truth filled, hit open
-    Style(eP[s], kBlue, m);
-    Style(ePi[s], kRed, m + 1);
-    Style(axe[s], s ? kRed + 1 : kBlue + 1, m);
-    Style(yld[s], s ? kRed + 1 : kBlue + 1, m);
+    Style(*eP[s], kBlue, m);
+    Style(*ePi[s], kRed, m + 1);
+    Style(*axe[s], s ? kRed + 1 : kBlue + 1, m);
+    Style(*yld[s], s ? kRed + 1 : kBlue + 1, m);
   }
   pm.cd(3);
-  DrawEff({&eP[0], &eP[1], &ePi[0], &ePi[1]});
+  DrawEff({eP[0], eP[1], ePi[0], ePi[1]});
   TLegend l3(0.45, 0.15, 0.88, 0.38);
   l3.SetBorderSize(0);
-  l3.AddEntry(&eP[0], "proton, truth seeding", "p");
-  l3.AddEntry(&eP[1], "proton, hit seeding", "p");
-  l3.AddEntry(&ePi[0], "#pi^{-}, truth seeding", "p");
-  l3.AddEntry(&ePi[1], "#pi^{-}, hit seeding", "p");
+  l3.AddEntry(eP[0], "proton, truth seeding", "p");
+  l3.AddEntry(eP[1], "proton, hit seeding", "p");
+  l3.AddEntry(ePi[0], "#pi^{-}, truth seeding", "p");
+  l3.AddEntry(ePi[1], "#pi^{-}, hit seeding", "p");
   l3.Draw();
 
   // --- 4. + 5. A x eff and yield
   pm.cd(4);
-  DrawEff({&axe[0], &axe[1]});
+  DrawEff({axe[0], axe[1]});
   TLegend l4(0.5, 0.75, 0.88, 0.88);
   l4.SetBorderSize(0);
-  l4.AddEntry(&yld[0], "truth seeding", "p");
-  l4.AddEntry(&yld[1], "hit seeding", "p");
+  l4.AddEntry(yld[0], "truth seeding", "p");
+  l4.AddEntry(yld[1], "hit seeding", "p");
   l4.Draw();
   pm.cd(5);
-  DrawEff({&yld[0], &yld[1]});
+  DrawEff({yld[0], yld[1]});
   l4.Draw();
 
   // --- 6. + 7. mass, truth and hit seeding
   THStack st[2] = {THStack("st0", ""), THStack("st1", "")};
   TLegend l5(0.55, 0.72, 0.88, 0.88);
   l5.SetBorderSize(0);
-  l5.AddEntry(&hS[0], "signal (truth label)", "f");
-  l5.AddEntry(&hB[0], "background", "f");
+  l5.AddEntry(hS[0], "signal (truth label)", "f");
+  l5.AddEntry(hB[0], "background", "f");
   for (int s = 0; s < 2; ++s) {
-    hS[s].SetFillColor(kGreen - 6);
-    hS[s].SetLineColor(kGreen + 2);
-    hB[s].SetFillColor(kGray);
-    hB[s].SetLineColor(kGray + 2);
+    hS[s]->SetFillColor(kGreen - 6);
+    hS[s]->SetLineColor(kGreen + 2);
+    hB[s]->SetFillColor(kGray);
+    hB[s]->SetLineColor(kGray + 2);
     st[s].SetTitle(TString::Format("forward (+,-) pairs, p(+)/p(-) > %.1f, %s;M(p#pi^{-}) [GeV];pairs / 3 MeV", minRatio, seed[s].Name()));
-    st[s].Add(&hB[s]);
-    st[s].Add(&hS[s]);
+    st[s].Add(hB[s]);
+    st[s].Add(hS[s]);
     pm.cd(6 + s);
     st[s].Draw("hist");
     l5.Draw();
@@ -471,34 +607,43 @@ void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambd
     p2.Divide(2, 2);
     TLegend lg(0.15, 0.72, 0.6, 0.88);
     lg.SetBorderSize(0);
-    for (TH1D* h : {&hXLg, &hTg}) {
+    for (TH1D* h : {hXLg, hTg}) {
       h->SetLineColor(kBlack);
       h->SetLineWidth(2);
       h->SetMinimum(0);
     }
-    for (TH1D* h : {&hXLr, &hTr}) {
+    for (TH1D* h : {hXLr, hTr}) {
       h->SetLineColor(kRed);
       h->SetLineWidth(2);
     }
-    lg.AddEntry(&hXLg, "generated", "l");
-    lg.AddEntry(&hXLr, "both reconstructed (hit seeding)", "l");
+    lg.AddEntry(hXLg, "generated", "l");
+    lg.AddEntry(hXLr, "both reconstructed (hit seeding)", "l");
     // --- 1. + 2. x_L and |t|, generated and reconstructed
     p2.cd(1);
-    hXLg.Draw("hist");
-    hXLr.Draw("hist same");
+    hXLg->Draw("hist");
+    hXLr->Draw("hist same");
     lg.Draw();
     p2.cd(2);
-    hTg.Draw("hist");
-    hTr.Draw("hist same");
+    hTg->Draw("hist");
+    hTr->Draw("hist same");
     lg.Draw();
     // --- 3. + 4. resolutions (with statistics box)
     gStyle->SetOptStat(1110);
     p2.cd(3);
-    hdXL.SetLineWidth(2);
-    hdXL.Draw("hist");
+    hdXL->SetLineWidth(2);
+    hdXL->Draw("hist");
     p2.cd(4);
-    hdT.SetLineWidth(2);
-    hdT.Draw("hist");
+    hdT->SetLineWidth(2);
+    hdT->Draw("hist");
     c2.SaveAs(TString(outbase) + "_xl_t.png");
   }
+}
+
+// ===== Main: fill, print, save, plot =====
+void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root",
+                const char* outbase = "dis_new", int minLayers = lb0::kMinLayers, double minRatio = 2.5,
+                double xLMin = 0)
+{
+  Fill(files, outbase, minLayers, minRatio, xLMin);
+  lambda_dis_plot(outbase);
 }
