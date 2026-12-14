@@ -1172,3 +1172,14 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   111k sample, compared with the gun (6.8 / 6.3 MeV, hit seeding). Added (dedicated 2 MeV histogram, 1.06-1.17 GeV, fit
   "QR0"); printout otherwise unchanged. Sigma: old B0 7.4 (truth) / 8.2 (hit) MeV, new B0 6.1 / 6.6 MeV; ratios to the
   gun 1.07 / 1.21 / 0.90 / 1.05. Table in SUMMARY step 9 and on the website.
+
+## 2026-12-14: angle/acceptance and mass-peak plots (111k); fill/plot rule
+- User asked for two plots on the 111k sample: Lambda angle distribution with old and new acceptance vs angle (why the new
+  B0 keeps ~1/3) and normalized mass peaks with Gaussian sigma. New macro macros/kaon/b0_angle_mass.C (fill / plot
+  modes): results/13_kaon_sullivan_111k/angle_mass_msf111k_9x130_{angle,mass}.png. Lambdas peak at 5-6.5 mrad, where the
+  new B0 accepts ~0 and the old 0.15-0.5; sigma 8.2 (old) / 6.6 MeV (new), as from lambda_dis.C.
+- User rule: every analysis macro split into a fill step (saves <outbase>.root) and a fast plot step. Agents split
+  kaon_sensitivity, electron_id, ab_acceptance (split-a), kaon_kinematics, compare_acc (split-b, 165baa0), lambda_dis,
+  compare_ab (split-c, 16d0fb9); all verified byte-identical on small inputs.
+- User: stop the combined-sample analysis (section 14), focus on the 111k sample. Section 14 old-B0 outputs of the 06:00
+  run are left uncommitted; the new-B0 runs had died at 06:32 (empty outputs, empty log: lost AFS write access overnight).

@@ -1,0 +1,2 @@
+old B0: 10013 truth-matched signal pairs; Gaussian fit (+-15 MeV): mean 1.1161 +- 0.0001 GeV  sigma 0.0082 +- 0.0001 GeV
+new B0: 3299 truth-matched signal pairs; Gaussian fit (+-15 MeV): mean 1.1164 +- 0.0001 GeV  sigma 0.0066 +- 0.0001 GeV
