@@ -15,9 +15,18 @@
 //   y_DA < yHybrid (0.05), else electron) with the chosen electron vs with the truth-matched one.
 // Also, for events with a B0-direction Lambda (5.5-20 mrad) at x_L > xLMin (the kaon SF sample), the same fractions.
 //
-// Output: printout and <outbase>.png (event E - pz for the events with a candidate).
-// Usage: root -l -b -q 'macros/kaon/electron_id.C+("<files>","<outbase>")'
-//   Normally run through scripts/make_results.sh (section 11b).
+// Two steps:
+//   fill (electron_id): reads the events once, prints the tables and saves to <outbase>.root the histograms of the figure
+//     (hEmP: event E - pz for the events with a candidate; hEmPt: the same when the chosen candidate is the true
+//     electron); then draws the figure from that file;
+//   plot (electron_id_plot): draws <outbase>.png from <outbase>.root only (seconds).
+//
+// Output: printout, <outbase>.root and <outbase>.png (event E - pz for the events with a candidate).
+// Usage (from the repository top):
+//   root -l -b -q 'macros/kaon/electron_id.C+("<files>","<outbase>")'
+//   Normally run through scripts/make_results.sh (sections 11b and 13).
+//   redraw the figure from <outbase>.root:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/electron_id.C+"); electron_id_plot("<outbase>")'
 // Arguments
 //   files      comma-separated list of EICrecon output files or patterns (E_p = 130 GeV if the names contain 9x130,
 //              else 275 GeV)
@@ -31,8 +40,40 @@
 #include "TH1D.h"
 #include "TStyle.h"
 #include "TLatex.h"
+#include "TLegend.h"
+#include "TFile.h"
 #include <cstdio>
 
+// ===== Plot =====
+// The figure from <outbase>.root (written by electron_id): event E - pz
+void electron_id_plot(const char* outbase)
+{
+  // --- 1. Histograms
+  TFile* file = TFile::Open(TString(outbase) + ".root");
+  if (!file || file->IsZombie()) {
+    printf("cannot open %s.root\n", outbase);
+    return;
+  }
+  TH1D* hEmP = file->Get<TH1D>("hEmP");
+  TH1D* hEmPt = file->Get<TH1D>("hEmPt");
+
+  // --- 2. Figure
+  gStyle->SetOptStat(0);
+  TCanvas c("c", "", 900, 700);
+  hEmP->SetLineWidth(2);
+  hEmPt->SetLineColor(kGreen + 2);
+  hEmPt->SetLineWidth(2);
+  hEmP->Draw("hist");
+  hEmPt->Draw("hist same");
+  TLegend lg(0.13, 0.75, 0.6, 0.88);
+  lg.SetBorderSize(0);
+  lg.AddEntry(hEmP, "events with an electron candidate", "l");
+  lg.AddEntry(hEmPt, "  chosen candidate = true electron", "l");
+  lg.Draw();
+  c.SaveAs(TString(outbase) + ".png");
+}
+
+// ===== Fill, printout, output file, figure =====
 void electron_id(const char* files, const char* outbase, double xLMin = 0.6, double yHybrid = 0.05)
 {
   using namespace lb0;
@@ -242,18 +283,12 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
     printf("  %.2f-%.2f: %-24s | %-24s | %s\n", yb[k], yb[k + 1], Spread(dxT[k]).Data(), Spread(dxR[0][k]).Data(), Spread(dxR[1][k]).Data());
   }
 
+  // ===== Output file: the histograms of the figure =====
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  hEmP.Write();
+  hEmPt.Write();
+  file.Close();
+
   // ===== Figure: event E - pz =====
-  gStyle->SetOptStat(0);
-  TCanvas c("c", "", 900, 700);
-  hEmP.SetLineWidth(2);
-  hEmPt.SetLineColor(kGreen + 2);
-  hEmPt.SetLineWidth(2);
-  hEmP.Draw("hist");
-  hEmPt.Draw("hist same");
-  TLegend lg(0.13, 0.75, 0.6, 0.88);
-  lg.SetBorderSize(0);
-  lg.AddEntry(&hEmP, "events with an electron candidate", "l");
-  lg.AddEntry(&hEmPt, "  chosen candidate = true electron", "l");
-  lg.Draw();
-  c.SaveAs(TString(outbase) + ".png");
+  electron_id_plot(outbase);
 }

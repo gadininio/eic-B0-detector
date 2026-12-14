@@ -9,8 +9,17 @@
 //   - the acceptance (both daughters with own simulated hits in >= 3 B0 layers) vs theta_x, theta_y, phi and decay z;
 //   - the straight-line position of the Lambda at z = zRef (default 6 m, around the first B0 layers), from the vertex.
 //
-// Output: printout and <outbase>.png (2 x 3; sample A black, sample B red).
-// Usage: root -l -b -q 'macros/kaon/ab_acceptance.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")'
+// Two steps:
+//   fill (ab_acceptance): reads both samples once, prints the comparison and saves to <outbase>.root everything the
+//     figure needs (per sample: the acceptance TEfficiency per variable a<s><k>, the vertex histograms vx<s> / vz<s>, the
+//     label label<s>, the counts nLambda<s> / nAccepted<s>; the title and xLMin); then draws the figure from that file;
+//   plot (ab_acceptance_plot): draws <outbase>.png from <outbase>.root only (seconds).
+//
+// Output: printout, <outbase>.root and <outbase>.png (2 x 3; sample A black, sample B red).
+// Usage (from the repository top):
+//   root -l -b -q 'macros/kaon/ab_acceptance.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")'
+//   redraw the figure from <outbase>.root:
+//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/ab_acceptance.C+"); ab_acceptance_plot("<outbase>")'
 // Arguments
 //   filesA, filesB     comma-separated lists of EICrecon (or simulation) output files or patterns
 //   labelA, labelB     legend labels
@@ -24,6 +33,10 @@
 #include "TStyle.h"
 #include "TLatex.h"
 #include "TLegend.h"
+#include "TFile.h"
+#include "TNamed.h"
+#include "TParameter.h"
+#include "TEfficiency.h"
 #include <cstdio>
 
 namespace {
@@ -117,11 +130,68 @@ void Fill(Sample& S, const char* files, double xLMin, double Ep, double zRef) {
 
 }  // namespace
 
+// ===== Plot =====
+// The figure from <outbase>.root (written by ab_acceptance)
+void ab_acceptance_plot(const char* outbase)
+{
+  // --- 1. Objects of the two samples
+  TFile* file = TFile::Open(TString(outbase) + ".root");
+  if (!file || file->IsZombie()) {
+    printf("cannot open %s.root\n", outbase);
+    return;
+  }
+  const TString title = file->Get<TNamed>("title")->GetTitle();
+  const double xLMin = file->Get<TParameter<double>>("xLMin")->GetVal();
+  TString label[2];
+  double nLambda[2];
+  double nAccepted[2];
+  TEfficiency* acc[2][kNV];
+  for (int s = 0; s < 2; ++s) {
+    label[s] = file->Get<TNamed>(Form("label%d", s))->GetTitle();
+    nLambda[s] = file->Get<TParameter<double>>(Form("nLambda%d", s))->GetVal();
+    nAccepted[s] = file->Get<TParameter<double>>(Form("nAccepted%d", s))->GetVal();
+    for (int k = 0; k < kNV; ++k) {
+      acc[s][k] = file->Get<TEfficiency>(Form("a%d%d", s, k));
+    }
+  }
+
+  // --- 2. Acceptance vs each variable (2 x 3)
+  gStyle->SetOptStat(0);
+  TCanvas c("c", "", 2100, 1300);
+  TLatex tl;
+  tl.SetNDC();
+  tl.SetTextAlign(22);
+  tl.SetTextSize(0.024);
+  tl.SetTextFont(62);
+  tl.DrawLatex(0.5, 0.975, title + Form(": B0-direction #Lambda #rightarrow p#pi^{-}, x_{L} > %.2g, acceptance (both daughters in #geq 3 B0 layers)", xLMin));
+  TPad pm("pm", "", 0, 0, 1, 0.95);
+  pm.Draw();
+  pm.Divide(3, 2);
+  const int col[2] = {kBlack, kRed + 1};
+  const int mk[2] = {20, 24};
+  const int show[6] = {0, 1, 2, 3, 4, 5};
+  for (int i = 0; i < 6; ++i) {
+    pm.cd(1 + i);
+    std::vector<TEfficiency*> e;
+    for (int s = 0; s < 2; ++s) {
+      lb0::Style(*acc[s][show[i]], col[s], mk[s]);
+      e.push_back(acc[s][show[i]]);
+    }
+    lb0::DrawEff(e);
+    TLegend* lg = new TLegend(0.15, 0.78, 0.65, 0.9);
+    lg->SetBorderSize(0);
+    for (int s = 0; s < 2; ++s) {
+      lg->AddEntry(e[s], label[s] + Form(" (%.1f %%)", 100. * nAccepted[s] / nLambda[s]), "p");
+    }
+    lg->Draw();
+  }
+  c.SaveAs(TString(outbase) + ".png");
+}
+
+// ===== Fill, printout, output file, figure =====
 void ab_acceptance(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
                    const char* title, double xLMin = 0.6, double Ep = 130, double zRef = 6.0)
 {
-  gStyle->SetOptStat(0);
-
   // ===== Samples =====
   Sample S[2];
   const char* lab[2] = {labelA, labelB};
@@ -153,34 +223,22 @@ void ab_acceptance(const char* filesA, const char* labelA, const char* filesB, c
     }
   }
 
-  // ===== Figure: acceptance vs each variable (2 x 3) =====
-  TCanvas c("c", "", 2100, 1300);
-  TLatex tl;
-  tl.SetNDC();
-  tl.SetTextAlign(22);
-  tl.SetTextSize(0.024);
-  tl.SetTextFont(62);
-  tl.DrawLatex(0.5, 0.975, TString(title) + Form(": B0-direction #Lambda #rightarrow p#pi^{-}, x_{L} > %.2g, acceptance (both daughters in #geq 3 B0 layers)", xLMin));
-  TPad pm("pm", "", 0, 0, 1, 0.95);
-  pm.Draw();
-  pm.Divide(3, 2);
-  const int col[2] = {kBlack, kRed + 1};
-  const int mk[2] = {20, 24};
-  const int show[6] = {0, 1, 2, 3, 4, 5};
-  for (int i = 0; i < 6; ++i) {
-    pm.cd(1 + i);
-    std::vector<TEfficiency*> e;
-    for (int s = 0; s < 2; ++s) {
-      lb0::Style(S[s].acc[show[i]], col[s], mk[s]);
-      e.push_back(&S[s].acc[show[i]]);
+  // ===== Output file: everything the figure needs =====
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  for (int s = 0; s < 2; ++s) {
+    for (int k = 0; k < kNV; ++k) {
+      S[s].acc[k].Write();
     }
-    lb0::DrawEff(e);
-    TLegend* lg = new TLegend(0.15, 0.78, 0.65, 0.9);
-    lg->SetBorderSize(0);
-    for (int s = 0; s < 2; ++s) {
-      lg->AddEntry(e[s], S[s].label + Form(" (%.1f %%)", 100. * S[s].nAcc / S[s].n), "p");
-    }
-    lg->Draw();
+    S[s].hvx.Write();
+    S[s].hvz.Write();
+    TNamed(Form("label%d", s), S[s].label.Data()).Write();
+    TParameter<double>(Form("nLambda%d", s), S[s].n).Write();
+    TParameter<double>(Form("nAccepted%d", s), S[s].nAcc).Write();
   }
-  c.SaveAs(TString(outbase) + ".png");
+  TNamed("title", title).Write();
+  TParameter<double>("xLMin", xLMin).Write();
+  file.Close();
+
+  // ===== Figure =====
+  ab_acceptance_plot(outbase);
 }
