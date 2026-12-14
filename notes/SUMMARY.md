@@ -495,6 +495,9 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
     | old B0 (10,167 Lambdas) | [-0.0342, +0.0380], 0.0723 | [-0.053, +0.064], 0.117 GeV2 |
     | new B0 (3,381 Lambdas) | [-0.0190, +0.0206], 0.0397 | [-0.032, +0.040], 0.072 GeV2 |
     (The RMS printed before, 0.0351 / 0.0231 and 0.077 / 0.066 GeV2, is tail-sensitive; the |t| histogram has overflows.)
+    These widths are detector-only: lambda_dis.C computes x_L = p_z / E_p and |t| with the nominal beam (E_p along the
+    beam-frame z axis) for both the reconstructed and the true Lambda, so the beam divergence is not in them; the beam
+    effects come on top (compare_ab.C, step 8: beam-only |t| part +-0.03 GeV2).
   - Mass resolution (lambda_dis.C, Gaussian fit within +-15 MeV of the truth-matched pairs, 2 MeV bins, as
     lambda_mass_reco.C for the gun; 2026-12-13):
     | | old B0 truth seeding | old B0 hit seeding | new B0 truth seeding | new B0 hit seeding |
@@ -505,8 +508,12 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
     | ratio Sullivan / gun | 1.07 | 1.21 | 0.90 | 1.05 |
     New B0 consistent with the gun and better than the old B0; old B0 with hit seeding ~20 % wider (2.5 sigma), matching
     the lower mass-window efficiency (72 % vs 81 %). The old-geometry +2 MeV shift of the gun (1.1175) is absent here
-    (1.1161). Caveat: the gun used the 18x275 geometry / beam settings (different B0 magnet settings) and a flat 50-100 GeV
-    spectrum; the ratio compares detector and beam setup. Pairs after the forward, p+/p- and x_L cuts (> 99 % of the
+    (1.1161). Caveat: the B0 tracker and its field are the same for the gun (18x275) and the 9x130 sample: B0PF (the B0
+    dipole, z 5.8-7.0 m) has B_max = 1.1840539 T and gradient -8.12238283 T/m in all beam settings and in both epic
+    commits; only magnets downstream of the tracker (B0APF from 7.9 m, Q1APF, ...) and the Roman-pot offsets differ.
+    (Corrected 2026-12-14; an earlier version of this caveat wrongly blamed different B0 magnet settings.) The remaining
+    differences: the Lambda spectrum (gun flat 50-100 GeV at 8-18 mrad; Sullivan ~87 GeV, mostly 5-8 mrad), the beam
+    effects (afterburner), and the EICrecon version (gun: #3116 build 1ca147b; Sullivan: container aa1da54). Pairs after the forward, p+/p- and x_L cuts (> 99 % of the
     truth-matched pairs pass them).
   - Head-on frame fix (2026-12-13): KaonKin.h used a pure x boost to the head-on frame, correct only for ddsim-boosted
     samples; with the afterburner it tilted the electron beam by ~23 mrad and spoiled the electron method (Q2 resolution

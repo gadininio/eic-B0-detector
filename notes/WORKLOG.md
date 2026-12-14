@@ -1192,3 +1192,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Slide version of the per-bin precision plot (1 fb^-1 only, open markers < 20 MC, short title): sens_slide_plot.C, a plot
   step reading <sens>.root; user: create the .root files (fill runs of the 4 section-13 sensitivity outputs) rather than
   parsing the printout.
+- Corrections from the slides session (verified): (1) the lambda_dis.C 68 % widths are detector-only (nominal beam for reco
+  and true); (2) the B0 field is the same for 18x275 and 9x130 (B0PF_Bmax 1.1840539 T, gradient -8.12238283 T/m in both
+  epic commits; only B0APF and later differ, e.g. B0APF_Bmax 3.43 vs -0.37 T), so the mass-resolution caveat blaming
+  different B0 magnet settings was wrong; remaining differences: Lambda spectrum, beam effects, EICrecon version.
