@@ -1,0 +1,1 @@
+28000 events, 8987 true Lambda -> p pi- with x_L > 0.6 -> results/13_kaon_sullivan_111k/lambda_true_kin_msf111k_9x130_part0.root

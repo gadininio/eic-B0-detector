@@ -1196,3 +1196,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   and true); (2) the B0 field is the same for 18x275 and 9x130 (B0PF_Bmax 1.1840539 T, gradient -8.12238283 T/m in both
   epic commits; only B0APF and later differ, e.g. B0APF_Bmax 3.43 vs -0.37 T), so the mass-resolution caveat blaming
   different B0 magnet settings was wrong; remaining differences: Lambda spectrum, beam effects, EICrecon version.
+- True Lambda angle and momentum of the 111k sample vs the Lambda-gun ranges (slides session request; new
+  macros/kaon/lambda_true_kin.C, fill/plot; 4 parallel fills, ~6 min): 35,596 true Lambda -> p pi- with x_L > 0.6;
+  18.2 % inside the gun angle range 8-18 mrad, 78.4 % inside 5.5-20 mrad, 93.8 % inside 50-100 GeV; angle mean 6.71 /
+  median 6.33 mrad, momentum mean 87.2 / median 85.7 GeV. Most Sullivan Lambdas are at 5-8 mrad, where the new B0
+  acceptance is small: hence new/old ~1/3 for Sullivan vs ~2/3 for the gun (8-18 mrad).
+  results/13_kaon_sullivan_111k/lambda_true_kin_msf111k_9x130.{png,txt}.
