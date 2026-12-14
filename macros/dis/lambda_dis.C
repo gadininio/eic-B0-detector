@@ -44,6 +44,7 @@
 //   minRatio    p(+)/p(-) cut of the (+,-) pairs
 //   xLMin       kaon-SF selection (0 = none)
 #include "../common/LambdaB0.h"
+#include "../kaon/SampleTitle.h"
 #include "TObjArray.h"
 #include "TObjString.h"
 #include "TLorentzVector.h"
@@ -352,14 +353,14 @@ void Fill(const char* files, const char* outbase, int minLayers, double minRatio
   }
 
   // ===== Saving the figure inputs =====
-  // title: beam energies and geometry, from the file names
+  // title: generator (Pythia8 or Sullivan, afterburner), beam energies and geometry, from the file names (SampleTitle.h)
   TString fs(files);
-  TString beam = fs.Contains("9x130") ? "ep 9#times130 GeV" : "ep 18#times275 GeV";
+  const TString beam = kaontitle::Beam(fs, Ep);
   TString title;
   if (fs.Contains("campaign")) {
     title = "ePIC campaign 26.07.3 SIDIS, " + beam + ", campaign geometry and reconstruction";
   } else {
-    title = "#Lambda-tagged DIS (Pythia8), " + beam + (fs.Contains("_old_") ? ", old B0 geometry (epic 43f427e)"
+    title = kaontitle::Generator(fs) + ", " + beam + (fs.Contains("_old_") ? ", old B0 geometry (epic 43f427e)"
             : fs.Contains("_new_") ? ", new B0 geometry (epic ec774d8)" : "");
   }
   if (kSF) {
