@@ -9,5 +9,7 @@ truth seeding  fiducial (both accepted, 369): eff p  94.9%  pi  67.8%  both  66.
 hit seeding    fiducial (both accepted, 369): eff p  99.7%  pi  77.2%  both  77.0%;  fiducial AxE 34.6% per p pi- decay
 truth seeding  forward tracks / event 0.40; (+,-) pairs with p+/p- > 2.5: 258, signal 254; in +-10 MeV: S 206 B 1
 hit seeding    forward tracks / event 0.43; (+,-) pairs with p+/p- > 2.5: 310, signal 305; in +-10 MeV: S 228 B 1
+truth seeding  mass of truth-matched pairs (254): Gaussian fit (+-15 MeV): mean 1.1155 +- 0.0005 GeV  sigma 0.0070 +- 0.0005 GeV
+hit seeding    mass of truth-matched pairs (305): Gaussian fit (+-15 MeV): mean 1.1159 +- 0.0005 GeV  sigma 0.0072 +- 0.0006 GeV
 selected Lambdas: x_L mean 0.669, |t| mean 0.933 GeV^2; both reconstructed (hit seeding) 284: x_L mean 0.665, |t| mean 1.025 GeV^2
 reconstructed Lambda (hit seeding): x_L reco-true mean -0.0024 RMS 0.0344; |t| reco-true mean 0.014 RMS 0.081 GeV^2 (under/overflow 0/2)
