@@ -58,6 +58,8 @@
 #include "TPaveText.h"
 #include "TLatex.h"
 #include <cstdio>
+#include <algorithm>
+#include <vector>
 
 namespace {
 
@@ -150,6 +152,8 @@ void Fill(const char* files, const char* outbase, int minLayers, double minRatio
   TH1D hTr("hTr", "", 30, 0, 3);
   TH1D hdXL("hdXL", "both daughters reconstructed (hit seeding);x_{L}^{reco} - x_{L}^{true};#Lambda", 40, -0.1, 0.1);
   TH1D hdT("hdT", "both daughters reconstructed (hit seeding);|t|^{reco} - |t|^{true} [GeV^{2}];#Lambda", 40, -1, 1);
+  std::vector<double> xLDifferences;   // x_L reco - true, per Lambda (for the central 68 % interval)
+  std::vector<double> tDifferences;    // |t| reco - true [GeV^2], per Lambda
 
   // ===== Counters =====
   long nEv = 0;
@@ -256,6 +260,8 @@ void Fill(const char* files, const char* outbase, int minLayers, double minRatio
         hTr.Fill(tTrue);
         hdXL.Fill(XL(pr) - xLTrue);
         hdT.Fill(MinusT(pr) - tTrue);
+        xLDifferences.push_back(XL(pr) - xLTrue);
+        tDifferences.push_back(MinusT(pr) - tTrue);
       }
     }
     nEvB0 += evB0;
@@ -350,6 +356,23 @@ void Fill(const char* files, const char* outbase, int minLayers, double minRatio
            hXLg.GetMean(), hTg.GetMean(), hXLr.GetEntries(), hXLr.GetMean(), hTr.GetMean());
     printf("reconstructed Lambda (hit seeding): x_L reco-true mean %.4f RMS %.4f; |t| reco-true mean %.3f RMS %.3f GeV^2 (under/overflow %.0f/%.0f)\n",
            hdXL.GetMean(), hdXL.GetRMS(), hdT.GetMean(), hdT.GetRMS(), hdT.GetBinContent(0), hdT.GetBinContent(hdT.GetNbinsX() + 1));
+    // central 68 % interval [16 %, 84 %] of the per-Lambda differences (no binning, no range limit)
+    auto Quantile = [](std::vector<double> values, double fraction) {
+      if (values.empty()) {
+        return 0.;
+      }
+      std::sort(values.begin(), values.end());
+      return values[(size_t)(fraction * (values.size() - 1))];
+    };
+    const double xL16 = Quantile(xLDifferences, 0.16);
+    const double xL50 = Quantile(xLDifferences, 0.50);
+    const double xL84 = Quantile(xLDifferences, 0.84);
+    const double t16 = Quantile(tDifferences, 0.16);
+    const double t50 = Quantile(tDifferences, 0.50);
+    const double t84 = Quantile(tDifferences, 0.84);
+    printf("reconstructed Lambda (hit seeding, %zu): x_L reco-true median %+.4f, central 68 %% [%+.4f, %+.4f], width %.4f; "
+           "|t| reco-true median %+.3f, central 68 %% [%+.3f, %+.3f], width %.3f GeV^2\n",
+           xLDifferences.size(), xL50, xL16, xL84, xL84 - xL16, t50, t16, t84, t84 - t16);
   }
 
   // ===== Saving the figure inputs =====
