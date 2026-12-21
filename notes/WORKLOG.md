@@ -1242,3 +1242,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - The dry run lists for 01-13 match the files in results/ except figures made before the fill/plot split (no .root/.pdf)
   and two older gaps: results/11 electron_id_9x130_old.txt was never written, and the ab_acceptance_* figures of
   results/12 are not made by make_results.sh.
+
+## 2026-12-21: axis-title spacing; 0commands.sh with what each figure shows
+- Axis titles were too close to the tick labels (x) or cut at the left edge (y) in many plots (user). New
+  lb0::SpaceTitles(canvas) in LambdaB0.h, called before every save in all plot macros (and in FourPanelPlots): x title
+  offset 1.4 with a bottom margin of at least 0.15 (more for large titles: title size x (1.5 x 1.4 + 1)); y title placed
+  by ROOT from the label widths (offset 0) with a left margin of at least 0.15. It works on the drawn frame of each pad
+  (histogram, graph, multigraph, stack, efficiency), so also on histograms read back from a fill .root. The per-macro
+  offsets of lambda_true_kin, compare_acc and kaon_pdf_band are gone. Tried on sens_slide (x offset 1.2 / 1.4 / 1.6: user
+  chose 1.4) and on dis_msf111k (y: automatic vs fixed 1.5: automatic clear of 5-digit labels). The first version cut
+  the large x titles of lambda_true_kin (size 0.06), hence the margin from the title size.
+- All 23 macros compile; redrawn from the plot steps (no fill) the 31 figures (png + pdf) of sections 12 and 13 that
+  have a .root file or, for the x_K band, a printout; no printout changed. Figures without a .root (made before the
+  fill/plot split) and section 14 get the spacing at their next run.
+- results/<NN>_*/commands.sh renamed 0commands.sh (first in the listing; user). Each figure in their creates lists now
+  says in a few words what it shows (describe() in make_results.sh, by file name; all 194 figures of 01-14 covered).
+- (Process) Checks ran on lxplus966 (lxplus947 at load ~50), reached by ssh from lxplus947 with the Kerberos ticket.

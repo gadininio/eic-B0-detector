@@ -235,6 +235,7 @@ void lambda_tracking_efficiency(const char* files = "/eos/user/g/gninio/eic/lamb
   c.cd(4);
   DrawEff({&eL[0], &eL[1]});
   leg.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(outbase) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");

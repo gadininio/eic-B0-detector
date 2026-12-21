@@ -612,6 +612,7 @@ void Plot(const char* input, const char* output) {
   t.AddText(TString::Format("  A#times#varepsilon per p#pi^{-} decay %.1f / %.1f%%", Pct(nRecB[0], nPPi), Pct(nRecB[1], nPPi)));
   t.AddText(TString::Format("  both reco per B0-dir. #Lambda %.1f / %.1f%%", Pct(nRecB[0], nB0), Pct(nRecB[1], nB0)));
   t.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(output) + ".pdf");
@@ -658,6 +659,7 @@ void Plot(const char* input, const char* output) {
     p2.cd(4);
     hdT->SetLineWidth(2);
     hdT->Draw("hist");
+    lb0::SpaceTitles(&c2);
     c2.SaveAs(TString(output) + "_xl_t.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     c2.SaveAs(TString(output) + "_xl_t.pdf");

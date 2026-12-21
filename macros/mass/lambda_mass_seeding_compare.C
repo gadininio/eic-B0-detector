@@ -231,6 +231,7 @@ void lambda_mass_seeding_compare(const char* files = "/eos/user/g/gninio/eic/lam
     l4.AddEntry(&hR[s], TString::Format("%s seeding: RMS %.3f", kind[s], hR[s].GetRMS()), "l");
   }
   l4.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(outbase) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");

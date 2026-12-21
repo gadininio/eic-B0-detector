@@ -346,6 +346,7 @@ void Plot(const char* input, const char* output)
   t2.SetTextSize(0.032);
   t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", (long)nEvents, lumiMC / 1e3));
   t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totalSignalMC / (lumiMC / 1e3)));
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(output) + ".pdf");

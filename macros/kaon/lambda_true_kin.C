@@ -189,8 +189,6 @@ void Plot(const char* input, const char* output, const char* label) {
       axis->SetTitleSize(0.06);
       axis->SetLabelSize(0.05);
     }
-    h->GetYaxis()->SetTitleOffset(1.3);
-    h->GetXaxis()->SetTitleOffset(1.1);
     h->Draw("hist");
     TBox* band = new TBox(gunLow[i], 0, gunHigh[i], h->GetMaximum());
     band->SetFillColorAlpha(kOrange - 3, 0.3);
@@ -232,6 +230,7 @@ void Plot(const char* input, const char* output, const char* label) {
     text.SetTextFont(42);
     text.DrawLatex(0.16, 0.925, TString(panelName[i]) + "  #it{ePIC B0 study (simulation)}");
   }
+  lb0::SpaceTitles(&canvas);
   canvas.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   canvas.SaveAs(TString(output) + ".pdf");

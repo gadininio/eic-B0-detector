@@ -18,6 +18,7 @@
 //   title        title of the plot
 //   minMC        bins with fewer simulated signal events are drawn with open markers (default 20)
 //   yMin, yMax   range of the precision axis [%] (log scale)
+#include "../common/LambdaB0.h"
 #include "TCanvas.h"
 #include "TFile.h"
 #include "TGraph.h"
@@ -109,6 +110,7 @@ void sens_slide_plot(const char* sensOutbase, const char* outbase, const char* t
   openExample->SetMarkerColor(kGray + 2);
   legend.AddEntry(openExample, TString::Format("open: < %.0f MC events", minMC), "p");
   legend.Draw();
+  lb0::SpaceTitles(&canvas);
   canvas.SaveAs(TString(outbase) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   canvas.SaveAs(TString(outbase) + ".pdf");

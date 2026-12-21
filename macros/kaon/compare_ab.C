@@ -326,6 +326,7 @@ void Plot(const char* input, const char* output) {
     }
     lg->Draw();
   }
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(output) + ".pdf");

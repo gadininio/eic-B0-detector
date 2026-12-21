@@ -30,6 +30,7 @@
 //   label            extra line on the plots, e.g. "true scattered e^{-}"
 //   p2p              point-to-point systematic (0.025)
 //   minMC            smallest number of simulated signal events for a bin to be drawn (10)
+#include "../common/LambdaB0.h"
 #include "DSEKaon.h"
 #include "TCanvas.h"
 #include "TGraph.h"
@@ -190,7 +191,6 @@ void DrawFrame(bool logX, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& cs
   frame->GetYaxis()->SetTitleSize(0.05);
   frame->GetXaxis()->SetLabelSize(0.045);
   frame->GetYaxis()->SetLabelSize(0.045);
-  frame->GetYaxis()->SetTitleOffset(1.2);
   frame->Draw();
   keep.push_back(frame);
   if (logX) {
@@ -292,6 +292,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     lg->Draw();
     keep.push_back(lg);
   }
+  lb0::SpaceTitles(&c);
   c.SaveAs(png);
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
@@ -333,6 +334,7 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     lg->Draw();
     keep.push_back(lg);
   }
+  lb0::SpaceTitles(&c);
   c.SaveAs(png);
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics

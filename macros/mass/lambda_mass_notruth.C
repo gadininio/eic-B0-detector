@@ -146,6 +146,7 @@ void lambda_mass_notruth(const char* files = "/eos/user/g/gninio/eic/lambda_1000
   g.SetLineColor(kRed);
   g.Draw("same");
   leg.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(outbase) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");

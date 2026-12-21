@@ -438,6 +438,7 @@ void Plot(const char* input, const char* output)
   t.AddText(TString::Format("candidates %ld (signal %ld); y_{DA} > %.2g: %ld (%ld)", nCand, nCandSig, yMin, nCandCut, nCandCutSig));
   t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, spreadXKHyb.Data()));
   t.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(output) + ".pdf");
@@ -572,6 +573,7 @@ void Plot(const char* input, const char* output)
   t3.AddText("  hybrid " + spreadXKHyb);
   t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
   t3.Draw();
+  lb0::SpaceTitles(&c2);
   c2.SaveAs(TString(output) + "_xK.png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c2.SaveAs(TString(output) + "_xK.pdf");

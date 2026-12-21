@@ -50,6 +50,10 @@
 #include "TPad.h"
 #include "TROOT.h"
 #include "TStyle.h"
+#include "TGraph.h"
+#include "TMultiGraph.h"
+#include "THStack.h"
+#include "TVirtualPad.h"
 #include <vector>
 #include <algorithm>
 #include <cmath>
@@ -327,6 +331,61 @@ struct RecHitLayers {
 };
 
 // ===== Plots =====
+// FrameOf: the histogram that carries the axes of a pad (first histogram, graph drawn with axes, multigraph, stack or
+// efficiency), or nullptr
+inline TH1* FrameOf(TVirtualPad* pad)
+{
+  for (TObject* obj : *pad->GetListOfPrimitives()) {
+    if (obj->InheritsFrom(TH1::Class())) {
+      return (TH1*)obj;
+    }
+    if (obj->InheritsFrom(TGraph::Class()) && TString(obj->GetDrawOption()).Contains("A", TString::kIgnoreCase)) {
+      return ((TGraph*)obj)->GetHistogram();
+    }
+    if (obj->InheritsFrom(TMultiGraph::Class())) {
+      return ((TMultiGraph*)obj)->GetHistogram();
+    }
+    if (obj->InheritsFrom(THStack::Class())) {
+      return ((THStack*)obj)->GetHistogram();
+    }
+    if (obj->InheritsFrom(TEfficiency::Class()) && ((TEfficiency*)obj)->GetPaintedGraph()) {
+      return ((TEfficiency*)obj)->GetPaintedGraph()->GetHistogram();
+    }
+  }
+  return nullptr;
+}
+
+// SpaceTitles: axis-title spacing of every pad of a canvas (rule since 2026-12-21; call it after drawing, before
+// saving): the x title further from the axis (offset xOffset) with room at the bottom (margin at least bottomMargin,
+// more for large titles),
+// the y title placed by ROOT from the label widths (offset 0) with room at the left (margin at least leftMargin).
+// Works on the drawn frames, so also on histograms read from a .root file (they keep the axis settings they were
+// saved with).
+inline void SpaceTitles(TVirtualPad* pad, double xOffset = 1.4, double bottomMargin = 0.15, double leftMargin = 0.15)
+{
+  for (TObject* obj : *pad->GetListOfPrimitives()) {
+    if (obj->InheritsFrom(TVirtualPad::Class())) {
+      SpaceTitles((TVirtualPad*)obj, xOffset, bottomMargin, leftMargin);
+    }
+  }
+  TH1* frame = FrameOf(pad);
+  if (!frame) {
+    return;
+  }
+  frame->GetXaxis()->SetTitleOffset(xOffset);
+  frame->GetYaxis()->SetTitleOffset(0);
+  // room for the x title: it sits about 1.5 x xOffset title heights below the axis, plus the title itself
+  const double neededBottom = std::max(bottomMargin, frame->GetXaxis()->GetTitleSize() * (1.5 * xOffset + 1.0));
+  if (pad->GetBottomMargin() < neededBottom) {
+    pad->SetBottomMargin(neededBottom);
+  }
+  if (pad->GetLeftMargin() < leftMargin) {
+    pad->SetLeftMargin(leftMargin);
+  }
+  pad->Modified();
+  pad->Update();
+}
+
 inline void Style(TEfficiency& e, int col, int marker) {
   e.SetLineColor(col);
   e.SetMarkerColor(col);
@@ -434,6 +493,7 @@ struct FourPanelPlots {
     DrawRatioMap(both, all);
     c.cd(4);
     DrawEff({&z});
+    SpaceTitles(&c);
     c.SaveAs(png);
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics

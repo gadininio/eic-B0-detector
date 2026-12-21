@@ -250,6 +250,7 @@ void Plot(const char* input, const char* output)
         l2->Draw();
       }
     }
+    lb0::SpaceTitles(&c);
     c.SaveAs(TString(output) + ".png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     c.SaveAs(TString(output) + ".pdf");
@@ -289,7 +290,6 @@ void Plot(const char* input, const char* output)
           h.SetLineWidth(2);
           h.SetMaximum(10 * mx);
           h.SetMinimum(0.5 * mn);
-          h.GetYaxis()->SetTitleOffset(1.5);
           h.Draw(s ? "E1 same" : "E1");
         }
         TLegend* lg = new TLegend(0.45, 0.72, 0.88, 0.88);
@@ -300,6 +300,7 @@ void Plot(const char* input, const char* output)
         lg->Draw();
       }
     }
+    lb0::SpaceTitles(&c);
     c.SaveAs(TString(output) + "_xsec.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     c.SaveAs(TString(output) + "_xsec.pdf");

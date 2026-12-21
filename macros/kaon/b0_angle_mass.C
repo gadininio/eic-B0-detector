@@ -198,6 +198,7 @@ void Plot(const char* input, const char* output, const char* title) {
       legend.AddEntry(acceptance[i], labels[i] + TString::Format(" acceptance (%.1f %% at 5.5-20 mrad)", 100 * inAcceptance / total), "p");
     }
     legend.Draw();
+    lb0::SpaceTitles(&canvas);
     canvas.SaveAs(TString(output) + "_angle.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     canvas.SaveAs(TString(output) + "_angle.pdf");
@@ -237,6 +238,7 @@ void Plot(const char* input, const char* output, const char* title) {
                                                          1000 * gaussian[i]->GetParError(2)), "lp");
     }
     legend.Draw();
+    lb0::SpaceTitles(&canvas);
     canvas.SaveAs(TString(output) + "_mass.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
     canvas.SaveAs(TString(output) + "_mass.pdf");

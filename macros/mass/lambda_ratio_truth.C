@@ -125,6 +125,7 @@ void lambda_ratio_truth(const char* files = "/eos/user/g/gninio/eic/lambda_1000e
   }
   leg.AddEntry(&lc, TString::Format("cut p(+)/p(-) > %.1f", cut), "l");
   leg.Draw();
+  lb0::SpaceTitles(&c);
   c.SaveAs(TString(outbase) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");
