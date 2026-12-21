@@ -256,23 +256,25 @@ void DrawCurves(TGraph* sci, TGraph* csm) {
   csm->Draw("L same");
 }
 
-// labels at the top left of the pad, and the generator above the frame
+// labels at the top left of the pad, and the generator above the frame; call after lb0::SpaceTitles, which sets the
+// final left margin: the labels start a fixed distance inside the frame
 void DrawLabels(double lumi, const char* label, const TString& geometryText) {
+  const double x0 = gPad->GetLeftMargin() + 0.035;
   TLatex t;
   t.SetNDC();
   t.SetTextFont(62);
-  t.SetTextSize(0.046);
-  t.DrawLatex(0.17, 0.86, "ePIC B0 study (simulation)");
+  t.SetTextSize(0.041);
+  t.DrawLatex(x0, 0.86, "ePIC B0 study (simulation)");
   t.SetTextFont(42);
   t.SetTextSize(0.036);
-  t.DrawLatex(0.17, 0.81, "e+p 9#times130 GeV, #sqrt{s} = 68 GeV");
-  t.DrawLatex(0.17, 0.765, TString::Format("L_{proj} = %g fb^{-1}, %s", lumi, geometryText.Data()));
-  t.DrawLatex(0.17, 0.72, "#Lambda#rightarrowp#pi^{-} in the B0, x_{L} > 0.6");
+  t.DrawLatex(x0, 0.81, "e+p 9#times130 GeV, #sqrt{s} = 68 GeV");
+  t.DrawLatex(x0, 0.765, TString::Format("L_{proj} = %g fb^{-1}, %s", lumi, geometryText.Data()));
+  t.DrawLatex(x0, 0.72, "#Lambda#rightarrowp#pi^{-} in the B0, x_{L} > 0.6");
   if (label && *label) {
-    t.DrawLatex(0.17, 0.675, label);
+    t.DrawLatex(x0, 0.675, label);
   }
   t.SetTextSize(0.034);
-  t.DrawLatex(0.13, 0.935, "Sullivan: eic_mesonsf_generator v1.0.0 (reweighted)");
+  t.DrawLatex(gPad->GetLeftMargin(), 0.935, "Sullivan: eic_mesonsf_generator v1.0.0 (reweighted)");
 }
 
 // pad margins used by every panel
@@ -300,7 +302,6 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     DrawBand(g, glue, colorIndex, true, keep, fill, dashed);
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
-    DrawLabels(g.lumi, label, g.name);
     TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
@@ -314,6 +315,10 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     keep.push_back(lg);
   }
   lb0::SpaceTitles(&c);
+  for (int panel = 0; panel < 2; ++panel) {
+    c.cd(panel + 1);
+    DrawLabels(g.lumi, label, g.name);
+  }
   c.SaveAs(png);
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
@@ -342,7 +347,6 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     }
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
-    DrawLabels(geos[0].lumi, label, "old and new B0");
     TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
@@ -357,6 +361,10 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     keep.push_back(lg);
   }
   lb0::SpaceTitles(&c);
+  for (int panel = 0; panel < 2; ++panel) {
+    c.cd(panel + 1);
+    DrawLabels(geos[0].lumi, label, "old and new B0");
+  }
   c.SaveAs(png);
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
