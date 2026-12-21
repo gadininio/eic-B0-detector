@@ -10,7 +10,7 @@
 //      (S = S_MC x lumi / L_MC, from a kaon_sensitivity.C printout made with these x_K bins);
 //   2. central value = (SCI + CSM) / 2 at the geometric bin centre, for the valence and for the glue;
 //   3. relative uncertainty = sqrt(1/S + 0.025^2): data statistics and a 2.5 % point-to-point systematic;
-//      variant (dashed): sqrt(1/S + 1/S_MC + 0.025^2), adding the statistics of the simulation used for the
+//      variant (light band behind, single-geometry plots): sqrt(1/S + 1/S_MC + 0.025^2), adding the statistics of the simulation used for the
 //      acceptance correction (S_MC = selected simulated signal events in the bin);
 //   4. band = central x (1 +- uncertainty), joined linearly between bin centres; the same relative uncertainty for
 //      the valence and the glue band (the group's convention).
@@ -169,16 +169,6 @@ TGraph* BandPolygon(const Geometry& g, bool withMC, bool glue) {
   return poly;
 }
 
-// one edge of the band (upper: sign +1, lower: -1), as an open line
-TGraph* BandEdge(const Geometry& g, bool withMC, int sign, bool glue) {
-  TGraph* line = new TGraph();
-  for (const auto& bin : g.drawn) {
-    const double rel = withMC ? bin.relWithMC : bin.relMain;
-    line->SetPoint(line->GetN(), bin.xc, std::max(0., Central(bin, glue) * (1 + sign * rel)));
-  }
-  return line;
-}
-
 // a model curve on a grid in x (log-spaced, so that it is smooth on both axes)
 TGraph* ModelCurve(double (*f)(double)) {
   TGraph* curve = new TGraph();
@@ -191,8 +181,7 @@ TGraph* ModelCurve(double (*f)(double)) {
 }
 
 // ===== Drawing =====
-const int kBandColor[2] = {kBlue - 9, kOrange - 4};   // fill: old, new
-const int kEdgeColor[2] = {kBlue + 2, kOrange + 7};   // dashed variant: old, new
+const int kBandColor[2] = {kBlue - 9, kOrange - 4};   // fill: old, new (main band opacity 0.75, MC-stat band 0.3)
 
 // frame and the two model curves (valence or glue) on the current pad; returns the curves for the legend
 void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm) {
@@ -222,27 +211,23 @@ void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& cs
   keep.push_back(csm);
 }
 
-// the band of one geometry: filled (main) and dashed (with the simulation statistics)
+// the band of one geometry: the main band, and behind it (withMCVariant) a lighter, wider band that also contains
+// the statistics of the simulation
 void DrawBand(const Geometry& g, bool glue, int colorIndex, bool withMCVariant, std::vector<TObject*>& keep,
-              TGraph*& fill, TGraph*& dashed) {
+              TGraph*& fill, TGraph*& fillMC) {
+  fillMC = nullptr;
+  if (withMCVariant) {
+    fillMC = BandPolygon(g, true, glue);
+    fillMC->SetFillColorAlpha(kBandColor[colorIndex], 0.3);
+    fillMC->SetLineColor(kBandColor[colorIndex]);
+    fillMC->Draw("F same");
+    keep.push_back(fillMC);
+  }
   fill = BandPolygon(g, false, glue);
   fill->SetFillColorAlpha(kBandColor[colorIndex], 0.75);
   fill->SetLineColor(kBandColor[colorIndex]);
   fill->Draw("F same");
   keep.push_back(fill);
-  dashed = nullptr;
-  if (!withMCVariant) {
-    return;
-  }
-  for (int sign = -1; sign <= 1; sign += 2) {
-    TGraph* edge = BandEdge(g, true, sign, glue);
-    edge->SetLineColor(kEdgeColor[colorIndex]);
-    edge->SetLineStyle(2);
-    edge->SetLineWidth(2);
-    edge->Draw("L same");
-    keep.push_back(edge);
-    dashed = edge;
-  }
 }
 
 // the model curves on top of the bands
@@ -296,10 +281,10 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     TGraph* sci = nullptr;
     TGraph* csm = nullptr;
     TGraph* fill = nullptr;
-    TGraph* dashed = nullptr;
+    TGraph* fillMC = nullptr;
     const bool glue = panel == 1;
     DrawFrame(glue, keep, sci, csm);
-    DrawBand(g, glue, colorIndex, true, keep, fill, dashed);
+    DrawBand(g, glue, colorIndex, true, keep, fill, fillMC);
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
     TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
@@ -310,7 +295,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     lg->AddEntry(sci, "DSE-SCI", "l");
     lg->AddEntry(csm, "DSE-CSM", "l");
     lg->AddEntry(fill, TString::Format("EIC %g fb^{-1}: stat #oplus %g%%", g.lumi, 100 * p2p), "f");
-    lg->AddEntry(dashed, TString::Format("#oplus MC stat (%.0f pb^{-1})", g.lumiMC), "l");
+    lg->AddEntry(fillMC, TString::Format("#oplus MC stat (%.0f pb^{-1})", g.lumiMC), "f");
     lg->Draw();
     keep.push_back(lg);
   }
@@ -342,8 +327,8 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     // the new B0 (wider band) first, so that the old B0 band stays visible on top of it
     std::vector<TGraph*> fills(geos.size(), nullptr);
     for (int i = geos.size() - 1; i >= 0; --i) {
-      TGraph* dashed = nullptr;
-      DrawBand(geos[i], glue, geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], dashed);
+      TGraph* fillMC = nullptr;
+      DrawBand(geos[i], glue, geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], fillMC);
     }
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
