@@ -101,6 +101,10 @@ void Plot(const char* input, const char* output, const char* label) {
   double nEvents = 0;
   for (auto* o : *TString(input).Tokenize(",")) {
     TFile* file = TFile::Open(((TObjString*)o)->GetString());
+    if (!file || file->IsZombie()) {
+      printf("cannot open %s (run the fill step first)\n", ((TObjString*)o)->GetString().Data());
+      continue;
+    }
     TH1D* a = file->Get<TH1D>("hAngle");
     TH1D* m = file->Get<TH1D>("hMomentum");
     nEvents += file->Get<TParameter<double>>("nEvents")->GetVal();
@@ -113,6 +117,10 @@ void Plot(const char* input, const char* output, const char* label) {
       angle->Add(a);
       momentum->Add(m);
     }
+  }
+  if (!angle) {
+    printf("no fill output found in \"%s\"\n", input);
+    return;
   }
   // --- 1. Numbers
   printf("%s: %.0f events, %.0f true Lambda -> p pi- (x_L cut of the fill)\n", label, nEvents, angle->GetEntries());

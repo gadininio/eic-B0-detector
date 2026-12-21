@@ -318,6 +318,41 @@ if want 13; then
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
+
+  # --- Plots for the talk (2026-12-11 to 2026-12-14). Fill steps write .root files, plot steps only read them.
+  F_OLD="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root"
+  F_NEW="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root"
+  precompile macros/kaon/b0_angle_mass.C macros/kaon/sens_slide_plot.C macros/kaon/lambda_true_kin.C
+  # Lambda angle distribution with the old / new B0 acceptance vs angle, and the normalized mass peaks with a Gaussian
+  # sigma (b0_angle_mass.C): fill old and new in parallel, then plot
+  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130_old_fill "fill" "\"$F_OLD\"" \
+      "\"$R/angle_mass_msf111k_9x130_old\"" "\"old B0\"" &
+  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130_new_fill "fill" "\"$F_NEW\"" \
+      "\"$R/angle_mass_msf111k_9x130_new\"" "\"new B0\"" &
+  wait
+  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130 "plot" \
+      "\"$R/angle_mass_msf111k_9x130_old.root,$R/angle_mass_msf111k_9x130_new.root\"" \
+      "\"$R/angle_mass_msf111k_9x130\"" "\"Sullivan 111k, 9#times130, afterburner\""
+  # slide version of the per-bin precision plot (reconstructed electron, 1 fb^-1 only, open markers for bins with
+  # < 20 simulated signal events): plot step only, from the sens_msf111k_*.root files written above
+  for g in old new; do
+    echo "== $R/sens_slide_msf111k_9x130_${g}_eme_reco"
+    root -l -b -q "macros/kaon/sens_slide_plot.C+(\"$R/sens_msf111k_9x130_${g}_eme_reco\",\"$R/sens_slide_msf111k_9x130_${g}_eme_reco\",\"$g B0, reco e^{-}, 1 fb^{-1}\")" \
+      > /dev/null 2>&1
+  done
+  # true Lambda angle and momentum vs the Lambda-gun ranges (lambda_true_kin.C; truth only, so one geometry is enough):
+  # 4 fills in parallel (every 4th file), then the plot
+  FILES=($F_OLD)
+  CHUNKS=""
+  for c in 0 1 2 3; do
+    LIST=$(for ((i = c; i < ${#FILES[@]}; i += 4)); do printf "%s," "${FILES[$i]}"; done)
+    run macros/kaon/lambda_true_kin.C $R/lambda_true_kin_msf111k_9x130_part$c "fill" "\"$LIST\"" \
+        "\"$R/lambda_true_kin_msf111k_9x130_part$c\"" "\"\"" &
+    CHUNKS+="$R/lambda_true_kin_msf111k_9x130_part$c.root,"
+  done
+  wait
+  run macros/kaon/lambda_true_kin.C $R/lambda_true_kin_msf111k_9x130 "plot" "\"$CHUNKS\"" \
+      "\"$R/lambda_true_kin_msf111k_9x130\"" "\"Sullivan 9#times130 (111,632 events)\""
 fi
 
 # ===== 14 Kaon structure function: the combined Sullivan sample =====

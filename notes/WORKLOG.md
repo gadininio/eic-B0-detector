@@ -1202,3 +1202,11 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   median 6.33 mrad, momentum mean 87.2 / median 85.7 GeV. Most Sullivan Lambdas are at 5-8 mrad, where the new B0
   acceptance is small: hence new/old ~1/3 for Sullivan vs ~2/3 for the gun (8-18 mrad).
   results/13_kaon_sullivan_111k/lambda_true_kin_msf111k_9x130.{png,txt}.
+
+## 2026-12-21: commands of the talk plots in make_results.sh
+- Section 13 of scripts/make_results.sh now also runs the plots made for the talk with temporary drivers outside the repo
+  (~/private/eic/logs/{truekin,sensfill,req_slides}.sh): b0_angle_mass.C (fill old/new, plot), sens_slide_plot.C (plot
+  step from the sens_msf111k_*.root files), lambda_true_kin.C (4 parallel fills, plot). Checked by rerunning the plot
+  steps through the script functions: all PNGs and the lambda_true_kin printout identical; angle_mass txt now keeps two
+  harmless TGraphAsymmErrors::Divide warnings (empty angle bins skipped). lambda_true_kin.C plot step guards against
+  missing fill files (it crashed on an empty input list).
