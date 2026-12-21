@@ -1,9 +1,9 @@
 #!/bin/bash
-# results/09_dis/commands.sh
+# results/09_dis/0commands.sh
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 09  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit a74b5f7.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit f521053.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -21,8 +21,8 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/09_dis/dis_old.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/dis_old.root","results/09_dis/dis_old")' >> results/09_dis/dis_old.txt
-# creates: results/09_dis/dis_old.png
-#          results/09_dis/dis_old.pdf
+# creates: results/09_dis/dis_old.png  <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/09_dis/dis_old.pdf  (same figure)
 #          (appends its printout to results/09_dis/dis_old.txt)
 
 # ===== lambda_dis.C: dis_9x130_old (fill, then plot) =====
@@ -31,8 +31,8 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/09_dis/dis_9x130_old.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/dis_9x130_old.root","results/09_dis/dis_9x130_old")' >> results/09_dis/dis_9x130_old.txt
-# creates: results/09_dis/dis_9x130_old.png
-#          results/09_dis/dis_9x130_old.pdf
+# creates: results/09_dis/dis_9x130_old.png  <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/09_dis/dis_9x130_old.pdf  (same figure)
 #          (appends its printout to results/09_dis/dis_9x130_old.txt)
 
 # ===== lambda_dis.C: dis_new (fill, then plot) =====
@@ -41,8 +41,8 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/09_dis/dis_new.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/dis_new.root","results/09_dis/dis_new")' >> results/09_dis/dis_new.txt
-# creates: results/09_dis/dis_new.png
-#          results/09_dis/dis_new.pdf
+# creates: results/09_dis/dis_new.png  <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/09_dis/dis_new.pdf  (same figure)
 #          (appends its printout to results/09_dis/dis_new.txt)
 
 # ===== lambda_dis.C: dis_9x130_new (fill, then plot) =====
@@ -51,8 +51,8 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/09_dis/dis_9x130_new.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/dis_9x130_new.root","results/09_dis/dis_9x130_new")' >> results/09_dis/dis_9x130_new.txt
-# creates: results/09_dis/dis_9x130_new.png
-#          results/09_dis/dis_9x130_new.pdf
+# creates: results/09_dis/dis_9x130_new.png  <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/09_dis/dis_9x130_new.pdf  (same figure)
 #          (appends its printout to results/09_dis/dis_9x130_new.txt)
 
 # ===== lambda_dis.C: campaign_sidis_9x130 (fill, then plot) =====
@@ -61,7 +61,7 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/campaign/
 #          results/09_dis/campaign_sidis_9x130.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/campaign_sidis_9x130.root","results/09_dis/campaign_sidis_9x130")' >> results/09_dis/campaign_sidis_9x130.txt
-# creates: results/09_dis/campaign_sidis_9x130.png
-#          results/09_dis/campaign_sidis_9x130.pdf
+# creates: results/09_dis/campaign_sidis_9x130.png  <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/09_dis/campaign_sidis_9x130.pdf  (same figure)
 #          (appends its printout to results/09_dis/campaign_sidis_9x130.txt)
 

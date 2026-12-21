@@ -1,9 +1,9 @@
 #!/bin/bash
-# results/14_kaon_sullivan_combined/commands.sh
+# results/14_kaon_sullivan_combined/0commands.sh
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 14  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit a74b5f7.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit f521053.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -34,10 +34,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/msf_9x130
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.root","results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06")' >> results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.txt
-# creates: results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.png
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.pdf
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06_xl_t.png
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06_xl_t.pdf
+# creates: results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.pdf       (same figure)
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06_xl_t.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/dis_msfall_9x130_old_xl06.txt)
 
 # ===== kaon_kinematics.C: kin_msfall_9x130_old_truth (fill, then plot) =====
@@ -48,10 +48,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.root","results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth")' >> results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.txt
-# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.pdf
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth_xK.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth_xK.pdf
+# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.pdf     (same figure)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth_xK.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/kin_msfall_9x130_old_truth.txt)
 
 # ===== kaon_sensitivity.C: sens_msfall_9x130_old_eme_truth (fill, then plot) =====
@@ -62,8 +62,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.root","results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth")' >> results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.txt
-# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.png
-#          results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.pdf
+# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_truth.txt)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msfall_9x130_old_eme_truth (fill, then plot) =====
@@ -74,8 +74,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.root","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth")' >> results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.txt
-# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.png
-#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.pdf
+# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.txt)
 
 # ===== kaon_kinematics.C: kin_msfall_9x130_old_reco (fill, then plot) =====
@@ -86,10 +86,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.root","results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco")' >> results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.txt
-# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.pdf
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco_xK.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco_xK.pdf
+# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.pdf     (same figure)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco_xK.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/kin_msfall_9x130_old_reco.txt)
 
 # ===== kaon_sensitivity.C: sens_msfall_9x130_old_eme_reco (fill, then plot) =====
@@ -100,8 +100,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.root","results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco")' >> results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.txt
-# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.txt)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msfall_9x130_old_eme_reco (fill, then plot) =====
@@ -112,8 +112,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.root","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco")' >> results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.txt
-# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.txt)
 
 # (in parallel with the neighbouring commands in make_results.sh)
@@ -137,10 +137,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/msf_9x130
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.root","results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06")' >> results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.txt
-# creates: results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.png
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.pdf
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06_xl_t.png
-#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06_xl_t.pdf
+# creates: results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.pdf       (same figure)
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06_xl_t.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/dis_msfall_9x130_new_xl06.txt)
 
 # ===== kaon_kinematics.C: kin_msfall_9x130_new_truth (fill, then plot) =====
@@ -151,10 +151,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.root","results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth")' >> results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.txt
-# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.pdf
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth_xK.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth_xK.pdf
+# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.pdf     (same figure)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth_xK.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/kin_msfall_9x130_new_truth.txt)
 
 # ===== kaon_sensitivity.C: sens_msfall_9x130_new_eme_truth (fill, then plot) =====
@@ -165,8 +165,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.root","results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth")' >> results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.txt
-# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.png
-#          results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.pdf
+# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_truth.txt)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msfall_9x130_new_eme_truth (fill, then plot) =====
@@ -177,8 +177,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.root","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth")' >> results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.txt
-# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.png
-#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.pdf
+# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.txt)
 
 # ===== kaon_kinematics.C: kin_msfall_9x130_new_reco (fill, then plot) =====
@@ -189,10 +189,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.root","results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco")' >> results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.txt
-# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.pdf
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco_xK.png
-#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco_xK.pdf
+# creates: results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.pdf     (same figure)
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco_xK.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/kin_msfall_9x130_new_reco.txt)
 
 # ===== kaon_sensitivity.C: sens_msfall_9x130_new_eme_reco (fill, then plot) =====
@@ -203,8 +203,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.root","results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco")' >> results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.txt
-# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.txt)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msfall_9x130_new_eme_reco (fill, then plot) =====
@@ -215,8 +215,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/ms
 
 # (in parallel with the neighbouring commands in make_results.sh)
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.root","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco")' >> results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.txt
-# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.pdf  (same figure)
 #          (appends its printout to results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.txt)
 
 # (in parallel with the neighbouring commands in make_results.sh)
@@ -228,43 +228,43 @@ root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/14_kaon_sullivan_combined/s
 # reads:   results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_truth.txt
 #          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_truth.txt
 # creates: results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth.txt
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_old.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_old.pdf
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_new.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_new.pdf
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_both.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_both.pdf
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_old.png   <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_old.pdf   (same figure)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_new.png   <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_new.pdf   (same figure)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_both.png  <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band, old and new B0
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_truth_both.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.txt","results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.txt","results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco","reconstructed scattered e^{-}")'
 # reads:   results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_old_eme_reco.txt
 #          results/14_kaon_sullivan_combined/sens_pdfbins_msfall_9x130_new_eme_reco.txt
 # creates: results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco.txt
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_old.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_old.pdf
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_new.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_new.pdf
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_both.png
-#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_both.pdf
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_old.png   <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_old.pdf   (same figure)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_new.png   <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_new.pdf   (same figure)
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_both.png  <- x_K u_v^K with DSE-SCI / DSE-CSM and the projected band, old and new B0
+#          results/14_kaon_sullivan_combined/pdfband_msfall_9x130_eme_reco_both.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/b0_angle_mass.C+("plot","results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_old.root,results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_new.root","results/14_kaon_sullivan_combined/angle_mass_msfall_9x130","Sullivan combined (816,580 events), 9#times130, afterburner")' > results/14_kaon_sullivan_combined/angle_mass_msfall_9x130.txt
 # creates: results/14_kaon_sullivan_combined/angle_mass_msfall_9x130.txt
-#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_angle.png
-#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_angle.pdf
-#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_mass.png
-#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_mass.pdf
+#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_angle.png  <- Lambda angle to the proton beam: distribution, and old / new B0 acceptance vs angle
+#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_angle.pdf  (same figure)
+#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_mass.png   <- M(p pi-) of the signal pairs, old vs new B0, unit area, with Gaussian sigma
+#          results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_mass.pdf   (same figure)
 
 root -l -b -q 'macros/kaon/sens_slide_plot.C+("results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco","results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_old_eme_reco","old B0, reco e^{-}, 1 fb^{-1}")'
 # reads:   results/14_kaon_sullivan_combined/sens_msfall_9x130_old_eme_reco.root
-# creates: results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_old_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_old_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_old_eme_reco.png  <- slide version: precision per bin at 1 fb^-1, open markers = bins with < 20 MC events
+#          results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_old_eme_reco.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/sens_slide_plot.C+("results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco","results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_new_eme_reco","new B0, reco e^{-}, 1 fb^{-1}")'
 # reads:   results/14_kaon_sullivan_combined/sens_msfall_9x130_new_eme_reco.root
-# creates: results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_new_eme_reco.png
-#          results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_new_eme_reco.pdf
+# creates: results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_new_eme_reco.png  <- slide version: precision per bin at 1 fb^-1, open markers = bins with < 20 MC events
+#          results/14_kaon_sullivan_combined/sens_slide_msfall_9x130_new_eme_reco.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/lambda_true_kin.C+("plot","results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130_fill.root","results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130","Sullivan 9#times130 (816,580 events)")' > results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.txt
 # creates: results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.txt
-#          results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.png
-#          results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.pdf
+#          results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.png  <- true Lambda angle and momentum vs the Lambda-gun ranges
+#          results/14_kaon_sullivan_combined/lambda_true_kin_msfall_9x130.pdf  (same figure)
 

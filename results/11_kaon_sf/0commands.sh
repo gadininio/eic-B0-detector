@@ -1,9 +1,9 @@
 #!/bin/bash
-# results/11_kaon_sf/commands.sh
+# results/11_kaon_sf/0commands.sh
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 11  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit a74b5f7.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-21, commit f521053.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -21,10 +21,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_old_xl06.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_old_xl06.root","results/11_kaon_sf/dis_9x130_old_xl06")' >> results/11_kaon_sf/dis_9x130_old_xl06.txt
-# creates: results/11_kaon_sf/dis_9x130_old_xl06.png
-#          results/11_kaon_sf/dis_9x130_old_xl06.pdf
-#          results/11_kaon_sf/dis_9x130_old_xl06_xl_t.png
-#          results/11_kaon_sf/dis_9x130_old_xl06_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_old_xl06.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_old_xl06.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_old_xl06_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_old_xl06_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_old_xl06.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_old (fill, then plot) =====
@@ -33,10 +33,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_old.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_old.root","results/11_kaon_sf/kin_9x130_old")' >> results/11_kaon_sf/kin_9x130_old.txt
-# creates: results/11_kaon_sf/kin_9x130_old.png
-#          results/11_kaon_sf/kin_9x130_old.pdf
-#          results/11_kaon_sf/kin_9x130_old_xK.png
-#          results/11_kaon_sf/kin_9x130_old_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_old.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_old.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_old_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_old_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_old.txt)
 
 # ===== lambda_dis.C: dis_9x130_old_xl06_10k (fill, then plot) =====
@@ -45,10 +45,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_old_xl06_10k.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_old_xl06_10k.root","results/11_kaon_sf/dis_9x130_old_xl06_10k")' >> results/11_kaon_sf/dis_9x130_old_xl06_10k.txt
-# creates: results/11_kaon_sf/dis_9x130_old_xl06_10k.png
-#          results/11_kaon_sf/dis_9x130_old_xl06_10k.pdf
-#          results/11_kaon_sf/dis_9x130_old_xl06_10k_xl_t.png
-#          results/11_kaon_sf/dis_9x130_old_xl06_10k_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_old_xl06_10k.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_old_xl06_10k.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_old_xl06_10k_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_old_xl06_10k_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_old_xl06_10k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_old_10k (fill, then plot) =====
@@ -57,10 +57,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_old_10k.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_old_10k.root","results/11_kaon_sf/kin_9x130_old_10k")' >> results/11_kaon_sf/kin_9x130_old_10k.txt
-# creates: results/11_kaon_sf/kin_9x130_old_10k.png
-#          results/11_kaon_sf/kin_9x130_old_10k.pdf
-#          results/11_kaon_sf/kin_9x130_old_10k_xK.png
-#          results/11_kaon_sf/kin_9x130_old_10k_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_old_10k.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_old_10k.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_old_10k_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_old_10k_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_old_10k.txt)
 
 # ===== lambda_dis.C: dis_9x130_old_xl06_20k (fill, then plot) =====
@@ -69,10 +69,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_old_xl06_20k.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_old_xl06_20k.root","results/11_kaon_sf/dis_9x130_old_xl06_20k")' >> results/11_kaon_sf/dis_9x130_old_xl06_20k.txt
-# creates: results/11_kaon_sf/dis_9x130_old_xl06_20k.png
-#          results/11_kaon_sf/dis_9x130_old_xl06_20k.pdf
-#          results/11_kaon_sf/dis_9x130_old_xl06_20k_xl_t.png
-#          results/11_kaon_sf/dis_9x130_old_xl06_20k_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_old_xl06_20k.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_old_xl06_20k.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_old_xl06_20k_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_old_xl06_20k_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_old_xl06_20k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_old_20k (fill, then plot) =====
@@ -81,10 +81,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_old_20k.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_old_20k.root","results/11_kaon_sf/kin_9x130_old_20k")' >> results/11_kaon_sf/kin_9x130_old_20k.txt
-# creates: results/11_kaon_sf/kin_9x130_old_20k.png
-#          results/11_kaon_sf/kin_9x130_old_20k.pdf
-#          results/11_kaon_sf/kin_9x130_old_20k_xK.png
-#          results/11_kaon_sf/kin_9x130_old_20k_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_old_20k.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_old_20k.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_old_20k_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_old_20k_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_old_20k.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_old_10k (fill, then plot) =====
@@ -93,8 +93,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_old_10k.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_old_10k.root","results/11_kaon_sf/sens_9x130_old_10k")' >> results/11_kaon_sf/sens_9x130_old_10k.txt
-# creates: results/11_kaon_sf/sens_9x130_old_10k.png
-#          results/11_kaon_sf/sens_9x130_old_10k.pdf
+# creates: results/11_kaon_sf/sens_9x130_old_10k.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_old_10k.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_old_10k.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_old_20k (fill, then plot) =====
@@ -103,8 +103,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_old_20k.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_old_20k.root","results/11_kaon_sf/sens_9x130_old_20k")' >> results/11_kaon_sf/sens_9x130_old_20k.txt
-# creates: results/11_kaon_sf/sens_9x130_old_20k.png
-#          results/11_kaon_sf/sens_9x130_old_20k.pdf
+# creates: results/11_kaon_sf/sens_9x130_old_20k.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_old_20k.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_old_20k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_old_20k_recoe (fill, then plot) =====
@@ -113,10 +113,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_old_20k_recoe.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_old_20k_recoe.root","results/11_kaon_sf/kin_9x130_old_20k_recoe")' >> results/11_kaon_sf/kin_9x130_old_20k_recoe.txt
-# creates: results/11_kaon_sf/kin_9x130_old_20k_recoe.png
-#          results/11_kaon_sf/kin_9x130_old_20k_recoe.pdf
-#          results/11_kaon_sf/kin_9x130_old_20k_recoe_xK.png
-#          results/11_kaon_sf/kin_9x130_old_20k_recoe_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_old_20k_recoe.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_old_20k_recoe.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_old_20k_recoe_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_old_20k_recoe_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_old_20k_recoe.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_old_20k_recoe (fill, then plot) =====
@@ -125,8 +125,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_old_20k_recoe.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_old_20k_recoe.root","results/11_kaon_sf/sens_9x130_old_20k_recoe")' >> results/11_kaon_sf/sens_9x130_old_20k_recoe.txt
-# creates: results/11_kaon_sf/sens_9x130_old_20k_recoe.png
-#          results/11_kaon_sf/sens_9x130_old_20k_recoe.pdf
+# creates: results/11_kaon_sf/sens_9x130_old_20k_recoe.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_old_20k_recoe.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_old_20k_recoe.txt)
 
 # ===== lambda_dis.C: dis_9x130_new_xl06 (fill, then plot) =====
@@ -135,10 +135,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_new_xl06.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_new_xl06.root","results/11_kaon_sf/dis_9x130_new_xl06")' >> results/11_kaon_sf/dis_9x130_new_xl06.txt
-# creates: results/11_kaon_sf/dis_9x130_new_xl06.png
-#          results/11_kaon_sf/dis_9x130_new_xl06.pdf
-#          results/11_kaon_sf/dis_9x130_new_xl06_xl_t.png
-#          results/11_kaon_sf/dis_9x130_new_xl06_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_new_xl06.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_new_xl06.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_new_xl06_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_new_xl06_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_new_xl06.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_new (fill, then plot) =====
@@ -147,10 +147,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_new.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_new.root","results/11_kaon_sf/kin_9x130_new")' >> results/11_kaon_sf/kin_9x130_new.txt
-# creates: results/11_kaon_sf/kin_9x130_new.png
-#          results/11_kaon_sf/kin_9x130_new.pdf
-#          results/11_kaon_sf/kin_9x130_new_xK.png
-#          results/11_kaon_sf/kin_9x130_new_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_new.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_new.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_new_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_new_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_new.txt)
 
 # ===== lambda_dis.C: dis_9x130_new_xl06_10k (fill, then plot) =====
@@ -159,10 +159,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_new_xl06_10k.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_new_xl06_10k.root","results/11_kaon_sf/dis_9x130_new_xl06_10k")' >> results/11_kaon_sf/dis_9x130_new_xl06_10k.txt
-# creates: results/11_kaon_sf/dis_9x130_new_xl06_10k.png
-#          results/11_kaon_sf/dis_9x130_new_xl06_10k.pdf
-#          results/11_kaon_sf/dis_9x130_new_xl06_10k_xl_t.png
-#          results/11_kaon_sf/dis_9x130_new_xl06_10k_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_new_xl06_10k.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_new_xl06_10k.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_new_xl06_10k_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_new_xl06_10k_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_new_xl06_10k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_new_10k (fill, then plot) =====
@@ -171,10 +171,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_new_10k.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_new_10k.root","results/11_kaon_sf/kin_9x130_new_10k")' >> results/11_kaon_sf/kin_9x130_new_10k.txt
-# creates: results/11_kaon_sf/kin_9x130_new_10k.png
-#          results/11_kaon_sf/kin_9x130_new_10k.pdf
-#          results/11_kaon_sf/kin_9x130_new_10k_xK.png
-#          results/11_kaon_sf/kin_9x130_new_10k_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_new_10k.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_new_10k.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_new_10k_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_new_10k_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_new_10k.txt)
 
 # ===== lambda_dis.C: dis_9x130_new_xl06_20k (fill, then plot) =====
@@ -183,10 +183,10 @@ root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_di
 #          results/11_kaon_sf/dis_9x130_new_xl06_20k.root
 
 root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/11_kaon_sf/dis_9x130_new_xl06_20k.root","results/11_kaon_sf/dis_9x130_new_xl06_20k")' >> results/11_kaon_sf/dis_9x130_new_xl06_20k.txt
-# creates: results/11_kaon_sf/dis_9x130_new_xl06_20k.png
-#          results/11_kaon_sf/dis_9x130_new_xl06_20k.pdf
-#          results/11_kaon_sf/dis_9x130_new_xl06_20k_xl_t.png
-#          results/11_kaon_sf/dis_9x130_new_xl06_20k_xl_t.pdf
+# creates: results/11_kaon_sf/dis_9x130_new_xl06_20k.png       <- Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding
+#          results/11_kaon_sf/dis_9x130_new_xl06_20k.pdf       (same figure)
+#          results/11_kaon_sf/dis_9x130_new_xl06_20k_xl_t.png  <- x_L and |t| of the Lambdas, and their resolutions
+#          results/11_kaon_sf/dis_9x130_new_xl06_20k_xl_t.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/dis_9x130_new_xl06_20k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_new_20k (fill, then plot) =====
@@ -195,10 +195,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_new_20k.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_new_20k.root","results/11_kaon_sf/kin_9x130_new_20k")' >> results/11_kaon_sf/kin_9x130_new_20k.txt
-# creates: results/11_kaon_sf/kin_9x130_new_20k.png
-#          results/11_kaon_sf/kin_9x130_new_20k.pdf
-#          results/11_kaon_sf/kin_9x130_new_20k_xK.png
-#          results/11_kaon_sf/kin_9x130_new_20k_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_new_20k.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_new_20k.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_new_20k_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_new_20k_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_new_20k.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_new_10k (fill, then plot) =====
@@ -207,8 +207,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_new_10k.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_new_10k.root","results/11_kaon_sf/sens_9x130_new_10k")' >> results/11_kaon_sf/sens_9x130_new_10k.txt
-# creates: results/11_kaon_sf/sens_9x130_new_10k.png
-#          results/11_kaon_sf/sens_9x130_new_10k.pdf
+# creates: results/11_kaon_sf/sens_9x130_new_10k.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_new_10k.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_new_10k.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_new_20k (fill, then plot) =====
@@ -217,8 +217,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_new_20k.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_new_20k.root","results/11_kaon_sf/sens_9x130_new_20k")' >> results/11_kaon_sf/sens_9x130_new_20k.txt
-# creates: results/11_kaon_sf/sens_9x130_new_20k.png
-#          results/11_kaon_sf/sens_9x130_new_20k.pdf
+# creates: results/11_kaon_sf/sens_9x130_new_20k.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_new_20k.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_new_20k.txt)
 
 # ===== kaon_kinematics.C: kin_9x130_new_20k_recoe (fill, then plot) =====
@@ -227,10 +227,10 @@ root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lam
 #          results/11_kaon_sf/kin_9x130_new_20k_recoe.root
 
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_new_20k_recoe.root","results/11_kaon_sf/kin_9x130_new_20k_recoe")' >> results/11_kaon_sf/kin_9x130_new_20k_recoe.txt
-# creates: results/11_kaon_sf/kin_9x130_new_20k_recoe.png
-#          results/11_kaon_sf/kin_9x130_new_20k_recoe.pdf
-#          results/11_kaon_sf/kin_9x130_new_20k_recoe_xK.png
-#          results/11_kaon_sf/kin_9x130_new_20k_recoe_xK.pdf
+# creates: results/11_kaon_sf/kin_9x130_new_20k_recoe.png     <- DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)
+#          results/11_kaon_sf/kin_9x130_new_20k_recoe.pdf     (same figure)
+#          results/11_kaon_sf/kin_9x130_new_20k_recoe_xK.png  <- x_K: distributions, reco vs true, resolution per method, x_K vs Q2
+#          results/11_kaon_sf/kin_9x130_new_20k_recoe_xK.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/kin_9x130_new_20k_recoe.txt)
 
 # ===== kaon_sensitivity.C: sens_9x130_new_20k_recoe (fill, then plot) =====
@@ -239,8 +239,8 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/la
 #          results/11_kaon_sf/sens_9x130_new_20k_recoe.root
 
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/11_kaon_sf/sens_9x130_new_20k_recoe.root","results/11_kaon_sf/sens_9x130_new_20k_recoe")' >> results/11_kaon_sf/sens_9x130_new_20k_recoe.txt
-# creates: results/11_kaon_sf/sens_9x130_new_20k_recoe.png
-#          results/11_kaon_sf/sens_9x130_new_20k_recoe.pdf
+# creates: results/11_kaon_sf/sens_9x130_new_20k_recoe.png  <- stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin
+#          results/11_kaon_sf/sens_9x130_new_20k_recoe.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/sens_9x130_new_20k_recoe.txt)
 
 # ===== electron_id.C: electron_id_9x130_old (fill, then plot) =====
@@ -249,7 +249,7 @@ root -l -b -q 'macros/kaon/electron_id.C+("fill","/eos/user/g/gninio/eic/lambda_
 #          results/11_kaon_sf/electron_id_9x130_old.root
 
 root -l -b -q 'macros/kaon/electron_id.C+("plot","results/11_kaon_sf/electron_id_9x130_old.root","results/11_kaon_sf/electron_id_9x130_old")' >> results/11_kaon_sf/electron_id_9x130_old.txt
-# creates: results/11_kaon_sf/electron_id_9x130_old.png
-#          results/11_kaon_sf/electron_id_9x130_old.pdf
+# creates: results/11_kaon_sf/electron_id_9x130_old.png  <- event E - pz for the events with an electron candidate (and with the true electron chosen)
+#          results/11_kaon_sf/electron_id_9x130_old.pdf  (same figure)
 #          (appends its printout to results/11_kaon_sf/electron_id_9x130_old.txt)
 
