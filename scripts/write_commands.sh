@@ -1,11 +1,11 @@
 #!/bin/bash
 # write_commands.sh
 #
-# Writes results/<section>_*/commands.sh: the record of the commands that produce the files of a results folder, for
+# Writes results/<section>_*/0commands.sh (the 0 puts it first in the folder listing): the record of the commands that produce the files of a results folder, for
 # reading (what was run and how), not for running. Made from the dry run of scripts/make_results.sh (DRY_RUN=1), so it
 # matches what make_results.sh runs: every command written out (variables and loops expanded), with the files it reads
 # and creates. The header of each file is the section's comment block in make_results.sh.
-# Run it after every change of make_results.sh (and commit the commands.sh files with it).
+# Run it after every change of make_results.sh (and commit the 0commands.sh files with it).
 #
 # Usage (from the repository top):
 #   scripts/write_commands.sh            # all sections that have a results folder
@@ -30,7 +30,7 @@ header() {
   ' scripts/make_results.sh
 }
 
-# ===== One commands.sh per section =====
+# ===== One 0commands.sh per section =====
 COMMIT=$(git rev-parse --short HEAD)
 if ! git diff --quiet -- scripts/make_results.sh macros; then
   COMMIT+=" + uncommitted changes"
@@ -41,7 +41,7 @@ for section in "${SECTIONS[@]}"; do
     echo "no results folder for section $section"
     continue
   fi
-  out=$dir/commands.sh
+  out=$dir/0commands.sh
   {
     echo "#!/bin/bash"
     echo "# $out"

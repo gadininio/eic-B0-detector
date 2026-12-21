@@ -9,7 +9,7 @@
 #   scripts/make_results.sh 04 06      # only results/04_* and results/06_*
 #   DRY_RUN=1 scripts/make_results.sh 13   # run nothing: print every command of section 13 (variables and loops
 #                                          # written out) with the files it reads and creates; used by
-#                                          # scripts/write_commands.sh for results/<section>/commands.sh
+#                                          # scripts/write_commands.sh for results/<section>/0commands.sh
 # Arguments
 #   section numbers (first two characters are compared); none = all sections
 # The analysis macros with a fill and a plot step are called as macro("fill", <input>, <output>, ...) (reads the events,
@@ -52,7 +52,103 @@ ONLY="$*"
 FILTER="no dictionary for class|^Processing|ACLiC|^Info in <TCanvas|TNetXNGFile|SetEntryBase|SetLocalEntry|^$"
 DRY_RUN=${DRY_RUN:-0}
 
-# show <command> <created files...>: the dry-run record of one command. Optional variables of the caller:
+# describe <figure>: what the figure shows, in a few words (printed next to it in the dry run); nothing if not known.
+# More specific patterns first.
+describe() {
+  local name
+  name=$(basename "$1" .png)
+  case $name in
+    geometric_acceptance_*)
+      echo "geantino straight lines at the Lambda-gun angles crossing >= 1 / >= 3 / 4 B0 layers"
+      ;;
+    daughter_acceptance_*)
+      echo "acceptance of the Lambda -> p pi- daughters (>= 3 B0 layers) vs Lambda theta, phi, (theta_x, theta_y), decay z"
+      ;;
+    tracking_efficiency_*)
+      echo "tracking efficiency of the accepted daughters vs Lambda theta, phi, (theta_x, theta_y), decay z"
+      ;;
+    acceptance_x_efficiency_*)
+      echo "acceptance x efficiency of the daughters vs Lambda theta, phi, (theta_x, theta_y), decay z"
+      ;;
+    mass_truth_*)
+      echo "M(p pi-) from the true daughter momenta (check of the sample)"
+      ;;
+    mass_reco_*)
+      echo "M(p pi-) of the truth-matched reconstructed daughters, of all (+,-) pairs, and daughter dp/p"
+      ;;
+    mass_notruth_*)
+      echo "M(p pi-) of (+,-) pairs without truth, before / after the p(+)/p(-) cut; signal and background"
+      ;;
+    mass_seeding_compare_*)
+      echo "M(p pi-) and dp/p with truth vs hit seeding, same events"
+      ;;
+    ratio_*)
+      echo "true and reconstructed p(p)/p(pi-) of the Lambda decays vs the expectation (check of the 2.5 cut)"
+      ;;
+    vs_momentum_*)
+      echo "decay before the B0, acceptance and tracking efficiency vs Lambda momentum (truth / hit seeding)"
+      ;;
+    b0_coverage_maps_beamline)
+      echo "the same maps with the beam pipe, the electron quadrupole and the B0 magnet bore"
+      ;;
+    b0_coverage_maps)
+      echo "B0 stations old vs new: sensitive area and straight-line coverage (>= 3 stations) vs theta and phi"
+      ;;
+    *_xl_t)
+      echo "x_L and |t| of the Lambdas, and their resolutions"
+      ;;
+    dis_*|campaign_*)
+      echo "Lambda side vs p_Lambda: spectrum, acceptance, tracking eff., A x eff; M(p pi-) truth / hit seeding"
+      ;;
+    kin_*_xK)
+      echo "x_K: distributions, reco vs true, resolution per method, x_K vs Q2"
+      ;;
+    kin_*)
+      echo "DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)"
+      ;;
+    electron_id_*)
+      echo "event E - pz for the events with an electron candidate (and with the true electron chosen)"
+      ;;
+    sens_slide_*)
+      echo "slide version: precision per bin at 1 fb^-1, open markers = bins with < 20 MC events"
+      ;;
+    sens_pdfbins_*)
+      echo "stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty"
+      ;;
+    sens_*)
+      echo "stat. precision of F2^K per (x_K, Q2) bin at the luminosity of the run, and MC stat. uncertainty per bin"
+      ;;
+    combine_*)
+      echo "precision per bin with S = Sullivan and B = Pythia Lambdas"
+      ;;
+    compare_acc_*_xsec)
+      echo "the same variables as d sigma / dX: all Lambda -> p pi- and both daughters reconstructed"
+      ;;
+    compare_acc_*)
+      echo "two samples: Lambda angle, |t|, p, decay z shapes; acceptance and A x eff vs each"
+      ;;
+    compare_ab_*)
+      echo "with vs without afterburner: resolutions of |t| (total, beam, detector), x_L, Q2, x, x_K"
+      ;;
+    angle_mass_*_angle)
+      echo "Lambda angle to the proton beam: distribution, and old / new B0 acceptance vs angle"
+      ;;
+    angle_mass_*_mass)
+      echo "M(p pi-) of the signal pairs, old vs new B0, unit area, with Gaussian sigma"
+      ;;
+    lambda_true_kin_*)
+      echo "true Lambda angle and momentum vs the Lambda-gun ranges"
+      ;;
+    pdfband_*_both)
+      echo "x_K u_v^K with DSE-SCI / DSE-CSM and the projected band, old and new B0"
+      ;;
+    pdfband_*)
+      echo "x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)"
+      ;;
+  esac
+}
+
+# show <command> <created files...>: the dry-run record of one command (each figure with what it shows). Optional variables of the caller:
 # READS (files read, besides the event files in the command), NOTE (an extra comment line), PARALLEL=1 (runs in
 # parallel with its neighbours in make_results.sh)
 show() {
@@ -67,9 +163,28 @@ show() {
     echo "$label $f"
     label="#         "
   done
+  local width=0
+  for f in "$@"; do
+    if [ ${#f} -gt $width ]; then
+      width=${#f}
+    fi
+  done
   label="# creates:"
   for f in "$@"; do
-    echo "$label $f"
+    local text=""
+    if [[ $f == *.png ]]; then
+      text=$(describe "$f")
+      if [ -n "$text" ]; then
+        text="<- $text"
+      fi
+    elif [[ $f == *.pdf ]] && [[ " $* " == *" ${f%.pdf}.png "* ]]; then
+      text="(same figure)"
+    fi
+    if [ -n "$text" ]; then
+      printf "%s %-*s  %s\n" "$label" "$width" "$f" "$text"
+    else
+      echo "$label $f"
+    fi
     label="#         "
   done
   if [ -n "${NOTE:-}" ]; then
