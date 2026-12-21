@@ -434,6 +434,7 @@ struct FourPanelPlots {
     c.cd(4);
     DrawEff({&z});
     c.SaveAs(png);
+    c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
   }
 };
 

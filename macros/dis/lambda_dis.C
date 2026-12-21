@@ -616,6 +616,7 @@ void lambda_dis_plot(const char* outbase) {
   t.AddText(TString::Format("  both reco per B0-dir. #Lambda %.1f / %.1f%%", Pct(nRecB[0], nB0), Pct(nRecB[1], nB0)));
   t.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 
   // ===== Figure 2: kaon-SF selection, x_L and |t| (2 x 2) =====
   if (kSF) {
@@ -660,6 +661,7 @@ void lambda_dis_plot(const char* outbase) {
     hdT->SetLineWidth(2);
     hdT->Draw("hist");
     c2.SaveAs(TString(outbase) + "_xl_t.png");
+    c2.SaveAs(TString(outbase) + "_xl_t.pdf");
   }
 }
 

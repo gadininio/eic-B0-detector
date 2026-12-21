@@ -195,6 +195,7 @@ void Plot(const char* input, const char* output, const char* title) {
     }
     legend.Draw();
     canvas.SaveAs(TString(output) + "_angle.png");
+    canvas.SaveAs(TString(output) + "_angle.pdf");
   }
 
   // --- 2. Mass peaks, normalized, with Gaussian fits
@@ -232,6 +233,7 @@ void Plot(const char* input, const char* output, const char* title) {
     }
     legend.Draw();
     canvas.SaveAs(TString(output) + "_mass.png");
+    canvas.SaveAs(TString(output) + "_mass.pdf");
   }
 }
 

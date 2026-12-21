@@ -101,4 +101,5 @@ void b0_geometric_acceptance(const char* files = "/eos/user/g/gninio/eic/geantin
   c.cd(3);
   DrawRatioMap(hAcc, hAll);
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

@@ -232,4 +232,5 @@ void lambda_mass_seeding_compare(const char* files = "/eos/user/g/gninio/eic/lam
   }
   l4.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

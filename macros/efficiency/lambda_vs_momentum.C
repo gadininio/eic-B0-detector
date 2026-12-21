@@ -219,4 +219,5 @@ void lambda_vs_momentum(const char* files = "/eos/user/g/gninio/eic/lambda_1000e
   l6.AddEntry(&axe[1], "hit seeding", "p");
   l6.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

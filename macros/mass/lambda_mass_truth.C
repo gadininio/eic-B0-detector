@@ -61,4 +61,5 @@ void lambda_mass_truth(const char* files = "/eos/user/g/gninio/eic/lambda_1000ev
   TCanvas c("c", "", 700, 500);
   h.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

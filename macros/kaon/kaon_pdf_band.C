@@ -293,6 +293,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     keep.push_back(lg);
   }
   c.SaveAs(png);
+  c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
   for (auto* o : keep) {
     delete o;
   }
@@ -332,6 +333,7 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     keep.push_back(lg);
   }
   c.SaveAs(png);
+  c.SaveAs(TString(png(0, png.Length() - 4)) + ".pdf");   // the same plot as vector graphics
   for (auto* o : keep) {
     delete o;
   }

@@ -147,4 +147,5 @@ void lambda_mass_notruth(const char* files = "/eos/user/g/gninio/eic/lambda_1000
   g.Draw("same");
   leg.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

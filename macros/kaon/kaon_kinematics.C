@@ -436,6 +436,7 @@ void kaon_kinematics_plot(const char* outbase)
   t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, spreadXKHyb.Data()));
   t.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 
   // ===== Figure 2: x_K (3 x 2) =====
   TCanvas c2("c2", "", 2100, 1250);
@@ -568,6 +569,7 @@ void kaon_kinematics_plot(const char* outbase)
   t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
   t3.Draw();
   c2.SaveAs(TString(outbase) + "_xK.png");
+  c2.SaveAs(TString(outbase) + "_xK.pdf");
 }
 
 void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root",

@@ -244,6 +244,7 @@ void compare_acc_plot(const char* outbase)
       }
     }
     c.SaveAs(TString(outbase) + ".png");
+    c.SaveAs(TString(outbase) + ".pdf");
   }
 
   // ===== Figure 2: normalized to the cross section =====
@@ -292,6 +293,7 @@ void compare_acc_plot(const char* outbase)
       }
     }
     c.SaveAs(TString(outbase) + "_xsec.png");
+    c.SaveAs(TString(outbase) + "_xsec.pdf");
   }
 }
 

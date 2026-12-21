@@ -71,6 +71,7 @@ void electron_id_plot(const char* outbase)
   lg.AddEntry(hEmPt, "  chosen candidate = true electron", "l");
   lg.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }
 
 // ===== Fill, printout, output file, figure =====

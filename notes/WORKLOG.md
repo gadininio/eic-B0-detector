@@ -1210,3 +1210,9 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   steps through the script functions: all PNGs and the lambda_true_kin printout identical; angle_mass txt now keeps two
   harmless TGraphAsymmErrors::Divide warnings (empty angle bins skipped). lambda_true_kin.C plot step guards against
   missing fill files (it crashed on an empty input list).
+- Every plot macro now also saves its figures as .pdf (vector) next to the .png (user request; 26 SaveAs places in 21
+  macros, the FourPanelPlots helper in LambdaB0.h, kaon_pdf_band.C and sens_combine.py). All macros compile. Plot steps
+  rerun from the saved .root files (no fill): 27 PDFs, mostly section 13 (sensitivity, pdfbins, band, slide plots,
+  angle/mass, true kinematics, dis); all PNGs identical. Figures made before the fill/plot split (no .root: 143 PNGs in
+  sections 02-13, e.g. kin_msf111k_*, electron_id_msf111k_*, compare_acc_10k_111k_*) get their PDF at the next full run.
+  (By mistake the band of section 14 was also redrawn from its existing printouts; the two new PDFs there were removed.)

@@ -15,7 +15,7 @@ combinatorial background) + Sullivan combinatorial background, at the luminosity
 Precision with background sqrt(S + B) / S; without background 1 / sqrt(S). Note: Pythia's high-x_L Lambdas come from
 remnant fragmentation and partly describe the same physics as the Sullivan model, so B is a conservative bound.
 
-Output: <outbase>.txt (also printed) and <outbase>.png.
+Output: <outbase>.txt (also printed), <outbase>.png and <outbase>.pdf.
 """
 import re, sys, math
 
@@ -86,6 +86,7 @@ def plot(pts, ls_, label, out):
     ax.legend(fontsize=7, ncol=2, loc="lower right")
     fig.tight_layout()
     fig.savefig(out + ".png", dpi=130)
+    fig.savefig(out + ".pdf")
     print("wrote", out + ".png")
 
 

@@ -326,6 +326,7 @@ void compare_ab_plot(const char* outbase) {
     lg->Draw();
   }
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }
 
 // ===== Main: fill, print, save, plot =====

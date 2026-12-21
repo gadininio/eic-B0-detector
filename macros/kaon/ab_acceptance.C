@@ -186,6 +186,7 @@ void ab_acceptance_plot(const char* outbase)
     lg->Draw();
   }
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }
 
 // ===== Fill, printout, output file, figure =====

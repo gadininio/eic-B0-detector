@@ -137,4 +137,5 @@ void lambda_mass_reco(const char* files = "/eos/user/g/gninio/eic/lambda_1000ev/
   c.cd(3);
   hR.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }

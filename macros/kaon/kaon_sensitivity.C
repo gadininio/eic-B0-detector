@@ -347,6 +347,7 @@ void kaon_sensitivity_plot(const char* outbase)
   t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", (long)nEvents, lumiMC / 1e3));
   t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totalSignalMC / (lumiMC / 1e3)));
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }
 
 // ===== Fill, printout, output file, figure =====

@@ -208,6 +208,7 @@ void Plot(const char* input, const char* output, const char* label) {
     text.DrawLatex(0.16, 0.925, TString(panelName[i]) + "  #it{ePIC B0 study (simulation)}");
   }
   canvas.SaveAs(TString(output) + ".png");
+  canvas.SaveAs(TString(output) + ".pdf");
 }
 
 }  // namespace

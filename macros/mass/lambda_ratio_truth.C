@@ -126,4 +126,5 @@ void lambda_ratio_truth(const char* files = "/eos/user/g/gninio/eic/lambda_1000e
   leg.AddEntry(&lc, TString::Format("cut p(+)/p(-) > %.1f", cut), "l");
   leg.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(outbase) + ".pdf");
 }
