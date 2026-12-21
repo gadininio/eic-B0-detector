@@ -558,7 +558,7 @@ compared with an "EIC 2.5 fb^-1" band.
 - Band, the group's recipe (model_plotting.py plot_dse): central = (SCI + CSM)/2 at the geometric x_K bin centre;
   relative uncertainty sqrt(1/S + 0.025^2), S = expected selected signal at 1 fb^-1 summed over Q2 (1-500 GeV2),
   0.025 = point-to-point systematic; their x_K bins (.001 .002 .004 .01 .02 .04 .1 .2 .4 1). Our addition (user): a
-  dashed variant with the simulation statistics, sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 10 simulated signal events
+  lighter band behind the main one with the simulation statistics (dashed edges until 2026-12-21), sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 10 simulated signal events
   are not drawn. kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
   printout checked).
 - Result (111k sample, electron method, 1 fb^-1; rerun 2026-12-14 with the head-on frame fix), relative band per bin from

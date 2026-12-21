@@ -1268,3 +1268,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (the group: 0-1.9; room for the labels); table with glue columns. Plan shown and approved before running; only the
   two plot runs of section 13 (seconds, from the saved sens_pdfbins tables) and write_commands.sh. Section 14 untouched.
 - Results in SUMMARY step 11 (gluon paragraph).
+- Band plots: the MC-stat variant is now a lighter band behind the main band (user: draw it as another band instead
+  of dashed edges); legend entry a fill box; labels moved inside the frame (drawn after SpaceTitles), smaller title.
