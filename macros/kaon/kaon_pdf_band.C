@@ -1,26 +1,29 @@
 // kaon_pdf_band.C
 //
-// Projected uncertainty band of the kaon valence distribution x_K u_v^K(x_K) measured with a Lambda tag in the B0,
-// drawn with the two DSE calculations (DSE-SCI, DSE-CSM; DSEKaon.h), in the style of B. Fraisse et al., ePIC physics
-// readiness workshop, Lehigh 2026, slide 19.
+// Projected uncertainty band of the kaon valence distribution x_K u_v^K(x_K) (left) and gluon distribution
+// x_K g^K(x_K) (10 x_K)^2 (right) measured with a Lambda tag in the B0, drawn with the two DSE calculations (DSE-SCI,
+// DSE-CSM; DSEKaon.h), in the style of B. Fraisse et al., ePIC physics readiness workshop, Lehigh 2026, slide 19.
 //
 // Method (the meson-structure group's recipe, github.com/JeffersonLab/meson-structure commit 5e8cfe680ce7,
 // analysis/common/model_plotting.py plot_dse):
 //   1. per x_K bin: S = expected selected signal events at the projected luminosity, summed over Q^2
 //      (S = S_MC x lumi / L_MC, from a kaon_sensitivity.C printout made with these x_K bins);
-//   2. central value = (SCI + CSM) / 2 at the geometric bin centre;
+//   2. central value = (SCI + CSM) / 2 at the geometric bin centre, for the valence and for the glue;
 //   3. relative uncertainty = sqrt(1/S + 0.025^2): data statistics and a 2.5 % point-to-point systematic;
 //      variant (dashed): sqrt(1/S + 1/S_MC + 0.025^2), adding the statistics of the simulation used for the
 //      acceptance correction (S_MC = selected simulated signal events in the bin);
-//   4. band = central x (1 +- uncertainty), joined linearly between bin centres.
+//   4. band = central x (1 +- uncertainty), joined linearly between bin centres; the same relative uncertainty for
+//      the valence and the glue band (the group's convention).
 // Assumptions: delta(x u_v^K) / (x u_v^K) = delta F2^K / F2^K = relative uncertainty of the tagged cross section (the
 //   kaon flux is a common factor and the valence u quark dominates F2^K at these x_K); the Q^2-summed measurement is
 //   evolved to the scale of the curves (zeta = 5.2 GeV). Not included: flux-model and t-extrapolation uncertainties,
-//   unfolding, other systematics. Bins with fewer than minMC simulated signal events are not drawn (they are listed in
+//   unfolding, other systematics. A Lambda-tagged F2^K constrains the gluon only indirectly (through the Q^2
+//   dependence), so the glue band is a convention, not a direct measurement. Bins with fewer than minMC simulated signal events are not drawn (they are listed in
 //   the table): with a handful of events neither the acceptance nor the migration is known.
 //
-// Creates: <outbase>_<geometry>.png and .pdf for each geometry given (old, new; left: linear x_K as on the slide; right:
-//   log x_K), <outbase>_both.png and .pdf (both geometries) and <outbase>.txt (the band values, also printed).
+// Creates: <outbase>_<geometry>.png and .pdf for each geometry given (old, new; left: valence, right: glue, both on
+//   linear x_K as on the slide), <outbase>_both.png and .pdf (both geometries) and <outbase>.txt (the band values,
+//   also printed).
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_pdf_band.C+("<old.txt>","<new.txt>","<outbase>","<label>")'
 //   Normally run through scripts/make_results.sh.
@@ -62,7 +65,8 @@ struct BandBin {
   double relMC;      // 1 / sqrt(S_MC)
   double relMain;    // sqrt(1/S + p2p^2)
   double relWithMC;  // sqrt(1/S + 1/S_MC + p2p^2)
-  double central;    // (SCI + CSM) / 2 at xc
+  double central;    // valence (SCI + CSM) / 2 at xc
+  double centralG;   // glue (SCI + CSM) / 2 at xc, x g (10 x)^2
   bool drawn;        // S_MC >= minMC
 };
 
@@ -131,6 +135,7 @@ void ComputeBand(Geometry& g, double p2p, double minMC) {
     bin.relMain = std::sqrt(1 / bin.sExp + p2p * p2p);
     bin.relWithMC = std::sqrt(1 / bin.sExp + 1 / bin.sMC + p2p * p2p);
     bin.central = dsekaon::XUvMean(bin.xc);
+    bin.centralG = dsekaon::XGMean(bin.xc);
     bin.drawn = bin.sMC >= minMC;
     if (bin.drawn) {
       g.drawn.push_back(bin);
@@ -139,29 +144,37 @@ void ComputeBand(Geometry& g, double p2p, double minMC) {
 }
 
 // ===== Graphs =====
+// central value of a bin: valence or glue
+double Central(const BandBin& bin, bool glue) {
+  if (glue) {
+    return bin.centralG;
+  }
+  return bin.central;
+}
+
 // closed polygon: central x (1 + rel) left to right, then central x (1 - rel) right to left
-TGraph* BandPolygon(const Geometry& g, bool withMC) {
+TGraph* BandPolygon(const Geometry& g, bool withMC, bool glue) {
   TGraph* poly = new TGraph();
   const int n = g.drawn.size();
   for (int i = 0; i < n; ++i) {
     const BandBin& bin = g.drawn[i];
     const double rel = withMC ? bin.relWithMC : bin.relMain;
-    poly->SetPoint(poly->GetN(), bin.xc, bin.central * (1 + rel));
+    poly->SetPoint(poly->GetN(), bin.xc, Central(bin, glue) * (1 + rel));
   }
   for (int i = n - 1; i >= 0; --i) {
     const BandBin& bin = g.drawn[i];
     const double rel = withMC ? bin.relWithMC : bin.relMain;
-    poly->SetPoint(poly->GetN(), bin.xc, std::max(0., bin.central * (1 - rel)));
+    poly->SetPoint(poly->GetN(), bin.xc, std::max(0., Central(bin, glue) * (1 - rel)));
   }
   return poly;
 }
 
 // one edge of the band (upper: sign +1, lower: -1), as an open line
-TGraph* BandEdge(const Geometry& g, bool withMC, int sign) {
+TGraph* BandEdge(const Geometry& g, bool withMC, int sign, bool glue) {
   TGraph* line = new TGraph();
   for (const auto& bin : g.drawn) {
     const double rel = withMC ? bin.relWithMC : bin.relMain;
-    line->SetPoint(line->GetN(), bin.xc, std::max(0., bin.central * (1 + sign * rel)));
+    line->SetPoint(line->GetN(), bin.xc, std::max(0., Central(bin, glue) * (1 + sign * rel)));
   }
   return line;
 }
@@ -181,31 +194,38 @@ TGraph* ModelCurve(double (*f)(double)) {
 const int kBandColor[2] = {kBlue - 9, kOrange - 4};   // fill: old, new
 const int kEdgeColor[2] = {kBlue + 2, kOrange + 7};   // dashed variant: old, new
 
-// frame and the two model curves on the current pad; returns the curves for the legend
-void DrawFrame(bool logX, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm) {
-  const double xMin = logX ? 1e-3 : 0;
-  TH1D* frame = new TH1D(TString::Format("frame%zu", keep.size()), ";x_{K};x_{K} u_{v}^{K}(x_{K})", 100, xMin, 1);
+// frame and the two model curves (valence or glue) on the current pad; returns the curves for the legend
+void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm) {
+  TString titles = ";x_{K};x_{K} u_{v}^{K}(x_{K})";
+  double yMax = 0.65;
+  if (glue) {
+    titles = ";x_{K};x_{K} g^{K}(x_{K}) #times (10 x_{K})^{2}";
+    yMax = 2.9;   // the group uses 0-1.9; more room here for the labels above the curves
+  }
+  TH1D* frame = new TH1D(TString::Format("frame%zu", keep.size()), titles, 100, 0, 1);
   frame->SetMinimum(0);
-  frame->SetMaximum(0.65);
+  frame->SetMaximum(yMax);
   frame->GetXaxis()->SetTitleSize(0.05);
   frame->GetYaxis()->SetTitleSize(0.05);
   frame->GetXaxis()->SetLabelSize(0.045);
   frame->GetYaxis()->SetLabelSize(0.045);
   frame->Draw();
   keep.push_back(frame);
-  if (logX) {
-    gPad->SetLogx();
+  if (glue) {
+    sci = ModelCurve(dsekaon::XGSCI);
+    csm = ModelCurve(dsekaon::XGCSM);
+  } else {
+    sci = ModelCurve(dsekaon::XUvSCI);
+    csm = ModelCurve(dsekaon::XUvCSM);
   }
-  sci = ModelCurve(dsekaon::XUvSCI);
-  csm = ModelCurve(dsekaon::XUvCSM);
   keep.push_back(sci);
   keep.push_back(csm);
 }
 
 // the band of one geometry: filled (main) and dashed (with the simulation statistics)
-void DrawBand(const Geometry& g, int colorIndex, bool withMCVariant, std::vector<TObject*>& keep, TGraph*& fill,
-              TGraph*& dashed) {
-  fill = BandPolygon(g, false);
+void DrawBand(const Geometry& g, bool glue, int colorIndex, bool withMCVariant, std::vector<TObject*>& keep,
+              TGraph*& fill, TGraph*& dashed) {
+  fill = BandPolygon(g, false, glue);
   fill->SetFillColorAlpha(kBandColor[colorIndex], 0.75);
   fill->SetLineColor(kBandColor[colorIndex]);
   fill->Draw("F same");
@@ -215,7 +235,7 @@ void DrawBand(const Geometry& g, int colorIndex, bool withMCVariant, std::vector
     return;
   }
   for (int sign = -1; sign <= 1; sign += 2) {
-    TGraph* edge = BandEdge(g, true, sign);
+    TGraph* edge = BandEdge(g, true, sign, glue);
     edge->SetLineColor(kEdgeColor[colorIndex]);
     edge->SetLineStyle(2);
     edge->SetLineWidth(2);
@@ -263,7 +283,7 @@ void SetMargins() {
   gPad->SetTopMargin(0.08);
 }
 
-// one geometry: left linear x_K (as on the slide), right log x_K
+// one geometry: left valence, right glue (linear x_K, as on the slide)
 void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p2p, const TString& png) {
   TCanvas c("c", "", 1600, 650);
   c.Divide(2, 1);
@@ -275,8 +295,9 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     TGraph* csm = nullptr;
     TGraph* fill = nullptr;
     TGraph* dashed = nullptr;
-    DrawFrame(panel == 1, keep, sci, csm);
-    DrawBand(g, colorIndex, true, keep, fill, dashed);
+    const bool glue = panel == 1;
+    DrawFrame(glue, keep, sci, csm);
+    DrawBand(g, glue, colorIndex, true, keep, fill, dashed);
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
     DrawLabels(g.lumi, label, g.name);
@@ -301,7 +322,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
   }
 }
 
-// both geometries on one plot (main band only), left linear, right log x_K
+// both geometries on one plot (main band only), left valence, right glue
 void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, const TString& png) {
   TCanvas c("c", "", 1600, 650);
   c.Divide(2, 1);
@@ -311,12 +332,13 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     SetMargins();
     TGraph* sci = nullptr;
     TGraph* csm = nullptr;
-    DrawFrame(panel == 1, keep, sci, csm);
+    const bool glue = panel == 1;
+    DrawFrame(glue, keep, sci, csm);
     // the new B0 (wider band) first, so that the old B0 band stays visible on top of it
     std::vector<TGraph*> fills(geos.size(), nullptr);
     for (int i = geos.size() - 1; i >= 0; --i) {
       TGraph* dashed = nullptr;
-      DrawBand(geos[i], geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], dashed);
+      DrawBand(geos[i], glue, geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], dashed);
     }
     DrawCurves(sci, csm);
     gPad->RedrawAxis();
@@ -349,12 +371,13 @@ void WriteTable(const std::vector<Geometry>& geos, double p2p, double minMC, con
   for (const auto& g : geos) {
     for (FILE* f : {stdout, out}) {
       fprintf(f, "# %s: %g fb^-1, simulation %.3f pb^-1; band = (SCI + CSM)/2 x (1 +- sqrt(1/S + %g^2)); "
-                 "with MC: + 1/S_MC; * = not drawn (S_MC < %g)\n", g.name.Data(), g.lumi, g.lumiMC, p2p, minMC);
-      fprintf(f, "#  x_K bin      x_c     S_MC   S_exp    | stat%%   MC%%   | band%%  +MC%%  | central  low     high\n");
+                 "with MC: + 1/S_MC; * = not drawn (S_MC < %g); glue = x g (10 x)^2\n", g.name.Data(), g.lumi, g.lumiMC, p2p, minMC);
+      fprintf(f, "#  x_K bin      x_c     S_MC   S_exp    | stat%%   MC%%   | band%%  +MC%%  | central  low     high   | glue: central low  high\n");
       for (const auto& b : g.bins) {
-        fprintf(f, "%c %5.3f-%5.3f  %6.4f  %5.0f  %8.4g | %6.2f %6.2f | %6.2f %6.2f | %6.4f  %6.4f  %6.4f\n",
+        fprintf(f, "%c %5.3f-%5.3f  %6.4f  %5.0f  %8.4g | %6.2f %6.2f | %6.2f %6.2f | %6.4f  %6.4f  %6.4f | %6.4f %6.4f %6.4f\n",
                 b.drawn ? ' ' : '*', b.xLow, b.xHigh, b.xc, b.sMC, b.sExp, 100 * b.relStat, 100 * b.relMC, 100 * b.relMain,
-                100 * b.relWithMC, b.central, b.central * (1 - b.relMain), b.central * (1 + b.relMain));
+                100 * b.relWithMC, b.central, b.central * (1 - b.relMain), b.central * (1 + b.relMain),
+                b.centralG, b.centralG * (1 - b.relMain), b.centralG * (1 + b.relMain));
       }
     }
   }

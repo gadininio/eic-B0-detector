@@ -140,10 +140,10 @@ describe() {
       echo "true Lambda angle and momentum vs the Lambda-gun ranges"
       ;;
     pdfband_*_both)
-      echo "x_K u_v^K with DSE-SCI / DSE-CSM and the projected band, old and new B0"
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0"
       ;;
     pdfband_*)
-      echo "x_K u_v^K with DSE-SCI / DSE-CSM and the projected band (linear and log x_K)"
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band"
       ;;
   esac
 }
@@ -363,7 +363,7 @@ pyrun() {
 PDFBAND_XK='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1"'
 PDFBAND_Q2='"1,500"'
 
-# pdfband <dir> <tag>: x_K u_v^K plots from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
+# pdfband <dir> <tag>: x_K u_v^K and glue plots from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
 # (kaon_pdf_band.C writes its own .txt, so it is not run through run())
 pdfband() {
   local dir=$1
