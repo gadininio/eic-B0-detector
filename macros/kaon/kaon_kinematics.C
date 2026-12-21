@@ -31,20 +31,21 @@
 //   Signal = both tracks from the same Lambda -> p pi- (truth label).
 //   x_L = p_z(beam frame) / E_p, E_p from the file name (9x130, 10x100, 5x41, else 275 GeV).
 //
-// Two steps:
-//   fill (kaon_kinematics): reads the events once, prints, and saves every histogram, graph and number of the plots to
-//     <outbase>.root; then draws the plots from that file (plot step).
-//   plot (kaon_kinematics_plot): reads only <outbase>.root and draws the plots (seconds).
-// Output: printout, <outbase>.root, <outbase>.png (4 x 2) and <outbase>_xK.png (3 x 2: x_K distributions, reco vs true,
-//   resolution per method, x_K vs Q2).
-// Usage (from the repository top):
-//   root -l -b -q 'macros/kaon/kaon_kinematics.C+("/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root","results/11_kaon_sf/kin_9x130_old")'
-//   Normally run through scripts/make_results.sh (sections 11, 12 and 13).
-//   Redraw the plots from <outbase>.root:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/kaon_kinematics.C+"); kaon_kinematics_plot("results/11_kaon_sf/kin_9x130_old")'
-// Arguments (kaon_kinematics; kaon_kinematics_plot takes only outbase)
-//   files              comma-separated list of EICrecon output files or patterns
-//   outbase            output name without extension
+// Two steps (mode):
+//   fill: reads the events once, prints, and saves every histogram, graph and number of the plots to <output>.root;
+//   plot: reads only that .root file and draws the plots (seconds).
+// Creates
+//   fill: <output>.root (and the printout, on the screen)
+//   plot: <output>.png, <output>.pdf (4 x 2) and <output>_xK.png, <output>_xK.pdf (3 x 2: x_K distributions, reco vs
+//         true, resolution per method, x_K vs Q2)
+// Usage (from the repository top; normally run through scripts/make_results.sh, sections 11 to 14):
+//   root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root","results/11_kaon_sf/kin_9x130_old")' > results/11_kaon_sf/kin_9x130_old.txt
+//   root -l -b -q 'macros/kaon/kaon_kinematics.C+("plot","results/11_kaon_sf/kin_9x130_old.root","results/11_kaon_sf/kin_9x130_old")'
+// Arguments
+//   mode               "fill" or "plot"
+//   input              fill: comma-separated list of EICrecon output files or patterns; plot: the .root file of the fill
+//   output             output name without extension
+//   (fill only)
 //   xLMin              x_L cut (generated Lambda and candidate pair)
 //   minRatio, mWin     p(+)/p(-) cut and mass window [GeV] of the candidate pair
 //   yHybrid            DA / electron switch of the hybrid method
@@ -261,13 +262,15 @@ T& ReadObject(TFile& file, const char* name) {
   return *file.Get<T>(name);
 }
 
-}  // namespace
-
-// ===== Plot: the two figures from <outbase>.root =====
-void kaon_kinematics_plot(const char* outbase)
+// ===== Plot: the two figures from the .root file of the fill (input); output = name without extension =====
+void Plot(const char* input, const char* output)
 {
   // --- 1. Objects and numbers saved by the fill step
-  TFile file(TString(outbase) + ".root");
+  TFile file(input);
+  if (file.IsZombie()) {
+    printf("cannot open %s (run the fill step first)\n", input);
+    return;
+  }
   TH2D& hQx = ReadObject<TH2D>(file, "hQx");
   TH2D& hQxR = ReadObject<TH2D>(file, "hQxR");
   TH1D& hY = ReadObject<TH1D>(file, "hY");
@@ -435,9 +438,9 @@ void kaon_kinematics_plot(const char* outbase)
   t.AddText(TString::Format("candidates %ld (signal %ld); y_{DA} > %.2g: %ld (%ld)", nCand, nCandSig, yMin, nCandCut, nCandCutSig));
   t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, spreadXKHyb.Data()));
   t.Draw();
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 
   // ===== Figure 2: x_K (3 x 2) =====
   TCanvas c2("c2", "", 2100, 1250);
@@ -569,14 +572,14 @@ void kaon_kinematics_plot(const char* outbase)
   t3.AddText("  hybrid " + spreadXKHyb);
   t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
   t3.Draw();
-  c2.SaveAs(TString(outbase) + "_xK.png");
+  c2.SaveAs(TString(output) + "_xK.png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c2.SaveAs(TString(outbase) + "_xK.pdf");
+  c2.SaveAs(TString(output) + "_xK.pdf");
 }
 
-void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x130/dis_lambda_9x130_old_s40?.eicreconpr3116.edm4eic.root",
-                     const char* outbase = "kin_9x130_old", double xLMin = 0.6, double minRatio = 2.5, double mWin = 0.010,
-                     double yHybrid = 0.05, double yMin = 0.01, const char* electron = "truth")
+// ===== Fill: printout and output file =====
+void Fill(const char* files, const char* outbase, double xLMin, double minRatio, double mWin, double yHybrid,
+          double yMin, const char* electron)
 {
   using namespace lb0;
   const double thLo = 5.5;   // mrad, B0 direction
@@ -1031,7 +1034,19 @@ void kaon_kinematics(const char* files = "/eos/user/g/gninio/eic/lambda_dis_9x13
   SaveText("spreadXK_DA", Spread(dXKcut[kDA]));
   SaveText("spreadXK_hybrid", Spread(dXKcut[kHyb]));
   out.Close();
+}
 
-  // ===== Plots (from <outbase>.root) =====
-  kaon_kinematics_plot(outbase);
+}  // namespace
+
+// ===== Main: fill or plot =====
+void kaon_kinematics(const char* mode, const char* input, const char* output, double xLMin = 0.6, double minRatio = 2.5,
+                     double mWin = 0.010, double yHybrid = 0.05, double yMin = 0.01, const char* electron = "truth")
+{
+  if (TString(mode) == "fill") {
+    Fill(input, output, xLMin, minRatio, mWin, yHybrid, yMin, electron);
+  } else if (TString(mode) == "plot") {
+    Plot(input, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

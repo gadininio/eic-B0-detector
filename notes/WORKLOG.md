@@ -1219,3 +1219,26 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - PDF line widths: gStyle->SetLineScalePS(1.5) before every PDF save (25 places; ROOT default 3 made all PDF lines too
   thick, 1.5 matches the PNG; compared 3 / 1.5 / 1.0 on lambda_true_kin, user chose 1.5). LambdaB0.h now includes
   TStyle.h. All 31 committed PDFs regenerated from the plot steps (PNGs identical; section 14 untouched).
+
+## 2026-12-21: one call form for all fill/plot macros; dry run and commands.sh
+- The 7 macros that had x(files, outbase, ...) (fill + plot) and x_plot(outbase) now have the form of lambda_true_kin.C
+  (user request): x("fill", <event files>, <outbase>, ...) and x("plot", <outbase>.root, <outbase>), the main function
+  calling Fill or Plot: lambda_dis, kaon_kinematics, kaon_sensitivity, electron_id (one sample), compare_acc,
+  compare_ab, ab_acceptance (two samples; plot: ("plot", <outbase>.root, "", "", "", <outbase>)). lambda_true_kin.C got
+  part / nParts (fill only every nParts-th file of the sorted list, for parallel fills). Every macro header lists what
+  each mode creates. lambda_dis.C lost its default file arguments.
+- scripts/make_results.sh: every call is fill, then plot (plot printout appended to <outbase>.txt; helpers fillplot,
+  fillplot2); parallel runs as before (inpar). DRY_RUN=1 runs nothing and prints every command written out (variables
+  and loops expanded) with the files it reads and creates. Section 14 also gets the talk plots (angle/mass, slide plot,
+  true kinematics; one true-kinematics fill over all files) and takes nGen of the new production from the nKept of its
+  _gen.txt when all 1410 files are present (else counted in the HepMC files as before).
+- New scripts/write_commands.sh: results/<NN>_*/commands.sh, the record of the commands of each section (from the dry
+  run; header = the section comment of make_results.sh, commit, date). Rerun after every change of make_results.sh.
+- Checks (~/private/eic/logs/check_style_a.sh, compare_root.C, check_plot_commands.py; lxplus966, the usual node was at
+  load ~50): all 23 macros compile; the plot steps rerun from all 16 existing .root files (sections 12, 13): 50 of 50
+  PNG/PDF identical to results/ (PDF compared without date, title and byte offsets); old (663cabe) vs new code on 2
+  event files for all 7 converted macros + lambda_true_kin (12 cases incl. truth/reco electron, pdf bins, part 0/1 of
+  2): printouts, .root contents (all objects) and figures identical; parts 153 + 157 = 310 Lambdas = one fill.
+- The dry run lists for 01-13 match the files in results/ except figures made before the fill/plot split (no .root/.pdf)
+  and two older gaps: results/11 electron_id_9x130_old.txt was never written, and the ab_acceptance_* figures of
+  results/12 are not made by make_results.sh.

@@ -15,24 +15,24 @@
 //   y_DA < yHybrid (0.05), else electron) with the chosen electron vs with the truth-matched one.
 // Also, for events with a B0-direction Lambda (5.5-20 mrad) at x_L > xLMin (the kaon SF sample), the same fractions.
 //
-// Two steps:
-//   fill (electron_id): reads the events once, prints the tables and saves to <outbase>.root the histograms of the figure
-//     (hEmP: event E - pz for the events with a candidate; hEmPt: the same when the chosen candidate is the true
-//     electron); then draws the figure from that file;
-//   plot (electron_id_plot): draws <outbase>.png from <outbase>.root only (seconds).
+// Two steps (mode):
+//   fill: reads the events once, prints the tables and saves to <output>.root the histograms of the figure (hEmP: event
+//     E - pz for the events with a candidate; hEmPt: the same when the chosen candidate is the true electron);
+//   plot: draws the figure from that .root file only (seconds).
 //
-// Output: printout, <outbase>.root and <outbase>.png (event E - pz for the events with a candidate).
-// Usage (from the repository top):
-//   root -l -b -q 'macros/kaon/electron_id.C+("<files>","<outbase>")'
-//   Normally run through scripts/make_results.sh (sections 11b and 13).
-//   redraw the figure from <outbase>.root:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/electron_id.C+"); electron_id_plot("<outbase>")'
+// Creates
+//   fill: <output>.root (and the printout, on the screen)
+//   plot: <output>.png, <output>.pdf (event E - pz for the events with a candidate)
+// Usage (from the repository top; normally run through scripts/make_results.sh, sections 11 and 13):
+//   root -l -b -q 'macros/kaon/electron_id.C+("fill","<files>","<outbase>")' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/electron_id.C+("plot","<outbase>.root","<outbase>")'
 // Arguments
-//   files      comma-separated list of EICrecon output files or patterns (E_p = 130 GeV if the names contain 9x130,
-//              else 275 GeV)
-//   outbase    output name without extension
-//   xLMin      x_L cut of the kaon SF sample (the printout label says 0.6)
-//   yHybrid    DA / electron switch of the hybrid method
+//   mode       "fill" or "plot"
+//   input      fill: comma-separated list of EICrecon output files or patterns (E_p = 130 GeV if the names contain
+//              9x130, else 275 GeV); plot: the .root file of the fill
+//   output     output name without extension
+//   xLMin      fill: x_L cut of the kaon SF sample (the printout label says 0.6)
+//   yHybrid    fill: DA / electron switch of the hybrid method
 #include "../common/LambdaB0.h"
 #include "KaonKin.h"
 #include "TObjArray.h"
@@ -44,14 +44,16 @@
 #include "TFile.h"
 #include <cstdio>
 
+namespace {
+
 // ===== Plot =====
-// The figure from <outbase>.root (written by electron_id): event E - pz
-void electron_id_plot(const char* outbase)
+// The figure from the .root file of the fill (input): event E - pz; output = name of the figure without extension
+void Plot(const char* input, const char* output)
 {
   // --- 1. Histograms
-  TFile* file = TFile::Open(TString(outbase) + ".root");
+  TFile* file = TFile::Open(input);
   if (!file || file->IsZombie()) {
-    printf("cannot open %s.root\n", outbase);
+    printf("cannot open %s (run the fill step first)\n", input);
     return;
   }
   TH1D* hEmP = file->Get<TH1D>("hEmP");
@@ -70,13 +72,13 @@ void electron_id_plot(const char* outbase)
   lg.AddEntry(hEmP, "events with an electron candidate", "l");
   lg.AddEntry(hEmPt, "  chosen candidate = true electron", "l");
   lg.Draw();
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 }
 
-// ===== Fill, printout, output file, figure =====
-void electron_id(const char* files, const char* outbase, double xLMin = 0.6, double yHybrid = 0.05)
+// ===== Fill: printout and output file =====
+void Fill(const char* files, const char* outbase, double xLMin, double yHybrid)
 {
   using namespace lb0;
   using namespace kk;
@@ -290,7 +292,18 @@ void electron_id(const char* files, const char* outbase, double xLMin = 0.6, dou
   hEmP.Write();
   hEmPt.Write();
   file.Close();
+}
 
-  // ===== Figure: event E - pz =====
-  electron_id_plot(outbase);
+}  // namespace
+
+// ===== Main: fill or plot =====
+void electron_id(const char* mode, const char* input, const char* output, double xLMin = 0.6, double yHybrid = 0.05)
+{
+  if (TString(mode) == "fill") {
+    Fill(input, output, xLMin, yHybrid);
+  } else if (TString(mode) == "plot") {
+    Plot(input, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

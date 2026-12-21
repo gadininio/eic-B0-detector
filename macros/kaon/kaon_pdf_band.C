@@ -19,8 +19,8 @@
 //   unfolding, other systematics. Bins with fewer than minMC simulated signal events are not drawn (they are listed in
 //   the table): with a handful of events neither the acceptance nor the migration is known.
 //
-// Output: <outbase>_<geometry>.png (left: linear x_K as on the slide; right: log x_K), <outbase>_both.png (both
-//   geometries) and <outbase>.txt (the band values, also printed).
+// Creates: <outbase>_<geometry>.png and .pdf for each geometry given (old, new; left: linear x_K as on the slide; right:
+//   log x_K), <outbase>_both.png and .pdf (both geometries) and <outbase>.txt (the band values, also printed).
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_pdf_band.C+("<old.txt>","<new.txt>","<outbase>","<label>")'
 //   Normally run through scripts/make_results.sh.

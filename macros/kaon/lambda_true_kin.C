@@ -3,7 +3,7 @@
 // True Lambda angle and momentum of a sample, compared with the Lambda-gun ranges, in two steps.
 //   fill: true Lambda -> p pi- with true x_L > xLMin (MCParticles; angle to the proton beam in the beam frame, x_L =
 //         p_z / E_p), histograms of the angle (0-25 mrad, 0.05 mrad bins) and the momentum (0-150 GeV, 0.25 GeV bins)
-//         saved to <output>.root. Several fills (file chunks) can run in parallel.
+//         saved to <output>.root. Several fills can run in parallel on parts of the files (part, nParts).
 //   plot: sums the .root files of the fills, prints the fractions inside the gun angle range (8-18 mrad) and inside the
 //         analysis region (5.5-20 mrad) and the mean / median angle and momentum, and draws <output>.png: one wide
 //         figure (2.2:1), (a) the angle and (b) the momentum, normalized to unit area, with the gun ranges (8-18 mrad,
@@ -11,16 +11,23 @@
 // Note: the Sullivan samples were generated with a filter on the Lambda angle (111k: 5-21 mrad, x_L > 0.55; 10k: 3-25
 // mrad), so the angle distribution is cut by construction outside it.
 //
-// Usage (from the repository top):
-//   root -l -b -q 'macros/kaon/lambda_true_kin.C+("fill","<files>","<out_chunk>","")'
-//   root -l -b -q 'macros/kaon/lambda_true_kin.C+("plot","<chunk1>.root,<chunk2>.root,...","<outbase>","<sample label>")'
+//
+// Creates
+//   fill: <output>.root (and a one-line printout, on the screen)
+//   plot: <output>.png, <output>.pdf (and the printout of the fractions, means and medians, on the screen)
+// Usage (from the repository top; normally run through scripts/make_results.sh, section 13):
+//   root -l -b -q 'macros/kaon/lambda_true_kin.C+("fill","<files>","<outbase>_part0","",0.6,130,0,4)' > <outbase>_part0.txt
+//   ... the same for parts 1, 2, 3 ...
+//   root -l -b -q 'macros/kaon/lambda_true_kin.C+("plot","<outbase>_part0.root,<outbase>_part1.root,...","<outbase>","<sample label>")' > <outbase>.txt
 // Arguments
 //   mode     "fill" or "plot"
 //   input    fill: comma-separated EICrecon (or edm4hep) files or patterns; plot: the .root files of the fills
-//   output   fill: output name without .root; plot: output name without .png
+//   output   output name without extension
 //   label    plot: the sample label in the legend
-//   xLMin    true x_L cut (default 0.6)
-//   Ep       proton beam momentum [GeV] (default 130)
+//   xLMin    fill: true x_L cut (default 0.6)
+//   Ep       fill: proton beam momentum [GeV] (default 130)
+//   part, nParts   fill: read only the files with index % nParts == part of the sorted list of all matching files
+//                  (default 0, 1: all files)
 #include "../common/LambdaB0.h"
 #include "TObjArray.h"
 #include "TObjString.h"
@@ -33,6 +40,10 @@
 #include "TLine.h"
 #include "TBox.h"
 #include "TPad.h"
+#include "TChainElement.h"
+#include <algorithm>
+#include <string>
+#include <vector>
 #include <cstdio>
 
 namespace {
@@ -46,11 +57,25 @@ const double kRegionLow = 5.5;       // analysis region in angle, mrad
 const double kRegionHigh = 20;
 
 // ===== Fill =====
-void Fill(const char* input, const char* output, double xLMin, double Ep) {
-  TChain* chain = new TChain("events");
+void Fill(const char* input, const char* output, double xLMin, double Ep, int part, int nParts) {
+  // --- 1. Files: all matching files, sorted, then every nParts-th one starting at index part
+  TChain allFiles("events");
   for (auto* o : *TString(input).Tokenize(",")) {
-    chain->Add(((TObjString*)o)->GetString());
+    allFiles.Add(((TObjString*)o)->GetString());
   }
+  std::vector<std::string> names;
+  for (TObject* element : *allFiles.GetListOfFiles()) {
+    names.push_back(((TChainElement*)element)->GetTitle());
+  }
+  std::sort(names.begin(), names.end());
+  TChain* chain = new TChain("events");
+  for (size_t i = 0; i < names.size(); ++i) {
+    if ((int)(i % nParts) == part) {
+      chain->Add(names[i].c_str());
+    }
+  }
+
+  // --- 2. Histograms of the true Lambdas
   TTreeReader r(chain);
   lb0::MCEvent ev(r);
   TH1D hAngle("hAngle", ";#Lambda angle to the proton beam [mrad];#Lambda", 500, 0, 25);
@@ -215,10 +240,10 @@ void Plot(const char* input, const char* output, const char* label) {
 }  // namespace
 
 void lambda_true_kin(const char* mode, const char* input, const char* output, const char* label, double xLMin = 0.6,
-                     double Ep = 130)
+                     double Ep = 130, int part = 0, int nParts = 1)
 {
   if (TString(mode) == "fill") {
-    Fill(input, output, xLMin, Ep);
+    Fill(input, output, xLMin, Ep, part, nParts);
   } else if (TString(mode) == "plot") {
     Plot(input, output, label);
   } else {

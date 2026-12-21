@@ -19,30 +19,29 @@
 //
 // Kaon structure function (Sullivan region): xLMin > 0 keeps only B0-direction Lambdas with x_L = p_z(beam frame) / E_p
 // > xLMin, and only (+,-) pairs whose summed momentum has x_L > xLMin (E_p from the file names: 9x130, 10x100, 5x41,
-// else 275 GeV). It then also writes <outbase>_xl_t.png: x_L and |t| = -(P_beam - P_Lambda)^2 of the selected Lambdas
+// else 275 GeV). The plot step then also writes <output>_xl_t.png: x_L and |t| = -(P_beam - P_Lambda)^2 of the selected Lambdas
 // (generated and both daughters reconstructed, hit seeding) and the x_L, |t| resolution of the reconstructed Lambda
 // (p + pi- momenta, Lambda mass).
 //
-// Two steps:
-//   fill (lambda_dis): reads the events once, prints the numbers, and saves to <outbase>.root everything the figures need
+// Two steps (mode):
+//   fill: reads the events once, prints the numbers, and saves to <output>.root everything the figures need
 //     (histograms, TEfficiency, the counters as TParameter<double>, minRatio, xLMin, and the figure title as TNamed);
-//     then draws the figures from that file (plot step).
-//   plot (lambda_dis_plot): reads only <outbase>.root and draws the figures again (seconds).
+//   plot: reads only that .root file and draws the figures (seconds).
 //
-// Input: comma-separated list of EICrecon output files or patterns.
-// Output: printout, <outbase>.root, and <outbase>.png (4 x 2 under a title naming the sample (from the file names); the
-// last pad lists the main numbers); with xLMin > 0 also <outbase>_xl_t.png.
-// Usage (from the repository top):
-//   root -l -b -q 'macros/dis/lambda_dis.C+("/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root","results/09_dis/dis_new")'
-//   Normally run through scripts/make_results.sh (sections 09, 11, 12, 13).
-//   Redraw the figures from <outbase>.root, without reading the events:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/dis/lambda_dis.C+"); lambda_dis_plot("results/09_dis/dis_new")'
+// Creates
+//   fill: <output>.root (and the printout, on the screen)
+//   plot: <output>.png, <output>.pdf (4 x 2 under a title naming the sample (from the file names); the last pad lists the
+//         main numbers); with xLMin > 0 also <output>_xl_t.png, <output>_xl_t.pdf
+// Usage (from the repository top; normally run through scripts/make_results.sh, sections 09, 11, 12, 13):
+//   root -l -b -q 'macros/dis/lambda_dis.C+("fill","/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root","results/09_dis/dis_new")' > results/09_dis/dis_new.txt
+//   root -l -b -q 'macros/dis/lambda_dis.C+("plot","results/09_dis/dis_new.root","results/09_dis/dis_new")'
 // Arguments
-//   files       comma-separated list of EICrecon output files or patterns
-//   outbase     output name without extension
-//   minLayers   B0 layers needed for an accepted daughter
-//   minRatio    p(+)/p(-) cut of the (+,-) pairs
-//   xLMin       kaon-SF selection (0 = none)
+//   mode        "fill" or "plot"
+//   input       fill: comma-separated list of EICrecon output files or patterns; plot: the .root file of the fill
+//   output      output name without extension
+//   minLayers   fill: B0 layers needed for an accepted daughter
+//   minRatio    fill: p(+)/p(-) cut of the (+,-) pairs
+//   xLMin       fill: kaon-SF selection (0 = none)
 #include "../common/LambdaB0.h"
 #include "../kaon/SampleTitle.h"
 #include "TObjArray.h"
@@ -431,15 +430,13 @@ void Fill(const char* files, const char* outbase, int minLayers, double minRatio
   file.Close();
 }
 
-}  // namespace
-
 // ===== Plot =====
-// The figures from <outbase>.root (written by the fill step of lambda_dis)
-void lambda_dis_plot(const char* outbase) {
+// The figures from the .root file of the fill (input); output = name of the figures without extension
+void Plot(const char* input, const char* output) {
   using namespace lb0;
-  TFile* file = TFile::Open(TString(outbase) + ".root");
+  TFile* file = TFile::Open(input);
   if (!file || file->IsZombie()) {
-    printf("cannot open %s.root\n", outbase);
+    printf("cannot open %s (run the fill step first)\n", input);
     return;
   }
   Seeding seed[2] = {Seeding("truth"), Seeding("hit")};
@@ -615,9 +612,9 @@ void lambda_dis_plot(const char* outbase) {
   t.AddText(TString::Format("  A#times#varepsilon per p#pi^{-} decay %.1f / %.1f%%", Pct(nRecB[0], nPPi), Pct(nRecB[1], nPPi)));
   t.AddText(TString::Format("  both reco per B0-dir. #Lambda %.1f / %.1f%%", Pct(nRecB[0], nB0), Pct(nRecB[1], nB0)));
   t.Draw();
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 
   // ===== Figure 2: kaon-SF selection, x_L and |t| (2 x 2) =====
   if (kSF) {
@@ -661,17 +658,23 @@ void lambda_dis_plot(const char* outbase) {
     p2.cd(4);
     hdT->SetLineWidth(2);
     hdT->Draw("hist");
-    c2.SaveAs(TString(outbase) + "_xl_t.png");
+    c2.SaveAs(TString(output) + "_xl_t.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-    c2.SaveAs(TString(outbase) + "_xl_t.pdf");
+    c2.SaveAs(TString(output) + "_xl_t.pdf");
   }
 }
 
-// ===== Main: fill, print, save, plot =====
-void lambda_dis(const char* files = "/eos/user/g/gninio/eic/lambda_dis/dis_lambda_new_s30?.eicreconpr3116.edm4eic.root",
-                const char* outbase = "dis_new", int minLayers = lb0::kMinLayers, double minRatio = 2.5,
-                double xLMin = 0)
+}  // namespace
+
+// ===== Main: fill or plot =====
+void lambda_dis(const char* mode, const char* input, const char* output, int minLayers = lb0::kMinLayers,
+                double minRatio = 2.5, double xLMin = 0)
 {
-  Fill(files, outbase, minLayers, minRatio, xLMin);
-  lambda_dis_plot(outbase);
+  if (TString(mode) == "fill") {
+    Fill(input, output, minLayers, minRatio, xLMin);
+  } else if (TString(mode) == "plot") {
+    Plot(input, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

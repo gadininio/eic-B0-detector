@@ -5,10 +5,16 @@
 # results/. Runs OUTSIDE eic-shell, with ROOT from LCG.
 #
 # Usage
-#   scripts/make_results.sh            # everything (~15 min, mostly reading from EOS)
+#   scripts/make_results.sh            # everything (hours: sections 13 and 14 read ~150 GB per run)
 #   scripts/make_results.sh 04 06      # only results/04_* and results/06_*
+#   DRY_RUN=1 scripts/make_results.sh 13   # run nothing: print every command of section 13 (variables and loops
+#                                          # written out) with the files it reads and creates; used by
+#                                          # scripts/write_commands.sh for results/<section>/commands.sh
 # Arguments
 #   section numbers (first two characters are compared); none = all sections
+# The analysis macros with a fill and a plot step are called as macro("fill", <input>, <output>, ...) (reads the events,
+# writes <output>.root and the printout <output>.txt) and macro("plot", <output>.root, <output>) (writes the figures,
+# appends its printout to <output>.txt).
 #
 # Samples (see README.md)
 #   $EIC_DATA/lambda_100ev/    lambda_{old,new}_s42.*        first 100-event samples
@@ -42,8 +48,47 @@ want() {
 }
 ONLY="$*"
 
-# run <macro> <output base (also the .txt)> <args...>: compiled macro, printout to <output>.txt
-# (the first argument is quoted as a string, the others are passed as they are)
+# ROOT's messages that are left out of the printouts (.txt)
+FILTER="no dictionary for class|^Processing|ACLiC|^Info in <TCanvas|TNetXNGFile|SetEntryBase|SetLocalEntry|^$"
+DRY_RUN=${DRY_RUN:-0}
+
+# show <command> <created files...>: the dry-run record of one command. Optional variables of the caller:
+# READS (files read, besides the event files in the command), NOTE (an extra comment line), PARALLEL=1 (runs in
+# parallel with its neighbours in make_results.sh)
+show() {
+  local command=$1
+  shift
+  if [ "${PARALLEL:-0}" = 1 ]; then
+    echo "# (in parallel with the neighbouring commands in make_results.sh)"
+  fi
+  echo "$command"
+  local label="# reads:  "
+  for f in ${READS:-}; do
+    echo "$label $f"
+    label="#         "
+  done
+  label="# creates:"
+  for f in "$@"; do
+    echo "$label $f"
+    label="#         "
+  done
+  if [ -n "${NOTE:-}" ]; then
+    echo "#          $NOTE"
+  fi
+  echo
+}
+
+# note <text>: a comment line in the dry-run record (nothing when running)
+note() {
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "# ===== $* ====="
+  fi
+}
+
+# run <macro> <txt base> <args...>: compiled macro, printout to <txt base>.txt (the first argument is quoted as a
+# string, the others are passed as they are). Optional variables of the caller: APPEND=1 appends the printout to the
+# .txt; CREATES = the files the macro writes besides the .txt (default: <txt base>.png and .pdf, none for
+# macros/exploration)
 run() {
   local macro=$1
   local out=$2
@@ -53,20 +98,149 @@ run() {
   for a in "$@"; do
     args+=",$a"
   done
+  local append=${APPEND:-0}
+  if [ "$DRY_RUN" = 1 ]; then
+    local created=""
+    local redirect=">"
+    if [ "$append" = 1 ]; then
+      redirect=">>"
+    else
+      created="$out.txt"
+    fi
+    if [ -n "${CREATES+set}" ]; then
+      created+=" $CREATES"
+    elif [[ $macro != macros/exploration/* ]]; then
+      created+=" $out.png $out.pdf"
+    fi
+    if [ "$append" = 1 ]; then
+      NOTE="(appends its printout to $out.txt)" show "root -l -b -q '$macro+($args)' $redirect $out.txt" $created
+    else
+      show "root -l -b -q '$macro+($args)' $redirect $out.txt" $created
+    fi
+    return
+  fi
   mkdir -p "$(dirname "$out")"
   echo "== $out"
-  root -l -b -q "$macro+($args)" 2>&1 \
-    | grep -vE "no dictionary for class|^Processing|ACLiC|^Info in <TCanvas|TNetXNGFile|SetEntryBase|SetLocalEntry|^$" \
-    > "$out.txt"
+  if [ "$append" = 1 ]; then
+    root -l -b -q "$macro+($args)" 2>&1 | grep -vE "$FILTER" >> "$out.txt"
+  else
+    root -l -b -q "$macro+($args)" 2>&1 | grep -vE "$FILTER" > "$out.txt"
+  fi
   tail -n +1 "$out.txt" | head -40
+}
+
+# figures <macro> <output> <fill arguments after the input and output...>: the files the plot step of a fill/plot macro
+# writes (as listed in the macro headers)
+figures() {
+  local name
+  name=$(basename "$1" .C)
+  local out=$2
+  shift 2
+  case $name in
+    lambda_dis)
+      echo "$out.png $out.pdf"
+      # with an x_L cut (third argument) also the x_L, |t| figure
+      if [ -n "${3:-}" ] && awk "BEGIN {exit !($3 > 0)}"; then
+        echo "${out}_xl_t.png ${out}_xl_t.pdf"
+      fi
+      ;;
+    kaon_kinematics)
+      echo "$out.png $out.pdf ${out}_xK.png ${out}_xK.pdf"
+      ;;
+    compare_acc)
+      echo "$out.png $out.pdf"
+      # with both luminosities (fill arguments 3 and 4 after the title) also the cross-section figure
+      if [ -n "${4:-}" ] && awk "BEGIN {exit !($3 > 0 && $4 > 0)}"; then
+        echo "${out}_xsec.png ${out}_xsec.pdf"
+      fi
+      ;;
+    *)
+      echo "$out.png $out.pdf"
+      ;;
+  esac
+}
+
+# fillplot <macro> <output> <input> <more fill arguments...>: fill (reads the events of <input>, writes <output>.root and
+# the printout <output>.txt), then plot (reads <output>.root, writes the figures, appends its printout to <output>.txt).
+# For the macros with one input sample: lambda_dis.C, kaon_kinematics.C, kaon_sensitivity.C, electron_id.C
+fillplot() {
+  local macro=$1
+  local out=$2
+  local input=$3
+  shift 3
+  note "$(basename "$macro"): $(basename "$out") (fill, then plot)"
+  CREATES="$out.root" run "$macro" "$out" fill "\"$input\"" "\"$out\"" "$@"
+  CREATES="$(figures "$macro" "$out" "$@")" APPEND=1 run "$macro" "$out" plot "\"$out.root\"" "\"$out\""
+}
+
+# fillplot2 <macro> <output> <filesA> <labelA> <filesB> <labelB> <title> <more fill arguments...>: the same for the
+# macros comparing two samples (compare_acc.C, compare_ab.C); the plot step gets the .root file in the first input slot
+fillplot2() {
+  local macro=$1
+  local out=$2
+  local filesA=$3
+  local labelA=$4
+  local filesB=$5
+  local labelB=$6
+  local title=$7
+  shift 7
+  note "$(basename "$macro"): $(basename "$out") (fill, then plot)"
+  CREATES="$out.root" run "$macro" "$out" fill "\"$filesA\"" "\"$labelA\"" "\"$filesB\"" "\"$labelB\"" "\"$out\"" \
+      "\"$title\"" "$@"
+  CREATES="$(figures "$macro" "$out" "$@")" APPEND=1 run "$macro" "$out" plot "\"$out.root\"" '""' '""' '""' "\"$out\""
+}
+
+# inpar <command...>: runs the command in the background (the caller waits for it); in the dry run in turn, marked as
+# parallel
+inpar() {
+  if [ "$DRY_RUN" = 1 ]; then
+    PARALLEL=1 "$@"
+  else
+    "$@" &
+  fi
 }
 
 # precompile <macro ...>: compile the macros once (ACLiC), so that several runs can then start in parallel without
 # compiling the same library at the same time
 precompile() {
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "# (make_results.sh first compiles $* once, so that the parallel runs do not compile them at the same time)"
+    echo
+    return
+  fi
   for macro in "$@"; do
     root -l -b -q -e "gROOT->ProcessLine(\".L $macro+\")" > /dev/null 2>&1
   done
+}
+
+# slideplot <sensitivity output> <output> <title>: slide version of the precision plot (sens_slide_plot.C, plot only,
+# from the .root of a kaon_sensitivity.C fill)
+slideplot() {
+  local sens=$1
+  local out=$2
+  local title=$3
+  local command="root -l -b -q 'macros/kaon/sens_slide_plot.C+(\"$sens\",\"$out\",\"$title\")'"
+  if [ "$DRY_RUN" = 1 ]; then
+    READS="$sens.root" show "$command" "$out.png" "$out.pdf"
+    return
+  fi
+  echo "== $out"
+  root -l -b -q "macros/kaon/sens_slide_plot.C+(\"$sens\",\"$out\",\"$title\")" > /dev/null 2>&1
+}
+
+# pyrun <created files> <script> <arguments...>: a python script; its output to /dev/null
+pyrun() {
+  local created=$1
+  shift
+  if [ "$DRY_RUN" = 1 ]; then
+    local command="python3"
+    for a in "$@"; do
+      command+=" '$a'"
+    done
+    show "$command > /dev/null" $created
+    return
+  fi
+  python3 "$@" > /dev/null
 }
 
 # x_K u_v^K band (kaon_pdf_band.C): kaon_sensitivity.C with the x_K bins of the meson-structure group's projections
@@ -83,9 +257,15 @@ pdfband() {
     local label="true scattered e^{-}"
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
     local out=$dir/pdfband_${tag}_eme_$e
+    local old=$dir/sens_pdfbins_${tag}_old_eme_$e.txt
+    local new=$dir/sens_pdfbins_${tag}_new_eme_$e.txt
+    if [ "$DRY_RUN" = 1 ]; then
+      READS="$old $new" show "root -l -b -q 'macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")'" \
+          "$out.txt" "${out}_old.png" "${out}_old.pdf" "${out}_new.png" "${out}_new.pdf" "${out}_both.png" "${out}_both.pdf"
+      continue
+    fi
     echo "== $out"
-    root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$dir/sens_pdfbins_${tag}_old_eme_$e.txt\",\"$dir/sens_pdfbins_${tag}_new_eme_$e.txt\",\"$out\",\"$label\")" \
-      > /dev/null 2>&1
+    root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")" > /dev/null 2>&1
     cat "$out.txt"
   done
 }
@@ -192,13 +372,10 @@ fi
 if want 09; then
   R=results/09_dis
   for g in old new; do
-    run macros/dis/lambda_dis.C $R/dis_$g \
-        "$EIC_DATA/lambda_dis/dis_lambda_${g}_s30?.eicreconpr3116.edm4eic.root" "\"$R/dis_$g\""
-    run macros/dis/lambda_dis.C $R/dis_9x130_$g \
-        "$DIS_9X130/dis_lambda_9x130_${g}_s40?.eicreconpr3116.edm4eic.root" "\"$R/dis_9x130_$g\""
+    fillplot macros/dis/lambda_dis.C $R/dis_$g "$EIC_DATA/lambda_dis/dis_lambda_${g}_s30?.eicreconpr3116.edm4eic.root"
+    fillplot macros/dis/lambda_dis.C $R/dis_9x130_$g "$DIS_9X130/dis_lambda_9x130_${g}_s40?.eicreconpr3116.edm4eic.root"
   done
-  run macros/dis/lambda_dis.C $R/campaign_sidis_9x130 \
-      "$EIC_DATA/campaign/sidis_9x130/*.eicrecon.edm4eic.root" "\"$R/campaign_sidis_9x130\""
+  fillplot macros/dis/lambda_dis.C $R/campaign_sidis_9x130 "$EIC_DATA/campaign/sidis_9x130/*.eicrecon.edm4eic.root"
 fi
 
 # ===== 11 Kaon structure function =====
@@ -210,35 +387,32 @@ if want 11; then
   for g in old new; do
     # --- 1. The 1000-event samples (seeds 401, 402)
     F2=$DIS_9X130/dis_lambda_9x130_${g}_s40?.eicreconpr3116.edm4eic.root
-    run macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06 "$F2" "\"$R/dis_9x130_${g}_xl06\"" 3 2.5 0.6
+    fillplot macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06 "$F2" 3 2.5 0.6
     # DIS kinematics from the scattered electron (own invariants with the true beams) and x_K = x / (1 - x_L)
-    run macros/kaon/kaon_kinematics.C $R/kin_9x130_$g "$F2" "\"$R/kin_9x130_$g\""
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_9x130_$g "$F2"
 
     # --- 2. 10 000 events (condor 2026-11-25: seeds 403-422, EICrecon main 1125 with #3116, pinned container)
     F10=$(for s in $(seq 403 422); do
       printf "%s," "$DIS_9X130/dis_lambda_9x130_${g}_s$s.eicreconmain1125.edm4eic.root"
     done)
-    run macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06_10k "$F10" "\"$R/dis_9x130_${g}_xl06_10k\"" 3 2.5 0.6
-    run macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_10k "$F10" "\"$R/kin_9x130_${g}_10k\""
+    fillplot macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06_10k "$F10" 3 2.5 0.6
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_10k "$F10"
 
     # --- 3. 20 000 events: + condor 2026-11-29 (seeds 423-442), same chain; s4?? = seeds 403-442
     F20="$DIS_9X130/dis_lambda_9x130_${g}_s4??.eicreconmain1125.edm4eic.root"
-    run macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06_20k "$F20" "\"$R/dis_9x130_${g}_xl06_20k\"" 3 2.5 0.6
-    run macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k "$F20" "\"$R/kin_9x130_${g}_20k\""
+    fillplot macros/dis/lambda_dis.C $R/dis_9x130_${g}_xl06_20k "$F20" 3 2.5 0.6
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k "$F20"
 
     # --- 4. Expected statistical precision (kaon_sensitivity.C)
     # normalization from the generator logs (all generated DIS events, Lambda filter included) and Pythia
     # sigma(Q2 > 1) = 482.8 nb at 9x130
-    run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_10k "$F10" "\"$R/sens_9x130_${g}_10k\"" \
-        $(ngen $(seq 403 422)) 482.8
+    fillplot macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_10k "$F10" $(ngen $(seq 403 422)) 482.8
     if ls "$EIC_DATA"/lambda_dis_9x130/logs/dis_lambda_9x130_s442_gen.log > /dev/null 2>&1; then
-      run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k "$F20" "\"$R/sens_9x130_${g}_20k\"" \
-          $(ngen $(seq 403 442)) 482.8
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k "$F20" $(ngen $(seq 403 442)) 482.8
       # the same with the scattered electron found without truth (KaonKin.h PickElectron)
-      run macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k_recoe "$F20" "\"$R/kin_9x130_${g}_20k_recoe\"" \
-          0.6 2.5 0.010 0.05 0.01 "\"reco\""
-      run macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k_recoe "$F20" "\"$R/sens_9x130_${g}_20k_recoe\"" \
-          $(ngen $(seq 403 442)) 482.8 10 0.6 0.01 0.95 0.05 0.010 2.5 "\"reco\""
+      fillplot macros/kaon/kaon_kinematics.C $R/kin_9x130_${g}_20k_recoe "$F20" 0.6 2.5 0.010 0.05 0.01 "\"reco\""
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_9x130_${g}_20k_recoe "$F20" $(ngen $(seq 403 442)) 482.8 \
+          10 0.6 0.01 0.95 0.05 0.010 2.5 "\"reco\""
     fi
   done
 fi
@@ -254,30 +428,31 @@ if want 12; then
     MSF="$EIC_DATA/msf_9x130/msf_9x130_${g}_s5??.eicreconnightly1127.edm4eic.root"
     PYTHIA="$DIS_9X130/dis_lambda_9x130_${g}_s4??.eicreconmain1125.edm4eic.root"
     # --- 1. Sullivan sample, and S/B against the Pythia 20k
-    run macros/dis/lambda_dis.C $R/dis_msf_9x130_${g}_xl06 "$MSF" "\"$R/dis_msf_9x130_${g}_xl06\"" 3 2.5 0.6
-    run macros/kaon/kaon_kinematics.C $R/kin_msf_9x130_$g "$MSF" "\"$R/kin_msf_9x130_$g\""
+    fillplot macros/dis/lambda_dis.C $R/dis_msf_9x130_${g}_xl06 "$MSF" 3 2.5 0.6
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_msf_9x130_$g "$MSF"
     for e in truth reco; do
-      run macros/kaon/kaon_sensitivity.C $R/sens_msf_9x130_${g}_eme_$e "$MSF" "\"$R/sens_msf_9x130_${g}_eme_$e\"" \
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_msf_9x130_${g}_eme_$e "$MSF" \
           10000 2.38941 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
-      run macros/kaon/kaon_sensitivity.C $R/sens_pythia_9x130_${g}_20k_eme_$e "$PYTHIA" \
-          "\"$R/sens_pythia_9x130_${g}_20k_eme_$e\"" 307297 482.8 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
-      python3 macros/kaon/sens_combine.py $R/sens_msf_9x130_${g}_eme_$e.txt $R/sens_pythia_9x130_${g}_20k_eme_$e.txt \
-          $R/combine_9x130_${g}_eme_$e "($g B0, $e e$^-$, electron method)" > /dev/null
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_pythia_9x130_${g}_20k_eme_$e "$PYTHIA" \
+          307297 482.8 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      C=$R/combine_9x130_${g}_eme_$e
+      pyrun "$C.txt $C.png $C.pdf" macros/kaon/sens_combine.py $R/sens_msf_9x130_${g}_eme_$e.txt \
+          $R/sens_pythia_9x130_${g}_20k_eme_$e.txt $C "($g B0, $e e$^-$, electron method)"
     done
-    run macros/kaon/compare_acc.C $R/compare_acc_9x130_$g "$PYTHIA" "\"Pythia DIS (20k)\"" "\"$MSF\"" \
-        "\"Sullivan (10k)\"" "\"$R/compare_acc_9x130_$g\"" "\"9#times130, $g B0\"" 0.6 130 0.6365 4.185
+    fillplot2 macros/kaon/compare_acc.C $R/compare_acc_9x130_$g "$PYTHIA" "Pythia DIS (20k)" "$MSF" "Sullivan (10k)" \
+        "9#times130, $g B0" 0.6 130 0.6365 4.185
 
     # --- 2. The same Sullivan events through the afterburner (abconv --preset=ip6_ep_130x9 == 130x10;
     #        ddsim XBOOST=0): msf_9x130_ab
     MSF_AB="$EIC_DATA/msf_9x130_ab/msf_9x130_ab_${g}_s5??.eicreconnightly1127.edm4eic.root"
-    run macros/dis/lambda_dis.C $R/dis_msfab_9x130_${g}_xl06 "$MSF_AB" "\"$R/dis_msfab_9x130_${g}_xl06\"" 3 2.5 0.6
-    run macros/kaon/compare_ab.C $R/compare_ab_9x130_$g "$MSF" "\"Sullivan, no afterburner\"" "\"$MSF_AB\"" \
-        "\"Sullivan, afterburner\"" "\"$R/compare_ab_9x130_$g\"" "\"9#times130, $g B0\""
-    run macros/kaon/compare_acc.C $R/compare_acc_ab_9x130_$g "$MSF" "\"Sullivan, no afterburner\"" "\"$MSF_AB\"" \
-        "\"Sullivan, afterburner\"" "\"$R/compare_acc_ab_9x130_$g\"" "\"9#times130, $g B0\"" 0.6 130 4.185 4.185
+    fillplot macros/dis/lambda_dis.C $R/dis_msfab_9x130_${g}_xl06 "$MSF_AB" 3 2.5 0.6
+    fillplot2 macros/kaon/compare_ab.C $R/compare_ab_9x130_$g "$MSF" "Sullivan, no afterburner" "$MSF_AB" \
+        "Sullivan, afterburner" "9#times130, $g B0"
+    fillplot2 macros/kaon/compare_acc.C $R/compare_acc_ab_9x130_$g "$MSF" "Sullivan, no afterburner" "$MSF_AB" \
+        "Sullivan, afterburner" "9#times130, $g B0" 0.6 130 4.185 4.185
     for e in truth reco; do
-      run macros/kaon/kaon_sensitivity.C $R/sens_msfab_9x130_${g}_eme_$e "$MSF_AB" \
-          "\"$R/sens_msfab_9x130_${g}_eme_$e\"" 10000 2.38941 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_msfab_9x130_${g}_eme_$e "$MSF_AB" \
+          10000 2.38941 10 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
     done
   done
 fi
@@ -293,28 +468,25 @@ if want 13; then
   for g in old new; do
     MSF_AB="$EIC_DATA/msf_9x130_ab/msf_9x130_ab_${g}_s5??.eicreconnightly1127.edm4eic.root"
     MSF_111K="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s???.eicreconnightly1127.edm4eic.root"
-    run macros/dis/lambda_dis.C $R/dis_msf111k_9x130_${g}_xl06 "$MSF_111K" "\"$R/dis_msf111k_9x130_${g}_xl06\"" 3 2.5 0.6
-    run macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_$g "$MSF_111K" "\"$R/kin_msf111k_9x130_$g\""
+    fillplot macros/dis/lambda_dis.C $R/dis_msf111k_9x130_${g}_xl06 "$MSF_111K" 3 2.5 0.6
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_$g "$MSF_111K"
     for e in truth reco; do
-      run macros/kaon/kaon_sensitivity.C $R/sens_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
-          "\"$R/sens_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
+          111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
       # the same with the x_K bins of the x_K u_v^K band, Q2 summed (step 11, 2026-12-13)
-      run macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
-          "\"$R/sens_pdfbins_msf111k_9x130_${g}_eme_$e\"" 111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" \
-          "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
+          111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     done
     # kinematics with the reconstructed electron (no truth), and the electron-finding study (20 files = 10,000 events),
     # as for the Pythia sample in section 11; the Sullivan sample has no hadronic system X (only the generator's K+), so
     # only the electron method is meaningful in these plots
-    run macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_${g}_recoe "$MSF_111K" "\"$R/kin_msf111k_9x130_${g}_recoe\"" \
-        0.6 2.5 0.010 0.05 0.01 "\"reco\""
+    fillplot macros/kaon/kaon_kinematics.C $R/kin_msf111k_9x130_${g}_recoe "$MSF_111K" 0.6 2.5 0.010 0.05 0.01 "\"reco\""
     F20=$(for s in $(seq 601 620); do
       printf "%s," "$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s$s.eicreconnightly1127.edm4eic.root"
     done)
-    run macros/kaon/electron_id.C $R/electron_id_msf111k_9x130_$g "$F20" "\"$R/electron_id_msf111k_9x130_$g\""
-    run macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "\"Sullivan 10k, afterburner\"" \
-        "\"$MSF_111K\"" "\"Sullivan 111k, afterburner\"" "\"$R/compare_acc_10k_111k_9x130_$g\"" "\"9#times130, $g B0\"" \
-        0.6 130 4.185 138.082
+    fillplot macros/kaon/electron_id.C $R/electron_id_msf111k_9x130_$g "$F20"
+    fillplot2 macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "Sullivan 10k, afterburner" \
+        "$MSF_111K" "Sullivan 111k, afterburner" "9#times130, $g B0" 0.6 130 4.185 138.082
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
@@ -325,34 +497,27 @@ if want 13; then
   precompile macros/kaon/b0_angle_mass.C macros/kaon/sens_slide_plot.C macros/kaon/lambda_true_kin.C
   # Lambda angle distribution with the old / new B0 acceptance vs angle, and the normalized mass peaks with a Gaussian
   # sigma (b0_angle_mass.C): fill old and new in parallel, then plot
-  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130_old_fill "fill" "\"$F_OLD\"" \
-      "\"$R/angle_mass_msf111k_9x130_old\"" "\"old B0\"" &
-  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130_new_fill "fill" "\"$F_NEW\"" \
-      "\"$R/angle_mass_msf111k_9x130_new\"" "\"new B0\"" &
+  A=$R/angle_mass_msf111k_9x130
+  CREATES="${A}_old.root" inpar run macros/kaon/b0_angle_mass.C ${A}_old_fill fill "\"$F_OLD\"" "\"${A}_old\"" "\"old B0\""
+  CREATES="${A}_new.root" inpar run macros/kaon/b0_angle_mass.C ${A}_new_fill fill "\"$F_NEW\"" "\"${A}_new\"" "\"new B0\""
   wait
-  run macros/kaon/b0_angle_mass.C $R/angle_mass_msf111k_9x130 "plot" \
-      "\"$R/angle_mass_msf111k_9x130_old.root,$R/angle_mass_msf111k_9x130_new.root\"" \
-      "\"$R/angle_mass_msf111k_9x130\"" "\"Sullivan 111k, 9#times130, afterburner\""
+  CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
+      "\"${A}_old.root,${A}_new.root\"" "\"$A\"" "\"Sullivan 111k, 9#times130, afterburner\""
   # slide version of the per-bin precision plot (reconstructed electron, 1 fb^-1 only, open markers for bins with
   # < 20 simulated signal events): plot step only, from the sens_msf111k_*.root files written above
   for g in old new; do
-    echo "== $R/sens_slide_msf111k_9x130_${g}_eme_reco"
-    root -l -b -q "macros/kaon/sens_slide_plot.C+(\"$R/sens_msf111k_9x130_${g}_eme_reco\",\"$R/sens_slide_msf111k_9x130_${g}_eme_reco\",\"$g B0, reco e^{-}, 1 fb^{-1}\")" \
-      > /dev/null 2>&1
+    slideplot $R/sens_msf111k_9x130_${g}_eme_reco $R/sens_slide_msf111k_9x130_${g}_eme_reco "$g B0, reco e^{-}, 1 fb^{-1}"
   done
   # true Lambda angle and momentum vs the Lambda-gun ranges (lambda_true_kin.C; truth only, so one geometry is enough):
-  # 4 fills in parallel (every 4th file), then the plot
-  FILES=($F_OLD)
-  CHUNKS=""
+  # 4 fills in parallel (part c of 4: every 4th file of the sorted list), then the plot
+  T=$R/lambda_true_kin_msf111k_9x130
   for c in 0 1 2 3; do
-    LIST=$(for ((i = c; i < ${#FILES[@]}; i += 4)); do printf "%s," "${FILES[$i]}"; done)
-    run macros/kaon/lambda_true_kin.C $R/lambda_true_kin_msf111k_9x130_part$c "fill" "\"$LIST\"" \
-        "\"$R/lambda_true_kin_msf111k_9x130_part$c\"" "\"\"" &
-    CHUNKS+="$R/lambda_true_kin_msf111k_9x130_part$c.root,"
+    CREATES="${T}_part$c.root" inpar run macros/kaon/lambda_true_kin.C ${T}_part$c fill "\"$F_OLD\"" "\"${T}_part$c\"" \
+        '""' 0.6 130 $c 4
   done
   wait
-  run macros/kaon/lambda_true_kin.C $R/lambda_true_kin_msf111k_9x130 "plot" "\"$CHUNKS\"" \
-      "\"$R/lambda_true_kin_msf111k_9x130\"" "\"Sullivan 9#times130 (111,632 events)\""
+  run macros/kaon/lambda_true_kin.C $T plot "\"${T}_part0.root,${T}_part1.root,${T}_part2.root,${T}_part3.root\"" \
+      "\"$T\"" "\"Sullivan 9#times130 (111,632 events)\""
 fi
 
 # ===== 14 Kaon structure function: the combined Sullivan sample =====
@@ -360,45 +525,80 @@ fi
 # generator filter and the same fixed wmax = 1, so all events are equivalent and simply add up; slimmed output). Uses the
 # reconstruction files that exist when it runs: the normalization is computed from them, per geometry,
 #   L = 111,632 / sigma_F(111k) + N_new / sigma_F(new),  nGen = 111,632 + N_new,  sigma_eff = nGen / L,
-# with N_new = generated events in the new files present (from their HepMC files) and sigma_F from the _gen.txt summaries.
-# Same macros and arguments as section 13 (1 fb^-1). The runs of one geometry go in parallel (reading the 111k files,
-# ~140 GB per run, takes ~25 min).
+# with N_new = generated events in the new files present (all 1410 present: nKept of the _gen.txt summary, else counted
+# in their HepMC files) and sigma_F from the _gen.txt summaries.
+# Same macros and arguments as section 13 (1 fb^-1), plus the plots of section 13 for the talk (angle and mass, slide
+# version of the precision plot, true Lambda angle and momentum). The runs of one geometry go in parallel (reading the
+# 111k files, ~140 GB per run, takes ~25-35 min).
 if want 14; then
   R=results/14_kaon_sullivan_combined
-  mkdir -p $R
-  precompile macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C
+  if [ "$DRY_RUN" != 1 ]; then
+    mkdir -p $R
+  fi
+  precompile macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C \
+      macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C
   SIGMA_111K=0.808447
-  SIGMA_NEW=$(awk '/^MSF_COMBINED/{print $3}' "$EIC_DATA/msf_9x130_xl55_2/gen/msf_9x130_xl55_2_gen.txt")
+  SUMMARY="$EIC_DATA/msf_9x130_xl55_2/gen/msf_9x130_xl55_2_gen.txt"
+  SIGMA_NEW=$(awk '/^MSF_COMBINED/{print $3}' "$SUMMARY")
+  N_KEPT=$(awk '/^MSF_COMBINED/{print $5}' "$SUMMARY")
+  N_FILES=$(awk '/^MSF_COMBINED/{print $9}' "$SUMMARY")
+  A=$R/angle_mass_msfall_9x130
+  T=$R/lambda_true_kin_msfall_9x130
   for g in old new; do
     MSF_111K="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s???.eicreconnightly1127.edm4eic.root"
     MSF_NEW="$EIC_DATA/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    N_PRESENT=$(ls $MSF_NEW 2> /dev/null | wc -l)
     N_NEW=0
-    for f in $MSF_NEW; do
-      [ -f "$f" ] || continue
-      seed=${f##*_s}
-      seed=${seed%%.*}
-      N_NEW=$((N_NEW + $(grep -c "^E " "$EIC_DATA/msf_9x130_xl55_2_ab/gen/msf_9x130_xl55_2_ab_s$seed.hepmc")))
-    done
+    if [ "$N_PRESENT" = "$N_FILES" ]; then
+      N_NEW=$N_KEPT
+    else
+      for f in $MSF_NEW; do
+        [ -f "$f" ] || continue
+        seed=${f##*_s}
+        seed=${seed%%.*}
+        N_NEW=$((N_NEW + $(grep -c "^E " "$EIC_DATA/msf_9x130_xl55_2_ab/gen/msf_9x130_xl55_2_ab_s$seed.hepmc")))
+      done
+    fi
     read NGEN SIGMA_EFF LUMI_PB < <(python3 -c "
 n1, s1, n2, s2 = 111632, $SIGMA_111K, $N_NEW, ${SIGMA_NEW:-1}
 lumi = n1 / s1 + (n2 / s2 if n2 else 0)       # nb^-1
 print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
-    echo "== $R normalization ($g B0): new events $N_NEW, nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1" \
-        | tee $R/normalization_9x130_$g.txt
+    NORMALIZATION="normalization ($g B0): new events $N_NEW ($N_PRESENT of $N_FILES files), nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1"
+    if [ "$DRY_RUN" = 1 ]; then
+      echo "# $NORMALIZATION"
+      echo "# (computed by make_results.sh; written to $R/normalization_9x130_$g.txt)"
+      echo
+    else
+      echo "== $R $NORMALIZATION" | tee $R/normalization_9x130_$g.txt
+    fi
     FILES="$MSF_111K,$MSF_NEW"
-    run macros/dis/lambda_dis.C $R/dis_msfall_9x130_${g}_xl06 "$FILES" "\"$R/dis_msfall_9x130_${g}_xl06\"" 3 2.5 0.6 &
+    inpar fillplot macros/dis/lambda_dis.C $R/dis_msfall_9x130_${g}_xl06 "$FILES" 3 2.5 0.6
     for e in truth reco; do
-      run macros/kaon/kaon_kinematics.C $R/kin_msfall_9x130_${g}_$e "$FILES" "\"$R/kin_msfall_9x130_${g}_$e\"" \
-          0.6 2.5 0.010 0.05 0.01 "\"$e\"" &
-      run macros/kaon/kaon_sensitivity.C $R/sens_msfall_9x130_${g}_eme_$e "$FILES" \
-          "\"$R/sens_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" &
-      run macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall_9x130_${g}_eme_$e "$FILES" \
-          "\"$R/sens_pdfbins_msfall_9x130_${g}_eme_$e\"" $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" \
-          "\"electron\"" $PDFBAND_XK $PDFBAND_Q2 &
+      inpar fillplot macros/kaon/kaon_kinematics.C $R/kin_msfall_9x130_${g}_$e "$FILES" 0.6 2.5 0.010 0.05 0.01 "\"$e\""
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_msfall_9x130_${g}_eme_$e "$FILES" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall_9x130_${g}_eme_$e "$FILES" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     done
+    # angle and mass (b0_angle_mass.C, fill of this geometry)
+    CREATES="${A}_$g.root" inpar run macros/kaon/b0_angle_mass.C ${A}_${g}_fill fill "\"$FILES\"" "\"${A}_$g\"" \
+        "\"$g B0\""
+    # true Lambda angle and momentum (lambda_true_kin.C; truth only: once, with the old-B0 files, all files in one fill)
+    if [ $g = old ]; then
+      CREATES="${T}_fill.root" inpar run macros/kaon/lambda_true_kin.C ${T}_fill fill "\"$FILES\"" "\"${T}_fill\"" '""'
+    fi
     wait
   done
+  # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band
   pdfband $R msfall_9x130
+  # plot steps of the plots for the talk
+  NGEN_TEXT=$(python3 -c "print(f'{$NGEN:,}')")
+  CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
+      "\"${A}_old.root,${A}_new.root\"" "\"$A\"" "\"Sullivan combined ($NGEN_TEXT events), 9#times130, afterburner\""
+  for g in old new; do
+    slideplot $R/sens_msfall_9x130_${g}_eme_reco $R/sens_slide_msfall_9x130_${g}_eme_reco "$g B0, reco e^{-}, 1 fb^{-1}"
+  done
+  run macros/kaon/lambda_true_kin.C $T plot "\"${T}_fill.root\"" "\"$T\"" "\"Sullivan 9#times130 ($NGEN_TEXT events)\""
 fi
 
 # ===== 11b Scattered-electron finding =====
@@ -407,8 +607,7 @@ if want 11; then
   F5=$(for s in $(seq 403 412); do
     printf "%s," "$DIS_9X130/dis_lambda_9x130_old_s$s.eicreconmain1125.edm4eic.root"
   done)
-  run macros/kaon/electron_id.C results/11_kaon_sf/electron_id_9x130_old "$F5" \
-      "\"results/11_kaon_sf/electron_id_9x130_old\""
+  fillplot macros/kaon/electron_id.C results/11_kaon_sf/electron_id_9x130_old "$F5"
 fi
 
 # ===== 10 B0 geometry =====
@@ -417,7 +616,12 @@ fi
 # writes b0_coverage_maps{,_beamline}.png (the second with the beam pipe, electron quadrupole and B0 magnet bore)
 if want 10; then
   R=results/10_b0_geometry
-  mkdir -p $R
-  echo "== $R/b0_coverage_maps"
-  python3 scripts/geometry/b0area.py "$EIC_TOP/b0geo" $R/b0_coverage_maps.png > $R/b0_coverage_maps.txt
+  COMMAND="python3 scripts/geometry/b0area.py $EIC_TOP/b0geo $R/b0_coverage_maps.png > $R/b0_coverage_maps.txt"
+  if [ "$DRY_RUN" = 1 ]; then
+    show "$COMMAND" $R/b0_coverage_maps.txt $R/b0_coverage_maps.png $R/b0_coverage_maps_beamline.png
+  else
+    mkdir -p $R
+    echo "== $R/b0_coverage_maps"
+    python3 scripts/geometry/b0area.py "$EIC_TOP/b0geo" $R/b0_coverage_maps.png > $R/b0_coverage_maps.txt
+  fi
 fi

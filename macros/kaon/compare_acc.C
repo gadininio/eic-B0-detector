@@ -2,10 +2,10 @@
 //
 // Why the Lambda acceptance x efficiency differs between two samples (e.g. Pythia Lambda-tagged DIS and the Sullivan
 // sample): for B0-direction Lambdas (5.5-20 mrad from the proton beam) with x_L > xLMin that decay to p pi-, compare
-//   <outbase>.png       row 1: the distributions NORMALIZED TO UNITY (shapes) of the Lambda angle, |t|, momentum, decay z,
+//   <output>.png        row 1: the distributions NORMALIZED TO UNITY (shapes) of the Lambda angle, |t|, momentum, decay z,
 //                       row 2: the acceptance (both daughters with own simulated hits in >= 3 B0 layers) vs each variable,
 //                       row 3: A x eff (both daughters reconstructed, hit seeding) vs each variable;
-//   <outbase>_xsec.png  (if both luminosities are given) the same variables NORMALIZED TO THE CROSS SECTION, d sigma / dX
+//   <output>_xsec.png   (if both luminosities are given) the same variables NORMALIZED TO THE CROSS SECTION, d sigma / dX
 //                       in pb per unit of X: row 1 all such Lambda -> p pi- decays, row 2 those with both daughters
 //                       reconstructed. Each event weighs 1 / L, L = equivalent luminosity of the sample in pb^-1
 //                       (number of generated events / cross section).
@@ -13,23 +13,28 @@
 // Lambdas are, not from how well the B0 sees a given Lambda.
 // t = (P_beam - p_Lambda)^2 with the event's beam proton (MCParticles, generatorStatus 4).
 //
-// Two steps:
-//   fill (compare_acc): reads both samples once, prints, and saves every histogram, efficiency and number of the plots
-//     to <outbase>.root; then draws the plots from that file (plot step).
-//   plot (compare_acc_plot): reads only <outbase>.root and draws the plots (seconds).
+// Two steps (mode):
+//   fill: reads both samples once, prints, and saves every histogram, efficiency and number of the plots to
+//     <output>.root;
+//   plot: reads only that .root file and draws the plots (seconds).
 //
-// Output: printout, <outbase>.root, <outbase>.png and <outbase>_xsec.png (sample A black, sample B red).
-// Usage: root -l -b -q 'macros/kaon/compare_acc.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>",0.6,130,<lumiA_pb>,<lumiB_pb>)'
+// Creates
+//   fill: <output>.root (and the printout, on the screen)
+//   plot: <output>.png, <output>.pdf and, if both luminosities are given, <output>_xsec.png, <output>_xsec.pdf
+//         (sample A black, sample B red)
+// Usage (from the repository top; normally run through scripts/make_results.sh, sections 12 and 13):
+//   root -l -b -q 'macros/kaon/compare_acc.C+("fill","<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>",0.6,130,<lumiA_pb>,<lumiB_pb>)' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/compare_acc.C+("plot","<outbase>.root","","","","<outbase>")'
 //   9x130: Pythia 20k lumi = 307297 / 482800 = 0.6365 pb^-1; Sullivan 10k lumi = 10000 / 2389.41 = 4.185 pb^-1
-//   Normally run through scripts/make_results.sh (sections 12 and 13).
-//   Redraw the plots from <outbase>.root:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/compare_acc.C+"); compare_acc_plot("results/12_kaon_sullivan/compare_acc_9x130_old")'
-// Arguments (compare_acc; compare_acc_plot takes only outbase)
-//   filesA, filesB     comma-separated lists of EICrecon output files or patterns
-//   labelA, labelB     legend labels
-//   outbase, title     output name without extension; title prefix
-//   xLMin              x_L cut;  Ep  proton beam energy [GeV] (x_L = p_z(beam frame) / Ep)
-//   lumiA, lumiB       equivalent luminosities [pb^-1] (0: no cross-section figure)
+// Arguments
+//   mode               "fill" or "plot"
+//   filesA, filesB     fill: comma-separated lists of EICrecon output files or patterns;
+//                      plot: filesA = the .root file of the fill, filesB unused ("")
+//   labelA, labelB     fill: legend labels (plot: unused, "")
+//   output             output name without extension
+//   title              fill: title prefix
+//   xLMin              fill: x_L cut;  Ep  proton beam energy [GeV] (x_L = p_z(beam frame) / Ep)
+//   lumiA, lumiB       fill: equivalent luminosities [pb^-1] (0: no cross-section figure)
 #include "../common/LambdaB0.h"
 #include "TObjArray.h"
 #include "TObjString.h"
@@ -79,7 +84,7 @@ void Book(Sample& S, int s) {
 }
 
 // ===== Reading a sample =====
-void Fill(Sample& S, const char* files, double xLMin, double Ep) {
+void ReadSample(Sample& S, const char* files, double xLMin, double Ep) {
   TChain* ch = new TChain("events");
   for (auto* o : *TString(files).Tokenize(",")) {
     ch->Add(((TObjString*)o)->GetString());
@@ -167,15 +172,17 @@ void Read(TFile& file, SavedSample& S, int s) {
   S.nRec = (long)file.Get<TParameter<Long64_t>>(Form("nRec%d", s))->GetVal();
 }
 
-}  // namespace
-
-// ===== Plot: the two figures from <outbase>.root =====
-void compare_acc_plot(const char* outbase)
+// ===== Plot: the two figures from the .root file of the fill (input); output = name without extension =====
+void Plot(const char* input, const char* output)
 {
   gStyle->SetOptStat(0);
 
   // --- Objects and numbers saved by the fill step
-  TFile file(TString(outbase) + ".root");
+  TFile file(input);
+  if (file.IsZombie()) {
+    printf("cannot open %s (run the fill step first)\n", input);
+    return;
+  }
   SavedSample S[2];
   for (int s = 0; s < 2; ++s) {
     Read(file, S[s], s);
@@ -243,9 +250,9 @@ void compare_acc_plot(const char* outbase)
         l2->Draw();
       }
     }
-    c.SaveAs(TString(outbase) + ".png");
+    c.SaveAs(TString(output) + ".png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-    c.SaveAs(TString(outbase) + ".pdf");
+    c.SaveAs(TString(output) + ".pdf");
   }
 
   // ===== Figure 2: normalized to the cross section =====
@@ -293,14 +300,15 @@ void compare_acc_plot(const char* outbase)
         lg->Draw();
       }
     }
-    c.SaveAs(TString(outbase) + "_xsec.png");
+    c.SaveAs(TString(output) + "_xsec.png");
     gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-    c.SaveAs(TString(outbase) + "_xsec.pdf");
+    c.SaveAs(TString(output) + "_xsec.pdf");
   }
 }
 
-void compare_acc(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
-                 const char* title, double xLMin = 0.6, double Ep = 130, double lumiA = 0, double lumiB = 0)
+// ===== Fill: printout and output file =====
+void Fill(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
+          const char* title, double xLMin, double Ep, double lumiA, double lumiB)
 {
   // ===== Samples =====
   Sample S[2];
@@ -309,8 +317,8 @@ void compare_acc(const char* filesA, const char* labelA, const char* filesB, con
     S[s].label = lab[s];
     Book(S[s], s);
   }
-  Fill(S[0], filesA, xLMin, Ep);
-  Fill(S[1], filesB, xLMin, Ep);
+  ReadSample(S[0], filesA, xLMin, Ep);
+  ReadSample(S[1], filesB, xLMin, Ep);
 
   // ===== Printout =====
   const double lumi[2] = {lumiA, lumiB};
@@ -334,7 +342,20 @@ void compare_acc(const char* filesA, const char* labelA, const char* filesB, con
   TParameter<double>("lumiA", lumiA).Write();
   TParameter<double>("lumiB", lumiB).Write();
   out.Close();
+}
 
-  // ===== Plots (from <outbase>.root) =====
-  compare_acc_plot(outbase);
+}  // namespace
+
+// ===== Main: fill or plot =====
+void compare_acc(const char* mode, const char* filesA, const char* labelA, const char* filesB, const char* labelB,
+                 const char* output, const char* title = "", double xLMin = 0.6, double Ep = 130, double lumiA = 0,
+                 double lumiB = 0)
+{
+  if (TString(mode) == "fill") {
+    Fill(filesA, labelA, filesB, labelB, output, title, xLMin, Ep, lumiA, lumiB);
+  } else if (TString(mode) == "plot") {
+    Plot(filesA, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

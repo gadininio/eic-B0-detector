@@ -39,24 +39,26 @@
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
 //   the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
-// Two steps:
-//   fill (kaon_sensitivity): reads the events once, prints the tables and saves to <outbase>.root everything the figure
-//     needs: the bin edges (TVectorD xKEdges, q2Edges), the bins with signal (TVectorD pointXK: x_K bin centre,
-//     pointPrecision: expected precision at lumi, pointMCPrecision: 1 / sqrt(S_MC), pointQ2Bin: Q2 bin), the title (TNamed
-//     title) and the numbers of the legend and text (TParameter<double> lumi, nEvents, lumiMC [nb^-1], totalSignalMC);
-//     then draws the figure from that file;
-//   plot (kaon_sensitivity_plot): draws <outbase>.png from <outbase>.root only (seconds).
+// Two steps (mode):
+//   fill: reads the events once, prints the tables and saves to <output>.root everything the figure needs: the bin edges
+//     (TVectorD xKEdges, q2Edges), the bins with signal (TVectorD pointXK: x_K bin centre, pointPrecision: expected
+//     precision at lumi, pointMCPrecision: 1 / sqrt(S_MC), pointQ2Bin: Q2 bin), the title (TNamed title) and the numbers
+//     of the legend and text (TParameter<double> lumi, nEvents, lumiMC [nb^-1], totalSignalMC);
+//   plot: draws the figure from that .root file only (seconds).
 //
-// Output: printout (its bin table is read by sens_combine.py and kaon_pdf_band.C), <outbase>.root and <outbase>.png.
-// Usage (from the repository top):
-//   root -l -b -q 'macros/kaon/kaon_sensitivity.C+("<files>","<outbase>",<nGen>,484.)'
-//   Normally run through scripts/make_results.sh (sections 11 to 14).
-//   redraw the figure from <outbase>.root:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/kaon_sensitivity.C+"); kaon_sensitivity_plot("<outbase>")'
+// Creates
+//   fill: <output>.root (and the printout, on the screen; its bin table is read by sens_combine.py and kaon_pdf_band.C,
+//         so make_results.sh saves it as <output>.txt)
+//   plot: <output>.png, <output>.pdf
+// Usage (from the repository top; normally run through scripts/make_results.sh, sections 11 to 14):
+//   root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","<files>","<outbase>",<nGen>,484.)' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","<outbase>.root","<outbase>")'
 // Arguments
-//   files              comma-separated list of EICrecon output files or patterns (E_p from the names: 9x130, 10x100,
-//                      5x41, else 275 GeV; title from msf_, _old_, _new_)
-//   outbase            output name without extension
+//   mode               "fill" or "plot"
+//   input              fill: comma-separated list of EICrecon output files or patterns (E_p from the names: 9x130,
+//                      10x100, 5x41, else 275 GeV; title from msf_, _old_, _new_); plot: the .root file of the fill
+//   output             output name without extension
+//   (fill only)
 //   nGen, sigmaNb      all generated events and the generator cross section [nb] (normalization)
 //   lumi               projected luminosity [fb^-1]
 //   xLMin              x_L cut on the Lambda candidate
@@ -223,17 +225,15 @@ struct BinPoint {
   int iq;          // Q2 bin
 };
 
-}  // namespace
-
 // ===== Plot =====
-// The figure from <outbase>.root (written by kaon_sensitivity): statistical precision per bin (lumi and 100 fb^-1),
-// simulation statistics
-void kaon_sensitivity_plot(const char* outbase)
+// The figure from the .root file of the fill (input): statistical precision per bin (lumi and 100 fb^-1), simulation
+// statistics; output = name of the figure without extension
+void Plot(const char* input, const char* output)
 {
   // --- 0. Objects of the figure
-  TFile* file = TFile::Open(TString(outbase) + ".root");
+  TFile* file = TFile::Open(input);
   if (!file || file->IsZombie()) {
-    printf("cannot open %s.root\n", outbase);
+    printf("cannot open %s (run the fill step first)\n", input);
     return;
   }
   const TVectorD& xKEdges = *file->Get<TVectorD>("xKEdges");
@@ -346,17 +346,15 @@ void kaon_sensitivity_plot(const char* outbase)
   t2.SetTextSize(0.032);
   t2.DrawLatex(0.14, 0.2, TString::Format("simulation: %ld events = %.2f pb^{-1}", (long)nEvents, lumiMC / 1e3));
   t2.DrawLatex(0.14, 0.15, TString::Format("selected signal #sigma = %.3g pb", totalSignalMC / (lumiMC / 1e3)));
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 }
 
-// ===== Fill, printout, output file, figure =====
-void kaon_sensitivity(const char* files, const char* outbase, double nGen, double sigmaNb = 484.,
-                      double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
-                      double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
-                      const char* electron = "truth", const char* method = "hybrid",
-                      const char* xKEdges = "", const char* q2Edges = "")
+// ===== Fill: printout and output file =====
+void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, double lumi, double xLMin, double yMin,
+          double yMax, double yHybrid, double mWin, double minRatio, const char* electron, const char* method,
+          const char* xKEdges, const char* q2Edges)
 {
   using namespace lb0;
   using namespace kk;
@@ -640,7 +638,27 @@ void kaon_sensitivity(const char* files, const char* outbase, double nGen, doubl
   TParameter<double>("lumiMC", lumiMC).Write();
   TParameter<double>("totalSignalMC", totS).Write();
   file.Close();
+}
 
-  // ===== Figure: statistical precision per bin (lumi and 100 fb^-1), simulation statistics =====
-  kaon_sensitivity_plot(outbase);
+}  // namespace
+
+// ===== Main: fill or plot =====
+void kaon_sensitivity(const char* mode, const char* input, const char* output, double nGen = 0, double sigmaNb = 484.,
+                      double lumi = 10., double xLMin = 0.6, double yMin = 0.01, double yMax = 0.95,
+                      double yHybrid = 0.05, double mWin = 0.010, double minRatio = 2.5,
+                      const char* electron = "truth", const char* method = "hybrid",
+                      const char* xKEdges = "", const char* q2Edges = "")
+{
+  if (TString(mode) == "fill") {
+    if (nGen <= 0) {
+      printf("fill needs nGen > 0 (number of generated events)\n");
+      return;
+    }
+    Fill(input, output, nGen, sigmaNb, lumi, xLMin, yMin, yMax, yHybrid, mWin, minRatio, electron, method, xKEdges,
+         q2Edges);
+  } else if (TString(mode) == "plot") {
+    Plot(input, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

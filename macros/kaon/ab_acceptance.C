@@ -9,23 +9,27 @@
 //   - the acceptance (both daughters with own simulated hits in >= 3 B0 layers) vs theta_x, theta_y, phi and decay z;
 //   - the straight-line position of the Lambda at z = zRef (default 6 m, around the first B0 layers), from the vertex.
 //
-// Two steps:
-//   fill (ab_acceptance): reads both samples once, prints the comparison and saves to <outbase>.root everything the
-//     figure needs (per sample: the acceptance TEfficiency per variable a<s><k>, the vertex histograms vx<s> / vz<s>, the
-//     label label<s>, the counts nLambda<s> / nAccepted<s>; the title and xLMin); then draws the figure from that file;
-//   plot (ab_acceptance_plot): draws <outbase>.png from <outbase>.root only (seconds).
+// Two steps (mode):
+//   fill: reads both samples once, prints the comparison and saves to <output>.root everything the figure needs (per
+//     sample: the acceptance TEfficiency per variable a<s><k>, the vertex histograms vx<s> / vz<s>, the label label<s>,
+//     the counts nLambda<s> / nAccepted<s>; the title and xLMin);
+//   plot: draws the figure from that .root file only (seconds).
 //
-// Output: printout, <outbase>.root and <outbase>.png (2 x 3; sample A black, sample B red).
+// Creates
+//   fill: <output>.root (and the printout, on the screen)
+//   plot: <output>.png, <output>.pdf (2 x 3; sample A black, sample B red)
 // Usage (from the repository top):
-//   root -l -b -q 'macros/kaon/ab_acceptance.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")'
-//   redraw the figure from <outbase>.root:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/ab_acceptance.C+"); ab_acceptance_plot("<outbase>")'
+//   root -l -b -q 'macros/kaon/ab_acceptance.C+("fill","<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/ab_acceptance.C+("plot","<outbase>.root","","","","<outbase>")'
 // Arguments
-//   filesA, filesB     comma-separated lists of EICrecon (or simulation) output files or patterns
-//   labelA, labelB     legend labels
-//   outbase, title     output name without extension; title prefix
-//   xLMin              x_L cut;  Ep  proton beam energy [GeV] (x_L = p_z(beam frame) / Ep)
-//   zRef               z of the straight-line extrapolation [m]
+//   mode               "fill" or "plot"
+//   filesA, filesB     fill: comma-separated lists of EICrecon (or simulation) output files or patterns;
+//                      plot: filesA = the .root file of the fill, filesB unused ("")
+//   labelA, labelB     fill: legend labels (plot: unused, "")
+//   output             output name without extension
+//   title              fill: title prefix
+//   xLMin              fill: x_L cut;  Ep  proton beam energy [GeV] (x_L = p_z(beam frame) / Ep)
+//   zRef               fill: z of the straight-line extrapolation [m]
 #include "../common/LambdaB0.h"
 #include "TObjArray.h"
 #include "TObjString.h"
@@ -71,7 +75,7 @@ struct Sample {
 };
 
 // ===== Reading a sample =====
-void Fill(Sample& S, const char* files, double xLMin, double Ep, double zRef) {
+void ReadSample(Sample& S, const char* files, double xLMin, double Ep, double zRef) {
   TChain* ch = new TChain("events");
   for (auto* o : *TString(files).Tokenize(",")) {
     ch->Add(((TObjString*)o)->GetString());
@@ -128,16 +132,14 @@ void Fill(Sample& S, const char* files, double xLMin, double Ep, double zRef) {
   }
 }
 
-}  // namespace
-
 // ===== Plot =====
-// The figure from <outbase>.root (written by ab_acceptance)
-void ab_acceptance_plot(const char* outbase)
+// The figure from the .root file of the fill (input); output = name of the figure without extension
+void Plot(const char* input, const char* output)
 {
   // --- 1. Objects of the two samples
-  TFile* file = TFile::Open(TString(outbase) + ".root");
+  TFile* file = TFile::Open(input);
   if (!file || file->IsZombie()) {
-    printf("cannot open %s.root\n", outbase);
+    printf("cannot open %s (run the fill step first)\n", input);
     return;
   }
   const TString title = file->Get<TNamed>("title")->GetTitle();
@@ -185,14 +187,14 @@ void ab_acceptance_plot(const char* outbase)
     }
     lg->Draw();
   }
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 }
 
-// ===== Fill, printout, output file, figure =====
-void ab_acceptance(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
-                   const char* title, double xLMin = 0.6, double Ep = 130, double zRef = 6.0)
+// ===== Fill: printout and output file =====
+void Fill(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
+          const char* title, double xLMin, double Ep, double zRef)
 {
   // ===== Samples =====
   Sample S[2];
@@ -206,7 +208,7 @@ void ab_acceptance(const char* filesA, const char* labelA, const char* filesB, c
     }
     S[s].hvx = TH1D(Form("vx%d", s), ";primary vertex x [mm];events", 100, -2, 2);
     S[s].hvz = TH1D(Form("vz%d", s), ";primary vertex z [mm];events", 100, -150, 150);
-    Fill(S[s], fl[s], xLMin, Ep, zRef);
+    ReadSample(S[s], fl[s], xLMin, Ep, zRef);
   }
 
   // ===== Printout =====
@@ -240,7 +242,19 @@ void ab_acceptance(const char* filesA, const char* labelA, const char* filesB, c
   TNamed("title", title).Write();
   TParameter<double>("xLMin", xLMin).Write();
   file.Close();
+}
 
-  // ===== Figure =====
-  ab_acceptance_plot(outbase);
+}  // namespace
+
+// ===== Main: fill or plot =====
+void ab_acceptance(const char* mode, const char* filesA, const char* labelA, const char* filesB, const char* labelB,
+                   const char* output, const char* title = "", double xLMin = 0.6, double Ep = 130, double zRef = 6.0)
+{
+  if (TString(mode) == "fill") {
+    Fill(filesA, labelA, filesB, labelB, output, title, xLMin, Ep, zRef);
+  } else if (TString(mode) == "plot") {
+    Plot(filesA, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

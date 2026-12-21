@@ -676,13 +676,18 @@ and each macro documents its arguments in its header. Kaon structure function: s
 kinematics, expected precision, electron finding) and 12 (Sullivan with and without the afterburner, S/B combination,
 acceptance comparisons). Normalization inputs: Pythia nGen 307 297, 482.8 nb; Sullivan nGen 10 000, 2.38941 nb.
 
-### Fill and plot steps (rule since 2026-12-14)
+### Fill and plot steps (rule since 2026-12-14; one call form since 2026-12-21)
 Every analysis macro is split into a fill step (reads the events, prints, saves all plot inputs to `<outbase>.root`) and
 a plot step that only reads that file (~5 s): kaon_sensitivity, kaon_kinematics, electron_id, compare_acc, compare_ab,
-ab_acceptance, lambda_dis, b0_angle_mass. The main function does both, so make_results.sh is unchanged. To restyle a plot:
-`root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/kaon_sensitivity.C+"); kaon_sensitivity_plot("<outbase>")'`
-(same pattern for the others; b0_angle_mass.C has "fill" / "plot" modes). The .root files are not in git (they sit next
-to the results on AFS); results made before 2026-12-14 need one fill run before they can be redrawn.
+ab_acceptance, lambda_dis, b0_angle_mass, lambda_true_kin. All have the same form, a mode as first argument:
+`macro("fill", <event files>, <outbase>, ...)` and `macro("plot", <outbase>.root, <outbase>)` (the two-sample macros
+compare_acc, compare_ab, ab_acceptance: `("plot", <outbase>.root, "", "", "", <outbase>)`); the header of each macro
+lists what each mode creates. make_results.sh calls fill, then plot (the plot printout is appended to `<outbase>.txt`).
+To restyle a plot: `root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","<outbase>.root","<outbase>")'`.
+Every results folder has a `commands.sh`: the record of the commands of its section, written out one by one with the
+files each reads and creates (scripts/write_commands.sh, from `DRY_RUN=1 scripts/make_results.sh NN`; rewritten after
+every change of make_results.sh). The .root files are not in git (they sit next to the results on AFS); results made
+before 2026-12-14 need one fill run before they can be redrawn.
 
 ### Other procedures
 - B0 geometry files for section 10 (once): `for c in 43f427e ec774d8; do for f in compact/far_forward/B0_tracker.xml

@@ -11,14 +11,18 @@
 //     vs angle overlaid (acceptance on the left axis, the distribution on the right axis), and <output>_mass.png: the two
 //     mass peaks normalized to unit area, each with a Gaussian fit within +-15 MeV of the Lambda mass and its sigma.
 //
-// Usage (from the repository top):
+// Creates
+//   fill: <output>.root (and a one-line printout, on the screen)
+//   plot: <output>_angle.png, <output>_angle.pdf, <output>_mass.png, <output>_mass.pdf (and the printout of the two
+//         Gaussian fits, on the screen)
+// Usage (from the repository top; normally run through scripts/make_results.sh, section 13):
 //   root -l -b -q 'macros/kaon/b0_angle_mass.C+("fill","<files>","<out_old>","old B0")'
 //   root -l -b -q 'macros/kaon/b0_angle_mass.C+("fill","<files>","<out_new>","new B0")'
 //   root -l -b -q 'macros/kaon/b0_angle_mass.C+("plot","<out_old>.root,<out_new>.root","<outbase>","<title>")'
 // Arguments
 //   mode       "fill" or "plot"
 //   input      fill: comma-separated EICrecon output files or patterns; plot: the two .root files of fill (old, new)
-//   output     fill: output name without .root; plot: output name without _angle.png / _mass.png
+//   output     fill: output name without .root; plot: output name without _angle / _mass and extension
 //   label      fill: the geometry label stored in the file ("old B0", "new B0"); plot: the title of the plots
 //   xLMin      x_L cut (true for the angle plot, reconstructed pair for the mass plot)
 //   minRatio   p(+)/p(-) cut of the pair

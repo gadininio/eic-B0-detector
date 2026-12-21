@@ -15,23 +15,26 @@
 //   event beams and the true scattered electron; x_K = x / (1 - x_L) with the reconstructed Lambda, for events with
 //   y_e > yMin (reconstructed).
 //
-// Two steps:
-//   fill (compare_ab): reads both samples once, prints the numbers, and saves to <outbase>.root everything the figure
-//     needs (the histograms, the central 68 % of each quantity as TVectorD, the labels and the title as TNamed); then
-//     draws the figure from that file (plot step).
-//   plot (compare_ab_plot): reads only <outbase>.root and draws the figure again (seconds).
+// Two steps (mode):
+//   fill: reads both samples once, prints the numbers, and saves to <output>.root everything the figure needs (the
+//     histograms, the central 68 % of each quantity as TVectorD, the labels and the title as TNamed);
+//   plot: reads only that .root file and draws the figure (seconds).
 //
-// Output: printout (median, [16 %, 84 %], RMS), <outbase>.root, and <outbase>.png (2 x 3, sample A black, sample B red).
-// Usage: root -l -b -q 'macros/kaon/compare_ab.C+("<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")'
-//   Normally run through scripts/make_results.sh (section 12).
-//   Redraw the figure from <outbase>.root, without reading the events:
-//   root -l -b -q -e 'gROOT->ProcessLine(".L macros/kaon/compare_ab.C+"); compare_ab_plot("results/12_kaon_sullivan/compare_ab_9x130_new")'
+// Creates
+//   fill: <output>.root (and the printout, on the screen: median, [16 %, 84 %], RMS)
+//   plot: <output>.png, <output>.pdf (2 x 3, sample A black, sample B red)
+// Usage (from the repository top; normally run through scripts/make_results.sh, section 12):
+//   root -l -b -q 'macros/kaon/compare_ab.C+("fill","<filesA>","<labelA>","<filesB>","<labelB>","<outbase>","<title>")' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/compare_ab.C+("plot","<outbase>.root","","","","<outbase>")'
 // Arguments
-//   filesA, filesB     comma-separated lists of EICrecon output files or patterns
-//   labelA, labelB     legend labels
-//   outbase, title     output name without extension; title prefix
-//   xLMin              x_L cut;  Ep  proton beam energy [GeV] (for the x_L cut: p_z(beam frame) / Ep)
-//   yMin               cut on the reconstructed y_e
+//   mode               "fill" or "plot"
+//   filesA, filesB     fill: comma-separated lists of EICrecon output files or patterns;
+//                      plot: filesA = the .root file of the fill, filesB unused ("")
+//   labelA, labelB     fill: legend labels (plot: unused, "")
+//   output             output name without extension
+//   title              fill: title prefix
+//   xLMin              fill: x_L cut;  Ep  proton beam energy [GeV] (for the x_L cut: p_z(beam frame) / Ep)
+//   yMin               fill: cut on the reconstructed y_e
 #include "../common/LambdaB0.h"
 #include "KaonKin.h"
 #include "TObjArray.h"
@@ -259,14 +262,12 @@ void Fill(const char* filesA, const char* labelA, const char* filesB, const char
   file.Close();
 }
 
-}  // namespace
-
 // ===== Plot =====
-// The figure from <outbase>.root (written by the fill step of compare_ab)
-void compare_ab_plot(const char* outbase) {
-  TFile* file = TFile::Open(TString(outbase) + ".root");
+// The figure from the .root file of the fill (input); output = name of the figure without extension
+void Plot(const char* input, const char* output) {
+  TFile* file = TFile::Open(input);
   if (!file || file->IsZombie()) {
-    printf("cannot open %s.root\n", outbase);
+    printf("cannot open %s (run the fill step first)\n", input);
     return;
   }
   gStyle->SetOptStat(0);
@@ -325,15 +326,22 @@ void compare_ab_plot(const char* outbase) {
     }
     lg->Draw();
   }
-  c.SaveAs(TString(outbase) + ".png");
+  c.SaveAs(TString(output) + ".png");
   gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
-  c.SaveAs(TString(outbase) + ".pdf");
+  c.SaveAs(TString(output) + ".pdf");
 }
 
-// ===== Main: fill, print, save, plot =====
-void compare_ab(const char* filesA, const char* labelA, const char* filesB, const char* labelB, const char* outbase,
-                const char* title, double xLMin = 0.6, double Ep = 130, double yMin = 0.05)
+}  // namespace
+
+// ===== Main: fill or plot =====
+void compare_ab(const char* mode, const char* filesA, const char* labelA, const char* filesB, const char* labelB,
+                const char* output, const char* title = "", double xLMin = 0.6, double Ep = 130, double yMin = 0.05)
 {
-  Fill(filesA, labelA, filesB, labelB, outbase, title, xLMin, Ep, yMin);
-  compare_ab_plot(outbase);
+  if (TString(mode) == "fill") {
+    Fill(filesA, labelA, filesB, labelB, output, title, xLMin, Ep, yMin);
+  } else if (TString(mode) == "plot") {
+    Plot(filesA, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
 }

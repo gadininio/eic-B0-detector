@@ -8,7 +8,7 @@
 //
 // Input: <sens outbase>.root of kaon_sensitivity.C (TVectorD q2Edges, pointXK, pointPrecision, pointMCPrecision,
 //   pointQ2Bin; the number of simulated signal events of a bin is 1 / pointMCPrecision^2).
-// Output: <outbase>.png.
+// Creates: <outbase>.png, <outbase>.pdf.
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/sens_slide_plot.C+("results/13_kaon_sullivan_111k/sens_msf111k_9x130_old_eme_reco",
 //                  "<outbase>","old B0, reco e^{-}, 1 fb^{-1}")'
