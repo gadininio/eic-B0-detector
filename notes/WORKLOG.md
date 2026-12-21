@@ -1258,3 +1258,13 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - results/<NN>_*/commands.sh renamed 0commands.sh (first in the listing; user). Each figure in their creates lists now
   says in a few words what it shows (describe() in make_results.sh, by file name; all 194 figures of 01-14 covered).
 - (Process) Checks ran on lxplus966 (lxplus947 at load ~50), reached by ssh from lxplus947 with the Kerberos ticket.
+
+## 2026-12-21: gluon panel in the x_K u_v^K band plots
+- User: replace the right panel of the pdfband plots (valence on log x_K) by the gluon, as on the right of the Lehigh
+  slide 19, with the glue parameters of model_dse.py (commit 5e8cfe680ce7); same relative uncertainty, models and
+  nominal change; the 111k sample (batch 2 / section 14 not ready).
+- The fitted function of the glue is already the plotted quantity x g (10 x)^2 (y axis of the group's plot; CSM momentum
+  fraction 0.42 checks it). DSEKaon.h: XGSCI, XGCSM, XGMean; kaon_pdf_band.C: right panel glue, linear x_K, y 0-2.9
+  (the group: 0-1.9; room for the labels); table with glue columns. Plan shown and approved before running; only the
+  two plot runs of section 13 (seconds, from the saved sens_pdfbins tables) and write_commands.sh. Section 14 untouched.
+- Results in SUMMARY step 11 (gluon paragraph).

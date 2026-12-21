@@ -575,6 +575,13 @@ compared with an "EIC 2.5 fb^-1" band.
   7-8 % at 0.14-0.28. Statistically the low-x_K bins separate the models clearly and the 0.1-0.4 bins at about 1 sigma
   (old B0); but at x_K < ~0.05 F2^K is sea-dominated, so delta(x u_v)/x u_v = delta F2^K / F2^K (the recipe's assumption)
   does not hold there, and the valence curves alone do not describe the measurement.
+- Gluon panel (2026-12-21, as on the right of the Lehigh slide 19): the right panel of the band plots (before: the
+  valence on log x_K) now shows the kaon gluon, x_K g^K(x_K; zeta_5) x (10 x_K)^2 (the quantity the group fits and
+  plots; glue fits of the same model_dse.py, now in DSEKaon.h). Same relative band per bin around the mean of the two
+  glue curves (the group's convention: a Lambda-tagged F2^K constrains the gluon only indirectly, through the Q2
+  dependence). SCI peaks at 1.68 (x = 0.31), CSM at 1.55 (x = 0.27; <x>_g = 0.42, Cui et al. 0.44). Separation
+  |CSM - SCI| / 2 relative to the mean: 80 / 59 / 43 / 27 % at x_K = 0.0014 / 0.0063 / 0.014 / 0.028, 11 % at 0.06,
+  1-4 % at 0.14-0.28: in the band's reach the gluon models differ only below x_K ~ 0.05.
 - Not included (as in the slide): kaon-flux model and t-extrapolation, unfolding, other systematics, the evolution of
   each Q2 to zeta_5.
 
