@@ -110,5 +110,6 @@ void sens_slide_plot(const char* sensOutbase, const char* outbase, const char* t
   legend.AddEntry(openExample, TString::Format("open: < %.0f MC events", minMC), "p");
   legend.Draw();
   canvas.SaveAs(TString(outbase) + ".png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   canvas.SaveAs(TString(outbase) + ".pdf");
 }

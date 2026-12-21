@@ -186,6 +186,7 @@ void ab_acceptance_plot(const char* outbase)
     lg->Draw();
   }
   c.SaveAs(TString(outbase) + ".png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");
 }
 

@@ -1216,3 +1216,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   angle/mass, true kinematics, dis); all PNGs identical. Figures made before the fill/plot split (no .root: 143 PNGs in
   sections 02-13, e.g. kin_msf111k_*, electron_id_msf111k_*, compare_acc_10k_111k_*) get their PDF at the next full run.
   (By mistake the band of section 14 was also redrawn from its existing printouts; the two new PDFs there were removed.)
+- PDF line widths: gStyle->SetLineScalePS(1.5) before every PDF save (25 places; ROOT default 3 made all PDF lines too
+  thick, 1.5 matches the PNG; compared 3 / 1.5 / 1.0 on lambda_true_kin, user chose 1.5). LambdaB0.h now includes
+  TStyle.h. All 31 committed PDFs regenerated from the plot steps (PNGs identical; section 14 untouched).

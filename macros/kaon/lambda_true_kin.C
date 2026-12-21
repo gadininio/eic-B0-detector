@@ -208,6 +208,7 @@ void Plot(const char* input, const char* output, const char* label) {
     text.DrawLatex(0.16, 0.925, TString(panelName[i]) + "  #it{ePIC B0 study (simulation)}");
   }
   canvas.SaveAs(TString(output) + ".png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   canvas.SaveAs(TString(output) + ".pdf");
 }
 

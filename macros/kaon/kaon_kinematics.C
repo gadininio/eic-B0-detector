@@ -436,6 +436,7 @@ void kaon_kinematics_plot(const char* outbase)
   t.AddText(TString::Format("x_{K} hybrid, y_{DA} > %.2g: %s", yMin, spreadXKHyb.Data()));
   t.Draw();
   c.SaveAs(TString(outbase) + ".png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");
 
   // ===== Figure 2: x_K (3 x 2) =====
@@ -569,6 +570,7 @@ void kaon_kinematics_plot(const char* outbase)
   t3.AddText(TString::Format("x_{K} true: generated median %.2f", HistMedian(hXKg)));
   t3.Draw();
   c2.SaveAs(TString(outbase) + "_xK.png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c2.SaveAs(TString(outbase) + "_xK.pdf");
 }
 

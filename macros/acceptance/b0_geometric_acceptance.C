@@ -101,5 +101,6 @@ void b0_geometric_acceptance(const char* files = "/eos/user/g/gninio/eic/geantin
   c.cd(3);
   DrawRatioMap(hAcc, hAll);
   c.SaveAs(TString(outbase) + ".png");
+  gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
   c.SaveAs(TString(outbase) + ".pdf");
 }
