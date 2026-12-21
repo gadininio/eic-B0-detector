@@ -1270,3 +1270,25 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Results in SUMMARY step 11 (gluon paragraph).
 - Band plots: the MC-stat variant is now a lighter band behind the main band (user: draw it as another band instead
   of dashed edges); legend entry a fill box; labels moved inside the frame (drawn after SpaceTitles), smaller title.
+
+## 2026-12-21: section 14 (0.82 M events); y-title spacing taken back
+- Section 14 run (plan shown, user OK): make_results.sh 14 on lxplus966 (nohup setsid, 13:31-15:03, commit aa5086c;
+  lxplus947 at load 30-50). 37 commands; all 101 files of results/14_kaon_sullivan_combined/0commands.sh present; no
+  errors (only the TGraphAsymmErrors::Divide warnings of angle_mass, as in section 13). Normalization as planned: nGen
+  816,580 (111,632 + nKept 704,948, 1,410 of 1,410 files), sigma_eff 0.80887 nb, L_MC 1,009.53 pb^-1.
+- Checks against section 13: acceptance, cross sections, integrated precision and mass widths agree within the 111k MC
+  statistics (table in SUMMARY step 12); true Lambdas 35,596 -> 260,538 (x 7.32 for x 7.31 events); the old-B0 numbers
+  were checked when its fills ended (~14:15), before the new-B0 fills finished.
+- Legends (user, on kin_msfall_9x130_old_reco_xK): in multi-panel plots the legends covered the last digit of the y
+  labels. Cause: the automatic y titles of the morning (lb0::SpaceTitles: offset 0, left margin >= 0.15) moved the
+  frames right, while legends stay at their NDC positions. Tried in a scratch copy on that figure: moving legends with the
+  margin, raising the y range under legends, log colour maps and boxes for the 2D panels. User: still not shown
+  properly; take back the y change, keep the x change (which caused no problems).
+- Done: SpaceTitles now only sets the x title (offset 1.4, bottom margin); y-title offsets restored in compare_acc (1.5)
+  and lambda_true_kin (1.3). kaon_pdf_band.C (the band session's file; lost its 1.2 in 909d342) left as is, the band
+  session was told. Y titles that were cut before 909d342 are cut again (e.g. "candidates" in the kin pages).
+- Redrawn from the .root files (scripts in ~/private/eic/logs/redraw_xonly.sh): the plot steps of sections 12, 13 and 14
+  (36 commands, all 23 macros compile); no pdfband lines (band figures belong to the band session). The 32 plot
+  printouts were written to temporary files and are identical to those in results/ (results printouts untouched).
+- (Process) The kaon PDF-band session (epic-kaon-sf-pdf-plot) works in the same checkout: coordinated by messages
+  (no uncommitted edits on either side; git add by path; it was told the commit hash).

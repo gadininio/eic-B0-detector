@@ -1,0 +1,4 @@
+Warning in <TGraphAsymmErrors::Divide>: Number of graph points is different than histogram bins - 9 points have been skipped
+Warning in <TGraphAsymmErrors::Divide>: Number of graph points is different than histogram bins - 9 points have been skipped
+old B0: 72972 truth-matched signal pairs; Gaussian fit (+-15 MeV): mean 1.1161 +- 0.0000 GeV  sigma 0.0080 +- 0.0000 GeV
+new B0: 23565 truth-matched signal pairs; Gaussian fit (+-15 MeV): mean 1.1162 +- 0.0000 GeV  sigma 0.0065 +- 0.0000 GeV

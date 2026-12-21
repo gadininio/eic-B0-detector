@@ -1,0 +1,1 @@
+old B0: 816580 events; true Lambda -> p pi- with x_L > 0.6: 260538 (5.5-20 mrad: 204513), both daughters accepted 100091; truth-matched signal pairs 74200 -> results/14_kaon_sullivan_combined/angle_mass_msfall_9x130_old.root

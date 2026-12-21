@@ -189,6 +189,7 @@ void Plot(const char* input, const char* output, const char* label) {
       axis->SetTitleSize(0.06);
       axis->SetLabelSize(0.05);
     }
+    h->GetYaxis()->SetTitleOffset(1.3);
     h->Draw("hist");
     TBox* band = new TBox(gunLow[i], 0, gunHigh[i], h->GetMaximum());
     band->SetFillColorAlpha(kOrange - 3, 0.3);

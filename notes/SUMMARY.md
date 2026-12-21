@@ -541,9 +541,8 @@ data's); 0.81 M events = 1 fb^-1 of simulation, MC = data statistics. ~700,000 n
 - Space: EOS quota 1 TB logical; unused simulation files deleted (Pythia 9x130 / 18x275, gun 100-275 GeV: 103 GB);
   the production needs ~52 GB (both geometries, slimmed).
 - Generation done (condor 21170971): 704,948 events, sigma_F 0.80894 nb (= 871 pb^-1; with the 111k: 816,580 events =
-  1.01 fb^-1), 1,410 files s825-s2234, afterburner done; simulation condor 21173927 (1,410 jobs). Status: was 
-  afterburner, condor submission); analysis of the files finished by then: make_results.sh section 14 (111k + new,
-  normalization computed from the files present), scheduled 2026-12-14 06:00.
+  1.01 fb^-1), 1,410 files s825-s2234, afterburner done; simulation condor 21173927 (1,410 jobs): all 1,410 files reconstructed in both geometries.
+  Analysed together with the 111k in make_results.sh section 14 (step 12).
 
 **Step 11: x_K u_v^K with the DSE models and the projected 1 fb^-1 band** (2026-12-13; macros/kaon/kaon_pdf_band.C,
 DSEKaon.h; results/13_kaon_sullivan_111k/pdfband_*, sens_pdfbins_*). Our version of slide 19 of B. Fraisse et al.
@@ -584,6 +583,35 @@ compared with an "EIC 2.5 fb^-1" band.
   1-4 % at 0.14-0.28: in the band's reach the gluon models differ only below x_K ~ 0.05.
 - Not included (as in the slide): kaon-flux model and t-extrapolation, unfolding, other systematics, the evolution of
   each Q2 to zeta_5.
+
+**Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
+results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580
+events, sigma_eff 0.80887 nb, L_MC = 1,009.5 pb^-1, nGen from the nKept of msf_9x130_xl55_2_gen.txt with 1,410 of 1,410
+files present; projected to 1 fb^-1; ran 92 min on lxplus966, commit aa5086c).
+- Same as the 111k within the 111k's MC statistics (the 111k events are part of the sample, not independent):
+  | | old B0, 111k | old B0, 816k | new B0, 111k | new B0, 816k |
+  |---|---|---|---|---|
+  | both daughters accepted (true Lambda, 5.5-20 mrad, x_L > 0.6) | 47.9 % | 47.9 % | 16.6 % | 16.4 % |
+  | selected signal cross section, reco e | 18 pb | 18.3 pb | 7.1 pb | 7.0 pb |
+  | integrated stat. precision at 1 fb^-1, reco e | 0.80 % | 0.79 % | 1.24 % | 1.25 % |
+  | same, true e | 0.71 % | 0.71 % | 1.10 % | 1.11 % |
+  | Lambda mass sigma (truth-matched pairs) | 8.2 +- 0.1 MeV (10,013) | 8.0 MeV (72,972) | 6.6 +- 0.1 (3,299) | 6.5 (23,565) |
+- True Lambda kinematics (lambda_true_kin, 260,538 true Lambda -> p pi-, x_L > 0.6): 17.9 % inside the gun angle
+  range 8-18 mrad, 78.5 % in 5.5-20 mrad, 93.8 % in 50-100 GeV; angle mean 6.70 / median 6.32 mrad, momentum mean
+  87.3 / median 85.7 GeV.
+- MC statistics: L_MC = 1.01 fb^-1, so the MC uncertainty per bin now equals the data's (2-38 % per x_K x Q2 bin, old
+  B0, reco e); 2.7 x smaller than with the 111k. The precision at 1 fb^-1 itself does not change (set by the luminosity).
+- x_K band (step 11 recipe, electron method), relative band stat (+) 2.5 % per x_K bin from 0.001 to the 0.2-0.4 bin,
+  and the 0.4-1 bin (drawn when >= 10 MC events):
+  | | old B0, true e | new B0, true e | old B0, reco e | new B0, reco e |
+  |---|---|---|---|---|
+  | stat + 2.5 %, to 0.2-0.4 | 2.8-6.9 % | 3.2-10.6 % | 2.8-13.8 % | 3.3-23.8 % |
+  | + MC stat, to 0.2-0.4 | 3.0-9.4 % | 3.7-14.7 % | 3.1-19.3 % | 3.8-33.5 % |
+  | 0.4-1 bin: MC events, band | 63, 12.9 % | 21, 22.1 % | 17, 24.5 % | 5 (not drawn) |
+  With the 111k (reco e, old B0) the MC term reached 30.9 % and the 0.4-1 bin had 1 MC event: the band now reaches
+  x_K ~ 0.6 for the old B0 (true and reco e) and the new B0 with the true electron.
+- Figures as in section 13 for both geometries (dis, kin, sens, sens_slide, sens_pdfbins, pdfband, angle_mass,
+  lambda_true_kin); all with the x-axis title spacing of lb0::SpaceTitles.
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
@@ -691,6 +719,8 @@ ab_acceptance, lambda_dis, b0_angle_mass, lambda_true_kin. All have the same for
 compare_acc, compare_ab, ab_acceptance: `("plot", <outbase>.root, "", "", "", <outbase>)`); the header of each macro
 lists what each mode creates. make_results.sh calls fill, then plot (the plot printout is appended to `<outbase>.txt`).
 To restyle a plot: `root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","<outbase>.root","<outbase>")'`.
+Every plot macro calls lb0::SpaceTitles(canvas) before saving (x-axis title offset 1.4 with room at the bottom; the y
+titles are as each macro draws them) and saves .png and .pdf.
 Every results folder has a `0commands.sh` (first in the listing): the record of the commands of its section, written out one by one with the
 files each reads and creates (scripts/write_commands.sh, from `DRY_RUN=1 scripts/make_results.sh NN`; rewritten after
 every change of make_results.sh). The .root files are not in git (they sit next to the results on AFS); results made
@@ -717,11 +747,10 @@ before 2026-12-14 need one fill run before they can be redrawn.
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
-- x_K u_v^K band (step 11): redo with the 0.81 M sample (section 14) to shrink the MC term; add a flux/t-extrapolation
+- x_K u_v^K band (step 11): redone with the 0.82 M sample (step 12, MC term = data term); add a flux/t-extrapolation
   systematic; at x_K < ~0.05 compare F2^K (sea included) rather than the valence curves; unfolding at x_K > 0.1.
-- MC statistics at 1 fb^-1: the 111k sample (138 pb^-1) has 5-22 % MC uncertainty per bin, more than the data
-  (1.8-8.3 %). A 10x sample does not fit on EOS as is (1.25 MB/event/geometry, 77 % MCParticles): slim the output
-  (fewer stored MC particles, only the needed collections) and decide old+new or new B0 only.
+- MC statistics at 1 fb^-1: resolved by the 0.82 M sample (step 12, L_MC = 1.01 fb^-1, slimmed output, both
+  geometries): MC uncertainty per bin = data uncertainty (before: 111k, 5-22 % MC vs 1.8-8.3 % data).
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC
   statistics); Pythia inclusive DIS is shown only as a pessimistic bound (its forward Lambdas partly describe the same
   physics). Real backgrounds still to study: Sigma0 -> Lambda gamma, other exchanges (K*), fragmentation Lambdas.

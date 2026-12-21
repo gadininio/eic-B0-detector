@@ -355,17 +355,17 @@ inline TH1* FrameOf(TVirtualPad* pad)
   return nullptr;
 }
 
-// SpaceTitles: axis-title spacing of every pad of a canvas (rule since 2026-12-21; call it after drawing, before
+// SpaceTitles: x-axis title spacing of every pad of a canvas (rule since 2026-12-21; call it after drawing, before
 // saving): the x title further from the axis (offset xOffset) with room at the bottom (margin at least bottomMargin,
-// more for large titles),
-// the y title placed by ROOT from the label widths (offset 0) with room at the left (margin at least leftMargin).
+// more for large titles). The y titles are left as the macros draw them (the automatic y placement of 2026-12-21
+// was taken back the same day: the wider left margin pushed the frames under the legends).
 // Works on the drawn frames, so also on histograms read from a .root file (they keep the axis settings they were
 // saved with).
-inline void SpaceTitles(TVirtualPad* pad, double xOffset = 1.4, double bottomMargin = 0.15, double leftMargin = 0.15)
+inline void SpaceTitles(TVirtualPad* pad, double xOffset = 1.4, double bottomMargin = 0.15)
 {
   for (TObject* obj : *pad->GetListOfPrimitives()) {
     if (obj->InheritsFrom(TVirtualPad::Class())) {
-      SpaceTitles((TVirtualPad*)obj, xOffset, bottomMargin, leftMargin);
+      SpaceTitles((TVirtualPad*)obj, xOffset, bottomMargin);
     }
   }
   TH1* frame = FrameOf(pad);
@@ -373,14 +373,10 @@ inline void SpaceTitles(TVirtualPad* pad, double xOffset = 1.4, double bottomMar
     return;
   }
   frame->GetXaxis()->SetTitleOffset(xOffset);
-  frame->GetYaxis()->SetTitleOffset(0);
   // room for the x title: it sits about 1.5 x xOffset title heights below the axis, plus the title itself
   const double neededBottom = std::max(bottomMargin, frame->GetXaxis()->GetTitleSize() * (1.5 * xOffset + 1.0));
   if (pad->GetBottomMargin() < neededBottom) {
     pad->SetBottomMargin(neededBottom);
-  }
-  if (pad->GetLeftMargin() < leftMargin) {
-    pad->SetLeftMargin(leftMargin);
   }
   pad->Modified();
   pad->Update();

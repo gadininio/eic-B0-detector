@@ -290,6 +290,7 @@ void Plot(const char* input, const char* output)
           h.SetLineWidth(2);
           h.SetMaximum(10 * mx);
           h.SetMinimum(0.5 * mn);
+          h.GetYaxis()->SetTitleOffset(1.5);
           h.Draw(s ? "E1 same" : "E1");
         }
         TLegend* lg = new TLegend(0.45, 0.72, 0.88, 0.88);

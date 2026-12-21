@@ -1,0 +1,16 @@
+/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_new_s*.eicreconnightly1127.edm4eic.root
+events 816580; generated Lambdas 816580 (1.000 / event), at < 30 mrad 816580, B0-direction (5.5-20 mrad) 429692
+kaon-SF selection: x_L > 0.60 (E_p = 130 GeV) on the B0-direction Lambdas and on the (+,-) pairs
+events with a B0-direction Lambda: 429692 (52.6%)
+B0-direction Lambdas: p pi- 205193 (47.8%), before z = 5.8 m 168744 (39.3%), both accepted 33578 (16.4% of p pi-)
+truth seeding  eff p  94.1% (60290/64044)  pi  64.9% (45894/70733)  both reco 21585 = 10.5% per p pi- decay (AxE), 5.0% per B0-dir. Lambda;  events with one: 21585 (2.64% of events)
+hit seeding    eff p  99.3% (63603/64044)  pi  71.7% (50715/70733)  both reco 24299 = 11.8% per p pi- decay (AxE), 5.7% per B0-dir. Lambda;  events with one: 24299 (2.98% of events)
+truth seeding  fiducial (both accepted, 33578): eff p  93.5%  pi  64.5%  both  62.4%;  fiducial AxE 10.2% per p pi- decay
+hit seeding    fiducial (both accepted, 33578): eff p  99.3%  pi  72.1%  both  71.6%;  fiducial AxE 11.7% per p pi- decay
+truth seeding  forward tracks / event 0.26; (+,-) pairs with p+/p- > 2.5: 21827, signal 21650; in +-10 MeV: S 19530 B 70
+hit seeding    forward tracks / event 0.27; (+,-) pairs with p+/p- > 2.5: 24356, signal 24087; in +-10 MeV: S 20807 B 98
+truth seeding  mass of truth-matched pairs (21650): Gaussian fit (+-15 MeV): mean 1.1162 +- 0.0000 GeV  sigma 0.0061 +- 0.0000 GeV
+hit seeding    mass of truth-matched pairs (24087): Gaussian fit (+-15 MeV): mean 1.1162 +- 0.0000 GeV  sigma 0.0065 +- 0.0000 GeV
+selected Lambdas: x_L mean 0.669, |t| mean 0.931 GeV^2; both reconstructed (hit seeding) 24299: x_L mean 0.660, |t| mean 1.178 GeV^2
+reconstructed Lambda (hit seeding): x_L reco-true mean 0.0002 RMS 0.0237; |t| reco-true mean 0.006 RMS 0.068 GeV^2 (under/overflow 0/227)
+reconstructed Lambda (hit seeding, 24299): x_L reco-true median -0.0004, central 68 % [-0.0199, +0.0206], width 0.0405; |t| reco-true median +0.002, central 68 % [-0.032, +0.040], width 0.072 GeV^2
