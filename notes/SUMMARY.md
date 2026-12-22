@@ -428,6 +428,13 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
 - Generator filter on the true Lambda: 5-21 mrad and x_L > 0.55 (old: 3-25 mrad, any x_L). Tighter than the old filter,
   but a little looser than the analysis cuts (5.5-20 mrad, x_L > 0.6), so that events migrating across a cut by
   resolution are simulated. Applied in msf_reweight.C (weight 0 outside), not inside the generator.
+  The Lambda angle distributions of angle_mass_*_angle and lambda_true_kin are therefore of the generated (filtered)
+  events: their rise at 5 mrad is the filter edge (smeared by ~0.3 mrad, as the plots use the Lambdas after the
+  afterburner), not physics; the true distribution keeps rising below 5 mrad. Acceptance per angle bin and the
+  5.5-20 mrad averages do not depend on it. Below 5 mrad nothing is simulated, but the old B0 accepts only ~1-6 % at
+  5-5.5 mrad (new B0: nothing below ~6.3 mrad), so the angle part of the filter loses little; the loss from the
+  x_L > 0.55 part (migration from x_L < 0.55 into the bins) is not estimated. Legend and website captions say so
+  since 2026-12-22 (894fb5a, e215d25).
 - Efficiency breakdown:
   | stage | events | fraction | removed by |
   |---|---|---|---|
@@ -447,6 +454,10 @@ Motivation: with 10k events only 1-17 MC events per (x_K, Q2) bin (24-100 % MC u
     p pi-): 202.2 vs 200.2 pb (old B0 files), 203.4 vs 205.5 pb (new): agree within 1 %.
   - Signal definition (since 2026-12-10): a pair from a Lambda generated inside the true region (5.5-20 mrad, true
     x_L > 0.6); Lambdas generated outside it but reconstructed inside are background (with the wrong pairings).
+    This label is a truth cut: in data every correctly reconstructed Lambda -> p pi- is signal and the migration in
+    angle / x_L belongs to the acceptance correction (a colleague's comment, 2026-12-22: "drop the truth Lambda in
+    B0 acceptance cut"). 111k, true e: 451 such Lambdas vs 3,175 signal (old B0), 111 vs 1,245 (new B0), against
+    16 / 3 true wrong pairings. Not changed yet (open point).
     x_K bins from 0.001 (edges 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5 x Q2 1, 2, 5, 20, 100 GeV2): before,
     from 0.005, ~90 % of the selected events outside the bins were below it.
   - Signal cutflow in two tables on the same true signal Lambdas (kaon_sensitivity.C, 2026-12-13; electron method, true
@@ -791,6 +802,9 @@ before 2026-12-14 need one fill run before they can be redrawn.
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
 
 ## Open points
+- Signal label (step 9): count the correctly paired Lambdas generated outside the true region (5.5-20 mrad,
+  x_L > 0.6) as signal (colleague, 2026-12-22): S +14 % (old B0) / +9 % (new), B/S ~0.15 -> ~0.005; needs an option
+  in kaon_sensitivity.C and refilled sens_pdfbins_*. Also estimate the migration from x_L < 0.55 (generator filter).
 - x_K u_v^K band (step 11): redone with the 0.82 M sample (step 12, MC term = data term); add a flux/t-extrapolation
   systematic; at x_K < ~0.05 compare F2^K (sea included) rather than the valence curves; unfolding at x_K > 0.1.
 - MC statistics at 1 fb^-1: resolved by the 0.82 M sample (step 12, L_MC = 1.01 fb^-1, slimmed output, both

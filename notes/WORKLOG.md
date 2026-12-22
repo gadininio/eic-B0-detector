@@ -1374,3 +1374,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (helpers pdfband/pdfband_ecomp got optional table-kind and prefix arguments; existing commands unchanged), a7d80b1 +
   0commands.sh 6e033e4. Fills on lxplus9101/9103 in held ssh sessions (nohup setsid jobs on other nodes are killed when
   the ssh session ends; set -u breaks sourcing the LCG setup).
+- Website (user): captions of the Lambda-angle figures (steps 9, 12) and of the true-Lambda kinematics figure explain
+  the generator filter (e215d25); SUMMARY step 9 has the filter note, the signal-label note and an open point.
