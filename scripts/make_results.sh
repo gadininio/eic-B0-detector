@@ -791,6 +791,9 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
       inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall_9x130_${g}_eme_$e "$FILES" \
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+      # the same with the slide-like x_K edges (0.1-wide bins above 0.2; 2026-12-22)
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbinslide_msfall_9x130_${g}_eme_$e "$FILES" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK_SLIDE $PDFBAND_Q2
     done
     # angle and mass (b0_angle_mass.C, fill of this geometry)
     CREATES="${A}_$g.root" inpar run macros/kaon/b0_angle_mass.C ${A}_${g}_fill fill "\"$FILES\"" "\"${A}_$g\"" \
@@ -804,6 +807,9 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band
   pdfband $R msfall_9x130
   pdfband_ecomp $R msfall_9x130
+  # the same band with the slide-like x_K edges
+  pdfband $R msfall_9x130 pdfbinslide pdfbandslide
+  pdfband_ecomp $R msfall_9x130 pdfbinslide pdfbandslide
   # plot steps of the plots for the talk
   NGEN_TEXT=$(python3 -c "print(f'{$NGEN:,}')")
   CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
