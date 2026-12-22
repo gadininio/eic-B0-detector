@@ -1378,3 +1378,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (helpers pdfband/pdfband_ecomp got optional table-kind and prefix arguments; existing commands unchanged), a7d80b1 +
   0commands.sh 6e033e4. Fills on lxplus9101/9103 in held ssh sessions (nohup setsid jobs on other nodes are killed when
   the ssh session ends; set -u breaks sourcing the LCG setup).
+- Same for the 0.82 M sample (user): section 14 fills on lxplus9109/9103/9101/9102 (one per node, held ssh sessions,
+  21:09-22:10), pdfbandslide_msfall_* (08eb733, 0commands.sh 52cf17f); numbers in SUMMARY step 11.

@@ -619,6 +619,11 @@ compared with an "EIC 2.5 fb^-1" band.
   identical to sens_pdfbins. With the 111k the 0.1-wide bins above 0.4 hold 0-3 events: the band (>= 3 events) ends at
   x_K ~ 0.35 (old B0, true e; 0.2-0.3: 24, 0.3-0.4: 14 events) and ~0.55 for the new B0 with true e (3 events in 0.5-0.6,
   drawn across the empty 0.4-0.5 bin); reco e: 0.35 (old), 0.14 (new).
+  0.82 M sample (section 14, 08eb733; fills in parallel on 4 nodes, ~31-60 min; totals identical to sens_pdfbins): the
+  band (>= 3 MC events) reaches x_K ~ 0.75 (old B0, true e), 0.55 (old B0, reco e; new B0, true e), 0.35 (new B0,
+  reco e). Main band (stat + 2.5 %) in the 0.1-wide bins, old B0 true e: 8.0 / 12.3 / 18.2 / 28.0 / 30.4 / 41.1 % at
+  0.25 / 0.35 / 0.45 / 0.55 / 0.65 / 0.75; new B0 true e: 12.4 / 19.2 / 35.6 / 33.6 % to 0.55; old B0 reco e: 15.2 /
+  31.9 / 31.9 / 50.3 % to 0.55; new B0 reco e: 27.0 / 50.3 % to 0.35. Stability <= 0.10 in all these bins (true e).
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580
