@@ -1292,3 +1292,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   printouts were written to temporary files and are identical to those in results/ (results printouts untouched).
 - (Process) The kaon PDF-band session (epic-kaon-sf-pdf-plot) works in the same checkout: coordinated by messages
   (no uncommitted edits on either side; git add by path; it was told the commit hash).
+
+## 2026-12-22 (band session)
+- kaon_pdf_band.C: y-title offset 1.2 and left margin 0.15 restored (909d342 had removed the 1.2; SpaceTitles spaces
+  only the x title since 7279cdf). Section-13 band plots redrawn: PNGs byte-identical, tables unchanged (5b0408f).
