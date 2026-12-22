@@ -1336,3 +1336,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - kaon_pdf_band.C: minMC (smallest number of simulated signal events for a bin to be drawn) 10 -> 3 (user). Band plots
   of sections 13 and 14 redrawn (4 plot runs): newly drawn 0.4-1 bin (111k: old and new B0, true e; 0.82 M: new B0,
   reco e, 45 %) and 0.2-0.4 (111k: new B0, reco e). Tables: only the * markers and the header changed.
+- Kept the minMC = 10 band plots for comparison (user): results/13_kaon_sullivan_111k and 14_kaon_sullivan_combined,
+  pdfband_*_eme_{truth,reco}_minmc10{.txt,_old,_new,_both}, restored from git (2612731^), not made by make_results.sh;
+  to redo: kaon_pdf_band.C(<old>, <new>, <outbase>_minmc10, <label>, 0.025, 10). The "true e" -> "truth-matched e" label
+  rename is dropped for now (user).
