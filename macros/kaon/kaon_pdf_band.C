@@ -32,7 +32,7 @@
 //   outbase          output name without extension
 //   label            extra line on the plots, e.g. "true scattered e^{-}"
 //   p2p              point-to-point systematic (0.025)
-//   minMC            smallest number of simulated signal events for a bin to be drawn (10)
+//   minMC            smallest number of simulated signal events for a bin to be drawn (3; 10 until 2026-12-22)
 #include "../common/LambdaB0.h"
 #include "DSEKaon.h"
 #include "TCanvas.h"
@@ -381,7 +381,7 @@ void WriteTable(const std::vector<Geometry>& geos, double p2p, double minMC, con
 }  // namespace
 
 void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, const char* label = "",
-                   double p2p = 0.025, double minMC = 10)
+                   double p2p = 0.025, double minMC = 3)
 {
   gStyle->SetOptStat(0);
 

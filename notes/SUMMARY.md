@@ -557,8 +557,8 @@ compared with an "EIC 2.5 fb^-1" band.
 - Band, the group's recipe (model_plotting.py plot_dse): central = (SCI + CSM)/2 at the geometric x_K bin centre;
   relative uncertainty sqrt(1/S + 0.025^2), S = expected selected signal at 1 fb^-1 summed over Q2 (1-500 GeV2),
   0.025 = point-to-point systematic; their x_K bins (.001 .002 .004 .01 .02 .04 .1 .2 .4 1). Our addition (user): a
-  lighter band behind the main one with the simulation statistics (dashed edges until 2026-12-21), sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 10 simulated signal events
-  are not drawn. kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
+  lighter band behind the main one with the simulation statistics (dashed edges until 2026-12-21), sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 3 simulated signal events
+  are not drawn (< 10 until 2026-12-22). kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
   printout checked).
 - Result (111k sample, electron method, 1 fb^-1; rerun 2026-12-14 with the head-on frame fix), relative band per bin from
   x_K = 0.001 to the 0.2-0.4 bin:
@@ -566,8 +566,8 @@ compared with an "EIC 2.5 fb^-1" band.
   |---|---|---|---|---|
   | stat + 2.5 % | 2.8-6.5 % | 3.1-10.6 % | 2.8-11.0 % | 3.2-11.5 % (to 0.2) |
   | + MC stat | 4.3-17.5 % | 5.9-29.7 % | 4.5-30.9 % | 6.3-32.3 % |
-  | 0.4-1 bin (not drawn) | 4 MC events, 29 expected | 3, 22 | 1, 7 | 0 (0.2-0.4: 3 MC, not drawn) |
-- The band reaches x_K ~ 0.3 (centre of the 0.2-0.4 bin); above it the B0 at 9x130 with 0.05 < y has almost no events.
+  | 0.4-1 bin (drawn if >= 3 MC events, since 2026-12-22) | 4 MC events, 29 expected, 18.8 % | 3, 22, 21.6 % | 1, 7 (not drawn) | 0 (0.2-0.4: 3 MC, 21.6 %, drawn) |
+- The band reaches x_K ~ 0.3 (centre of the 0.2-0.4 bin; ~0.6 with the true e since minMC = 3, from 3-4 MC events); above it the B0 at 9x130 with 0.05 < y has almost no events.
   Stability (true in bin -> reconstructed in bin) is 0.25 / 0.15 / 0.02 in the 0.1-0.2 / 0.2-0.4 / 0.4-1 bins (old B0):
   migration dominates at high x_K, unfolding is needed there.
 - Model separation, |CSM - SCI| / 2 relative to the mean: 36 / 22 / 14 % at x_K = 0.0014 / 0.0063 / 0.014, 1 % at 0.06,
@@ -602,14 +602,14 @@ files present; projected to 1 fb^-1; ran 92 min on lxplus966, commit aa5086c).
 - MC statistics: L_MC = 1.01 fb^-1, so the MC uncertainty per bin now equals the data's (2-38 % per x_K x Q2 bin, old
   B0, reco e); 2.7 x smaller than with the 111k. The precision at 1 fb^-1 itself does not change (set by the luminosity).
 - x_K band (step 11 recipe, electron method), relative band stat (+) 2.5 % per x_K bin from 0.001 to the 0.2-0.4 bin,
-  and the 0.4-1 bin (drawn when >= 10 MC events):
+  and the 0.4-1 bin (drawn when >= 3 MC events; 10 until 2026-12-22):
   | | old B0, true e | new B0, true e | old B0, reco e | new B0, reco e |
   |---|---|---|---|---|
   | stat + 2.5 %, to 0.2-0.4 | 2.8-6.9 % | 3.2-10.6 % | 2.8-13.8 % | 3.3-23.8 % |
   | + MC stat, to 0.2-0.4 | 3.0-9.4 % | 3.7-14.7 % | 3.1-19.3 % | 3.8-33.5 % |
-  | 0.4-1 bin: MC events, band | 63, 12.9 % | 21, 22.1 % | 17, 24.5 % | 5 (not drawn) |
+  | 0.4-1 bin: MC events, band | 63, 12.9 % | 21, 22.1 % | 17, 24.5 % | 5, 45.0 % |
   With the 111k (reco e, old B0) the MC term reached 30.9 % and the 0.4-1 bin had 1 MC event: the band now reaches
-  x_K ~ 0.6 for the old B0 (true and reco e) and the new B0 with the true electron.
+  x_K ~ 0.6 in all four cases (the new B0 with reco e since minMC = 3, 2026-12-22).
 - Figures as in section 13 for both geometries (dis, kin, sens, sens_slide, sens_pdfbins, pdfband, angle_mass,
   lambda_true_kin); all with the x-axis title spacing of lb0::SpaceTitles.
 

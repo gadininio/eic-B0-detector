@@ -1333,3 +1333,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - (Process) Two arguments of the new section were lost on the first edit (a single quote and a brace inside the
   single-quoted ssh command; the brace expansion also ran the command twice: a harmless failed second edit). Fixed
   and checked by the diff against git and the section 14/15 dry-run comparison; edits since go through scp'd scripts.
+- kaon_pdf_band.C: minMC (smallest number of simulated signal events for a bin to be drawn) 10 -> 3 (user). Band plots
+  of sections 13 and 14 redrawn (4 plot runs): newly drawn 0.4-1 bin (111k: old and new B0, true e; 0.82 M: new B0,
+  reco e, 45 %) and 0.2-0.4 (111k: new B0, reco e). Tables: only the * markers and the header changed.
