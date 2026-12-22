@@ -114,6 +114,8 @@ section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 .step { border-top: 1px solid var(--line); padding-top: 1.6rem; display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 .step-head { display: grid; gap: 0.3rem; }
 .step-head .label { color: var(--accent); }
+.step-head .src { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+figcaption a.pdf { font-family: var(--f-mono); font-size: 0.72rem; white-space: nowrap; }
 .qmrc { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.9rem 1.4rem; max-width: 920px; }
 @media (max-width: 600px) { .qmrc { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; } .qmrc > .label { margin-top: 0.7rem; } }
 .qmrc > .label { padding-top: 0.25rem; }
@@ -170,8 +172,8 @@ window.MathJax = {
   <h1>EIC B0 Notebook</h1>
   <p class="lede">Reconstructing forward Λ hyperons in the ePIC B0 tracker, and the physics they open up: the kaon structure function, the kaon electromagnetic form factor and Λ polarization. Each step records the question, the method, the result and what it means.</p>
   <div class="meta">
-    <span>Last updated <b>2026-11-26</b></span>
-    <span>Current study <b>kaon structure function · step 10</b></span>
+    <span>Last updated <b>2026-12-22</b></span>
+    <span>Current study <b>kaon structure function · step 12</b></span>
     <span>Code and results <a href="https://github.com/gadininio/eic-B0-detector" target="_blank" rel="noopener">eic-B0-detector</a></span>
   </div>
 </header>
@@ -194,8 +196,9 @@ window.MathJax = {
       <a class="sub" href="#ksf-step7">7 · Sullivan signal model</a>
       <a class="sub" href="#ksf-step8">8 · With the afterburner</a>
       <a class="sub" href="#ksf-step9">9 · 111k Sullivan sample</a>
-      <a class="sub" href="#ksf-step10">10 · 0.81 M sample</a>
+      <a class="sub" href="#ksf-step10">10 · 0.82 M production</a>
       <a class="sub" href="#ksf-step11">11 · \(x_K u_v^K\) vs DSE</a>
+      <a class="sub" href="#ksf-step12">12 · 0.82 M sample: results</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -215,15 +218,15 @@ window.MathJax = {
         <div class="status-grid">
           <div>
             <span class="label">Where we are</span>
-            <p>Kaon structure function at 9×130 with the 111k-event Sullivan sample (138 pb⁻¹, afterburner): expected precision at 1 fb⁻¹ and the \(x_K u_v^K\) band against the DSE models (step 11). A 0.81 M-event sample (1 fb⁻¹ of simulation) is in production.</p>
+            <p>Kaon structure function at 9×130 with the full Sullivan sample: 816,580 events = 1.01 fb⁻¹ of simulation, afterburner, both B0 geometries (step 12). Expected precision at 1 fb⁻¹ and the \(x_K u_v^K\) band against the DSE models.</p>
           </div>
           <div>
             <span class="label">Latest conclusion</span>
-            <p>At 1 fb⁻¹ the B0 covers \(x_K\) = 0.001–0.3 with a 3–6 % band on \(x_K u_v^K\) (old B0; 3–11 % new B0, statistics ⊕ 2.5 %). DSE-SCI and DSE-CSM differ by about ±8 % at 0.1–0.4, so they are only marginally separated; \(x_K &gt; 0.4\) is out of reach. The precision will be set by systematics (kaon flux model, \(|t|\) extrapolation), unfolding and, today, the simulation statistics.</p>
+            <p>The 0.82 M sample confirms the 111k results (integrated precision at 1 fb⁻¹: 0.79 % old B0, 1.25 % new B0, reconstructed electron) and the simulation statistics now equal the data's. The \(x_K u_v^K\) band (statistics ⊕ 2.5 %) is 2.8–6.9 % from \(x_K\) = 0.001 to the 0.2–0.4 bin (old B0, true e⁻) and now includes the 0.4–1 bin (12.9 %). DSE-SCI and DSE-CSM differ by about ±8 % at 0.1–0.4: only marginally separated. The precision will be set by systematics (kaon flux model, \(|t|\) extrapolation) and the unfolding.</p>
           </div>
           <div>
             <span class="label">Next</span>
-            <p>The systematics that will dominate (flux model, \(|t|\) range, unfolding, acceptance), and more simulation for the acceptance correction (a tighter generator filter). Later: the kaon EM form factor, then Λ polarization.</p>
+            <p>The systematics that will dominate (flux model, \(|t|\) range, unfolding, acceptance). Later: the kaon EM form factor, then Λ polarization.</p>
           </div>
         </div>
       </div>
@@ -234,7 +237,7 @@ window.MathJax = {
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
         <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
-        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–11 at 9×130, including a 111k-event Sullivan sample with the afterburner: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model, \(x_K u_v^K\) band against the DSE models; 0.81 M sample in production.</p></a>
+        <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–12 at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model, 111k and 0.82 M-event Sullivan samples with the afterburner, \(x_K u_v^K\) band against the DSE models.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
       </div>
@@ -247,7 +250,7 @@ window.MathJax = {
         <h2 id="lambda-h">\(\Lambda \to p\pi^-\) in the B0</h2>
       </div>
       <div class="prose">
-        <p>The first study reconstructed the Λ mass from B0 tracks, step by step: a single-Λ particle gun (50–275 GeV, 8–18 mrad), then Pythia8 Λ-tagged DIS at 18×275 and 9×130, in the old and new B0 geometry. Full detail is in <code>notes/SUMMARY.md</code>, sections 1–11.</p>
+        <p>The first study reconstructed the Λ mass from B0 tracks, step by step: a single-Λ particle gun (50–275 GeV, 8–18 mrad), then Pythia8 Λ-tagged DIS at 18×275 and 9×130, in the old and new B0 geometry. Full detail is in <code>notes/SUMMARY.md</code>, sections 1–11; results in <code>results/01_first_look</code> to <code>results/10_b0_geometry</code> (<code>make_results.sh</code> sections 01–10).</p>
         <ul>
           <li><b>Seeding.</b> B0 tracks of Λ daughters need seeds for secondaries (EICrecon#2901) or hit seeding (EICrecon#3116, still open). Hit seeding finds a seed for every accepted daughter.</li>
           <li><b>Mass.</b> Peak at the PDG mass with σ ≈ 6–7 MeV. Without truth, a momentum-ratio cut p(+)/p(−) &gt; 2.5 keeps 98 % of the signal.</li>
@@ -289,7 +292,7 @@ window.MathJax = {
         <h2 id="ksf-h">Kaon structure function</h2>
       </div>
       <div class="prose">
-        <p>Sullivan process, \(e\,p \to e'\,\Lambda\,X\): the photon probes a virtual \(K^+\) around the proton, and the fast Λ tags the event. The measurement needs the Λ (\(x_L\), t), the event kinematics (x, \(Q^2\), y) and then \(x_K = x/(1-x_L)\), in the region of high \(x_L\) and small \(|t|\). Results are in <code>results/11_kaon_sf</code>.</p>
+        <p>Sullivan process, \(e\,p \to e'\,\Lambda\,X\): the photon probes a virtual \(K^+\) around the proton, and the fast Λ tags the event. The measurement needs the Λ (\(x_L\), t), the event kinematics (x, \(Q^2\), y) and then \(x_K = x/(1-x_L)\), in the region of high \(x_L\) and small \(|t|\). Results are in <code>results/11_kaon_sf</code> to <code>results/14_kaon_sullivan_combined</code>. Each step names its folder under the title: the folders follow the sections of <code>scripts/make_results.sh</code>, not the step numbers (table in <a href="#repro">Reproduce</a>).</p>
       </div>
 
       <div id="ksf-chain" style="display:grid;gap:0.8rem;scroll-margin-top:1.5rem">
@@ -299,16 +302,16 @@ window.MathJax = {
           <div class="link"><span class="pill ok">done</span><h3>\(x_L\) and t of the Λ</h3><p>\(x_L\) to 1.4–3.3 %, \(|t|\) to 0.05–0.08 GeV² (no beam effects yet).</p></div>
           <div class="link"><span class="pill ok">done</span><h3>\(Q^2\) from the electron</h3><p>A few percent, once the frame is right.</p></div>
           <div class="link"><span class="pill warn">limited</span><h3>x at low y</h3><p>Double-angle at low y, electron above 0.05. No method works below y ≈ 0.01.</p></div>
-          <div class="link"><span class="pill todo">next</span><h3>Sullivan signal sample</h3><p>eicMesonSFGen through our simulation and reconstruction, with the afterburner.</p></div>
-          <div class="link"><span class="pill ok">done</span><h3>Statistics</h3><p>Done: 10 000 events at 9×130 (step 4). Usable candidates (\(y_{\mathrm{DA}} &gt; 0.01\)): 79 old, 50 new.</p></div>
-          <div class="link"><span class="pill todo">to do</span><h3>Beam effects</h3><p>Angular divergence and momentum spread, for a realistic \(|t|\) resolution.</p></div>
+          <div class="link"><span class="pill ok">done</span><h3>Sullivan signal sample</h3><p>eicMesonSFGen with Sullivan reweighting, through our simulation and reconstruction with the afterburner (steps 7–10).</p></div>
+          <div class="link"><span class="pill ok">done</span><h3>Statistics</h3><p>816,580 Sullivan events = 1.01 fb⁻¹ of simulation (step 12): the MC statistics equal the data's at 1 fb⁻¹.</p></div>
+          <div class="link"><span class="pill ok">done</span><h3>Beam effects</h3><p>The afterburner (crossing angle, beam divergence, vertex smearing) is applied since step 8.</p></div>
           <div class="link"><span class="pill todo">to do</span><h3>Extraction</h3><p>A×ε in (\(x_K\), \(Q^2\), t, \(x_L\)) bins, backgrounds (\(\Sigma^0 \to \Lambda\gamma\), fragmentation Λs), kaon flux, t extrapolation.</p></div>
         </div>
       </div>
 
       <!-- STEP 0 -->
       <article class="step" id="ksf-step0">
-        <div class="step-head"><span class="label">Step 0 · 2026-11-19 and 11-25</span><h3>Where do the kaon-structure-function Λs go?</h3></div>
+        <div class="step-head"><span class="label">Step 0 · 2026-11-19 and 11-25</span><span class="src">macros/exploration/lambda_xl_theta.C · not in make_results.sh</span><h3>Where do the kaon-structure-function Λs go?</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>The Λ-tagged DIS samples put many Λs into the B0 at 18×275. Are these the Λs a kaon structure function measurement needs, and do we need a different sample?</p></div>
@@ -355,7 +358,7 @@ window.MathJax = {
 
       <!-- STEP 1 -->
       <article class="step" id="ksf-step1">
-        <div class="step-head"><span class="label">Step 1 · 2026-11-25</span><h3>High-\(x_L\) Λs at 9×130: acceptance, mass, \(x_L\) and t</h3></div>
+        <div class="step-head"><span class="label">Step 1 · 2026-11-25</span><span class="src">results/11_kaon_sf · make_results.sh 11</span><h3>High-\(x_L\) Λs at 9×130: acceptance, mass, \(x_L\) and t</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>How many Λs with \(x_L\) &gt; 0.6 does the B0 reconstruct at 9×130, how clean is the mass peak, and how well are \(x_L\) and t measured?</p></div>
@@ -405,7 +408,7 @@ window.MathJax = {
 
       <!-- STEP 2 -->
       <article class="step" id="ksf-step2">
-        <div class="step-head"><span class="label">Step 2 · 2026-11-25</span><h3>DIS kinematics from the scattered electron</h3></div>
+        <div class="step-head"><span class="label">Step 2 · 2026-11-25</span><span class="src">results/11_kaon_sf · make_results.sh 11</span><h3>DIS kinematics from the scattered electron</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>How well do we measure x, \(Q^2\) and y for these events from the scattered electron?</p></div>
@@ -434,7 +437,7 @@ window.MathJax = {
 
       <!-- STEP 3 -->
       <article class="step" id="ksf-step3">
-        <div class="step-head"><span class="label">Step 3 · 2026-11-25</span><h3>Hadronic-final-state methods and \(x_K\)</h3></div>
+        <div class="step-head"><span class="label">Step 3 · 2026-11-25</span><span class="src">results/11_kaon_sf · make_results.sh 11</span><h3>Hadronic-final-state methods and \(x_K\)</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>Can the hadronic final state recover x at low y, and how well is \(x_K = x/(1-x_L)\) then measured?</p></div>
@@ -502,7 +505,7 @@ window.MathJax = {
 
       <!-- STEP 4 -->
       <article class="step" id="ksf-step4">
-        <div class="step-head"><span class="label">Step 4 · 2026-11-26</span><h3>Steps 1–3 with 10 000 and 20 000 events</h3></div>
+        <div class="step-head"><span class="label">Step 4 · 2026-11-26</span><span class="src">results/11_kaon_sf · make_results.sh 11</span><h3>Steps 1–3 with 10 000 and 20 000 events</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>Do the step 1–3 results hold with ten times the statistics, and how well is \(x_K\) really measured?</p></div>
@@ -569,7 +572,7 @@ window.MathJax = {
 
       <!-- STEP 5 -->
       <article class="step" id="ksf-step5">
-        <div class="step-head"><span class="label">Step 5 · 2026-11-29</span><h3>Expected precision of \(F_2^K\)</h3></div>
+        <div class="step-head"><span class="label">Step 5 · 2026-11-29</span><span class="src">results/11_kaon_sf · make_results.sh 11</span><h3>Expected precision of \(F_2^K\)</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>With the simulation we have, how precisely could \(F_2^K(x_K, Q^2)\) be measured with the B0 at 9×130?</p></div>
@@ -611,7 +614,7 @@ window.MathJax = {
 
       <!-- STEP 6 -->
       <article class="step" id="ksf-step6">
-        <div class="step-head"><span class="label">Step 6 · 2026-11-29</span><h3>The scattered electron without truth</h3></div>
+        <div class="step-head"><span class="label">Step 6 · 2026-11-29</span><span class="src">results/11_kaon_sf · make_results.sh 11 (11b)</span><h3>The scattered electron without truth</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>Until now the scattered electron was the track matched to the true electron. Can we find it without truth, and what does that cost?</p></div>
@@ -665,7 +668,7 @@ window.MathJax = {
 
       <!-- STEP 7 -->
       <article class="step" id="ksf-step7">
-        <div class="step-head"><span class="label">Step 7 · 2026-11-30</span><h3>A Sullivan signal model, compared with Pythia</h3></div>
+        <div class="step-head"><span class="label">Step 7 · 2026-11-30</span><span class="src">results/12_kaon_sullivan · make_results.sh 12</span><h3>A Sullivan signal model, compared with Pythia</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>Pythia has no kaon exchange; its high-\(x_L\) Λs come from fragmentation of the proton remnant. What does a Sullivan model predict for the B0, and how precise is \(F_2^K\) if the Sullivan Λs are the signal and Pythia's are background?</p></div>
@@ -715,7 +718,7 @@ window.MathJax = {
               <div class="fig-bar"><span class="label">Λ side, Sullivan sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msf_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf_9x130_new_xl06.png">new B0</button></div></div>
               <img src="figs/dis_msf_9x130_old_xl06.png" alt="Sullivan sample, Lambda side: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
-              <figcaption>As in step 1, for the Sullivan sample.</figcaption>
+              <figcaption>As in step 1, for the Sullivan sample. <a class="pdf" href="figs/dis_msf_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Why the acceptance × efficiency is lower for Sullivan.</b> Split into its two factors (old / new B0): both daughters accepted 44.9 / 15.4 % (Sullivan) vs 60.0 / 31.8 % (Pythia); both reconstructed once accepted 77 / 72 % vs 82 / 81 %. So it is mostly acceptance. The comparison below shows that, for a Λ at a given angle (or \(|t|\) above about 0.75 GeV²), the B0 acceptance and \(A\times\varepsilon\) are the same in both samples within errors. Sullivan Λs are simply concentrated at small angles (mean 7.1 vs 9.4 mrad) and small \(|t|\) (0.93 vs 1.31 GeV²), where the acceptance is lowest: in the new B0 it is about zero below 7 mrad, about 0.25 at 7–8 mrad and about 0.5 above 9 mrad. The lower Sullivan curves against momentum and decay position only reflect that angle mix.</p>
             <figure data-fig>
@@ -738,7 +741,7 @@ window.MathJax = {
 
       <!-- STEP 8 -->
       <article class="step" id="ksf-step8">
-        <div class="step-head"><span class="label">Step 8 · 2026-11-30</span><h3>The Sullivan sample with the afterburner</h3></div>
+        <div class="step-head"><span class="label">Step 8 · 2026-11-30</span><span class="src">results/12_kaon_sullivan · make_results.sh 12</span><h3>The Sullivan sample with the afterburner</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>All our samples were made head-on, with ddsim's crossing-angle boost: no beam divergence, no energy spread, no vertex smearing, and the electron beam tilted by 25 mrad. What changes with the ePIC afterburner?</p></div>
@@ -819,7 +822,7 @@ window.MathJax = {
 
       <!-- STEP 9 -->
       <article class="step" id="ksf-step9">
-        <div class="step-head"><span class="label">Step 9 · 2026-12-09/10</span><h3>A 111k-event Sullivan sample</h3></div>
+        <div class="step-head"><span class="label">Step 9 · 2026-12-09/10</span><span class="src">results/13_kaon_sullivan_111k · make_results.sh 13</span><h3>A 111k-event Sullivan sample</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>With 10 000 Sullivan events only 1–17 MC events fall in each \((x_K, Q^2)\) bin, so the acceptance correction has a 24–100 % MC uncertainty per bin. How do we get enough simulated signal, cheaply?</p></div>
@@ -920,12 +923,12 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ angle distribution and B0 acceptance vs angle (old and new B0)</span></div>
               <img src="figs/angle_mass_msf111k_9x130_angle.png" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 111k Sullivan sample." loading="lazy">
-              <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis). Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black) and new B0 (red). The Λs peak at 5–6.5 mrad, where the new B0 accepts almost nothing while the old B0 already reaches 0.15–0.5: that is why the new B0 keeps about a third (16.6 % against 47.9 % at 5.5–20 mrad).</figcaption>
+              <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis). Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black) and new B0 (red). The Λs peak at 5–6.5 mrad, where the new B0 accepts almost nothing while the old B0 already reaches 0.15–0.5: that is why the new B0 keeps about a third (16.6 % against 47.9 % at 5.5–20 mrad). <a class="pdf" href="figs/angle_mass_msf111k_9x130_angle.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Mass peaks of the signal pairs (old and new B0)</span></div>
               <img src="figs/angle_mass_msf111k_9x130_mass.png" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0." loading="lazy">
-              <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 8.2 MeV (old B0) and 6.6 MeV (new B0).</figcaption>
+              <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 8.2 MeV (old B0) and 6.6 MeV (new B0). <a class="pdf" href="figs/angle_mass_msf111k_9x130_mass.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Head-on frame fix (2026-12-13).</b> The kinematics were computed in a "head-on" frame reached by a pure x boost, which is correct only when both beams are tilted alike (the ddsim-boosted Pythia and no-afterburner samples). With the afterburner only the proton is tilted, and that boost tilted the electron beam by about 23 mrad, which spoiled the electron method (\(Q^2\) resolution ±22 % instead of a few %). The frame is now a full Lorentz transformation (centre-of-mass boost, rotation of the proton onto +z, boost back along z). For the afterburner samples the \(Q^2\) and x resolution are now the same as without the afterburner (and as EICrecon's); the numbers on this page are after the fix. The Pythia and no-afterburner results are unchanged.</p>
             <ul>
@@ -940,7 +943,7 @@ window.MathJax = {
               <div class="fig-bar"><span class="label">Expected precision per bin, 111k sample (signal only)</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/sens_msf111k_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
               <img src="figs/sens_msf111k_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
-              <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin (\(x_K\) from 0.001) at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method. Right: MC statistical uncertainty of the simulation per bin.</figcaption>
+              <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin (\(x_K\) from 0.001) at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msf111k_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Kinematics of the 111k sample</b> (the same plots as for the Pythia sample in steps 2–6; old and new B0, true and reconstructed scattered electron). The Sullivan sample has no hadronic system X, only the generator's stand-in K⁺, so <b>only the electron method is meaningful</b> here: the JB, DA, Σ and hybrid panels are shown for completeness but have no physical meaning for this sample.</p>
             <figure data-fig>
@@ -959,13 +962,13 @@ window.MathJax = {
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06.png">new B0</button></div></div>
               <img src="figs/dis_msf111k_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 111k Sullivan sample." loading="lazy">
-              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06_xl_t.png">new B0</button></div></div>
               <img src="figs/dis_msf111k_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 111k Sullivan sample." loading="lazy">
-              <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. \(|t|\) starts at about 0.5 GeV²: the B0's smallest angle (5.5 mrad) with \(x_L &gt; 0.6\) sets a minimum \(p_T\).</figcaption>
+              <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. \(|t|\) starts at about 0.5 GeV²: the B0's smallest angle (5.5 mrad) with \(x_L &gt; 0.6\) sets a minimum \(p_T\). <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06_xl_t.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Scattered-electron finding without truth, 111k sample</span>
@@ -981,13 +984,13 @@ window.MathJax = {
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–18 %. With \(x_K\) bins from 0.001 and the corrected head-on frame, the total efficiency (true Λ in the region → selected in the bins) is 11.4 % for the old B0 and 4.4 % for the new B0 (true electron; 8.9 % and 3.5 % with the reconstructed electron). At the expected 1 fb⁻¹ the statistical precision is 1.9–7.4 % per bin (old B0) and 3.0–7.1 % (new B0), 0.71 % and 1.10 % integrated. The simulation statistics still exceed the data's, hence the 0.81 M sample (step 10); the unfolding at low \(Q^2\) and the kaon-flux and \(|t|\)-extrapolation systematics come next.</p></div>
+          <div><p class="conclusion">The 111k sample is correctly normalized and cuts the MC uncertainty per bin from 24–100 % to 5–18 %. With \(x_K\) bins from 0.001 and the corrected head-on frame, the total efficiency (true Λ in the region → selected in the bins) is 11.4 % for the old B0 and 4.4 % for the new B0 (true electron; 8.9 % and 3.5 % with the reconstructed electron). At the expected 1 fb⁻¹ the statistical precision is 1.9–7.4 % per bin (old B0) and 3.0–7.1 % (new B0), 0.71 % and 1.10 % integrated. The simulation statistics still exceed the data's, hence the 0.82 M sample (steps 10 and 12); the unfolding at low \(Q^2\) and the kaon-flux and \(|t|\)-extrapolation systematics come next.</p></div>
         </div>
       </article>
 
       <!-- STEP 10 -->
       <article class="step" id="ksf-step10">
-        <div class="step-head"><span class="label">Step 10 · 2026-12-13 · in production</span><h3>A 0.81 M-event Sullivan sample, both geometries</h3></div>
+        <div class="step-head"><span class="label">Step 10 · 2026-12-13 to 12-21</span><span class="src">production ($EIC_DATA/msf_9x130_xl55_2) · analysed in results/14_kaon_sullivan_combined</span><h3>Producing a 0.82 M-event Sullivan sample, both geometries</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>At the expected 1 fb⁻¹ the simulation (111k events = 138 pb⁻¹) limits the precision: its uncertainty per bin is larger than the data's. How do we get a simulation as large as the data (1 fb⁻¹ = 808,447 events) within our 1 TB EOS quota?</p></div>
@@ -1020,15 +1023,25 @@ window.MathJax = {
                 </tbody>
               </table>
             </div>
-            <p>To make room, the simulation files not used by the analysis were deleted (Pythia 9×130 and 18×275, Λ gun 100–275 GeV: 103 GB); EOS now has 130 GB free of 1 TB. The new production needs about 52 GB.</p>
+            <p>To make room, the simulation files not used by the analysis were deleted (Pythia 9×130 and 18×275, Λ gun 100–275 GeV: 103 GB); EOS then had 130 GB free of 1 TB. The new production needs about 52 GB.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>production</th><th class="r">events</th><th class="r">\(\sigma_F\)</th><th class="r">luminosity</th></tr></thead>
+                <tbody>
+                  <tr><td>111k sample (step 9)</td><td class="r">111,632</td><td class="r">0.80845 nb</td><td class="r">138 pb⁻¹</td></tr>
+                  <tr><td>second production: generation condor 21170971, 1,410 files (s825–s2234), simulation condor 21173927, all reconstructed in both geometries</td><td class="r">704,948</td><td class="r">0.80894 nb</td><td class="r">871 pb⁻¹</td></tr>
+                  <tr class="hl"><td>combined (step 12)</td><td class="r">816,580</td><td class="r">0.80887 nb</td><td class="r">1,009.5 pb⁻¹</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">In production: generation running on condor, then the automatic pipeline (combine, afterburner, about 1,400 simulation jobs). A first analysis of the files finished by then runs on 2026-12-14 at 06:00; the full sample follows in one to two days.</p></div>
+          <div><p class="conclusion">Done: 704,948 new events, all 1,410 files reconstructed in both geometries, with the slimmed output. Together with the 111k sample: 816,580 events = 1.01 fb⁻¹ of simulation, as large as the expected data. The analysis is step 12.</p></div>
         </div>
       </article>
       <!-- STEP 11 -->
       <article class="step" id="ksf-step11">
-        <div class="step-head"><span class="label">Step 11 · 2026-12-13</span><h3>\(x_K u_v^K\) with the DSE models and the projected 1 fb⁻¹ band</h3></div>
+        <div class="step-head"><span class="label">Step 11 · 2026-12-13</span><span class="src">results/13_kaon_sullivan_111k (pdfband_*, sens_pdfbins_*) · make_results.sh 13</span><h3>\(x_K u_v^K\) with the DSE models and the projected 1 fb⁻¹ band</h3></div>
         <div class="qmrc">
           <span class="label">Question</span>
           <div><p>How does our B0 measurement at 9×130 compare with the kaon valence distribution of two Dyson–Schwinger calculations, in the form of slide 19 of B. Fraïsse et al. (3rd ePIC physics readiness workshop, Lehigh 2026)? Can it tell the two apart?</p></div>
@@ -1064,11 +1077,118 @@ window.MathJax = {
               <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
               <img src="figs/pdfband_msf111k_9x130_eme_truth_old.png" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 uncertainty band of the B0 measurement." loading="lazy">
-              <figcaption>DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\), as on the Lehigh slide, with the same relative band around the mean of the two gluon curves (the group's convention: a Λ-tagged \(F_2^K\) constrains the gluon only through its \(Q^2\) dependence).</figcaption>
+              <figcaption>DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\), as on the Lehigh slide, with the same relative band around the mean of the two gluon curves (the group's convention: a Λ-tagged \(F_2^K\) constrains the gluon only through its \(Q^2\) dependence). <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
           <span class="label">Conclusion</span>
-          <div><p class="conclusion">The Λ-in-B0 measurement at 9×130 covers \(x_K\) = 0.001–0.3 with a 3–6 % band (old B0; 3–11 % new B0) at 1 fb⁻¹, data statistics plus the slide's 2.5 % systematic. Between 0.1 and 0.4 the two DSE models differ by about ±8 %, so they are only marginally separated, and \(x_K &gt; 0.4\) is out of reach. Today the simulation statistics widen the band by 1.5–3×; the 0.81 M sample of step 10 removes most of that. Still missing are the flux and \(|t|\)-extrapolation systematics, the unfolding at high \(x_K\), and a comparison at the \(F_2^K\) level (sea included) at low \(x_K\).</p></div>
+          <div><p class="conclusion">The Λ-in-B0 measurement at 9×130 covers \(x_K\) = 0.001–0.3 with a 3–6 % band (old B0; 3–11 % new B0) at 1 fb⁻¹, data statistics plus the slide's 2.5 % systematic. Between 0.1 and 0.4 the two DSE models differ by about ±8 %, so they are only marginally separated, and \(x_K &gt; 0.4\) is out of reach. With the 111k sample the simulation statistics widen the band by 1.5–3×. With the 0.82 M sample (step 12) the MC term is at most as large as the data's and the band reaches the 0.4–1 bin (\(x_K \approx 0.6\)) for the old B0 and, with the true electron, the new B0. Still missing are the flux and \(|t|\)-extrapolation systematics, the unfolding at high \(x_K\), and a comparison at the \(F_2^K\) level (sea included) at low \(x_K\).</p></div>
+        </div>
+      </article>
+      <!-- STEP 12 -->
+      <article class="step" id="ksf-step12">
+        <div class="step-head"><span class="label">Step 12 · 2026-12-21</span><span class="src">results/14_kaon_sullivan_combined · make_results.sh 14</span><h3>The 0.82 M-event Sullivan sample, both geometries</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>With a simulation as large as the expected data (step 10), do the 111k results hold, and how much do the per-bin precision and the \(x_K u_v^K\) band of step 11 gain?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Sample:</b> the 111k sample plus the second production, 816,580 events, \(\sigma_{eff}\) = 0.80887 nb, \(L_{MC}\) = 1,009.5 pb⁻¹ (all 1,410 new files present). Both samples have the same generator filter and the same fixed \(w_{max} = 1\), so the events simply add up: \(L = 111{,}632/\sigma_F^{111k} + N_{new}/\sigma_F^{new}\).</li>
+              <li><b>Analysis:</b> the same macros, selections and binning as for the 111k sample (steps 9 and 11), for both geometries and with the true and the reconstructed scattered electron, projected to 1 fb⁻¹; plus the true-Λ angle and momentum, and the slide version of the precision plot. <code>make_results.sh</code> section 14: 101 output files, 92 minutes on lxplus (commit aa5086c).</li>
+              <li>The 111k events are part of this sample, so the comparison below is not between independent samples.</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th class="r">old B0, 111k</th><th class="r">old B0, 816k</th><th class="r">new B0, 111k</th><th class="r">new B0, 816k</th></tr></thead>
+                <tbody>
+                  <tr><td>both daughters accepted (true Λ, 5.5–20 mrad, \(x_L &gt; 0.6\))</td><td class="r">47.9 %</td><td class="r">47.9 %</td><td class="r">16.6 %</td><td class="r">16.4 %</td></tr>
+                  <tr><td>total efficiency, true / reco e⁻</td><td class="r">11.4 / 8.9 %</td><td class="r">11.4 / 9.0 %</td><td class="r">4.4 / 3.5 %</td><td class="r">4.3 / 3.4 %</td></tr>
+                  <tr><td>selected signal cross section, reco e⁻</td><td class="r">18 pb</td><td class="r">18.3 pb</td><td class="r">7.1 pb</td><td class="r">7.0 pb</td></tr>
+                  <tr class="hl"><td>integrated stat. precision at 1 fb⁻¹, reco e⁻</td><td class="r">0.80 %</td><td class="r">0.79 %</td><td class="r">1.24 %</td><td class="r">1.25 %</td></tr>
+                  <tr><td>the same, true e⁻</td><td class="r">0.71 %</td><td class="r">0.71 %</td><td class="r">1.10 %</td><td class="r">1.11 %</td></tr>
+                  <tr><td>Λ mass σ, hit seeding (truth-matched pairs)</td><td class="r">8.2 ± 0.1 MeV (10,013)</td><td class="r">8.0 MeV (72,972)</td><td class="r">6.6 ± 0.1 MeV (3,299)</td><td class="r">6.5 MeV (23,565)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><b>Same as the 111k</b> within the 111k's MC statistics: acceptance, efficiency, cross section, precision and mass resolution all agree.</li>
+              <li><b>True Λ kinematics</b> (260,538 true Λ → pπ⁻ with \(x_L &gt; 0.6\)): only 17.9 % lie inside the Λ-gun angle range 8–18 mrad and 78.5 % in the analysis region 5.5–20 mrad; 93.8 % have 50–100 GeV. Angle mean 6.70 mrad (median 6.32), momentum mean 87.3 GeV (median 85.7).</li>
+              <li><b>MC statistics:</b> with \(L_{MC}\) = 1.01 fb⁻¹ the MC uncertainty per bin equals the data's: 2–38 % per (\(x_K\), \(Q^2\)) bin (old B0, reco e⁻), 2.7× smaller than with the 111k. The precision at 1 fb⁻¹ itself does not change: it is set by the luminosity.</li>
+            </ul>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>\(x_K u_v^K\) band (step 11 recipe), relative, 1 fb⁻¹</th><th class="r">old B0, true e⁻</th><th class="r">new B0, true e⁻</th><th class="r">old B0, reco e⁻</th><th class="r">new B0, reco e⁻</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>stat ⊕ 2.5 %, from 0.001 to the 0.2–0.4 bin</td><td class="r">2.8–6.9 %</td><td class="r">3.2–10.6 %</td><td class="r">2.8–13.8 %</td><td class="r">3.3–23.8 %</td></tr>
+                  <tr><td>⊕ MC stat (1,010 pb⁻¹)</td><td class="r">3.0–9.4 %</td><td class="r">3.7–14.7 %</td><td class="r">3.1–19.3 %</td><td class="r">3.8–33.5 %</td></tr>
+                  <tr><td>0.4–1 bin: MC events, band (drawn with ≥ 10 MC events)</td><td class="r">63, 12.9 %</td><td class="r">21, 22.1 %</td><td class="r">17, 24.5 %</td><td class="r">5, not drawn</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>With the 111k (old B0, reco e⁻) the MC term reached 30.9 % and the 0.4–1 bin had 1 MC event. Now the band reaches \(x_K \approx 0.6\) (centre of the 0.4–1 bin) for the old B0 and, with the true electron, the new B0.</p>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msfall_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
+              <img src="figs/pdfband_msfall_9x130_eme_truth_old.png" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>As in step 11, now with 1,010 pb⁻¹ of simulation. DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\). <a class="pdf" href="figs/pdfband_msfall_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Expected precision per bin, reconstructed electron, 1 fb⁻¹</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_slide_msfall_9x130_old_eme_reco.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_slide_msfall_9x130_new_eme_reco.png">new B0</button></div></div>
+              <img src="figs/sens_slide_msfall_9x130_old_eme_reco.png" alt="Statistical precision of F2K per x_K bin for four Q2 ranges at 1 fb^-1, reconstructed electron, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (signal only, electron method with the reconstructed electron), one colour per \(Q^2\) range; open markers: bins with fewer than 20 MC events. <a class="pdf" href="figs/sens_slide_msfall_9x130_old_eme_reco.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Expected precision and MC statistics per bin, 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/sens_msfall_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/sens_msfall_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Left: statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open); the legend box hides some of the 1 fb⁻¹ points, which the plot above shows. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msfall_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">True Λ angle and momentum, against the Λ-gun range</span></div>
+              <img src="figs/lambda_true_kin_msfall_9x130.png" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
+              <figcaption>True Λ → pπ⁻ with \(x_L &gt; 0.6\): (a) angle to the proton beam, with the Λ-gun range 8–18 mrad shaded and the analysis region 5.5–20 mrad dotted; (b) momentum, with the gun range 50–100 GeV shaded. The Sullivan Λs sit at 5–8 mrad, mostly below the angles the gun studies covered. <a class="pdf" href="figs/lambda_true_kin_msfall_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Λ angle distribution and B0 acceptance vs angle (old and new B0)</span></div>
+              <img src="figs/angle_mass_msfall_9x130_angle.png" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis). Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black, 47.9 % at 5.5–20 mrad) and new B0 (red, 16.4 %). <a class="pdf" href="figs/angle_mass_msfall_9x130_angle.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Mass peaks of the signal pairs (old and new B0)</span></div>
+              <img src="figs/angle_mass_msfall_9x130_mass.png" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 8.0 MeV (old B0, 72,972 pairs) and 6.5 MeV (new B0, 23,565 pairs). <a class="pdf" href="figs/angle_mass_msfall_9x130_mass.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">DIS kinematics, 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall_9x130_old_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_old_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_reco.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/kin_msfall_9x130_old_truth.png" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Coverage in x and \(Q^2\), y, \(x_K\), \(Q^2\) resolution and x resolution against y, for the events with a B0-direction Λ at \(x_L &gt; 0.6\). As for the 111k, only the electron method is meaningful (the sample has no hadronic system X). <a class="pdf" href="figs/kin_msfall_9x130_old_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_K\): true and reconstructed, 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall_9x130_old_truth_xK.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_truth_xK.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_old_reco_xK.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_reco_xK.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/kin_msfall_9x130_old_truth_xK.png" alt="x_K distributions, generated and reconstructed, and x_K resolution, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>\(x_K\) generated and for reconstructed signal Λs, reconstructed vs true \(x_K\), \(x_K\) resolution per method, and \(x_K\) vs \(Q^2\). <a class="pdf" href="figs/kin_msfall_9x130_old_truth_xK.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall_9x130_new_xl06.png">new B0</button></div></div>
+              <img src="figs/dis_msfall_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 0.82 M sample</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall_9x130_new_xl06_xl_t.png">new B0</button></div></div>
+              <img src="figs/dis_msfall_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06_xl_t.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">The full sample reproduces the 111k results: at 1 fb⁻¹ the integrated statistical precision is 0.79 % (old B0) and 1.25 % (new B0) with the reconstructed electron. The simulation statistics are now as large as the data's, which cuts the MC uncertainty per bin by 2.7× and extends the \(x_K u_v^K\) band to the 0.4–1 bin (\(x_K \approx 0.6\)) for the old B0. The old B0 keeps 2.6 times the new B0's selected signal (18.3 against 7.0 pb), because the Sullivan Λs peak at 5–6.5 mrad, where the new B0 accepts almost nothing. Next: the kaon-flux and \(|t|\)-extrapolation systematics and the unfolding.</p></div>
         </div>
       </article>
     </section>
@@ -1108,7 +1228,9 @@ window.MathJax = {
       <h2 id="issues-h">Open issues</h2>
       <div class="issues">
         <div class="issue"><span class="pill warn">decide</span><p><b>Electron side of the simulation.</b> ddsim <code>--crossingAngleBoost</code> tilts the electron beam by 25 mrad. Redo with the ePIC afterburner before using electron acceptance or EICrecon kinematics. B0 / Λ results are unaffected.</p></div>
-        <div class="issue"><span class="pill todo">next</span><p><b>Kaon SF signal sample.</b> Two candidate generators. eicMesonSFGen: run it ourselves at 9×130 / 10×100, keep its cross-section weight and hadronize X (the campaign files have neither). <a href="https://github.com/rong-wang-impcas/tagged-Lambda-DIS" target="_blank" rel="noopener">tagged-Lambda-DIS</a> (EicC study, arXiv:2109.08483): already unweighted with exact e′ and Λ kinematics, but ROOT-tree output only, no X, and the Λ forced to \(n\pi^0\). Either way, then our chain with the afterburner. Also: more statistics, tune the hybrid switch, kaon flux and t extrapolation, beam effects for \(|t|\).</p></div>
+        <div class="issue"><span class="pill todo">open</span><p><b>Systematics and unfolding.</b> Kaon-flux model and \(|t|\) extrapolation; matrix unfolding at the lowest \(Q^2\) and at \(x_K &gt; 0.1\); a hadronized X for the hadronic methods (the Sullivan sample has only the generator's stand-in K⁺); tune the hybrid switch.</p></div>
+        <div class="issue"><span class="pill ok">done</span><p><b>Simulation statistics.</b> 816,580 Sullivan events = 1.01 fb⁻¹ (step 12): the MC uncertainty per bin now equals the data's at 1 fb⁻¹ (2–38 % per bin, old B0, reco e⁻), 2.7× smaller than with the 111k.</p></div>
+        <div class="issue"><span class="pill ok">done</span><p><b>Kaon SF signal sample.</b> eicMesonSFGen, run ourselves at 9×130 with the Sullivan reweighting and the afterburner (steps 7–10). The alternative, <a href="https://github.com/rong-wang-impcas/tagged-Lambda-DIS" target="_blank" rel="noopener">tagged-Lambda-DIS</a> (EicC study, arXiv:2109.08483), was not used: ROOT-tree output only, no X, and the Λ forced to \(n\pi^0\).</p></div>
         <div class="issue"><span class="pill todo">open</span><p><b>Soft \(\pi^-\) lost in the CKF</b>; old-geometry truth-seeded efficiency jump between EICrecon builds; +2 MeV mass shift in the old geometry.</p></div>
         <div class="issue"><span class="pill todo">open</span><p><b>Real events</b> (other tracks, beam background) will need vertexing and decay-length cuts.</p></div>
         <div class="issue"><span class="pill ok">done</span><p><b>More statistics.</b> Condor cluster 20204682 finished on 2026-11-25: 20 / 20 jobs OK, 10 000 events at 9×130 (seeds 403–422, both geometries; 152 781 generated). Analysed in step 4. The eic-shell container is now pinned (the daily nightly broke our builds), and EICrecon main includes B0 hit seeding (#3116, merged 2026-11-23). New files end in <code>.eicreconmain1125.edm4eic.root</code>; the existing 1000 events used the older PR build.</p></div>
@@ -1171,12 +1293,31 @@ window.MathJax = {
       <pre>bash scripts/make_results.sh 09        # Λ-tagged DIS, 18x275 and 9x130, all x_L
 bash scripts/make_results.sh 10        # B0 geometry coverage maps
 bash scripts/make_results.sh 11        # kaon SF: x_L &gt; 0.6, kinematics (all methods) and x_K, 9x130
+bash scripts/make_results.sh 12        # Sullivan signal model (10k), with and without the afterburner
+bash scripts/make_results.sh 13        # the 111k Sullivan sample, x_K u_v^K band
+bash scripts/make_results.sh 14        # the combined 816,580-event Sullivan sample, both geometries
 
 # single runs
 root -l -b -q 'macros/dis/lambda_dis.C+("&lt;files&gt;","&lt;outbase&gt;",3,2.5,0.6)'          # last argument: x_L cut
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("&lt;files&gt;","&lt;outbase&gt;",0.6,2.5,0.010,0.05,0.01)'
 #   x_L cut, p+/p- ratio, mass window, hybrid switch y_DA, y_DA cut
 root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&gt;",130)'      # x_L vs angle</pre>
+      <div class="prose"><p>The folders in <code>results/</code> are numbered by the section of <code>scripts/make_results.sh</code> that writes them; each folder has a <code>0commands.sh</code> with the exact commands and the files each one creates. The steps on this page are numbered per study, so the two numbers differ:</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>results folder (= make_results.sh section)</th><th>content</th><th>on this page</th></tr></thead>
+          <tbody>
+            <tr><td><code>01_first_look</code> to <code>08_momentum</code></td><td>Λ gun: first look, acceptance, tracking efficiency, A×ε, mass, hit seeding, momentum</td><td>Λ in the B0</td></tr>
+            <tr><td><code>09_dis</code></td><td>Pythia8 Λ-tagged DIS, 18×275 and 9×130</td><td>Λ in the B0</td></tr>
+            <tr><td><code>10_b0_geometry</code></td><td>B0 coverage maps</td><td>Λ in the B0</td></tr>
+            <tr><td>(none: <code>macros/exploration</code>)</td><td>Λ \(x_L\) and angle in campaign and Pythia samples</td><td>kaon SF step 0</td></tr>
+            <tr><td><code>11_kaon_sf</code></td><td>Pythia 9×130 with \(x_L &gt; 0.6\): Λ side, kinematics, \(x_K\), precision, electron finding (11b)</td><td>kaon SF steps 1–6</td></tr>
+            <tr><td><code>12_kaon_sullivan</code></td><td>Sullivan 10k, without and with the afterburner</td><td>kaon SF steps 7–8</td></tr>
+            <tr><td><code>13_kaon_sullivan_111k</code></td><td>the 111k Sullivan sample; \(x_K u_v^K\) band</td><td>kaon SF steps 9 and 11</td></tr>
+            <tr><td><code>14_kaon_sullivan_combined</code></td><td>the 816,580-event Sullivan sample (produced in step 10)</td><td>kaon SF step 12</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 </div>
@@ -1193,6 +1334,8 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
       b.addEventListener('click', function () {
         fig.querySelectorAll('.seg button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
         img.src = b.dataset.src;
+        var pdf = fig.querySelector('a.pdf');
+        if (pdf) { pdf.href = b.dataset.src.replace(/\.png$/, '.pdf'); }
       });
     });
   });

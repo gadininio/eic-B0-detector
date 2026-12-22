@@ -1296,3 +1296,17 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 ## 2026-12-22 (band session)
 - kaon_pdf_band.C: y-title offset 1.2 and left margin 0.15 restored (909d342 had removed the 1.2; SpaceTitles spaces
   only the x title since 7279cdf). Section-13 band plots redrawn: PNGs byte-identical, tables unchanged (5b0408f).
+
+## 2026-12-22: website with step 12 (section 14), results-folder tags, PDF links
+- EIC B0 Notebook updated (docs/site): step 10 marked done (production table: 111,632 + 704,948 = 816,580 events,
+  1,009.5 pb^-1); new step 12 = the section-14 results (111k vs 816k table, true Lambda kinematics, MC statistics, x_K
+  band table; figures pdfband, sens_slide, sens, lambda_true_kin, angle_mass, kin, kin_xK, dis, dis_xl_t, each with the
+  old/new toggle); step 11 conclusion points to step 12; status, study card, analysis chain (signal sample, statistics,
+  beam effects done) and open issues (simulation statistics done; new: systematics and unfolding) updated.
+- Numbering (user): the results/NN folders follow the make_results.sh sections, the website steps are per study (e.g.
+  results/14 = kaon step 12, results/11 = kaon steps 1-6). Each step now names its folder and section under the step
+  label, and Reproduce has a folder <-> step table; no folders renamed.
+- PDF links ("PDF", new tab) under every figure whose variants all have a PDF (17 figures: sections 12-14); the link
+  follows the selected old/new variant. The PNGs of sections 12-13 with a PDF were refreshed to the 7279cdf redraws.
+- Noted, not changed: in sens_* and sens_pdfbins_* the legend box hides some of the 1 fb^-1 points (the sens_pdfbins
+  figures are not on the website; the sens caption says so).
