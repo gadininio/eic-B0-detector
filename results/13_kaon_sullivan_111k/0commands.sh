@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit d405644.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit 1bff5cf.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -103,6 +103,18 @@ root -l -b -q 'macros/kaon/electron_id.C+("plot","results/13_kaon_sullivan_111k/
 #          results/13_kaon_sullivan_111k/electron_id_msf111k_9x130_old.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/electron_id_msf111k_9x130_old.txt)
 
+# ===== kaon_band_diagnostics.C: diag_msf111k_9x130_old (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/diag_msf111k_9x130_old")' > results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt
+# creates: results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.root
+
+root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.root","results/13_kaon_sullivan_111k/diag_msf111k_9x130_old")' >> results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt
+# creates: results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_eid.png  <- band diagnostics: electron identification of the true scattered e (no track / no cluster / E/p / chosen) vs eta, Q2, x_K; E/p per eta slice
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_eid.pdf  (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_mig.png  <- band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_mig.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt)
+
 # ===== compare_acc.C: compare_acc_10k_111k_9x130_old (fill, then plot) =====
 root -l -b -q 'macros/kaon/compare_acc.C+("fill","/eos/user/g/gninio/eic/msf_9x130_ab/msf_9x130_ab_old_s5??.eicreconnightly1127.edm4eic.root","Sullivan 10k, afterburner","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","Sullivan 111k, afterburner","results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_old","9#times130, old B0",0.6,130,4.185,138.082)' > results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_old.txt
 # creates: results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_old.txt
@@ -200,6 +212,18 @@ root -l -b -q 'macros/kaon/electron_id.C+("plot","results/13_kaon_sullivan_111k/
 # creates: results/13_kaon_sullivan_111k/electron_id_msf111k_9x130_new.png  <- event E - pz for the events with an electron candidate (and with the true electron chosen)
 #          results/13_kaon_sullivan_111k/electron_id_msf111k_9x130_new.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/electron_id_msf111k_9x130_new.txt)
+
+# ===== kaon_band_diagnostics.C: diag_msf111k_9x130_new (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/diag_msf111k_9x130_new")' > results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt
+# creates: results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.root
+
+root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.root","results/13_kaon_sullivan_111k/diag_msf111k_9x130_new")' >> results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt
+# creates: results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_eid.png  <- band diagnostics: electron identification of the true scattered e (no track / no cluster / E/p / chosen) vs eta, Q2, x_K; E/p per eta slice
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_eid.pdf  (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_mig.png  <- band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_mig.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt)
 
 # ===== compare_acc.C: compare_acc_10k_111k_9x130_new (fill, then plot) =====
 root -l -b -q 'macros/kaon/compare_acc.C+("fill","/eos/user/g/gninio/eic/msf_9x130_ab/msf_9x130_ab_new_s5??.eicreconnightly1127.edm4eic.root","Sullivan 10k, afterburner","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","Sullivan 111k, afterburner","results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_new","9#times130, new B0",0.6,130,4.185,138.082)' > results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_new.txt
