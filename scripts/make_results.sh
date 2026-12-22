@@ -119,6 +119,21 @@ describe() {
     sens_slide_*)
       echo "slide version: precision per bin at 1 fb^-1, open markers = bins with < 20 MC events"
       ;;
+    sens_pdfbinslide_*)
+      echo "stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty"
+      ;;
+    pdfbandslide_*_ecomp_uv)
+      echo "x_K u_v^K band with the slide-like x_K bins: true vs reconstructed scattered e (left old B0, right new B0)"
+      ;;
+    pdfbandslide_*_ecomp_glue)
+      echo "x_K g^K (10 x_K)^2 band with the slide-like x_K bins: true vs reconstructed scattered e (left old B0, right new B0)"
+      ;;
+    pdfbandslide_*_both)
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0"
+      ;;
+    pdfbandslide_*)
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins"
+      ;;
     sens_pdfbins_*)
       echo "stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty"
       ;;
@@ -378,18 +393,23 @@ pyrun() {
 # (github.com/JeffersonLab/meson-structure, kaon-lambda/config.py) and all Q2 in one bin
 PDFBAND_XK='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1"'
 PDFBAND_Q2='"1,500"'
+# slide-like x_K edges (2026-12-22): as above below 0.2, then 0.1-wide bins as in the Lehigh slide-19 band (whose corners
+# sit at the geometric centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9); outputs *_pdfbinslide_* and pdfbandslide_*
+PDFBAND_XK_SLIDE='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1"'
 
 # pdfband <dir> <tag>: x_K u_v^K and glue plots from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
 # (kaon_pdf_band.C writes its own .txt, so it is not run through run())
 pdfband() {
   local dir=$1
   local tag=$2
+  local kind=${3:-pdfbins}
+  local prefix=${4:-pdfband}
   for e in truth reco; do
     local label="true scattered e^{-}"
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
-    local out=$dir/pdfband_${tag}_eme_$e
-    local old=$dir/sens_pdfbins_${tag}_old_eme_$e.txt
-    local new=$dir/sens_pdfbins_${tag}_new_eme_$e.txt
+    local out=$dir/${prefix}_${tag}_eme_$e
+    local old=$dir/sens_${kind}_${tag}_old_eme_$e.txt
+    local new=$dir/sens_${kind}_${tag}_new_eme_$e.txt
     if [ "$DRY_RUN" = 1 ]; then
       READS="$old $new" show "root -l -b -q 'macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")'" \
           "$out.txt" "${out}_old.png" "${out}_old.pdf" "${out}_new.png" "${out}_new.pdf" "${out}_both.png" "${out}_both.pdf"
@@ -406,8 +426,10 @@ pdfband() {
 pdfband_ecomp() {
   local dir=$1
   local tag=$2
-  local p=$dir/sens_pdfbins_${tag}
-  local out=$dir/pdfband_${tag}_eme_ecomp
+  local kind=${3:-pdfbins}
+  local prefix=${4:-pdfband}
+  local p=$dir/sens_${kind}_${tag}
+  local out=$dir/${prefix}_${tag}_eme_ecomp
   local args="\"${p}_old_eme_truth.txt\",\"${p}_old_eme_reco.txt\",\"${p}_new_eme_truth.txt\",\"${p}_new_eme_reco.txt\",\"$out\""
   if [ "$DRY_RUN" = 1 ]; then
     READS="${p}_old_eme_truth.txt ${p}_old_eme_reco.txt ${p}_new_eme_truth.txt ${p}_new_eme_reco.txt" \
@@ -656,6 +678,9 @@ if want 13; then
       # the same with the x_K bins of the x_K u_v^K band, Q2 summed (step 11, 2026-12-13)
       fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
           111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+      # the same with the slide-like x_K edges (0.1-wide bins above 0.2; 2026-12-22)
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbinslide_msf111k_9x130_${g}_eme_$e "$MSF_111K" \
+          111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK_SLIDE $PDFBAND_Q2
     done
     # kinematics with the reconstructed electron (no truth), and the electron-finding study (20 files = 10,000 events),
     # as for the Pythia sample in section 11; the Sullivan sample has no hadronic system X (only the generator's K+), so
@@ -674,6 +699,9 @@ if want 13; then
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
   pdfband_ecomp $R msf111k_9x130
+  # the same band with the slide-like x_K edges
+  pdfband $R msf111k_9x130 pdfbinslide pdfbandslide
+  pdfband_ecomp $R msf111k_9x130 pdfbinslide pdfbandslide
 
   # --- Plots for the talk (2026-12-11 to 2026-12-14). Fill steps write .root files, plot steps only read them.
   F_OLD="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root"
