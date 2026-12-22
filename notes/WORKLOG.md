@@ -1313,3 +1313,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - (later, user) Enlarged figure view: it showed only the image, so the variant tabs were not reachable. The view now has
   a bar with the figure title, the same tabs, the PDF link and Close; a tab there switches the enlarged and the page
   figure together, and the left / right arrow keys step through the variants. Checked in headless Chrome.
+- (later, user) Enlarged view: an arrow key worked only once. Cause: each switch rebuilt the tab buttons, the focused
+  one was removed and the focus fell outside the view. Now the tabs are built once per opening (a switch only moves the
+  highlight) and the arrow keys are read on the whole page while the view is open. Checked in headless Chrome
+  (right x3, left x1: every press switches, focus stays in the view).

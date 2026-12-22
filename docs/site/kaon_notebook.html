@@ -1344,11 +1344,9 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
     if (pdf) { pdf.href = b.dataset.src.replace(/\.png$/, '.pdf'); }
   }
 
-  // --- 2. fill the enlarged view from the figure: title, the same tabs, PDF link, image
-  function fillZoom(fig) {
-    var img = fig.querySelector('img');
-    zimg.src = img.getAttribute('src');
-    zimg.alt = img.alt;
+  // --- 2a. build the enlarged view for a figure (once per opening): title and a copy of its tabs.
+  //          The tab buttons are not rebuilt later, so the keyboard focus inside the view is never lost.
+  function buildZoom(fig) {
     var lab = fig.querySelector('.fig-bar .label');
     ztitle.innerHTML = lab ? lab.innerHTML : '';
     zseg.innerHTML = '';
@@ -1358,12 +1356,24 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
       var c = document.createElement('button');
       c.type = 'button';
       c.innerHTML = b.innerHTML;
-      c.setAttribute('aria-pressed', b.getAttribute('aria-pressed'));
       c.addEventListener('click', function () {
         setVariant(fig, b);
-        fillZoom(fig);
+        showZoom(fig);
       });
       zseg.appendChild(c);
+    });
+    showZoom(fig);
+  }
+
+  // --- 2b. show the figure's current variant in the enlarged view: image, pressed tab, PDF link
+  function showZoom(fig) {
+    var img = fig.querySelector('img');
+    zimg.src = img.getAttribute('src');
+    zimg.alt = img.alt;
+    var btns = fig.querySelectorAll('.seg button');
+    var copies = zseg.querySelectorAll('button');
+    btns.forEach(function (b, i) {
+      if (copies[i]) { copies[i].setAttribute('aria-pressed', b.getAttribute('aria-pressed')); }
     });
     var pdf = fig.querySelector('a.pdf');
     if (pdf) {
@@ -1385,20 +1395,20 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
   document.querySelectorAll('figure img').forEach(function (img) {
     img.addEventListener('click', function () {
       zfig = img.closest('figure');
-      fillZoom(zfig);
+      buildZoom(zfig);
       if (dlg.showModal) { dlg.showModal(); }
     });
   });
 
   // --- 5. left / right arrow keys step through the variants of the enlarged figure
-  dlg.addEventListener('keydown', function (e) {
-    if (!zfig || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) { return; }
+  document.addEventListener('keydown', function (e) {
+    if (!dlg.open || !zfig || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) { return; }
     var btns = Array.prototype.slice.call(zfig.querySelectorAll('.seg button'));
     if (btns.length < 2) { return; }
     var i = btns.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
     var n = (i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length;
     setVariant(zfig, btns[n]);
-    fillZoom(zfig);
+    showZoom(zfig);
     e.preventDefault();
   });
 
