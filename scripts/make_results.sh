@@ -140,6 +140,12 @@ describe() {
     lambda_true_kin_*)
       echo "true Lambda angle and momentum vs the Lambda-gun ranges"
       ;;
+    pdfband_*_ecomp_uv)
+      echo "x_K u_v^K with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)"
+      ;;
+    pdfband_*_ecomp_glue)
+      echo "x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)"
+      ;;
     pdfband_*_both)
       echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0"
       ;;
@@ -384,6 +390,25 @@ pdfband() {
     root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")" > /dev/null 2>&1
     cat "$out.txt"
   done
+}
+
+# pdfband_ecomp <dir> <tag>: the same band, true vs reconstructed electron per geometry (valence and glue figures),
+# from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
+pdfband_ecomp() {
+  local dir=$1
+  local tag=$2
+  local p=$dir/sens_pdfbins_${tag}
+  local out=$dir/pdfband_${tag}_eme_ecomp
+  local args="\"${p}_old_eme_truth.txt\",\"${p}_old_eme_reco.txt\",\"${p}_new_eme_truth.txt\",\"${p}_new_eme_reco.txt\",\"$out\""
+  if [ "$DRY_RUN" = 1 ]; then
+    READS="${p}_old_eme_truth.txt ${p}_old_eme_reco.txt ${p}_new_eme_truth.txt ${p}_new_eme_reco.txt" \
+        show "root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+($args)'" \
+        "$out.txt" "${out}_uv.png" "${out}_uv.pdf" "${out}_glue.png" "${out}_glue.pdf"
+    return
+  fi
+  echo "== $out"
+  root -l -b -q "macros/kaon/kaon_pdf_band_ecomp.C+($args)" > /dev/null 2>&1
+  cat "$out.txt"
 }
 
 # msf_events <sample> <geometry>: for a Sullivan production (e.g. msf_9x130_xl55_3; files in <sample>_ab/), prints
@@ -636,6 +661,7 @@ if want 13; then
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
+  pdfband_ecomp $R msf111k_9x130
 
   # --- Plots for the talk (2026-12-11 to 2026-12-14). Fill steps write .root files, plot steps only read them.
   F_OLD="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root"
@@ -737,6 +763,7 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band
   pdfband $R msfall_9x130
+  pdfband_ecomp $R msfall_9x130
   # plot steps of the plots for the talk
   NGEN_TEXT=$(python3 -c "print(f'{$NGEN:,}')")
   CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
