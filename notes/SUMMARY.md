@@ -600,6 +600,14 @@ compared with an "EIC 2.5 fb^-1" band.
   lower (stability 0.25 / 0.16 / 0.02 in 0.1-0.2 / 0.2-0.4 / 0.4-1, true e); the cause is x from the electron method
   (median x_reco/x_true 0.14 / 0.046 / 0.015), not x_L ((1-x_L) factor 1.00-1.02, x_L resolution ~0.03). Likely
   (unchecked) low-true-y events leaking through the y_e > 0.05 cut.
+- Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
+  +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
+  0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
+  New tables and plots with 0.001 0.002 0.004 0.01 0.02 0.04 0.1 0.2 0.3 ... 0.9 1 (111k; sens_pdfbinslide_*,
+  pdfbandslide_* incl. _ecomp; the existing pdfband_* untouched; fills in parallel on two nodes, 34 min). Totals
+  identical to sens_pdfbins. With the 111k the 0.1-wide bins above 0.4 hold 0-3 events: the band (>= 3 events) ends at
+  x_K ~ 0.35 (old B0, true e; 0.2-0.3: 24, 0.3-0.4: 14 events) and ~0.55 for the new B0 with true e (3 events in 0.5-0.6,
+  drawn across the empty 0.4-0.5 bin); reco e: 0.35 (old), 0.14 (new).
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580

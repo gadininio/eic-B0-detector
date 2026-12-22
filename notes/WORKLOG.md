@@ -1369,3 +1369,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   kaon_sensitivity.C (InTrueRegion: generated at 5.5-20 mrad with true x_L > 0.6) counts correctly paired Lambdas from
   outside the region as background (111k, true e: 451 vs 3,175 signal old B0, 111 vs 1,245 new B0); not changed
   (proposal only).
+- Slide-like x_K bins (user): corners of the slide-19 band measured on the image = geometric centres of 0.1-wide bins above
+  0.1-0.2 (below 0.2 same as ours). New outputs *_pdfbinslide_* / pdfbandslide_* (111k), make_results.sh section 13
+  (helpers pdfband/pdfband_ecomp got optional table-kind and prefix arguments; existing commands unchanged), a7d80b1 +
+  0commands.sh 6e033e4. Fills on lxplus9101/9103 in held ssh sessions (nohup setsid jobs on other nodes are killed when
+  the ssh session ends; set -u breaks sourcing the LCG setup).
