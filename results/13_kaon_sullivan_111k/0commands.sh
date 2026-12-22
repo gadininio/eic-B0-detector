@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit e0c4cf3.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit d405644.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -234,6 +234,17 @@ root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_reco_new.pdf   (same figure)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_reco_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_reco_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+("results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_reco.txt","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_reco.txt","results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp")'
+# reads:   results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_reco.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp.txt
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_uv.png    <- x_K u_v^K with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_uv.pdf    (same figure)
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.png  <- x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.pdf  (same figure)
 
 # (make_results.sh first compiles macros/kaon/b0_angle_mass.C macros/kaon/sens_slide_plot.C macros/kaon/lambda_true_kin.C once, so that the parallel runs do not compile them at the same time)
 

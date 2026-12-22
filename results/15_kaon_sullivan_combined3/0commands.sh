@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 15  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit e0c4cf3.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit d405644.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -21,7 +21,7 @@
 
 # (make_results.sh first compiles macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C once, so that the parallel runs do not compile them at the same time)
 
-# normalization (old B0): second production 704948 events (1410 of 1410 files), third 0 events (0 of 0 files), nGen 816580, sigma_eff 0.8088725680933783 nb, L_MC 1009.5286108228262 pb^-1
+# normalization (old B0): second production 704948 events (1410 of 1410 files), third 0 events (0 of 1387 files), nGen 816580, sigma_eff 0.8088725680933783 nb, L_MC 1009.5286108228262 pb^-1
 # (computed by make_results.sh; written to results/15_kaon_sullivan_combined3/normalization_9x130_old.txt)
 
 # ===== lambda_dis.C: dis_msfall3_9x130_old_xl06 (fill, then plot) =====
@@ -124,7 +124,7 @@ root -l -b -q 'macros/kaon/lambda_true_kin.C+("fill","/eos/user/g/gninio/eic/msf
 # creates: results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130_fill.txt
 #          results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130_fill.root
 
-# normalization (new B0): second production 704948 events (1410 of 1410 files), third 0 events (0 of 0 files), nGen 816580, sigma_eff 0.8088725680933783 nb, L_MC 1009.5286108228262 pb^-1
+# normalization (new B0): second production 704948 events (1410 of 1410 files), third 0 events (0 of 1387 files), nGen 816580, sigma_eff 0.8088725680933783 nb, L_MC 1009.5286108228262 pb^-1
 # (computed by make_results.sh; written to results/15_kaon_sullivan_combined3/normalization_9x130_new.txt)
 
 # ===== lambda_dis.C: dis_msfall3_9x130_new_xl06 (fill, then plot) =====
