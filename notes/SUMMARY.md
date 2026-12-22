@@ -583,6 +583,11 @@ compared with an "EIC 2.5 fb^-1" band.
   1-4 % at 0.14-0.28: in the band's reach the gluon models differ only below x_K ~ 0.05.
 - Not included (as in the slide): kaon-flux model and t-extrapolation, unfolding, other systematics, the evolution of
   each Q2 to zeta_5.
+- True vs reconstructed electron (2026-12-22; macros/kaon/kaon_pdf_band_ecomp.C, pdfband_*_eme_ecomp_{uv,glue}, sections
+  13 and 14): per geometry (left old, right new B0) the main band with the truth-matched electron track ("true e") and
+  with the electron found without truth ("reco e": EICrecon electron ID, ECal cluster with 0.9 < E/p < 1.2). Both use
+  the same reconstructed track, so the difference is only the electron-ID efficiency: about -75 % of the events in the
+  x_K > 0.1 bins, -15 to -25 % at low x_K (0.82 M sample), i.e. a band about 2x wider at high x_K with reco e.
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580

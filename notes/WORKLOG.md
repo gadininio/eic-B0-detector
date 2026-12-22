@@ -1340,3 +1340,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   pdfband_*_eme_{truth,reco}_minmc10{.txt,_old,_new,_both}, restored from git (2612731^), not made by make_results.sh;
   to redo: kaon_pdf_band.C(<old>, <new>, <outbase>_minmc10, <label>, 0.025, 10). The "true e" -> "truth-matched e" label
   rename is dropped for now (user).
+- kaon_pdf_band_ecomp.C (user: one figure per PDF, left old B0, right new B0, each with the true-e and reco-e band):
+  pdfband_{msf111k,msfall}_9x130_eme_ecomp_{uv,glue}.{png,pdf} + .txt; make_results.sh sections 13 and 14 (helper
+  pdfband_ecomp; section 15 not touched); 0commands.sh rewritten (bce7bdd). Note in SUMMARY step 11.
