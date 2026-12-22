@@ -5,7 +5,7 @@
 # results/. Runs OUTSIDE eic-shell, with ROOT from LCG.
 #
 # Usage
-#   scripts/make_results.sh            # everything (hours: sections 13 and 14 read ~150 GB per run)
+#   scripts/make_results.sh            # everything (hours: sections 13, 14 and 15 read ~150 GB per run)
 #   scripts/make_results.sh 04 06      # only results/04_* and results/06_*
 #   DRY_RUN=1 scripts/make_results.sh 13   # run nothing: print every command of section 13 (variables and loops
 #                                          # written out) with the files it reads and creates; used by
@@ -30,7 +30,8 @@
 #
 # Sections (in the order they run): 01 first look, 02 geometric acceptance, 03 daughter acceptance,
 # 04 tracking efficiency, 05 acceptance x efficiency, 06 mass, 07 hit seeding, 08 momentum, 09 DIS,
-# 11 kaon structure function, 12 Sullivan signal model, 11b electron finding, 10 B0 geometry.
+# 11 kaon structure function, 12 Sullivan signal model, 13 the 111k Sullivan sample, 14 the 111k + second production,
+# 15 the 111k + second + third production, 11b electron finding, 10 B0 geometry.
 # In each section R is its results folder.
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$REPO/scripts/env.sh"
@@ -385,6 +386,36 @@ pdfband() {
   done
 }
 
+# msf_events <sample> <geometry>: for a Sullivan production (e.g. msf_9x130_xl55_3; files in <sample>_ab/), prints
+# "<files present> <files produced> <generated events in the files present> <sigma_F [nb]>". All files present: nKept
+# of the _gen.txt summary; else the events counted in the HepMC files of the files present.
+msf_events() {
+  local sample=$1
+  local g=$2
+  local summary=$EIC_DATA/$sample/gen/${sample}_gen.txt
+  local sigma
+  local nkept
+  local nfiles
+  sigma=$(awk '/^MSF_COMBINED/{print $3}' "$summary" 2> /dev/null)
+  nkept=$(awk '/^MSF_COMBINED/{print $5}' "$summary" 2> /dev/null)
+  nfiles=$(awk '/^MSF_COMBINED/{print $9}' "$summary" 2> /dev/null)
+  local files="$EIC_DATA/${sample}_ab/${sample}_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+  local present
+  present=$(ls $files 2> /dev/null | wc -l)
+  local n=0
+  if [ "$present" = "$nfiles" ]; then
+    n=$nkept
+  else
+    for f in $files; do
+      [ -f "$f" ] || continue
+      local seed=${f##*_s}
+      seed=${seed%%.*}
+      n=$((n + $(grep -c "^E " "$EIC_DATA/${sample}_ab/gen/${sample}_ab_s$seed.hepmc")))
+    done
+  fi
+  echo "$present ${nfiles:-0} $n ${sigma:-1}"
+}
+
 # ngen <seed...>: number of generated DIS events (GEN_SUMMARY) of the 9x130 Pythia samples with these seeds
 ngen() {
   for s in "$@"; do
@@ -712,6 +743,72 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
       "\"${A}_old.root,${A}_new.root\"" "\"$A\"" "\"Sullivan combined ($NGEN_TEXT events), 9#times130, afterburner\""
   for g in old new; do
     slideplot $R/sens_msfall_9x130_${g}_eme_reco $R/sens_slide_msfall_9x130_${g}_eme_reco "$g B0, reco e^{-}, 1 fb^{-1}"
+  done
+  run macros/kaon/lambda_true_kin.C $T plot "\"${T}_fill.root\"" "\"$T\"" "\"Sullivan 9#times130 ($NGEN_TEXT events)\""
+fi
+
+# ===== 15 Kaon structure function: the three Sullivan productions =====
+# The 111k sample (msf_9x130_xl55_ab, 2026-12-09), the second production (msf_9x130_xl55_2_ab, 2026-12-13) and the
+# third (msf_9x130_xl55_3_ab, 2026-12-22): same generator filter and the same fixed wmax = 1, so all events are
+# equivalent and simply add up; the second and third have slimmed output. Uses the reconstruction files that exist when
+# it runs; the normalization is computed from them, per geometry,
+#   L = 111,632 / sigma_F(111k) + N_2 / sigma_F(2) + N_3 / sigma_F(3),  nGen = 111,632 + N_2 + N_3,  sigma_eff = nGen / L,
+# with N_i and sigma_F(i) from msf_events (generated events in the files present, sigma_F of the _gen.txt summary).
+# Same macros, arguments and plots as section 14 (1 fb^-1).
+if want 15; then
+  R=results/15_kaon_sullivan_combined3
+  if [ "$DRY_RUN" != 1 ]; then
+    mkdir -p $R
+  fi
+  precompile macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C \
+      macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C
+  SIGMA_111K=0.808447
+  A=$R/angle_mass_msfall3_9x130
+  T=$R/lambda_true_kin_msfall3_9x130
+  for g in old new; do
+    MSF_111K="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s???.eicreconnightly1127.edm4eic.root"
+    MSF_2="$EIC_DATA/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    MSF_3="$EIC_DATA/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    read P2 F2 N2 SIGMA_2 < <(msf_events msf_9x130_xl55_2 $g)
+    read P3 F3 N3 SIGMA_3 < <(msf_events msf_9x130_xl55_3 $g)
+    read NGEN SIGMA_EFF LUMI_PB < <(python3 -c "
+n1, s1, n2, s2, n3, s3 = 111632, $SIGMA_111K, $N2, $SIGMA_2, $N3, $SIGMA_3
+lumi = n1 / s1 + (n2 / s2 if n2 else 0) + (n3 / s3 if n3 else 0)       # nb^-1
+print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
+    NORMALIZATION="normalization ($g B0): second production $N2 events ($P2 of $F2 files), third $N3 events ($P3 of $F3 files), nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1"
+    if [ "$DRY_RUN" = 1 ]; then
+      echo "# $NORMALIZATION"
+      echo "# (computed by make_results.sh; written to $R/normalization_9x130_$g.txt)"
+      echo
+    else
+      echo "== $R $NORMALIZATION" | tee $R/normalization_9x130_$g.txt
+    fi
+    FILES="$MSF_111K,$MSF_2,$MSF_3"
+    inpar fillplot macros/dis/lambda_dis.C $R/dis_msfall3_9x130_${g}_xl06 "$FILES" 3 2.5 0.6
+    for e in truth reco; do
+      inpar fillplot macros/kaon/kaon_kinematics.C $R/kin_msfall3_9x130_${g}_$e "$FILES" 0.6 2.5 0.010 0.05 0.01 "\"$e\""
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_msfall3_9x130_${g}_eme_$e "$FILES" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall3_9x130_${g}_eme_$e "$FILES" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+    done
+    # angle and mass (b0_angle_mass.C, fill of this geometry)
+    CREATES="${A}_$g.root" inpar run macros/kaon/b0_angle_mass.C ${A}_${g}_fill fill "\"$FILES\"" "\"${A}_$g\"" \
+        "\"$g B0\""
+    # true Lambda angle and momentum (lambda_true_kin.C; truth only: once, with the old-B0 files, all files in one fill)
+    if [ $g = old ]; then
+      CREATES="${T}_fill.root" inpar run macros/kaon/lambda_true_kin.C ${T}_fill fill "\"$FILES\"" "\"${T}_fill\"" '""'
+    fi
+    wait
+  done
+  # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band
+  pdfband $R msfall3_9x130
+  # plot steps of the plots for the talk
+  NGEN_TEXT=$(python3 -c "print(f'{$NGEN:,}')")
+  CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
+      "\"${A}_old.root,${A}_new.root\"" "\"$A\"" "\"Sullivan, three productions ($NGEN_TEXT events), 9#times130, afterburner\""
+  for g in old new; do
+    slideplot $R/sens_msfall3_9x130_${g}_eme_reco $R/sens_slide_msfall3_9x130_${g}_eme_reco "$g B0, reco e^{-}, 1 fb^{-1}"
   done
   run macros/kaon/lambda_true_kin.C $T plot "\"${T}_fill.root\"" "\"$T\"" "\"Sullivan 9#times130 ($NGEN_TEXT events)\""
 fi

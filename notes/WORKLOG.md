@@ -1317,3 +1317,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   one was removed and the focus fell outside the view. Now the tabs are built once per opening (a switch only moves the
   highlight) and the arrow keys are read on the whole page while the view is open. Checked in headless Chrome
   (right x3, left x1: every press switches, focus stays in the view).
+
+## 2026-12-22: third Sullivan production (0.7 M events) started; make_results.sh section 15
+- User: another batch, the same size as the second (step 3 of the plan), and its analysis (step 4); re-slimming and
+  deleting the unslimmed 111k files (steps 1-2) later. EOS before: 926 GB of 1 TB (111k reco 262 GB, second 52 GB).
+- Seeds checked: chunks 1-10 (111k), 11-73 (second), 23456 (10k samples); files s601-s2234 taken. Third: chunks 74-136,
+  files from s2235.
+- Generation condor 21426637 (msf_9x130_xl55_3: 63 chunks x 2 M raw, filter 5-21 mrad / x_L > 0.55, WMAX=1).
+  Detached pipeline ~/private/eic/logs/pipeline_xl55_3.sh on lxplus9116 (pid 1296614; copy of pipeline_xl55_2.sh with
+  the sample name and first file 2235): waits for the chunks, msf_combine.py, afterburner, condor simulation (both
+  geometries, SLIM=1, KEEP_SIM=0, XBOOST=0). Log ~/private/eic/logs/pipeline_xl55_3.log.
+- make_results.sh: new helper msf_events and section 15 (results/15_kaon_sullivan_combined3, tag msfall3): section 14
+  plus the third production. Dry run: 37 commands, identical to section 14's after the names and the third file list;
+  normalization without third-production files = section 14's (816,580 events, 1,009.53 pb^-1).
+- (Process) Two arguments of the new section were lost on the first edit (a single quote and a brace inside the
+  single-quoted ssh command; the brace expansion also ran the command twice: a harmless failed second edit). Fixed
+  and checked by the diff against git and the section 14/15 dry-run comparison; edits since go through scp'd scripts.
