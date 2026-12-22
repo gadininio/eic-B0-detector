@@ -7,7 +7,8 @@
 //       for those with both daughters accepted (own simulated hits in >= 3 B0 layers);
 //     - M(p pi-) of the truth-matched signal pairs (hit seeding; forward pair within 30 mrad, p(+)/p(-) > minRatio,
 //       x_L(pair) > xLMin), as in lambda_dis.C.
-//   plot: from the two files (old, new), <output>_angle.png: the Lambda angle distribution with the old and new acceptance
+//   plot: from the two files (old, new), <output>_angle.png: the Lambda angle distribution (of the generated events,
+//     i.e. after the generator filter, 5-21 mrad in all Sullivan productions) with the old and new acceptance
 //     vs angle overlaid (acceptance on the left axis, the distribution on the right axis), and <output>_mass.png: the two
 //     mass peaks normalized to unit area, each with a Gaussian fit within +-15 MeV of the Lambda mass and its sigma.
 //
@@ -150,7 +151,7 @@ void Plot(const char* input, const char* output, const char* title) {
   // --- 1. Angle distribution and acceptance vs angle
   {
     TCanvas canvas("cAngle", "", 1100, 750);
-    canvas.SetRightMargin(0.13);
+    canvas.SetRightMargin(0.16);   // room for the right axis: 5-digit labels and its title (0.82 M sample)
     TH1D frame("frame", TString(title) + ";#Lambda angle to the proton beam [mrad];acceptance (both daughters in #geq 3 B0 layers)",
                40, 4, 14);
     frame.SetMinimum(0);
@@ -165,7 +166,7 @@ void Plot(const char* input, const char* output, const char* title) {
     distribution->Draw("hist same");
     TGaxis* rightAxis = new TGaxis(14, 0, 14, 1.05, 0, 1.05 / scale, 510, "+L");
     rightAxis->SetTitle("#Lambda #rightarrow p#pi^{-} per 0.25 mrad (x_{L} > 0.6)");
-    rightAxis->SetTitleOffset(1.3);
+    rightAxis->SetTitleOffset(1.65);
     rightAxis->SetLabelSize(0.035);
     rightAxis->SetTitleSize(0.035);
     rightAxis->SetLineColor(kAzure - 6);
@@ -177,10 +178,11 @@ void Plot(const char* input, const char* output, const char* title) {
     edge.SetLineStyle(2);
     edge.SetLineColor(kGray + 2);
     edge.Draw();
-    TLegend legend(0.42, 0.14, 0.86, 0.36);
+    TLegend legend(0.39, 0.14, 0.83, 0.36);   // inside the frame (right margin 0.16)
     legend.SetBorderSize(0);
     legend.SetFillStyle(0);
-    legend.AddEntry(distribution, "#Lambda angle distribution (right axis)", "f");
+    // the simulated Lambdas: the generator filter (5-21 mrad, x_L > 0.55, head-on frame) shapes the distribution
+    legend.AddEntry(distribution, "generated #Lambda angles, filter 5-21 mrad (right axis)", "f");
     legend.AddEntry(&edge, "analysis region starts at 5.5 mrad", "l");
     TGraphAsymmErrors* acceptance[2];
     for (int i = 0; i < 2; ++i) {

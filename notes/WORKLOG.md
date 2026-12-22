@@ -1347,3 +1347,25 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   migration of the band; committed 1bff5cf (+ 0commands.sh 0ce52db), summary in SUMMARY step 11.
 - User: the x_K edges .001...1 are config.py PROJECTION_X_EDGES, but the slide-19 band has linear 0.1-wide bins
   (vertices every 0.1 in x_K): the slide was not made with these edges; noted in SUMMARY step 11.
+
+## 2026-12-22: right axis of the Lambda-angle plot (b0_angle_mass.C)
+- User: in angle_mass_msfall_9x130_angle.pdf the right-axis title touched the axis labels. Cause: the 0.82 M sample
+  gives 5-digit labels (25000; 111k: 4 digits), not the title-spacing change (SpaceTitles does not touch the TGaxis).
+  Fix (angle plot only): right margin 0.13 -> 0.16, right-axis title offset 1.3 -> 1.65, legend 0.03 to the left.
+  Redrawn from the saved .root files (plot step only): angle_mass_{msf111k,msfall}_9x130_angle.{png,pdf} in results/13
+  and 14, docs/site/figs and the artifact; the Gaussian-fit printouts are unchanged. Not committed yet (user: commit
+  with the next change). Section 15 picks it up when it runs.
+
+## 2026-12-22: Lambda-angle plot legend (b0_angle_mass.C)
+- User asked how the Lambda angle distribution of angle_mass_*_angle can peak at 5-5.5 mrad: it is the distribution of
+  the generated events, i.e. after the generator filter (5-21 mrad, x_L > 0.55, head-on frame; all Sullivan
+  productions); the rise at 4.5-5.25 mrad is the filter edge, smeared by the afterburner (BeamFrame only rotates the
+  25 mrad back). The true distribution keeps rising below 5 mrad. Acceptance points and the 5.5-20 mrad averages are
+  unaffected (ratios per bin; region inside the filter).
+- Legend "Lambda angle distribution (right axis)" -> "generated Lambda angles, filter 5-21 mrad (right axis)"; header
+  comment says so. Redrawn (plot step only) in results/13 and 14, docs/site/figs and the artifact; committed together
+  with the right-axis fix above.
+- Context (a colleague of the user: "drop the truth Lambda in B0 acceptance cut"): the signal label of
+  kaon_sensitivity.C (InTrueRegion: generated at 5.5-20 mrad with true x_L > 0.6) counts correctly paired Lambdas from
+  outside the region as background (111k, true e: 451 vs 3,175 signal old B0, 111 vs 1,245 new B0); not changed
+  (proposal only).
