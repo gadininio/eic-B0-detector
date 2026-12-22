@@ -556,7 +556,9 @@ compared with an "EIC 2.5 fb^-1" band.
   (x = 0.265), CSM at 0.3762 (x = 0.255).
 - Band, the group's recipe (model_plotting.py plot_dse): central = (SCI + CSM)/2 at the geometric x_K bin centre;
   relative uncertainty sqrt(1/S + 0.025^2), S = expected selected signal at 1 fb^-1 summed over Q2 (1-500 GeV2),
-  0.025 = point-to-point systematic; their x_K bins (.001 .002 .004 .01 .02 .04 .1 .2 .4 1). Our addition (user): a
+  0.025 = point-to-point systematic; x_K bins (.001 .002 .004 .01 .02 .04 .1 .2 .4 1) = PROJECTION_X_EDGES of
+  kaon-lambda/config.py (the repo default; NOTE 2026-12-22: the slide-19 band itself has vertices every 0.1 in x_K,
+  i.e. linear 0.1-wide bins, and is for SURGE v1.0.0 at sqrt(s) = 100 GeV, 2.5 fb^-1: not made with these edges). Our addition (user): a
   lighter band behind the main one with the simulation statistics (dashed edges until 2026-12-21), sqrt(1/S + 1/S_MC + 0.025^2). Bins with < 3 simulated signal events
   are not drawn (< 10 until 2026-12-22). kaon_sensitivity.C got optional bin-edge arguments for this (defaults unchanged: byte-identical
   printout checked).
@@ -588,6 +590,16 @@ compared with an "EIC 2.5 fb^-1" band.
   with the electron found without truth ("reco e": EICrecon electron ID, ECal cluster with 0.9 < E/p < 1.2). Both use
   the same reconstructed track, so the difference is only the electron-ID efficiency: about -75 % of the events in the
   x_K > 0.1 bins, -15 to -25 % at low x_K (0.82 M sample), i.e. a band about 2x wider at high x_K with reco e.
+- Band diagnostics (2026-12-22; macros/kaon/kaon_band_diagnostics.C, results/13_kaon_sullivan_111k/diag_msf111k_*;
+  same selection and bins as the band, closure exact: migration column sums = S_MC of sens_pdfbins). (a) Electron ID of
+  the true e (old B0; new within 1-2 points): kept 90 % at eta -4..-2 (EcalEndcapN, E/p 0.99), 56 % at -2..-1.5, 20 % at
+  -1.5..-0.5 (61 % no cluster; barrel E/p 1.16-1.20, at the 1.2 cut), 12 % above; vs true Q2 87 % below 4 GeV2, 15-23 %
+  above 9. High x_K needs x > 0.06 (selected true x_L <~ 0.85) hence Q2 > ~14 and eta > -1.8: that is why reco e loses
+  ~75 % there. EICrecon MatchClusters attaches clusters to tracks by MC truth (all tracks), so "no cluster" in the barrel
+  may be a matching artefact. (b) Migration: the band stops at ~0.6 because true high-x_K events are reconstructed far
+  lower (stability 0.25 / 0.16 / 0.02 in 0.1-0.2 / 0.2-0.4 / 0.4-1, true e); the cause is x from the electron method
+  (median x_reco/x_true 0.14 / 0.046 / 0.015), not x_L ((1-x_L) factor 1.00-1.02, x_L resolution ~0.03). Likely
+  (unchecked) low-true-y events leaking through the y_e > 0.05 cut.
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580

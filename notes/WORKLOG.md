@@ -1343,3 +1343,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - kaon_pdf_band_ecomp.C (user: one figure per PDF, left old B0, right new B0, each with the true-e and reco-e band):
   pdfband_{msf111k,msfall}_9x130_eme_ecomp_{uv,glue}.{png,pdf} + .txt; make_results.sh sections 13 and 14 (helper
   pdfband_ecomp; section 15 not touched); 0commands.sh rewritten (bce7bdd). Note in SUMMARY step 11.
+- kaon_band_diagnostics.C (user OK; run in the background on lxplus9116, ~27 min per geometry): electron ID and x_K
+  migration of the band; committed 1bff5cf (+ 0commands.sh 0ce52db), summary in SUMMARY step 11.
+- User: the x_K edges .001...1 are config.py PROJECTION_X_EDGES, but the slide-19 band has linear 0.1-wide bins
+  (vertices every 0.1 in x_K): the slide was not made with these edges; noted in SUMMARY step 11.
