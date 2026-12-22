@@ -1371,6 +1371,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (proposal only).
 - Website (user): captions of the Lambda-angle figures (steps 9, 12) and of the true-Lambda kinematics figure explain
   the generator filter (e215d25); SUMMARY step 9 has the filter note, the signal-label note and an open point.
+
+## 2026-12-22: x_K band with slide-like x_K bins (binning session)
 - Slide-like x_K bins (user): corners of the slide-19 band measured on the image = geometric centres of 0.1-wide bins above
   0.1-0.2 (below 0.2 same as ours). New outputs *_pdfbinslide_* / pdfbandslide_* (111k), make_results.sh section 13
   (helpers pdfband/pdfband_ecomp got optional table-kind and prefix arguments; existing commands unchanged), a7d80b1 +
