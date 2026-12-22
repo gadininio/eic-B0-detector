@@ -1,0 +1,877 @@
+// kaon_band_diagnostics.C
+//
+// Why the projected x_K band of kaon_pdf_band.C is wider with the reconstructed electron, and why it stops at
+// x_K ~ 0.6: electron identification and x_K migration, with exactly the selection of the band (kaon_sensitivity.C with
+// the electron method, 0.05 < y_e < 0.95, Lambda candidate, x_L > 0.6, the band's x_K bins, Q2 1-500 GeV2).
+//
+// (a) Electron identification. For every event with a true B0-direction Lambda -> p pi- in the signal region (5.5-20
+//   mrad, true x_L > xLMin; "signal events") the truth-matched scattered-electron track (ScatteredElectronsTruth, as
+//   "true e" in the band) is followed into ReconstructedParticles (matched by momentum) and put in one category:
+//     no track           no truth-matched track (or not found in ReconstructedParticles)
+//     no cluster         the particle has no ECal cluster
+//     E/p < 0.9, > 1.2   E = energy of its first cluster (EcalEndcapN, EcalBarrel or EcalEndcapP clusters; the
+//                        _ReconstructedParticles_clusters link, collection from its podio collection ID), p = |track|
+//     not in ID          E/p in 0.9-1.2 but not in ReconstructedElectrons (should be ~0: consistency check)
+//     ID, not chosen     in ReconstructedElectrons, but PickElectron (KaonKin.h) chose another candidate
+//     chosen             PickElectron chose it: the event has "reco e" = "true e"
+//   as a function of the true x_K, the true Q2 and the true electron eta (head-on frame, electron beam along -z); and for
+//   the band-selected signal events with the true e (reconstructed x_K and Q2 of the band). Also the true electron eta
+//   and energy, and the E/p of the true electron's particle in eta slices.
+// (b) x_K migration of the selected signal (both tracks from one Lambda in the signal region): matrix of true x_K bin
+//   (true x from the beams and MCScatteredElectrons, true x_L of that Lambda, true Q2 in 1-500) x reconstructed x_K bin,
+//   with the true and with the reconstructed electron (column sums = S_MC of the band's sens_pdfbins printouts:
+//   closure); with the true electron, per true x_K bin, the two factors of x_K(reco) / x_K(true):
+//   x(reco) / x(true) and (1 - x_L,true) / (1 - x_L,reco); and x_L,reco - x_L,true vs x_L,true.
+// The selection functions (BestLambdaPair, InTrueRegion, FindBin) are copies of those of kaon_sensitivity.C.
+//
+// Two steps (mode):
+//   fill: reads the events once, prints the tables and saves every histogram of the figures to <output>.root;
+//   plot: draws the figures from that .root file only (seconds).
+// Creates
+//   fill: <output>.root (and the printout, on the screen; saved as <output>.txt by the command line below)
+//   plot: <output>_eid.png/.pdf (electron identification) and <output>_mig.png/.pdf (x_K migration)
+// Usage (from the repository top):
+//   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("fill","<files>","<outbase>")' > <outbase>.txt
+//   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","<outbase>.root","<outbase>")'
+// Arguments
+//   mode               "fill" or "plot"
+//   input              fill: comma-separated list of EICrecon output files or patterns (9x130 from the names);
+//                      plot: the .root file of the fill
+//   output             output name without extension
+//   (fill only) xLMin, yMin, yMax, mWin, minRatio: as kaon_sensitivity.C (0.6, 0.05, 0.95, 0.010 GeV, 2.5)
+// Do not load in the same ROOT session as kaon_sensitivity.C or kaon_kinematics.C.
+#include "../common/LambdaB0.h"
+#include "KaonKin.h"
+#include "SampleTitle.h"
+#include "TCanvas.h"
+#include "TFile.h"
+#include "TGraph.h"
+#include "TH1D.h"
+#include "TH2D.h"
+#include "TLatex.h"
+#include "TLegend.h"
+#include "TLine.h"
+#include "TNamed.h"
+#include "TObjString.h"
+#include "TParameter.h"
+#include "TStyle.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <vector>
+
+namespace {
+
+// ===== Bins and categories =====
+const std::vector<double> kXKEdges = {0.001, 0.002, 0.004, 0.01, 0.02, 0.04, 0.1, 0.2, 0.4, 1};   // the band's
+const double kQ2Min = 1;     // GeV2
+const double kQ2Max = 500;   // GeV2
+const int kNX = 9;           // x_K bins; index kNX = outside the bins (migration matrices)
+const double kEpMin = 0.9;   // electron ID window (EICrecon ReconstructedElectrons)
+const double kEpMax = 1.2;
+
+// podio collection IDs (MurmurHash3 x86_32 of the collection name; ReconstructedChargedParticles = 0x538857ff as in
+// KaonKin.h) of the ECal cluster collections linked from ReconstructedParticles
+const unsigned int kColEcalN = 2005297276u;   // EcalEndcapNClusters
+const unsigned int kColEcalB = 2985794360u;   // EcalBarrelClusters
+const unsigned int kColEcalP = 2822405817u;   // EcalEndcapPClusters
+
+// electron categories (see the header)
+enum ECat { kNoTrack, kNoCluster, kEpLow, kEpHigh, kNotInId, kIdNotChosen, kChosen, kNCat };
+const char* kCatName[kNCat] = {"no track", "no cluster", "E/p < 0.9", "E/p > 1.2", "not in ID", "ID, not chosen", "chosen"};
+const int kCatColor[kNCat] = {kGray + 2, kRed + 1, kOrange + 1, kMagenta + 1, kCyan + 2, kGreen + 2, kBlue + 1};
+
+// event samples and variables of the category histograms
+enum ESample { kSignal, kSelected, kNSample };   // signal events; band-selected signal with the true e
+enum EVar { kVarXK, kVarQ2, kVarEta, kNVar };
+const char* kSampleName[kNSample] = {"sig", "sel"};
+const char* kHistPrefix[kNVar] = {"catXK", "catQ2", "catEta"};
+
+// eta slices of the true electron (head-on frame)
+const int kNSlice = 4;
+const double kSliceEdges[kNSlice + 1] = {-4.0, -2.0, -1.5, -0.5, 1.3};
+const char* kSliceName[kNSlice] = {"-4.0 < eta < -2.0", "-2.0 < eta < -1.5", "-1.5 < eta < -0.5", "-0.5 < eta < 1.3"};
+
+// ===== Selection (copies of kaon_sensitivity.C) =====
+// index of the bin of v between the edges, -1 outside
+int FindBin(const std::vector<double>& edges, double v) {
+  for (size_t i = 0; i + 1 < edges.size(); ++i) {
+    if (v >= edges[i] && v < edges[i + 1]) {
+      return (int)i;
+    }
+  }
+  return -1;
+}
+
+// Lambda candidate without truth: the forward (+,-) pair closest to the Lambda mass (see kaon_sensitivity.C)
+void BestLambdaPair(lb0::RecoEvent& reco, double thFwd, double Ep, double xLMin, double minRatio, double mWin,
+                    int& iProton, int& iPion) {
+  auto XL = [&](const TVector3& p) {
+    return lb0::BeamFrame(p).Z() / Ep;
+  };
+  std::vector<int> fwd;
+  for (int k = 0; k < reco.N(); ++k) {
+    if (lb0::BeamFrame(reco.P(k)).Theta() * 1000 < thFwd) {
+      fwd.push_back(k);
+    }
+  }
+  iProton = -1;
+  iPion = -1;
+  double bestDm = mWin;
+  for (int a : fwd) {
+    for (int b : fwd) {
+      if (!(reco.q[a] > 0 && reco.q[b] < 0)) {
+        continue;
+      }
+      TLorentzVector vp;
+      TLorentzVector vpi;
+      vp.SetVectM(reco.P(a), lb0::kMassProton);
+      vpi.SetVectM(reco.P(b), lb0::kMassPion);
+      if (vp.P() / vpi.P() <= minRatio || XL(vp.Vect() + vpi.Vect()) < xLMin) {
+        continue;
+      }
+      double dm = std::fabs((vp + vpi).M() - lb0::kMassLambda);
+      if (dm < bestDm) {
+        bestDm = dm;
+        iProton = a;
+        iPion = b;
+      }
+    }
+  }
+}
+
+// True region of the signal: a Lambda generated at 5.5-20 mrad from the proton beam with true x_L > xLMin
+bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
+  const TVector3 pBeamFrame = lb0::BeamFrame(ev.P(lambdaIndex));
+  const double thetaMrad = pBeamFrame.Theta() * 1000;
+  return thetaMrad >= 5.5 && thetaMrad <= 20 && pBeamFrame.Z() / Ep >= xLMin;
+}
+
+// ===== Helpers =====
+// "median [16%, 84%]" with three decimals ("n=<size>" if fewer than 5 values)
+TString Quantiles(std::vector<double> v) {
+  if (v.size() < 5) {
+    return TString::Format("n=%zu", v.size());
+  }
+  std::sort(v.begin(), v.end());
+  auto q = [&](double f) {
+    return v[(size_t)(f * (v.size() - 1))];
+  };
+  return TString::Format("%.3f [%.3f, %.3f]", q(0.5), q(0.16), q(0.84));
+}
+
+// label of x_K bin i (kNX = outside)
+TString BinLabel(int i) {
+  if (i >= kNX) {
+    return "out";
+  }
+  return TString::Format("%g-%g", kXKEdges[i], kXKEdges[i + 1]);
+}
+
+// log-spaced edges
+std::vector<double> LogEdges(double lo, double hi, int n) {
+  std::vector<double> e;
+  for (int i = 0; i <= n; ++i) {
+    e.push_back(lo * std::pow(hi / lo, double(i) / n));
+  }
+  return e;
+}
+
+// ===== Histograms of the fill =====
+struct Histos {
+  TH1D* cat[kNSample][kNVar][kNCat];   // category counts vs variable
+  TH1D* etaAll;                        // true electron eta, all events
+  TH1D* etaSig;                        // true electron eta, signal events
+  TH1D* eSig;                          // true electron energy (head-on), signal events
+  TH1D* ep[kNSlice];                   // E/p of the true electron's particle (signal events, >= 1 cluster)
+  TH2D* mig[2];                        // migration: x = reconstructed bin, y = true bin; [0] true e, [1] reco e
+  TH2D* rx;                            // log10 x(reco)/x(true) vs true x_K (true e)
+  TH2D* rl;                            // log10 (1-x_L,true)/(1-x_L,reco) vs true x_K (true e)
+  TH2D* xlRes;                         // x_L,reco - x_L,true vs x_L,true (true e)
+
+  Histos() {
+    TH1::AddDirectory(false);
+    const std::vector<double> q2 = LogEdges(kQ2Min, kQ2Max, 14);
+    for (int s = 0; s < kNSample; ++s) {
+      for (int c = 0; c < kNCat; ++c) {
+        const TString tag = TString::Format("_%s_%d", kSampleName[s], c);
+        cat[s][kVarXK][c] = new TH1D(kHistPrefix[kVarXK] + tag, "", kNX, kXKEdges.data());
+        cat[s][kVarQ2][c] = new TH1D(kHistPrefix[kVarQ2] + tag, "", q2.size() - 1, q2.data());
+        cat[s][kVarEta][c] = new TH1D(kHistPrefix[kVarEta] + tag, "", 30, -4, 2);
+      }
+    }
+    etaAll = new TH1D("etaAll", ";#eta of the true scattered e^{-};events", 60, -5, 2);
+    etaSig = new TH1D("etaSig", ";#eta of the true scattered e^{-};events", 60, -5, 2);
+    eSig = new TH1D("eSig", ";E of the true scattered e^{-} [GeV];events", 60, 0, 30);
+    for (int k = 0; k < kNSlice; ++k) {
+      ep[k] = new TH1D(TString::Format("ep%d", k), ";E_{cluster} / p_{track};fraction", 100, 0, 2.5);
+    }
+    for (int m = 0; m < 2; ++m) {
+      mig[m] = new TH2D(TString::Format("mig%d", m), ";reconstructed x_{K} bin;true x_{K} bin", kNX + 1, 0, kNX + 1,
+                        kNX + 1, 0, kNX + 1);
+      for (int i = 0; i <= kNX; ++i) {
+        mig[m]->GetXaxis()->SetBinLabel(i + 1, BinLabel(i));
+        mig[m]->GetYaxis()->SetBinLabel(i + 1, BinLabel(i));
+      }
+    }
+    rx = new TH2D("rx", ";x_{K} (true);log_{10} x_{reco} / x_{true}", 30, -3, 0, 80, -2, 2);
+    rl = new TH2D("rl", ";x_{K} (true);log_{10} (1-x_{L,true}) / (1-x_{L,reco})", 30, -3, 0, 80, -2, 2);
+    xlRes = new TH2D("xlRes", ";x_{L} (true);x_{L,reco} - x_{L,true}", 40, 0.6, 1.0, 80, -0.1, 0.1);
+  }
+
+  void Write() {
+    for (int s = 0; s < kNSample; ++s) {
+      for (int v = 0; v < kNVar; ++v) {
+        for (int c = 0; c < kNCat; ++c) {
+          cat[s][v][c]->Write();
+        }
+      }
+    }
+    etaAll->Write();
+    etaSig->Write();
+    eSig->Write();
+    for (int k = 0; k < kNSlice; ++k) {
+      ep[k]->Write();
+    }
+    mig[0]->Write();
+    mig[1]->Write();
+    rx->Write();
+    rl->Write();
+    xlRes->Write();
+  }
+};
+
+// ===== Printout =====
+// category table of one sample and variable: one row per bin of the histograms
+void PrintCategories(Histos& h, int s, int v, const char* title) {
+  printf("\n%s\n", title);
+  printf("  %-17s %7s |", "bin", "events");
+  for (int c = 0; c < kNCat; ++c) {
+    printf(" %14s", kCatName[c]);
+  }
+  printf(" | eff. (chosen / with track)\n");
+  TH1D* ref = h.cat[s][v][0];
+  for (int b = 1; b <= ref->GetNbinsX(); ++b) {
+    double n = 0;
+    for (int c = 0; c < kNCat; ++c) {
+      n += h.cat[s][v][c]->GetBinContent(b);
+    }
+    if (n == 0) {
+      continue;
+    }
+    printf("  %7.3g - %-7.3g %7.0f |", ref->GetXaxis()->GetBinLowEdge(b), ref->GetXaxis()->GetBinUpEdge(b), n);
+    for (int c = 0; c < kNCat; ++c) {
+      printf(" %13.1f%%", 100 * h.cat[s][v][c]->GetBinContent(b) / n);
+    }
+    const double withTrack = n - h.cat[s][v][kNoTrack]->GetBinContent(b);
+    printf(" | %5.1f %%\n", withTrack > 0 ? 100 * h.cat[s][v][kChosen]->GetBinContent(b) / withTrack : 0.);
+  }
+}
+
+// migration matrix with row sums, column sums, purity and stability
+void PrintMigration(TH2D* m, const char* title) {
+  printf("\n%s (rows: true x_K bin, columns: reconstructed x_K bin; out = outside the bins or Q2 1-500)\n", title);
+  printf("  %-12s", "true \\ reco");
+  for (int i = 0; i <= kNX; ++i) {
+    printf(" %11s", BinLabel(i).Data());
+  }
+  printf(" | %7s %9s\n", "row sum", "stability");
+  for (int j = 0; j <= kNX; ++j) {
+    printf("  %-12s", BinLabel(j).Data());
+    double row = 0;
+    for (int i = 0; i <= kNX; ++i) {
+      printf(" %11.0f", m->GetBinContent(i + 1, j + 1));
+      row += m->GetBinContent(i + 1, j + 1);
+    }
+    const double diag = j < kNX ? m->GetBinContent(j + 1, j + 1) : 0;
+    printf(" | %7.0f %9.3f\n", row, row > 0 && j < kNX ? diag / row : 0.);
+  }
+  printf("  %-12s", "column sum");
+  for (int i = 0; i <= kNX; ++i) {
+    double col = 0;
+    for (int j = 0; j <= kNX; ++j) {
+      col += m->GetBinContent(i + 1, j + 1);
+    }
+    printf(" %11.0f", col);
+  }
+  printf("\n  %-12s", "purity");
+  for (int i = 0; i < kNX; ++i) {
+    double col = 0;
+    for (int j = 0; j <= kNX; ++j) {
+      col += m->GetBinContent(i + 1, j + 1);
+    }
+    printf(" %11.3f", col > 0 ? m->GetBinContent(i + 1, i + 1) / col : 0.);
+  }
+  printf("\n");
+}
+
+// ===== Fill =====
+// category of the true electron's particle k (-1 = none) in this event
+int Category(int k, bool hasCluster, double clusterE, double p, bool inId, bool chosen) {
+  if (k < 0) {
+    return kNoTrack;
+  }
+  if (inId) {
+    return chosen ? kChosen : kIdNotChosen;
+  }
+  if (!hasCluster) {
+    return kNoCluster;
+  }
+  const double ep = clusterE / p;
+  if (ep < kEpMin) {
+    return kEpLow;
+  }
+  if (ep > kEpMax) {
+    return kEpHigh;
+  }
+  return kNotInId;
+}
+
+void Fill(const char* files, const char* outbase, double xLMin, double yMin, double yMax, double mWin, double minRatio)
+{
+  using namespace lb0;
+  using namespace kk;
+  const double thFwd = 30;   // mrad
+  TString fsn(files);
+  const double Ep = fsn.Contains("9x130") ? 130 : 275;
+  auto XL = [&](const TVector3& p) {
+    return BeamFrame(p).Z() / Ep;
+  };
+  const std::vector<double> q2b = {kQ2Min, kQ2Max};
+
+  // ===== Input =====
+  TChain* ch = new TChain("events");
+  for (auto* o : *fsn.Tokenize(",")) {
+    ch->Add(((TObjString*)o)->GetString());
+  }
+  TTreeReader r(ch);
+  MCEvent ev(r);
+  RecoEvent reco(r, Seeding("hit"));
+  TTreeReaderArray<int> mcScat(r, "MCScatteredElectrons_objIdx.index");
+  TTreeReaderArray<int> scatIdx(r, "_InclusiveKinematicsElectron_scat.index");
+  TTreeReaderArray<unsigned int> scatCol(r, "_InclusiveKinematicsElectron_scat.collectionID");
+  TTreeReaderArray<float> rpx(r, "ReconstructedParticles.momentum.x");
+  TTreeReaderArray<float> rpy(r, "ReconstructedParticles.momentum.y");
+  TTreeReaderArray<float> rpz(r, "ReconstructedParticles.momentum.z");
+  TTreeReaderArray<float> rpE(r, "ReconstructedParticles.energy");
+  TTreeReaderArray<float> rq(r, "ReconstructedParticles.charge");
+  TTreeReaderArray<unsigned int> clBeg(r, "ReconstructedParticles.clusters_begin");
+  TTreeReaderArray<unsigned int> clEnd(r, "ReconstructedParticles.clusters_end");
+  TTreeReaderArray<int> clIdx(r, "_ReconstructedParticles_clusters.index");
+  TTreeReaderArray<unsigned int> clCol(r, "_ReconstructedParticles_clusters.collectionID");
+  TTreeReaderArray<float> eEcalN(r, "EcalEndcapNClusters.energy");
+  TTreeReaderArray<float> eEcalB(r, "EcalBarrelClusters.energy");
+  TTreeReaderArray<float> eEcalP(r, "EcalEndcapPClusters.energy");
+  TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
+
+  Histos h;
+  long nEv = 0;
+  long nSignal = 0;
+  long nNoRpMatch = 0;        // truth-matched track not found in ReconstructedParticles
+  long nUnknownCol = 0;       // first cluster in another collection
+  long nIdOutside = 0;        // in ReconstructedElectrons with E/p (first cluster) outside the window
+  long nClCol[3] = {0};       // first cluster: EcalEndcapN, EcalBarrel, EcalEndcapP (signal events)
+  long nClColSlice[kNSlice][3] = {};
+  std::vector<double> fx[kNX];   // x(reco)/x(true) per true x_K bin (true e)
+  std::vector<double> fl[kNX];   // (1-x_L,true)/(1-x_L,reco)
+  std::vector<double> fk[kNX];   // x_K(reco)/x_K(true)
+  const std::vector<double> xlEdges = {0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.0};
+  std::vector<double> dxl[6];    // x_L,reco - x_L,true per true x_L bin
+
+  // ===== Event loop =====
+  while (r.Next()) {
+    ++nEv;
+    // --- 0. True signal Lambda of the event (signal region), true kinematics
+    int trueLambda = -1;
+    for (auto& L : ev.Lambdas()) {
+      if (L.fate == MCEvent::kPPi && InTrueRegion(ev, L.idx, Ep, xLMin)) {
+        trueLambda = L.idx;
+        break;
+      }
+    }
+    TLorentzVector eb;
+    TLorentzVector pb;
+    TrueBeams(ev, kMassProton, eb, pb);
+    if (!mcScat.GetSize() || mcScat[0] < 0) {
+      continue;
+    }
+    const int im = mcScat[0];
+    TLorentzVector et;
+    et.SetXYZM(ev.px[im], ev.py[im], ev.pz[im], kMassElectron);
+    Kin kinTrue = Invariant(eb, pb, et);
+    if (!kinTrue.ok) {
+      continue;
+    }
+    const TLorentzRotation toHeadOn = HeadOnFrame(eb, pb);
+    TLorentzVector ebHeadOn = eb;
+    ebHeadOn.Transform(toHeadOn);
+    const double Ee = ebHeadOn.E();
+    const double s = (eb + pb).M2();
+    TLorentzVector etHeadOn = et;
+    etHeadOn.Transform(toHeadOn);
+    const double etaTrue = etHeadOn.Eta();
+    h.etaAll->Fill(etaTrue);
+
+    // --- 1. The true electron's track, its particle in ReconstructedParticles, cluster, ID and choice
+    bool hasTruthTrack = scatIdx.GetSize() && scatIdx[0] >= 0 && scatIdx[0] < reco.N() && scatCol[0] == kColRecoCharged;
+    TVector3 eTruth;
+    int kRp = -1;
+    if (hasTruthTrack) {
+      eTruth = reco.P(scatIdx[0]);
+      for (int k = 0; k < (int)rpx.GetSize(); ++k) {
+        if ((TVector3(rpx[k], rpy[k], rpz[k]) - eTruth).Mag() < 1e-4 * eTruth.Mag()) {
+          kRp = k;
+        }
+      }
+      if (kRp < 0) {
+        ++nNoRpMatch;
+      }
+    }
+    double clusterE = 0;
+    int clKind = -1;
+    if (kRp >= 0 && clEnd[kRp] > clBeg[kRp]) {
+      const unsigned int col = clCol[clBeg[kRp]];
+      const int idx = clIdx[clBeg[kRp]];
+      if (col == kColEcalN && idx < (int)eEcalN.GetSize()) {
+        clusterE = eEcalN[idx];
+        clKind = 0;
+      } else if (col == kColEcalB && idx < (int)eEcalB.GetSize()) {
+        clusterE = eEcalB[idx];
+        clKind = 1;
+      } else if (col == kColEcalP && idx < (int)eEcalP.GetSize()) {
+        clusterE = eEcalP[idx];
+        clKind = 2;
+      } else {
+        ++nUnknownCol;
+      }
+    }
+    bool inId = false;
+    for (size_t j = 0; j < eleIdx.GetSize(); ++j) {
+      if (eleIdx[j] == kRp && kRp >= 0) {
+        inId = true;
+      }
+    }
+    const int pick = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
+    const double pTrack = kRp >= 0 ? TVector3(rpx[kRp], rpy[kRp], rpz[kRp]).Mag() : 1;
+    const bool hasCluster = kRp >= 0 && clEnd[kRp] > clBeg[kRp];
+    const int cat = Category(kRp, hasCluster, clusterE, pTrack, inId, pick >= 0 && pick == kRp);
+    if (inId && clKind >= 0 && (clusterE / pTrack < kEpMin || clusterE / pTrack > kEpMax)) {
+      ++nIdOutside;
+    }
+    const int slice = FindBin(std::vector<double>(kSliceEdges, kSliceEdges + kNSlice + 1), etaTrue);
+
+    // --- 2. Signal events: categories vs true x_K, Q2, eta; electron eta, energy, E/p
+    if (trueLambda >= 0) {
+      ++nSignal;
+      const double xKTrue = kinTrue.x / (1 - XL(ev.P(trueLambda)));
+      h.cat[kSignal][kVarXK][cat]->Fill(xKTrue);
+      h.cat[kSignal][kVarQ2][cat]->Fill(kinTrue.Q2);
+      h.cat[kSignal][kVarEta][cat]->Fill(etaTrue);
+      h.etaSig->Fill(etaTrue);
+      h.eSig->Fill(etHeadOn.E());
+      if (clKind >= 0) {
+        nClCol[clKind]++;
+        if (slice >= 0) {
+          h.ep[slice]->Fill(clusterE / pTrack);
+          nClColSlice[slice][clKind]++;
+        }
+      }
+    }
+
+    // --- 3. Lambda candidate (no truth) and the signal label
+    std::vector<int> mc = reco.BestMC();
+    int iProton;
+    int iPion;
+    BestLambdaPair(reco, thFwd, Ep, xLMin, minRatio, mWin, iProton, iPion);
+    if (iProton < 0) {
+      continue;
+    }
+    const int lambdaOfP = ev.LambdaOf(mc[iProton], 2212);
+    const int lambdaOfPi = ev.LambdaOf(mc[iPion], -211);
+    if (!(lambdaOfP >= 0 && lambdaOfP == lambdaOfPi && InTrueRegion(ev, lambdaOfP, Ep, xLMin))) {
+      continue;
+    }
+    const double xLReco = XL(reco.P(iProton) + reco.P(iPion));
+    const double xLTrue = XL(ev.P(lambdaOfP));
+    const double xKTrue = kinTrue.x / (1 - xLTrue);
+    const int jx = FindBin(kXKEdges, xKTrue);
+    const int jq = FindBin(q2b, kinTrue.Q2);
+    const int row = (jx >= 0 && jq >= 0) ? jx : kNX;
+
+    // --- 4. Reconstructed bin with the true and with the reconstructed electron (band selection)
+    for (int m = 0; m < 2; ++m) {
+      TVector3 e3;
+      if (m == 0) {
+        if (!hasTruthTrack) {
+          continue;
+        }
+        e3 = eTruth;
+      } else {
+        if (pick < 0) {
+          continue;
+        }
+        e3.SetXYZ(rpx[pick], rpy[pick], rpz[pick]);
+      }
+      double sigmaH = 0;
+      double sumPx = 0;
+      double sumPy = 0;
+      HadronicSums(rpx, rpy, rpz, rpE, e3, toHeadOn, sigmaH, sumPx, sumPy);
+      TLorentzVector er;
+      er.SetVectM(e3, kMassElectron);
+      er.Transform(toHeadOn);
+      Kin kinReco[kNM];
+      Methods(er, sigmaH, std::hypot(sumPx, sumPy), Ee, s, 0.05, kinReco);
+      if (!kinReco[kE].ok || kinReco[kE].y < yMin || kinReco[kE].y > yMax) {
+        continue;
+      }
+      const double xKReco = kinReco[kE].x / (1 - xLReco);
+      const int ix = FindBin(kXKEdges, xKReco);
+      const int iq = FindBin(q2b, kinReco[kE].Q2);
+      const int col = (ix >= 0 && iq >= 0) ? ix : kNX;
+      h.mig[m]->Fill(col + 0.5, row + 0.5);
+      if (m != 0) {
+        continue;
+      }
+      // true e: categories of the selected events vs the band's reconstructed x_K and Q2; factors of the migration
+      h.cat[kSelected][kVarXK][cat]->Fill(xKReco);
+      h.cat[kSelected][kVarQ2][cat]->Fill(kinReco[kE].Q2);
+      h.cat[kSelected][kVarEta][cat]->Fill(etaTrue);
+      const double rX = kinReco[kE].x / kinTrue.x;
+      const double rL = (1 - xLTrue) / (1 - xLReco);
+      h.rx->Fill(std::log10(xKTrue), std::log10(rX));
+      h.rl->Fill(std::log10(xKTrue), std::log10(rL));
+      h.xlRes->Fill(xLTrue, xLReco - xLTrue);
+      if (row < kNX) {
+        fx[row].push_back(rX);
+        fl[row].push_back(rL);
+        fk[row].push_back(rX * rL);
+      }
+      const int il = FindBin(xlEdges, xLTrue);
+      if (il >= 0) {
+        dxl[il].push_back(xLReco - xLTrue);
+      }
+    }
+  }
+
+  // ===== Printout =====
+  printf("%s\n", files);
+  printf("events %ld; signal events (true Lambda -> p pi-, 5.5-20 mrad, x_L > %.2g) %ld\n", nEv, xLMin, nSignal);
+  printf("checks: truth-matched track not in ReconstructedParticles %ld; first cluster in another collection %ld; "
+         "in ReconstructedElectrons with E/p (first cluster) outside %.1f-%.1f: %ld\n", nNoRpMatch, nUnknownCol, kEpMin,
+         kEpMax, nIdOutside);
+  printf("first cluster of the true electron (signal events): EcalEndcapN %ld, EcalBarrel %ld, EcalEndcapP %ld\n",
+         nClCol[0], nClCol[1], nClCol[2]);
+  PrintCategories(h, kSignal, kVarXK, "(a1) signal events: true electron category per TRUE x_K bin (fractions of the events)");
+  PrintCategories(h, kSignal, kVarQ2, "(a2) signal events: per TRUE Q2 bin [GeV2]");
+  printf("\n(a3) signal events: per true-electron eta slice (head-on frame); first cluster collection; E/p median [16%%, 84%%]\n");
+  for (int k = 0; k < kNSlice; ++k) {
+    TH1D* hEta = h.cat[kSignal][kVarEta][0];
+    double n = 0;
+    double nc[kNCat] = {0};
+    for (int b = 1; b <= hEta->GetNbinsX(); ++b) {
+      const double c = hEta->GetXaxis()->GetBinCenter(b);
+      if (c < kSliceEdges[k] || c >= kSliceEdges[k + 1]) {
+        continue;
+      }
+      for (int cc = 0; cc < kNCat; ++cc) {
+        nc[cc] += h.cat[kSignal][kVarEta][cc]->GetBinContent(b);
+        n += h.cat[kSignal][kVarEta][cc]->GetBinContent(b);
+      }
+    }
+    printf("  %-18s events %6.0f:", kSliceName[k], n);
+    for (int cc = 0; cc < kNCat; ++cc) {
+      printf(" %s %.1f%%,", kCatName[cc], n > 0 ? 100 * nc[cc] / n : 0.);
+    }
+    double q[3] = {0, 0, 0};
+    double probs[3] = {0.5, 0.16, 0.84};
+    if (h.ep[k]->GetEntries() > 0) {
+      h.ep[k]->GetQuantiles(3, q, probs);
+    }
+    printf(" clusters N/B/P %ld/%ld/%ld; E/p %.2f [%.2f, %.2f]\n", nClColSlice[k][0], nClColSlice[k][1],
+           nClColSlice[k][2], q[0], q[1], q[2]);
+  }
+  PrintCategories(h, kSignal, kVarEta, "(a4) signal events: per true-electron eta bin");
+  PrintCategories(h, kSelected, kVarXK,
+                  "(a5) band-selected signal with the true e: category per RECONSTRUCTED x_K bin (chosen = kept with the reco e)");
+  PrintMigration(h.mig[0], "(b1) migration, selected signal, true e");
+  PrintMigration(h.mig[1], "(b2) migration, selected signal, reco e");
+  printf("\n(b3) selected signal, true e, per TRUE x_K bin: median [16%%, 84%%] of the factors of x_K(reco)/x_K(true)\n");
+  printf("  %-12s %6s | %-26s | %-26s | %-26s\n", "true x_K", "events", "x(reco)/x(true)", "(1-xL,true)/(1-xL,reco)",
+         "x_K(reco)/x_K(true)");
+  for (int j = 0; j < kNX; ++j) {
+    printf("  %-12s %6zu | %-26s | %-26s | %-26s\n", BinLabel(j).Data(), fx[j].size(), Quantiles(fx[j]).Data(),
+           Quantiles(fl[j]).Data(), Quantiles(fk[j]).Data());
+  }
+  printf("\n(b4) selected signal, true e: x_L,reco - x_L,true per true x_L bin, median [16%%, 84%%]\n");
+  for (int il = 0; il < 6; ++il) {
+    printf("  x_L %.2f-%.2f %6zu | %s\n", xlEdges[il], xlEdges[il + 1], dxl[il].size(), Quantiles(dxl[il]).Data());
+  }
+
+  // ===== Output file =====
+  const TString geometry = fsn.Contains("_old_") ? "old B0" : fsn.Contains("_new_") ? "new B0" : "";
+  const TString title = TString::Format("%s, %s, %s, x_{L} > %.2g, %.2g < y_{e} < %.2g", kaontitle::Generator(fsn).Data(),
+                                        kaontitle::Beam(fsn, Ep).Data(), geometry.Data(), xLMin, yMin, yMax);
+  TFile file(TString(outbase) + ".root", "RECREATE");
+  h.Write();
+  TNamed("title", title.Data()).Write();
+  TParameter<double>("nEvents", nEv).Write();
+  TParameter<double>("nSignal", nSignal).Write();
+  file.Close();
+}
+
+// ===== Plot =====
+// fraction of each category vs the variable (one graph per category) on the current pad
+// (legend at x1, y1 - x2, y2 in pad coordinates; no legend if x1 < 0)
+void DrawFractions(TFile* f, int s, int v, const char* xTitle, bool logX, std::vector<TObject*>& keep, double x1 = -1,
+                   double y1 = 0, double x2 = 0, double y2 = 0) {
+  TH1D* total = nullptr;
+  std::vector<TH1D*> hc(kNCat);
+  for (int c = 0; c < kNCat; ++c) {
+    hc[c] = f->Get<TH1D>(TString::Format("%s_%s_%d", kHistPrefix[v], kSampleName[s], c));
+    if (!total) {
+      total = (TH1D*)hc[c]->Clone(TString::Format("total_%d_%d", s, v));
+      keep.push_back(total);
+    } else {
+      total->Add(hc[c]);
+    }
+  }
+  if (logX) {
+    gPad->SetLogx();
+  }
+  gPad->SetGridy();
+  TH1D* frame = (TH1D*)total->Clone(TString::Format("frame_%d_%d", s, v));
+  frame->Reset();
+  frame->SetTitle(TString::Format(";%s;fraction of the events", xTitle));
+  frame->SetMinimum(0);
+  frame->SetMaximum(1.05);
+  frame->GetXaxis()->SetTitleSize(0.05);
+  frame->GetYaxis()->SetTitleSize(0.05);
+  frame->Draw("AXIS");
+  keep.push_back(frame);
+  TLegend* lg = new TLegend(x1, y1, x2, y2);
+  lg->SetBorderSize(0);
+  lg->SetFillColorAlpha(kWhite, 0.85);
+  lg->SetTextSize(0.04);
+  keep.push_back(lg);
+  for (int c = 0; c < kNCat; ++c) {
+    TH1D* fr = (TH1D*)hc[c]->Clone(TString::Format("fr_%d_%d_%d", s, v, c));
+    fr->Divide(hc[c], total, 1, 1, "B");
+    fr->SetLineColor(kCatColor[c]);
+    fr->SetMarkerColor(kCatColor[c]);
+    fr->SetMarkerStyle(20);
+    fr->SetMarkerSize(0.8);
+    fr->SetLineWidth(2);
+    fr->Draw("E1 same");
+    keep.push_back(fr);
+    lg->AddEntry(fr, kCatName[c], "lp");
+  }
+  if (x1 >= 0) {
+    lg->Draw();
+  }
+}
+
+// medians of a TH2 per x bin, as a graph (x bins with >= 10 entries)
+TGraph* MedianGraph(TH2D* h2) {
+  TGraph* g = new TGraph();
+  for (int b = 1; b <= h2->GetNbinsX(); ++b) {
+    TH1D* p = h2->ProjectionY("_py", b, b);
+    if (p->GetEntries() >= 10) {
+      double q = 0;
+      double prob = 0.5;
+      p->GetQuantiles(1, &q, &prob);
+      g->SetPoint(g->GetN(), h2->GetXaxis()->GetBinCenter(b), q);
+    }
+    delete p;
+  }
+  g->SetLineColor(kRed + 1);
+  g->SetLineWidth(3);
+  return g;
+}
+
+// TH2 with a log10 x_K axis drawn with x_K tick labels: relabel the title only (the axis is log10 x_K)
+void DrawRatioPanel(TH2D* h2, const char* title, std::vector<TObject*>& keep) {
+  gPad->SetLogz();
+  gPad->SetRightMargin(0.13);
+  gPad->SetLeftMargin(0.17);
+  h2->SetTitle(TString::Format("%s;log_{10} x_{K} (true);%s", title, h2->GetYaxis()->GetTitle()));
+  h2->GetXaxis()->SetTitleSize(0.05);
+  h2->GetYaxis()->SetTitleSize(0.045);
+  h2->GetYaxis()->SetTitleOffset(1.6);
+  h2->Draw("COLZ");
+  TGraph* g = MedianGraph(h2);
+  if (g->GetN() > 0) {
+    g->Draw("L same");
+  }
+  keep.push_back(g);
+  TLine* l = new TLine(-3, 0, 0, 0);
+  l->SetLineStyle(2);
+  l->Draw();
+  keep.push_back(l);
+}
+
+// migration matrix, rows normalized to 1 (fraction of the true bin reconstructed in each bin), counts as text
+void DrawMigration(TH2D* m, const char* title, std::vector<TObject*>& keep) {
+  TH2D* n = (TH2D*)m->Clone(TString(m->GetName()) + "_rownorm");
+  for (int j = 1; j <= n->GetNbinsY(); ++j) {
+    double row = 0;
+    for (int i = 1; i <= n->GetNbinsX(); ++i) {
+      row += m->GetBinContent(i, j);
+    }
+    for (int i = 1; i <= n->GetNbinsX(); ++i) {
+      n->SetBinContent(i, j, row > 0 ? m->GetBinContent(i, j) / row : 0);
+    }
+  }
+  gPad->SetRightMargin(0.13);
+  gPad->SetLeftMargin(0.17);
+  n->SetTitle(TString::Format("%s: fraction of each true bin (columns: reconstructed x_{K} bin);;true x_{K} bin", title));
+  n->SetMinimum(0);
+  n->SetMaximum(1);
+  n->GetXaxis()->SetLabelSize(0.04);
+  n->GetYaxis()->SetLabelSize(0.04);
+  n->GetXaxis()->LabelsOption("v");
+  gStyle->SetPaintTextFormat(".2f");
+  n->SetMarkerSize(0.9);
+  n->Draw("COLZ TEXT");
+  keep.push_back(n);
+}
+
+void Plot(const char* input, const char* output)
+{
+  TFile* f = TFile::Open(input);
+  if (!f || f->IsZombie()) {
+    printf("cannot open %s (run the fill step first)\n", input);
+    return;
+  }
+  gStyle->SetOptStat(0);
+  const TString title = f->Get<TNamed>("title")->GetTitle();
+  std::vector<TObject*> keep;
+  TLatex tl;
+  tl.SetNDC();
+  tl.SetTextAlign(22);
+  tl.SetTextSize(0.019);
+  tl.SetTextFont(62);
+
+  // ===== Figure 1: electron identification =====
+  {
+    TCanvas c("c1", "", 1800, 1100);
+    tl.DrawLatex(0.5, 0.975, title + ": scattered-electron identification (signal events)");
+    TPad pm("pm1", "", 0, 0, 1, 0.95);
+    pm.Draw();
+    pm.Divide(3, 2);
+    // 1. true electron eta
+    pm.cd(1);
+    TH1D* etaSig = f->Get<TH1D>("etaSig");
+    etaSig->SetLineColor(kBlack);
+    etaSig->SetLineWidth(2);
+    etaSig->SetTitle("true scattered e^{-}, signal events");
+    etaSig->GetXaxis()->SetTitleSize(0.05);
+    etaSig->Draw("HIST");
+    // 2. true electron energy
+    pm.cd(2);
+    TH1D* eSig = f->Get<TH1D>("eSig");
+    eSig->SetLineWidth(2);
+    eSig->SetTitle("true scattered e^{-} energy (head-on frame), signal events");
+    eSig->GetXaxis()->SetTitleSize(0.05);
+    eSig->Draw("HIST");
+    // 3. categories vs true eta
+    pm.cd(3);
+    DrawFractions(f, kSignal, kVarEta, "#eta of the true scattered e^{-}", false, keep, 0.62, 0.3, 0.95, 0.72);
+    // 4. categories vs true x_K
+    pm.cd(4);
+    DrawFractions(f, kSignal, kVarXK, "x_{K} (true)", true, keep);
+    // 5. categories vs true Q2
+    pm.cd(5);
+    DrawFractions(f, kSignal, kVarQ2, "Q^{2} (true) [GeV^{2}]", true, keep);
+    // 6. E/p per eta slice
+    pm.cd(6);
+    const int col[kNSlice] = {kBlue + 1, kGreen + 2, kOrange + 1, kRed + 1};
+    TLegend* lg = new TLegend(0.5, 0.6, 0.9, 0.88);
+    lg->SetBorderSize(0);
+    lg->SetTextSize(0.035);
+    keep.push_back(lg);
+    double yMax = 0;
+    std::vector<TH1D*> eps;
+    for (int k = 0; k < kNSlice; ++k) {
+      TH1D* e = f->Get<TH1D>(TString::Format("ep%d", k));
+      if (e->Integral() > 0) {
+        e->Scale(1. / e->Integral());
+      }
+      yMax = std::max(yMax, e->GetMaximum());
+      eps.push_back(e);
+    }
+    for (int k = 0; k < kNSlice; ++k) {
+      eps[k]->SetLineColor(col[k]);
+      eps[k]->SetLineWidth(2);
+      eps[k]->SetMaximum(1.15 * yMax);
+      eps[k]->SetTitle("E/p of the true e^{-} (first ECal cluster)");
+      eps[k]->GetXaxis()->SetTitleSize(0.05);
+      eps[k]->Draw(k == 0 ? "HIST" : "HIST same");
+      lg->AddEntry(eps[k], TString::Format("%s (%.0f)", kSliceName[k], eps[k]->GetEntries()), "l");
+    }
+    lg->Draw();
+    for (double cut : {kEpMin, kEpMax}) {
+      TLine* l = new TLine(cut, 0, cut, 1.15 * yMax);
+      l->SetLineStyle(2);
+      l->Draw();
+      keep.push_back(l);
+    }
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_eid.png");
+    gStyle->SetLineScalePS(1.5);   // PDF line widths as in the PNG (ROOT default 3 is too thick)
+    c.SaveAs(TString(output) + "_eid.pdf");
+  }
+
+  // ===== Figure 2: x_K migration =====
+  {
+    TCanvas c("c2", "", 1800, 1100);
+    tl.DrawLatex(0.5, 0.975, title + ": x_{K} migration of the selected signal (band selection)");
+    TPad pm("pm2", "", 0, 0, 1, 0.95);
+    pm.Draw();
+    pm.Divide(3, 2);
+    pm.cd(1);
+    DrawMigration(f->Get<TH2D>("mig0"), "true e", keep);
+    pm.cd(2);
+    DrawMigration(f->Get<TH2D>("mig1"), "reco e", keep);
+    pm.cd(3);
+    DrawFractions(f, kSelected, kVarXK, "x_{K} (reconstructed, true e)", true, keep, 0.62, 0.3, 0.95, 0.72);
+    pm.cd(4);
+    DrawRatioPanel(f->Get<TH2D>("rx"), "x(reco)/x(true), true e (red: median)", keep);
+    pm.cd(5);
+    DrawRatioPanel(f->Get<TH2D>("rl"), "(1-x_{L,true})/(1-x_{L,reco}) (red: median)", keep);
+    pm.cd(6);
+    gPad->SetLogz();
+    gPad->SetRightMargin(0.13);
+    TH2D* xl = f->Get<TH2D>("xlRes");
+    xl->SetTitle("x_{L} resolution of the #Lambda candidate (red: median)");
+    xl->GetXaxis()->SetTitleSize(0.05);
+    xl->GetYaxis()->SetTitleSize(0.05);
+    xl->Draw("COLZ");
+    TGraph* g = MedianGraph(xl);
+    if (g->GetN() > 0) {
+      g->Draw("L same");
+    }
+    keep.push_back(g);
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_mig.png");
+    gStyle->SetLineScalePS(1.5);
+    c.SaveAs(TString(output) + "_mig.pdf");
+  }
+  for (auto* o : keep) {
+    delete o;
+  }
+}
+
+}  // namespace
+
+// ===== Main: fill or plot =====
+void kaon_band_diagnostics(const char* mode, const char* input, const char* output, double xLMin = 0.6,
+                           double yMin = 0.05, double yMax = 0.95, double mWin = 0.010, double minRatio = 2.5)
+{
+  if (TString(mode) == "fill") {
+    Fill(input, output, xLMin, yMin, yMax, mWin, minRatio);
+  } else if (TString(mode) == "plot") {
+    Plot(input, output);
+  } else {
+    printf("mode must be \"fill\" or \"plot\"\n");
+  }
+}

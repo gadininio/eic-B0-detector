@@ -107,6 +107,12 @@ describe() {
     kin_*)
       echo "DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)"
       ;;
+    diag_*_eid)
+      echo "band diagnostics: electron identification of the true scattered e (no track / no cluster / E/p / chosen) vs eta, Q2, x_K; E/p per eta slice"
+      ;;
+    diag_*_mig)
+      echo "band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution"
+      ;;
     electron_id_*)
       echo "event E - pz for the events with an electron candidate (and with the true electron chosen)"
       ;;
@@ -269,6 +275,9 @@ figures() {
     kaon_kinematics)
       echo "$out.png $out.pdf ${out}_xK.png ${out}_xK.pdf"
       ;;
+    kaon_band_diagnostics)
+      echo "${out}_eid.png ${out}_eid.pdf ${out}_mig.png ${out}_mig.pdf"
+      ;;
     compare_acc)
       echo "$out.png $out.pdf"
       # with both luminosities (fill arguments 3 and 4 after the title) also the cross-section figure
@@ -284,7 +293,7 @@ figures() {
 
 # fillplot <macro> <output> <input> <more fill arguments...>: fill (reads the events of <input>, writes <output>.root and
 # the printout <output>.txt), then plot (reads <output>.root, writes the figures, appends its printout to <output>.txt).
-# For the macros with one input sample: lambda_dis.C, kaon_kinematics.C, kaon_sensitivity.C, electron_id.C
+# For the macros with one input sample: lambda_dis.C, kaon_kinematics.C, kaon_sensitivity.C, electron_id.C, kaon_band_diagnostics.C
 fillplot() {
   local macro=$1
   local out=$2
@@ -656,6 +665,9 @@ if want 13; then
       printf "%s," "$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s$s.eicreconnightly1127.edm4eic.root"
     done)
     fillplot macros/kaon/electron_id.C $R/electron_id_msf111k_9x130_$g "$F20"
+    # why the x_K band is wider with the reconstructed electron and stops at x_K ~ 0.6: electron identification and
+    # x_K migration with the band's selection and bins (2026-12-22; ~27 min per geometry)
+    fillplot macros/kaon/kaon_band_diagnostics.C $R/diag_msf111k_9x130_$g "$MSF_111K"
     fillplot2 macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "Sullivan 10k, afterburner" \
         "$MSF_111K" "Sullivan 111k, afterburner" "9#times130, $g B0" 0.6 130 4.185 138.082
   done
