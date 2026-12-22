@@ -142,8 +142,11 @@ figcaption { font-size: 0.86rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 dialog { border: 0; padding: 0; max-width: min(96vw, 1800px); background: transparent; }
 dialog::backdrop { background: rgba(10, 14, 20, 0.8); }
-dialog img { max-width: 100%; max-height: 92vh; display: block; background: #fff; }
-dialog button { position: absolute; top: 8px; right: 8px; font: 600 0.85rem var(--f-body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
+dialog img { max-width: 100%; max-height: calc(92vh - 3.6rem); display: block; background: #fff; margin: 0 auto; }
+.zoom-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; background: var(--surface); padding: 0.45rem 0.6rem; border-radius: 4px 4px 0 0; }
+.zoom-bar .label { flex: 1 1 16rem; }
+.zoom-bar a.pdf { font-family: var(--f-mono); font-size: 0.72rem; white-space: nowrap; }
+#zoom-close { font: 600 0.85rem var(--f-body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
 
 dl.defs { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: 0.55rem 1.4rem; margin: 0; max-width: 920px; }
 dl.defs dt { font-weight: 600; }
@@ -1324,30 +1327,84 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
 
 <footer>Updated after each step together with <code>notes/SUMMARY.md</code> and <code>notes/WORKLOG.md</code>.</footer>
 
-<dialog id="zoom" aria-label="Figure"><button type="button" id="zoom-close">Close</button><img id="zoom-img" alt=""></dialog>
+<dialog id="zoom" aria-label="Figure"><div class="zoom-bar"><span class="label" id="zoom-title"></span><div class="seg" id="zoom-seg" role="group" aria-label="variant"></div><a class="pdf" id="zoom-pdf" href="#" target="_blank" rel="noopener">PDF ↗</a><button type="button" id="zoom-close">Close</button></div><img id="zoom-img" alt=""></dialog>
 
 <script>
 (function () {
-  document.querySelectorAll('figure[data-fig]').forEach(function (fig) {
+  // ===== Figures: variant tabs (old / new B0, ...) and the enlarged view =====
+  var dlg = document.getElementById('zoom'), zimg = document.getElementById('zoom-img');
+  var ztitle = document.getElementById('zoom-title'), zseg = document.getElementById('zoom-seg'), zpdf = document.getElementById('zoom-pdf');
+  var zfig = null;
+
+  // --- 1. show variant b of a figure on the page (image, pressed tab, PDF link)
+  function setVariant(fig, b) {
+    fig.querySelectorAll('.seg button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    fig.querySelector('img').src = b.dataset.src;
+    var pdf = fig.querySelector('a.pdf');
+    if (pdf) { pdf.href = b.dataset.src.replace(/\.png$/, '.pdf'); }
+  }
+
+  // --- 2. fill the enlarged view from the figure: title, the same tabs, PDF link, image
+  function fillZoom(fig) {
     var img = fig.querySelector('img');
-    fig.querySelectorAll('.seg button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        fig.querySelectorAll('.seg button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        img.src = b.dataset.src;
-        var pdf = fig.querySelector('a.pdf');
-        if (pdf) { pdf.href = b.dataset.src.replace(/\.png$/, '.pdf'); }
+    zimg.src = img.getAttribute('src');
+    zimg.alt = img.alt;
+    var lab = fig.querySelector('.fig-bar .label');
+    ztitle.innerHTML = lab ? lab.innerHTML : '';
+    zseg.innerHTML = '';
+    var btns = fig.querySelectorAll('.seg button');
+    zseg.style.display = btns.length ? '' : 'none';
+    btns.forEach(function (b) {
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.innerHTML = b.innerHTML;
+      c.setAttribute('aria-pressed', b.getAttribute('aria-pressed'));
+      c.addEventListener('click', function () {
+        setVariant(fig, b);
+        fillZoom(fig);
       });
+      zseg.appendChild(c);
+    });
+    var pdf = fig.querySelector('a.pdf');
+    if (pdf) {
+      zpdf.href = pdf.getAttribute('href');
+      zpdf.style.display = '';
+    } else {
+      zpdf.style.display = 'none';
+    }
+  }
+
+  // --- 3. tabs on the page
+  document.querySelectorAll('figure[data-fig]').forEach(function (fig) {
+    fig.querySelectorAll('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () { setVariant(fig, b); });
     });
   });
-  var dlg = document.getElementById('zoom'), zimg = document.getElementById('zoom-img');
+
+  // --- 4. click on a figure opens the enlarged view
   document.querySelectorAll('figure img').forEach(function (img) {
     img.addEventListener('click', function () {
-      zimg.src = img.src; zimg.alt = img.alt;
-      if (dlg.showModal) dlg.showModal();
+      zfig = img.closest('figure');
+      fillZoom(zfig);
+      if (dlg.showModal) { dlg.showModal(); }
     });
   });
+
+  // --- 5. left / right arrow keys step through the variants of the enlarged figure
+  dlg.addEventListener('keydown', function (e) {
+    if (!zfig || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) { return; }
+    var btns = Array.prototype.slice.call(zfig.querySelectorAll('.seg button'));
+    if (btns.length < 2) { return; }
+    var i = btns.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+    var n = (i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length;
+    setVariant(zfig, btns[n]);
+    fillZoom(zfig);
+    e.preventDefault();
+  });
+
   document.getElementById('zoom-close').addEventListener('click', function () { dlg.close(); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+  dlg.addEventListener('close', function () { zfig = null; });
 
   // contents rail: mark the section the reader is in (the last one whose top has passed a line near the
   // top of the window) and the top-level entry it belongs to; keep the marked entry visible in the rail

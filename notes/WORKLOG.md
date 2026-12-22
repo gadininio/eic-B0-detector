@@ -1310,3 +1310,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   follows the selected old/new variant. The PNGs of sections 12-13 with a PDF were refreshed to the 7279cdf redraws.
 - Noted, not changed: in sens_* and sens_pdfbins_* the legend box hides some of the 1 fb^-1 points (the sens_pdfbins
   figures are not on the website; the sens caption says so).
+- (later, user) Enlarged figure view: it showed only the image, so the variant tabs were not reachable. The view now has
+  a bar with the figure title, the same tabs, the PDF link and Close; a tab there switches the enlarged and the page
+  figure together, and the left / right arrow keys step through the variants. Checked in headless Chrome.
