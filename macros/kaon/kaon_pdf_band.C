@@ -198,6 +198,7 @@ void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& cs
   frame->GetYaxis()->SetTitleSize(0.05);
   frame->GetXaxis()->SetLabelSize(0.045);
   frame->GetYaxis()->SetLabelSize(0.045);
+  frame->GetYaxis()->SetTitleOffset(1.2);   // SpaceTitles spaces only the x title (since 7279cdf)
   frame->Draw();
   keep.push_back(frame);
   if (glue) {
@@ -264,7 +265,7 @@ void DrawLabels(double lumi, const char* label, const TString& geometryText) {
 
 // pad margins used by every panel
 void SetMargins() {
-  gPad->SetLeftMargin(0.13);
+  gPad->SetLeftMargin(0.15);
   gPad->SetRightMargin(0.05);
   gPad->SetBottomMargin(0.13);
   gPad->SetTopMargin(0.08);
