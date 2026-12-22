@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit 1bff5cf.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-22, commit a7d80b1.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -61,6 +61,16 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_
 #          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_truth.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_truth.txt)
 
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msf111k_9x130_old_eme_truth (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"truth","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth")' >> results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt)
+
 # ===== kaon_sensitivity.C: sens_msf111k_9x130_old_eme_reco (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_msf111k_9x130_old_eme_reco",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron")' > results/13_kaon_sullivan_111k/sens_msf111k_9x130_old_eme_reco.txt
 # creates: results/13_kaon_sullivan_111k/sens_msf111k_9x130_old_eme_reco.txt
@@ -80,6 +90,16 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_
 # creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_reco.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
 #          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_reco.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_reco.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msf111k_9x130_old_eme_reco (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco")' >> results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt)
 
 # ===== kaon_kinematics.C: kin_msf111k_9x130_old_recoe (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/kin_msf111k_9x130_old_recoe",0.6,2.5,0.010,0.05,0.01,"reco")' > results/13_kaon_sullivan_111k/kin_msf111k_9x130_old_recoe.txt
@@ -171,6 +191,16 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_
 #          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_truth.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_truth.txt)
 
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msf111k_9x130_new_eme_truth (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"truth","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth")' >> results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt)
+
 # ===== kaon_sensitivity.C: sens_msf111k_9x130_new_eme_reco (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_msf111k_9x130_new_eme_reco",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron")' > results/13_kaon_sullivan_111k/sens_msf111k_9x130_new_eme_reco.txt
 # creates: results/13_kaon_sullivan_111k/sens_msf111k_9x130_new_eme_reco.txt
@@ -190,6 +220,16 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_
 # creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_reco.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
 #          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_reco.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_reco.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msf111k_9x130_new_eme_reco (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.root","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco")' >> results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt)
 
 # ===== kaon_kinematics.C: kin_msf111k_9x130_new_recoe (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_kinematics.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/kin_msf111k_9x130_new_recoe",0.6,2.5,0.010,0.05,0.01,"reco")' > results/13_kaon_sullivan_111k/kin_msf111k_9x130_new_recoe.txt
@@ -269,6 +309,39 @@ root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+("results/13_kaon_sullivan_111k
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_uv.pdf    (same figure)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.png  <- x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt","results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth","true scattered e^{-}")'
+# reads:   results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt
+# creates: results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth.txt
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_old.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_new.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt","results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco","reconstructed scattered e^{-}")'
+# reads:   results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco.txt
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_old.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_new.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_reco_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+("results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt","results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp")'
+# reads:   results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_reco.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_reco.txt
+# creates: results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp.txt
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp_uv.png    <- x_K u_v^K band with the slide-like x_K bins: true vs reconstructed scattered e (left old B0, right new B0)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp_uv.pdf    (same figure)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp_glue.png  <- x_K g^K (10 x_K)^2 band with the slide-like x_K bins: true vs reconstructed scattered e (left old B0, right new B0)
+#          results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_ecomp_glue.pdf  (same figure)
 
 # (make_results.sh first compiles macros/kaon/b0_angle_mass.C macros/kaon/sens_slide_plot.C macros/kaon/lambda_true_kin.C once, so that the parallel runs do not compile them at the same time)
 
