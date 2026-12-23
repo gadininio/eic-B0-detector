@@ -1382,3 +1382,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   21:09-22:10), pdfbandslide_msfall_* (08eb733, 0commands.sh 52cf17f); numbers in SUMMARY step 11.
 - Band-centre line (user, 2026-12-23): dotted (SCI+CSM)/2 at the bin centres on the 0.82 M true-vs-reco figures,
   *_ecomp_nominal_{uv,glue} (b49077c, 0commands.sh 11334e0); other figures unchanged.
+- Band-centre line option also in kaon_pdf_band.C (user): drawNominal, default off (3f01290); the line function is shared
+  with kaon_pdf_band_ecomp.C. Checked in a scratch folder: default outputs byte-identical to the committed ones.
