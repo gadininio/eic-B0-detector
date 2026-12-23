@@ -1384,3 +1384,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   *_ecomp_nominal_{uv,glue} (b49077c, 0commands.sh 11334e0); other figures unchanged.
 - Band-centre line option also in kaon_pdf_band.C (user): drawNominal, default off (3f01290); the line function is shared
   with kaon_pdf_band_ecomp.C. Checked in a scratch folder: default outputs byte-identical to the committed ones.
+- make_results.sh pdfband helper: optional 5th argument nominal=1 for the band-centre line (e610c29), as pdfband_ecomp;
+  no call uses it yet.

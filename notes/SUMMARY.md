@@ -627,7 +627,8 @@ compared with an "EIC 2.5 fb^-1" band.
   Trial (user): the true-vs-reco figures of the 0.82 M sample also with a dotted band-centre line, (SCI+CSM)/2 at the
   drawn bin centres joined linearly like the band edges, so it lies exactly midway in both bands
   (pdfbandslide_msfall_9x130_eme_ecomp_nominal_{uv,glue}; kaon_pdf_band_ecomp.C drawNominal, default off; b49077c).
-  The same option in kaon_pdf_band.C (last argument drawNominal, default off; 3f01290); no figure made with it yet.
+  The same option in kaon_pdf_band.C (last argument drawNominal, default off; 3f01290); no figure made with it yet. make_results.sh: pdfband <dir> <tag> [kind] [prefix] 1 draws
+  it (outputs *_eme_{truth,reco}_nominal_*; e610c29).
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580
