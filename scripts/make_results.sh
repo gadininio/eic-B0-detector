@@ -114,6 +114,9 @@ describe() {
     diag_*_y)
       echo "band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts"
       ;;
+    diag_*_fix)
+      echo "band diagnostics: events kept with reco e and with the fixed reco e (true e track without a cluster gets its largest barrel ScFi cluster; E/p windows 0.9-1.2, 0.9-1.2 x the barrel ScFi peak, 0.9-2) vs reconstructed x_K and true-e eta; ScFi E/p"
+      ;;
     eid_*_ep)
       echo "electron ID: E/p by cluster scheme (EICrecon truth / position match, barrel ScFi, imaging) per eta slice, for the true e track, the reco e and realistic e picks, other negative tracks"
       ;;
@@ -310,7 +313,7 @@ figures() {
       echo "$out.png $out.pdf ${out}_xK.png ${out}_xK.pdf"
       ;;
     kaon_band_diagnostics)
-      echo "${out}_eid.png ${out}_eid.pdf ${out}_mig.png ${out}_mig.pdf ${out}_y.png ${out}_y.pdf"
+      echo "${out}_eid.png ${out}_eid.pdf ${out}_mig.png ${out}_mig.pdf ${out}_y.png ${out}_y.pdf ${out}_fix.png ${out}_fix.pdf"
       ;;
     kaon_electron_id)
       echo "${out}_ep.png ${out}_ep.pdf ${out}_eff.png ${out}_eff.pdf"

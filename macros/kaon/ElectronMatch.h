@@ -15,10 +15,14 @@
 //   IndexList          a list of indices with GetSize(), for KaonKin.h PickElectron
 //   ClusterMatcher     per event: track of a particle, cluster energy by the truth and the geometric scheme,
 //                      the "realistic" electron candidates (geometric cluster, E/p in a window)
+//   ScFiTruth          (since 2026-12-23, "fixed reco e" of kaon_band_diagnostics.C) the largest EcalBarrelScFiClusters
+//                      cluster of an MC particle, through EcalBarrelScFiClusterAssociations: the rule of EICrecon's
+//                      MatchClusters (same MC particle), applied to the ScFi clusters instead of the merged barrel ones
 #pragma once
 #include "TTreeReader.h"
 #include "TTreeReaderArray.h"
 #include "TVector3.h"
+#include <algorithm>
 #include <vector>
 
 namespace em {
@@ -216,6 +220,40 @@ class ClusterMatcher {
   TTreeReaderArray<int> mNc_;
   TTreeReaderArray<int> mBc_;
   TTreeReaderArray<int> mPc_;
+};
+
+// ===== ScFiTruth =====
+class ScFiTruth {
+ public:
+  explicit ScFiTruth(TTreeReader& r)
+      : e_(r, "EcalBarrelScFiClusters.energy"),
+        rec_(r, "_EcalBarrelScFiClusterAssociations_rec.index"),
+        sim_(r, "_EcalBarrelScFiClusterAssociations_sim.index")
+  {
+  }
+
+  // energy of the largest ScFi cluster associated with MC particle mc (0: none)
+  double Energy(int mc) const
+  {
+    double best = 0;
+    if (mc < 0) {
+      return best;
+    }
+    const size_t n = std::min(rec_.GetSize(), sim_.GetSize());
+    for (size_t j = 0; j < n; ++j) {
+      const int ic = rec_[j];
+      if (sim_[j] != mc || ic < 0 || ic >= (int)e_.GetSize()) {
+        continue;
+      }
+      best = std::max(best, (double)e_[ic]);
+    }
+    return best;
+  }
+
+ private:
+  TTreeReaderArray<float> e_;
+  TTreeReaderArray<int> rec_;
+  TTreeReaderArray<int> sim_;
 };
 
 }  // namespace em

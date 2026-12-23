@@ -27,6 +27,15 @@
 //   Q2 (reco) vs Q2 (true); the fraction with true y < 0.05 per reconstructed and per true x_K bin; and the band's
 //   simulated signal and stability with tighter y_e cuts (0.1, 0.2). (The DA and Sigma methods need the hadronic final
 //   state, which the Sullivan sample does not have: the band uses the electron method.)
+// (d) "fixed reco e" (added 2026-12-23): the band-selected events with the true e, kept with EICrecon's reco e and
+//   with a fixed reco e. The fix: when EICrecon attached no cluster to the true e track and chose no electron in the
+//   event, the track gets its largest barrel ScFi cluster (EcalBarrelScFiClusters of the same MC particle, through
+//   EcalBarrelScFiClusterAssociations: EICrecon's MatchClusters rule on the ScFi clusters instead of the merged
+//   EcalBarrelClusters; em::ScFiTruth of ElectronMatch.h) and is kept if its E/p is in a window: A = EICrecon's 0.9-1.2;
+//   B = 0.9-1.2 times the peak of the ScFi E/p of these tracks in the barrel (-1.5 < eta < -0.5; most populated 0.06
+//   bin in 0.5-2, refined by the mean within +-0.15); C = 0.9-2 (wide: how much is lost to the E/p tail). The tables
+//   (d1), (d2) are printed by the plot step (the windows need the filled histograms). Per reconstructed x_K bin and
+//   per true-electron eta slice. Needs the calorimeter collections (the 111k sample; batches 2 and 3 are slimmed).
 // The selection functions (BestLambdaPair, InTrueRegion, FindBin) are copies of those of kaon_sensitivity.C.
 //
 // Two steps (mode):
@@ -34,8 +43,8 @@
 //   plot: draws the figures from that .root file only (seconds).
 // Creates
 //   fill: <output>.root (and the printout, on the screen; saved as <output>.txt by the command line below)
-//   plot: <output>_eid.png/.pdf (electron identification), <output>_mig.png/.pdf (x_K migration) and <output>_y.png/.pdf
-//         (y of the selected signal)
+//   plot: <output>_eid.png/.pdf (electron identification), <output>_mig.png/.pdf (x_K migration), <output>_y.png/.pdf
+//         (y of the selected signal) and <output>_fix.png/.pdf (reco e vs fixed reco e)
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("fill","<files>","<outbase>")' > <outbase>.txt
 //   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","<outbase>.root","<outbase>")'
@@ -47,6 +56,7 @@
 //   (fill only) xLMin, yMin, yMax, mWin, minRatio: as kaon_sensitivity.C (0.6, 0.05, 0.95, 0.010 GeV, 2.5)
 // Do not load in the same ROOT session as kaon_sensitivity.C or kaon_kinematics.C.
 #include "../common/LambdaB0.h"
+#include "ElectronMatch.h"
 #include "KaonKin.h"
 #include "SampleTitle.h"
 #include "TCanvas.h"
@@ -78,6 +88,8 @@ const double kEpMax = 1.2;
 const double kYLeak = 0.05;                     // "small true y": below the band's y_e cut
 const int kNYCut = 2;
 const double kYCuts[kNYCut] = {0.1, 0.2};       // tighter y_e cuts tried on the band selection
+const double kFixEpMax = 3;                     // E/p range of the fixed reco e histograms
+const double kFixWideMax = 2;                   // upper edge of the wide window C of the fixed reco e
 
 // podio collection IDs (MurmurHash3 x86_32 of the collection name; ReconstructedChargedParticles = 0x538857ff as in
 // KaonKin.h) of the ECal cluster collections linked from ReconstructedParticles
@@ -204,6 +216,11 @@ struct Histos {
   TH1D* lowYReco[2][2];                // per reconstructed x_K bin: [m][0] all, [m][1] true y < kYLeak
   TH1D* lowYTrue[2][2];                // the same per true x_K bin
   TH2D* migY[kNYCut][2];               // migration with the tighter y_e cuts
+  // (d) fixed reco e, band-selected with the true e; index v: 0 reconstructed x_K, 1 true-electron eta slice
+  TH1D* fixAll[2];                     // all events
+  TH1D* fixChosen[2];                  // kept with EICrecon's reco e
+  TH1D* fixNoCl[2];                    // no cluster and no electron chosen: the tracks the fix can recover
+  TH2D* fixEp[2];                      // their E/p with the largest ScFi cluster (no ScFi cluster: not filled)
 
   Histos() {
     TH1::AddDirectory(false);
@@ -247,6 +264,32 @@ struct Histos {
         migY[c][m] = (TH2D*)mig[m]->Clone(TString::Format("migY%d_%d", c, m));
       }
     }
+    for (int v = 0; v < 2; ++v) {
+      const int n = v == 0 ? kNX : kNSlice;
+      const double* edges = kXKEdges.data();
+      fixAll[v] = v == 0 ? new TH1D(TString::Format("fixAll%d", v), "", n, edges)
+                         : new TH1D(TString::Format("fixAll%d", v), "", n, 0, n);
+      fixChosen[v] = (TH1D*)fixAll[v]->Clone(TString::Format("fixChosen%d", v));
+      fixNoCl[v] = (TH1D*)fixAll[v]->Clone(TString::Format("fixNoCl%d", v));
+      fixEp[v] = v == 0 ? new TH2D(TString::Format("fixEp%d", v), "", n, edges, 150, 0, kFixEpMax)
+                        : new TH2D(TString::Format("fixEp%d", v), "", n, 0, n, 150, 0, kFixEpMax);
+    }
+  }
+
+  // (d) one band-selected event with the true e: bin of the variable (x_K value or eta slice), kept by reco e,
+  // recoverable by the fix, ScFi E/p (0: no ScFi cluster)
+  void FillFix(int v, double x, bool chosen, bool recoverable, double ep) {
+    fixAll[v]->Fill(x);
+    if (chosen) {
+      fixChosen[v]->Fill(x);
+    }
+    if (!recoverable) {
+      return;
+    }
+    fixNoCl[v]->Fill(x);
+    if (ep > 0) {
+      fixEp[v]->Fill(x, std::min(ep, kFixEpMax - 1e-6));
+    }
   }
 
   void Write() {
@@ -280,8 +323,100 @@ struct Histos {
         migY[c][m]->Write();
       }
     }
+    for (int v = 0; v < 2; ++v) {
+      fixAll[v]->Write();
+      fixChosen[v]->Write();
+      fixNoCl[v]->Write();
+      fixEp[v]->Write();
+    }
   }
 };
+
+// ===== Fixed reco e (d) =====
+// peak of the ScFi E/p of the recoverable tracks in the barrel slice (-1.5 < eta < -0.5) of the eta histogram: centre of
+// the most populated 0.06-wide bin in 0.5-2, refined as the mean of the entries within +-0.15 of it (1 if empty)
+double FixPeak(TH2D* fixEpEta) {
+  const int barrel = 3;   // eta slice 2 (-1.5 to -0.5), histogram bin 3
+  TH1D* p = fixEpEta->ProjectionY("fixPeakProj", barrel, barrel);
+  TH1D* coarse = (TH1D*)p->Rebin(3, "fixPeakCoarse");
+  double peak = 1;
+  if (coarse->GetEntries() > 0) {
+    coarse->GetXaxis()->SetRangeUser(0.5, 2);
+    peak = coarse->GetBinCenter(coarse->GetMaximumBin());
+    p->GetXaxis()->SetRangeUser(peak - 0.15, peak + 0.15);
+    if (p->Integral() > 0) {
+      peak = p->GetMean();
+    }
+  }
+  delete p;
+  delete coarse;
+  return peak;
+}
+
+// the E/p windows of the fixed reco e: A (EICrecon), B (around the barrel peak), C (wide)
+struct FixWindow {
+  double lo;
+  double hi;
+  const char* name;
+};
+std::vector<FixWindow> FixWindows(double peak) {
+  return {{kEpMin, kEpMax, "A"}, {kEpMin * peak, kEpMax * peak, "B"}, {kEpMin, kFixWideMax, "C"}};
+}
+
+// counts per bin kept with the fixed reco e: chosen by EICrecon plus the recoverable tracks with ScFi E/p in [lo, hi]
+TH1D* FixKept(TH1D* chosen, TH2D* fixEp, double lo, double hi, const char* name) {
+  TH1D* k = (TH1D*)chosen->Clone(name);
+  const int b1 = fixEp->GetYaxis()->FindBin(lo + 1e-9);
+  const int b2 = fixEp->GetYaxis()->FindBin(hi - 1e-9);
+  for (int i = 0; i <= k->GetNbinsX() + 1; ++i) {
+    k->SetBinContent(i, k->GetBinContent(i) + fixEp->Integral(i, i, b1, b2));
+  }
+  return k;
+}
+
+// the label of bin i of the variable v (x_K bin or eta slice)
+TString FixBinLabel(int v, int i) {
+  if (v == 0) {
+    return BinLabel(i);
+  }
+  return TString::Format("%.1f to %.1f", kSliceEdges[i], kSliceEdges[i + 1]);
+}
+
+// table (d): per bin, events, kept with reco e, recoverable (with a ScFi cluster), kept with the fixed reco e per window
+void PrintFix(TFile* f, int v, const char* title) {
+  TH1D* all = f->Get<TH1D>(TString::Format("fixAll%d", v));
+  TH1D* chosen = f->Get<TH1D>(TString::Format("fixChosen%d", v));
+  TH1D* noCl = f->Get<TH1D>(TString::Format("fixNoCl%d", v));
+  TH2D* fixEp = f->Get<TH2D>(TString::Format("fixEp%d", v));
+  const double peak = FixPeak(f->Get<TH2D>("fixEp1"));
+  const std::vector<FixWindow> w = FixWindows(peak);
+  std::vector<TH1D*> kept;
+  for (const FixWindow& x : w) {
+    kept.push_back(FixKept(chosen, fixEp, x.lo, x.hi, TString::Format("fixKept%s", x.name)));
+  }
+  printf("\n%s\n", title);
+  printf("  windows: A E/p %.2f-%.2f (EICrecon); B %.2f-%.2f (%.1f-%.1f x the barrel ScFi peak %.2f); C %.2f-%.2f (wide)\n",
+         w[0].lo, w[0].hi, w[1].lo, w[1].hi, kEpMin, kEpMax, peak, w[2].lo, w[2].hi);
+  printf("  %-14s %7s | %16s | %22s | %16s | %16s | %16s\n", "bin", "events", "kept, reco e", "recoverable (ScFi cl.)",
+         "kept, fixed A", "kept, fixed B", "kept, fixed C");
+  for (int i = 1; i <= all->GetNbinsX(); ++i) {
+    const double a = all->GetBinContent(i);
+    if (a == 0) {
+      continue;
+    }
+    const double withScFi = fixEp->Integral(i, i, 0, fixEp->GetNbinsY() + 1);
+    printf("  %-14s %7.0f | %7.0f %6.1f%% | %7.0f (%5.0f) %6.1f%%", FixBinLabel(v, i - 1).Data(), a,
+           chosen->GetBinContent(i), 100 * chosen->GetBinContent(i) / a, noCl->GetBinContent(i), withScFi,
+           100 * noCl->GetBinContent(i) / a);
+    for (TH1D* k : kept) {
+      printf(" | %7.0f %6.1f%%", k->GetBinContent(i), 100 * k->GetBinContent(i) / a);
+    }
+    printf("\n");
+  }
+  for (TH1D* k : kept) {
+    delete k;
+  }
+}
 
 // ===== Printout =====
 // category table of one sample and variable: one row per bin of the histograms
@@ -431,6 +566,7 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
   TTreeReaderArray<float> eEcalB(r, "EcalBarrelClusters.energy");
   TTreeReaderArray<float> eEcalP(r, "EcalEndcapPClusters.energy");
   TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
+  em::ScFiTruth scfi(r);
 
   Histos h;
   long nEv = 0;
@@ -628,6 +764,13 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
       h.cat[kSelected][kVarXK][cat]->Fill(xKReco);
       h.cat[kSelected][kVarQ2][cat]->Fill(kinReco[kE].Q2);
       h.cat[kSelected][kVarEta][cat]->Fill(etaTrue);
+      // (d) fixed reco e: a true-e track without a cluster, in an event without a chosen electron, gets its ScFi cluster
+      const bool recoverable = cat == kNoCluster && pick < 0;
+      const double epScFi = recoverable ? scfi.Energy(im) / pTrack : 0;
+      h.FillFix(0, xKReco, cat == kChosen, recoverable, epScFi);
+      if (slice >= 0) {
+        h.FillFix(1, slice + 0.5, cat == kChosen, recoverable, epScFi);
+      }
       const double rX = kinReco[kE].x / kinTrue.x;
       const double rL = (1 - xLTrue) / (1 - xLReco);
       h.rx->Fill(std::log10(xKTrue), std::log10(rX));
@@ -957,6 +1100,108 @@ void DrawLogPanel(TH2D* h2, const char* title, bool diagonal, std::vector<TObjec
   keep.push_back(v);
 }
 
+// fraction of the band-selected true-e events kept with reco e and with the fixed reco e (windows A, B, C) vs the
+// variable v (0: reconstructed x_K, 1: true-electron eta slice)
+void DrawFixKept(TFile* f, int v, std::vector<TObject*>& keep) {
+  TH1D* all = f->Get<TH1D>(TString::Format("fixAll%d", v));
+  TH1D* chosen = f->Get<TH1D>(TString::Format("fixChosen%d", v));
+  TH2D* ep = f->Get<TH2D>(TString::Format("fixEp%d", v));
+  const std::vector<FixWindow> w = FixWindows(FixPeak(f->Get<TH2D>("fixEp1")));
+  gPad->SetLeftMargin(0.15);
+  gPad->SetGridy();
+  if (v == 0) {
+    gPad->SetLogx();
+  }
+  // drawn in this order: fixed (windows A, B, C; open markers), then reco e on top
+  const int n = 4;
+  TH1D* k[n];
+  TString label[n];
+  for (int j = 0; j < 3; ++j) {
+    k[j] = FixKept(chosen, ep, w[j].lo, w[j].hi, TString::Format("fixFr%d_%d", v, j));
+    label[j] = TString::Format("fixed reco e^{-}, E/p %.2f-%.2f", w[j].lo, w[j].hi);
+  }
+  k[3] = (TH1D*)chosen->Clone(TString::Format("fixFr%d_3", v));
+  label[3] = "reco e^{-} (EICrecon)";
+  const int color[n] = {kGreen + 2, kRed + 1, kMagenta + 1, kOrange + 1};
+  const int marker[n] = {25, 26, 27, 20};
+  TLegend* lg = new TLegend(v == 0 ? 0.2 : 0.45, 0.15, v == 0 ? 0.65 : 0.88, 0.42);
+  lg->SetBorderSize(0);
+  lg->SetTextSize(0.04);
+  keep.push_back(lg);
+  const char* xTitle = v == 0 ? "x_{K} (reconstructed, true e^{-})" : "#eta of the true e^{-}";
+  for (int j = 0; j < n; ++j) {
+    k[j]->Divide(k[j], all, 1, 1, "B");
+    k[j]->SetTitle(TString::Format(";%s;fraction of the events kept", xTitle));
+    k[j]->SetMinimum(0);
+    k[j]->SetMaximum(1.05);
+    k[j]->SetLineColor(color[j]);
+    k[j]->SetMarkerColor(color[j]);
+    k[j]->SetMarkerStyle(marker[j]);
+    k[j]->SetMarkerSize(1.3);
+    k[j]->SetLineWidth(2);
+    k[j]->GetXaxis()->SetTitleSize(0.05);
+    k[j]->GetYaxis()->SetTitleSize(0.05);
+    if (v == 1) {
+      for (int i = 0; i < kNSlice; ++i) {
+        k[j]->GetXaxis()->SetBinLabel(i + 1, FixBinLabel(1, i));
+      }
+      k[j]->GetXaxis()->SetLabelSize(0.05);
+    }
+    k[j]->Draw(j == 0 ? "E1" : "E1 same");
+    keep.push_back(k[j]);
+    lg->AddEntry(k[j], label[j], "lp");
+  }
+  lg->Draw();
+}
+
+// ScFi E/p of the recoverable true-e tracks, all and in the barrel slice, with the windows (dashed: A, dotted: B,
+// dash-dotted: upper edge of C)
+void DrawFixEp(TFile* f, std::vector<TObject*>& keep) {
+  TH2D* ep = f->Get<TH2D>("fixEp1");
+  const double peak = FixPeak(ep);
+  const std::vector<FixWindow> w = FixWindows(peak);
+  TH1D* p = ep->ProjectionY("fixEpProj");
+  TH1D* pb = ep->ProjectionY("fixEpProjBarrel", 3, 3);
+  p->Rebin(2);
+  pb->Rebin(2);
+  keep.push_back(p);
+  keep.push_back(pb);
+  gPad->SetLeftMargin(0.15);
+  p->SetTitle(";E_{ScFi} / p_{track} (largest ScFi cluster);tracks");
+  p->SetLineColor(kBlack);
+  p->SetLineWidth(2);
+  p->GetXaxis()->SetTitleSize(0.05);
+  p->GetYaxis()->SetTitleSize(0.05);
+  p->Draw("HIST");
+  pb->SetLineColor(kBlue + 1);
+  pb->SetLineWidth(2);
+  pb->Draw("HIST same");
+  TLegend* lg = new TLegend(0.5, 0.55, 0.88, 0.75);
+  lg->SetBorderSize(0);
+  lg->SetTextSize(0.04);
+  lg->AddEntry(p, "all #eta", "l");
+  lg->AddEntry(pb, "-1.5 < #eta < -0.5", "l");
+  lg->Draw();
+  keep.push_back(lg);
+  const double lim[5] = {w[0].lo, w[0].hi, w[1].lo, w[1].hi, w[2].hi};
+  const int color[5] = {kGreen + 2, kGreen + 2, kRed + 1, kRed + 1, kMagenta + 1};
+  const int style[5] = {2, 2, 3, 3, 4};
+  for (int j = 0; j < 5; ++j) {
+    TLine* l = new TLine(lim[j], 0, lim[j], p->GetMaximum());
+    l->SetLineColor(color[j]);
+    l->SetLineStyle(style[j]);
+    l->SetLineWidth(2);
+    l->Draw();
+    keep.push_back(l);
+  }
+  TLatex* t = new TLatex(0.5, 0.82, TString::Format("peak (-1.5 < #eta < -0.5): %.2f", peak));
+  t->SetNDC();
+  t->SetTextFont(42);
+  t->SetTextSize(0.04);
+  t->Draw();
+  keep.push_back(t);
+}
+
 void Plot(const char* input, const char* output)
 {
   TFile* f = TFile::Open(input);
@@ -1103,6 +1348,29 @@ void Plot(const char* input, const char* output)
     c.SaveAs(TString(output) + "_y.png");
     gStyle->SetLineScalePS(1.5);
     c.SaveAs(TString(output) + "_y.pdf");
+  }
+
+  // ===== Figure 4: reco e vs fixed reco e (only if the fill had it: since 2026-12-23) =====
+  if (f->Get<TH2D>("fixEp0")) {
+    TCanvas c("c4", "", 1800, 620);
+    tl.SetTextSize(0.03);
+    tl.DrawLatex(0.5, 0.955, title + ": events kept with reco e^{-} and with the fixed reco e^{-} (band selection, true e^{-})");
+    TPad pm("pm4", "", 0, 0, 1, 0.9);
+    pm.Draw();
+    pm.Divide(3, 1);
+    pm.cd(1);
+    DrawFixKept(f, 0, keep);
+    pm.cd(2);
+    DrawFixKept(f, 1, keep);
+    pm.cd(3);
+    DrawFixEp(f, keep);
+    PrintFix(f, 0, "(d1) band-selected signal with the true e, per RECONSTRUCTED x_K bin: kept with reco e and with the fixed "
+                   "reco e (recoverable = no cluster and no electron chosen; in brackets: of those, with a ScFi cluster)");
+    PrintFix(f, 1, "(d2) the same per true-electron eta slice (head-on frame)");
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_fix.png");
+    gStyle->SetLineScalePS(1.5);
+    c.SaveAs(TString(output) + "_fix.pdf");
   }
   for (auto* o : keep) {
     delete o;

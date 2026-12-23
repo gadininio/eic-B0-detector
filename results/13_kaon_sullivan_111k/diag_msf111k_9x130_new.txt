@@ -162,3 +162,22 @@ first cluster of the true electron (signal events): EcalEndcapN 24409, EcalBarre
   0.1-0.2      |         11         0.148 |          3         0.125 |          0         0.000
   0.2-0.4      |          3         0.059 |          0         0.000 |          0         0.000
   0.4-1        |          0         0.000 |          0         0.000 |          0         0.000
+(d1) band-selected signal with the true e, per RECONSTRUCTED x_K bin: kept with reco e and with the fixed reco e (recoverable = no cluster and no electron chosen; in brackets: of those, with a ScFi cluster)
+  windows: A E/p 0.90-1.20 (EICrecon); B 1.05-1.39 (0.9-1.2 x the barrel ScFi peak 1.16); C 0.90-2.00 (wide)
+  bin             events |     kept, reco e | recoverable (ScFi cl.) |    kept, fixed A |    kept, fixed B |    kept, fixed C
+  0.001-0.002        150 |      91   60.7% |      20 (   20)   13.3% |     106   70.7% |     103   68.7% |     111   74.0%
+  0.002-0.004        219 |     161   73.5% |      20 (   20)    9.1% |     179   81.7% |     174   79.5% |     179   81.7%
+  0.004-0.01         416 |     360   86.5% |      29 (   29)    7.0% |     380   91.3% |     379   91.1% |     385   92.5%
+  0.01-0.02          262 |     235   89.7% |      13 (   13)    5.0% |     242   92.4% |     244   93.1% |     247   94.3%
+  0.02-0.04          159 |     129   81.1% |      24 (   24)   15.1% |     136   85.5% |     139   87.4% |     145   91.2%
+  0.04-0.1            69 |      38   55.1% |      23 (   23)   33.3% |      45   65.2% |      50   72.5% |      57   82.6%
+  0.1-0.2             34 |      11   32.4% |      15 (   15)   44.1% |      15   44.1% |      14   41.2% |      18   52.9%
+  0.2-0.4             13 |       3   23.1% |       4 (    4)   30.8% |       3   23.1% |       4   30.8% |       5   38.5%
+  0.4-1                3 |       0    0.0% |       3 (    3)  100.0% |       0    0.0% |       0    0.0% |       1   33.3%
+(d2) the same per true-electron eta slice (head-on frame)
+  windows: A E/p 0.90-1.20 (EICrecon); B 1.05-1.39 (0.9-1.2 x the barrel ScFi peak 1.16); C 0.90-2.00 (wide)
+  bin             events |     kept, reco e | recoverable (ScFi cl.) |    kept, fixed A |    kept, fixed B |    kept, fixed C
+  -4.0 to -2.0      1024 |     892   87.1% |       0 (    0)    0.0% |     892   87.1% |     892   87.1% |     892   87.1%
+  -2.0 to -1.5       242 |     123   50.8% |      77 (   77)   31.8% |     171   70.7% |     161   66.5% |     187   77.3%
+  -1.5 to -0.5       113 |      25   22.1% |      72 (   72)   63.7% |      58   51.3% |      65   57.5% |      81   71.7%
+  -0.5 to 1.3         11 |       0    0.0% |       9 (    9)   81.8% |       1    9.1% |       3   27.3% |       4   36.4%

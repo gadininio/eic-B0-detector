@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-23, commit 92e2502.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-23, commit 31bc7a7 + uncommitted changes.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -135,6 +135,8 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_mig.pdf  (same figure)
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_y.png    <- band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_y.pdf    (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_fix.png  <- band diagnostics: events kept with reco e and with the fixed reco e (true e track without a cluster gets its largest barrel ScFi cluster; E/p windows 0.9-1.2, 0.9-1.2 x the barrel ScFi peak, 0.9-2) vs reconstructed x_K and true-e eta; ScFi E/p
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_fix.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt)
 
 # ===== kaon_electron_id.C: eid_msf111k_9x130_old (fill, then plot) =====
@@ -289,6 +291,8 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_mig.pdf  (same figure)
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_y.png    <- band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_y.pdf    (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_fix.png  <- band diagnostics: events kept with reco e and with the fixed reco e (true e track without a cluster gets its largest barrel ScFi cluster; E/p windows 0.9-1.2, 0.9-1.2 x the barrel ScFi peak, 0.9-2) vs reconstructed x_K and true-e eta; ScFi E/p
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_fix.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt)
 
 # ===== kaon_electron_id.C: eid_msf111k_9x130_new (fill, then plot) =====
