@@ -1402,3 +1402,15 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Results in SUMMARY step 11 (y check, electron ID by scheme, realistic electron). Next (asked, not started): B.2, E
   from the barrel ScFi cluster and the E/p window from its peak, with the truth matching kept.
 
+## 2026-12-23: fixed reco e (band session)
+- User: compare reco e with true e and see where events are lost; then (approved) the fix B.2 with two E/p windows,
+  later "use the barrel peak and add the 0.9-2 window".
+- Code: kaon_band_diagnostics.C part (d) (fill: per band-selected true-e event, kept by reco e, recoverable = no cluster
+  and no electron chosen, ScFi E/p of the largest truth-associated EcalBarrelScFiClusters cluster; plot: tables (d1),
+  (d2) and figure <out>_fix with windows A 0.9-1.2, B 0.9-1.2 x barrel peak, C 0.9-2); em::ScFiTruth in ElectronMatch.h;
+  make_results.sh: _fix figure. Tested on 10 files, then the 111k fills for both geometries in parallel (33 min). The
+  first window B (x median) missed the peak; the windows were changed in the plot step only (no refill): the (d) tables
+  of the earlier fill were cut from the .txt and the plot step appended the new ones (rest of the .txt identical to the
+  committed version). Commits d224c9e, 0commands.sh a23dbd1.
+- Results in SUMMARY step 11 (Fixed reco e). Checked: CalorimeterTrackProjections and EcalBarrelScFiClusters are in the
+  111k files, so a realistic (position-matched) barrel variant can be compared without resimulation.

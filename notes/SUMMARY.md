@@ -639,6 +639,19 @@ compared with an "EIC 2.5 fb^-1" band.
   never another track; 1-3 points less efficient (eta -2..-1.5); band almost identical to reco e (integrated precision
   0.81 vs 0.80 % old B0, 1.28 vs 1.24 % new B0; pdfband_msf111k_9x130_eme_real_*). Purity against pi- cannot be judged on
   Sullivan events (almost no other negative tracks).
+- Fixed reco e (2026-12-23; kaon_band_diagnostics.C part (d), tables (d1)/(d2) printed by the plot step, figure
+  diag_msf111k_*_fix; em::ScFiTruth in ElectronMatch.h; d224c9e): band-selected events with the true e; when EICrecon
+  attached no cluster to the true e track and chose no electron, the track gets its largest EcalBarrelScFiClusters
+  cluster of the same MC particle (EICrecon MatchClusters rule, truth, on the ScFi instead of the merged collection) and
+  is kept if E/p is in a window: A 0.9-1.2 (EICrecon), B 0.9-1.2 x the barrel ScFi peak (1.13 old, 1.16 new B0: 1.01-1.35
+  / 1.05-1.39; most populated 0.06 bin in 0.5-2, mean within +-0.15), C 0.9-2. Kept fraction, old B0, per true-e eta
+  (d2): barrel -1.5..-0.5 (298 events) 22 % reco e -> 44 / 50 / 68 % (A / B / C); -2..-1.5 (611) 49 % -> 66 / 65 / 77 %;
+  endcap unchanged 87 %. Per reconstructed x_K (d1): 0.04-0.1 58 -> 63 / 66 / 77 %, 0.1-0.2 25 -> 31 / 37 / 63 %,
+  0.2-0.4 32 -> 32 / 34 / 47 %; low x_K 0.001-0.002 62 -> 72 / 69 / 72 %. New B0 the same pattern (barrel 22 -> 51 / 58
+  / 72 %). In the barrel 203 of 298 events have no EICrecon cluster, 202 of them a ScFi cluster; the ScFi E/p has a peak
+  at ~1.1 and a long tail to > 3, so a wide window recovers most. Still lost with C (32 % of the barrel): no track, an
+  EICrecon cluster with E/p > 1.2, ScFi E/p > 2 (not split yet). The pi- cost of a wide window needs a DIS sample.
+  A first window B at 0.9-1.2 x the MEDIAN (1.41 old / 1.21 new, pulled by the tail) missed the peak: replaced.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -845,9 +858,11 @@ before 2026-12-14 need one fill run before they can be redrawn.
   in kaon_sensitivity.C and refilled sens_pdfbins_*. Also estimate the migration from x_L < 0.55 (generator filter).
 - x_K u_v^K band (step 11): redone with the 0.82 M sample (step 12, MC term = data term); add a flux/t-extrapolation
   systematic; at x_K < ~0.05 compare F2^K (sea included) rather than the valence curves; unfolding at x_K > 0.1.
-- Electron ID (step 11, 2026-12-23): bring reco e closer to true e in the barrel (E from the ScFi cluster, E/p window
-  from its peak), then a realistic barrel variant (our position match to ScFi clusters); purity on the Pythia DIS
-  sample (lambda_dis_9x130 keeps the clusters).
+- Electron ID (step 11, 2026-12-23): fixed reco e done (truth match to the barrel ScFi cluster: barrel 22 % -> 50-68 %
+  kept). Next: a realistic barrel variant (our position match of the track projection, CalorimeterTrackProjections, to
+  the ScFi clusters; both stored in the 111k files, so no resimulation needed to compare); the split of the remaining
+  barrel loss; the ScFi E/p tail; purity on the Pythia DIS sample (lambda_dis_9x130 keeps the clusters). Batch 2 and 3
+  would need re-reconstruction with the calorimeter collections only if the fix is to be used on the full sample.
 - MC statistics at 1 fb^-1: resolved by the 0.82 M sample (step 12, L_MC = 1.01 fb^-1, slimmed output, both
   geometries): MC uncertainty per bin = data uncertainty (before: 111k, 5-22 % MC vs 1.8-8.3 % data).
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC
