@@ -1,5 +1,3 @@
-#!/bin/bash
-# make_results.sh
 #
 # Runs all analysis macros on the samples in $EIC_DATA and writes every plot (png) and printout (txt) into
 # results/. Runs OUTSIDE eic-shell, with ROOT from LCG.
@@ -121,6 +119,12 @@ describe() {
       ;;
     sens_pdfbinslide_*)
       echo "stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty"
+      ;;
+    pdfband*_nominal_both)
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, projected band, old and new B0, dotted: band centre (SCI+CSM)/2 at the bin centres"
+      ;;
+    pdfband*_nominal_old|pdfband*_nominal_new)
+      echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, projected band, dotted: band centre (SCI+CSM)/2 at the bin centres"
       ;;
     pdfbandslide_*_ecomp_nominal_uv)
       echo "x_K u_v^K band with the slide-like x_K bins, true vs reconstructed e (left old B0, right new B0), dotted: band centre (SCI+CSM)/2 at the bin centres"
@@ -403,26 +407,33 @@ PDFBAND_Q2='"1,500"'
 # sit at the geometric centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9); outputs *_pdfbinslide_* and pdfbandslide_*
 PDFBAND_XK_SLIDE='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1"'
 
-# pdfband <dir> <tag>: x_K u_v^K and glue plots from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
-# (kaon_pdf_band.C writes its own .txt, so it is not run through run())
+# pdfband <dir> <tag> [kind] [prefix] [nominal]: x_K u_v^K and glue plots from
+# <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt (kaon_pdf_band.C writes its own .txt, so it is not run through
+# run()); nominal=1: also the dotted band-centre line, outputs <prefix>_<tag>_eme_{truth,reco}_nominal*
 pdfband() {
   local dir=$1
   local tag=$2
   local kind=${3:-pdfbins}
   local prefix=${4:-pdfband}
+  local nominal=${5:-0}
   for e in truth reco; do
     local label="true scattered e^{-}"
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
     local out=$dir/${prefix}_${tag}_eme_$e
+    local extra=""
+    if [ "$nominal" = 1 ]; then
+      out=${out}_nominal
+      extra=",0.025,3,true"
+    fi
     local old=$dir/sens_${kind}_${tag}_old_eme_$e.txt
     local new=$dir/sens_${kind}_${tag}_new_eme_$e.txt
     if [ "$DRY_RUN" = 1 ]; then
-      READS="$old $new" show "root -l -b -q 'macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")'" \
+      READS="$old $new" show "root -l -b -q 'macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\"$extra)'" \
           "$out.txt" "${out}_old.png" "${out}_old.pdf" "${out}_new.png" "${out}_new.pdf" "${out}_both.png" "${out}_both.pdf"
       continue
     fi
     echo "== $out"
-    root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\")" > /dev/null 2>&1
+    root -l -b -q "macros/kaon/kaon_pdf_band.C+(\"$old\",\"$new\",\"$out\",\"$label\"$extra)" > /dev/null 2>&1
     cat "$out.txt"
   done
 }
