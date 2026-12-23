@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-23, commit e610c29.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-23, commit 92e2502.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -133,7 +133,31 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_eid.pdf  (same figure)
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_mig.png  <- band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_mig.pdf  (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_y.png    <- band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_y.pdf    (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt)
+
+# ===== kaon_electron_id.C: eid_msf111k_9x130_old (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_electron_id.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_old")' > results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt
+# creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.root
+
+root -l -b -q 'macros/kaon/kaon_electron_id.C+("plot","results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_old")' >> results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt
+# creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_ep.png   <- electron ID: E/p by cluster scheme (EICrecon truth / position match, barrel ScFi, imaging) per eta slice, for the true e track, the reco e and realistic e picks, other negative tracks
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_ep.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_eff.png  <- electron ID: true / reco / realistic electron efficiency and wrong picks vs true eta, Q2, x_K; fraction of true e tracks with a cluster per scheme
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_eff.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbins_msf111k_9x130_old_eme_real (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"real","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real")' >> results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt)
 
 # ===== compare_acc.C: compare_acc_10k_111k_9x130_old (fill, then plot) =====
 root -l -b -q 'macros/kaon/compare_acc.C+("fill","/eos/user/g/gninio/eic/msf_9x130_ab/msf_9x130_ab_old_s5??.eicreconnightly1127.edm4eic.root","Sullivan 10k, afterburner","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","Sullivan 111k, afterburner","results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_old","9#times130, old B0",0.6,130,4.185,138.082)' > results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_old.txt
@@ -263,7 +287,31 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_eid.pdf  (same figure)
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_mig.png  <- band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_mig.pdf  (same figure)
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_y.png    <- band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts
+#          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_y.pdf    (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt)
+
+# ===== kaon_electron_id.C: eid_msf111k_9x130_new (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_electron_id.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_new")' > results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt
+# creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.root
+
+root -l -b -q 'macros/kaon/kaon_electron_id.C+("plot","results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_new")' >> results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt
+# creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_ep.png   <- electron ID: E/p by cluster scheme (EICrecon truth / position match, barrel ScFi, imaging) per eta slice, for the true e track, the reco e and realistic e picks, other negative tracks
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_ep.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_eff.png  <- electron ID: true / reco / realistic electron efficiency and wrong picks vs true eta, Q2, x_K; fraction of true e tracks with a cluster per scheme
+#          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_eff.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbins_msf111k_9x130_new_eme_real (fill, then plot) =====
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"real","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.root
+
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real")' >> results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt
+# creates: results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.png  <- stat. precision of F2^K per x_K bin of the x_K u_v^K band (Q2 summed), and MC stat. uncertainty
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.pdf  (same figure)
+#          (appends its printout to results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt)
 
 # ===== compare_acc.C: compare_acc_10k_111k_9x130_new (fill, then plot) =====
 root -l -b -q 'macros/kaon/compare_acc.C+("fill","/eos/user/g/gninio/eic/msf_9x130_ab/msf_9x130_ab_new_s5??.eicreconnightly1127.edm4eic.root","Sullivan 10k, afterburner","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","Sullivan 111k, afterburner","results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_new","9#times130, new B0",0.6,130,4.185,138.082)' > results/13_kaon_sullivan_111k/compare_acc_10k_111k_9x130_new.txt
@@ -309,6 +357,17 @@ root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+("results/13_kaon_sullivan_111k
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_uv.pdf    (same figure)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.png  <- x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt","results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real","realistic scattered e^{-} (position-matched cluster)")'
+# reads:   results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
+#          results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt
+# creates: results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real.txt
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_old.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_new.pdf   (same figure)
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0
+#          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real_both.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt","results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_new_eme_truth.txt","results/13_kaon_sullivan_111k/pdfbandslide_msf111k_9x130_eme_truth","true scattered e^{-}")'
 # reads:   results/13_kaon_sullivan_111k/sens_pdfbinslide_msf111k_9x130_old_eme_truth.txt
