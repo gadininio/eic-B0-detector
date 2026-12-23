@@ -29,6 +29,9 @@
 #            kaon_sensitivity.C "real"; +4.2 kB/event, ~12 %)
 #     SIMSEED_OLD, SIMSEED_NEW  Geant4 seed of the simulation in the old / new geometry (default: ddsim chooses one;
 #            taken from the "Choosing random seed" line of an earlier simulation log to reproduce it)
+#     LOGDIR folder for the copied logs (default DEST/logs); LOGGZ 1: copy them gzipped (.log.gz)
+#   Files are copied to DEST under a temporary name and then renamed (since 2026-12-23), so an existing file of the same
+#   name is replaced only by a complete copy.
 #   Printout: "done: <log>" per step, last line ALL_OK when both geometries are done.
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
@@ -72,9 +75,27 @@ EE=${EE:-${BEAM%x*}}
 EP=${EP:-${BEAM#*x}}
 GEN_NAME=${FILE_PREFIX}_s$SEED          # generated sample, also the name of the work folder
 GEN_DIR=$EIC_WORK/$GEN_NAME
-mkdir -p "$GEN_DIR" "$DEST/logs"
+LOGDIR=${LOGDIR:-$DEST/logs}
+mkdir -p "$GEN_DIR" "$LOGDIR"
 
 # ===== Functions =====
+# safe_copy <file> <target folder>: copy under a temporary name, then rename (no half-written file under the real name)
+safe_copy() {
+  local base
+  base=$(basename "$1")
+  cp "$1" "$2/.$base.part"
+  mv -f "$2/.$base.part" "$2/$base"
+}
+
+# copy_log <log> <name in LOGDIR without .log>: plain or gzipped (LOGGZ=1)
+copy_log() {
+  if [ "${LOGGZ:-0}" = 1 ]; then
+    gzip -c "$1" > "$LOGDIR/$2.log.gz"
+  else
+    cp "$1" "$LOGDIR/$2.log"
+  fi
+}
+
 # step <log> <OK marker> <script> <VAR=value...>: runs the script in eic-shell, log in $GEN_DIR/<log>;
 # returns 1 if the log has no <OK marker>
 step() {
@@ -133,9 +154,12 @@ sim_reco() {
   if [ "${KEEP_SIM:-1}" != 0 ]; then
     outputs=("$sim" "${outputs[@]}")
   fi
-  cp "${outputs[@]}" "$DEST/"
+  local f
+  for f in "${outputs[@]}"; do
+    safe_copy "$f" "$DEST"
+  done
   for l in sim reco; do
-    cp "$GEN_DIR/${which}_$l.log" "$DEST/logs/${name}_$l.log"
+    copy_log "$GEN_DIR/${which}_$l.log" "${name}_$l"
   done
   echo "copied $name to $DEST"
 }
@@ -160,8 +184,8 @@ else
   step gen.log GEN_OK "$SCRIPTS/gen/gen_dis_lambda.sh" "${gen_vars[@]}"
   grep GEN_SUMMARY "$GEN_DIR/gen.log"
 fi
-cp "$GEN_DIR/$GEN_NAME.hepmc" "$DEST/"
-cp "$GEN_DIR/gen.log" "$DEST/logs/${GEN_NAME}_gen.log"
+safe_copy "$GEN_DIR/$GEN_NAME.hepmc" "$DEST"
+copy_log "$GEN_DIR/gen.log" "${GEN_NAME}_gen"
 
 # ===== 2. Simulation and reconstruction, old and new geometry in parallel =====
 pids=()
