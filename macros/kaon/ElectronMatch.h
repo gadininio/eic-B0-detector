@@ -18,11 +18,17 @@
 //   ScFiTruth          (since 2026-12-23, "fixed reco e" of kaon_band_diagnostics.C) the largest EcalBarrelScFiClusters
 //                      cluster of an MC particle, through EcalBarrelScFiClusterAssociations: the rule of EICrecon's
 //                      MatchClusters (same MC particle), applied to the ScFi clusters instead of the merged barrel ones
+//   ScFiPosition       (since 2026-12-23, "realistic fix") the EcalBarrelScFiClusters cluster nearest in (eta, phi) to
+//                      the projection of a particle's CentralCKFTracks track on the barrel ECal front face
+//                      (CalorimeterTrackProjections, system 101, surface 1, r = 825 mm), within dR < dRMax: no truth;
+//                      our copy of the idea of EICrecon's TrackClusterMatch, applied to the ScFi clusters
 #pragma once
 #include "TTreeReader.h"
 #include "TTreeReaderArray.h"
 #include "TVector3.h"
+#include "TVector2.h"
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace em {
@@ -232,10 +238,10 @@ class ScFiTruth {
   {
   }
 
-  // energy of the largest ScFi cluster associated with MC particle mc (0: none)
-  double Energy(int mc) const
+  // index of the largest ScFi cluster associated with MC particle mc (-1: none)
+  int Cluster(int mc) const
   {
-    double best = 0;
+    int best = -1;
     if (mc < 0) {
       return best;
     }
@@ -245,15 +251,118 @@ class ScFiTruth {
       if (sim_[j] != mc || ic < 0 || ic >= (int)e_.GetSize()) {
         continue;
       }
-      best = std::max(best, (double)e_[ic]);
+      if (best < 0 || e_[ic] > e_[best]) {
+        best = ic;
+      }
     }
     return best;
+  }
+
+  // energy of the largest ScFi cluster associated with MC particle mc (0: none)
+  double Energy(int mc) const
+  {
+    const int ic = Cluster(mc);
+    return ic >= 0 ? e_[ic] : 0.;
   }
 
  private:
   TTreeReaderArray<float> e_;
   TTreeReaderArray<int> rec_;
   TTreeReaderArray<int> sim_;
+};
+
+// ===== ScFiPosition =====
+class ScFiPosition {
+ public:
+  explicit ScFiPosition(TTreeReader& r)
+      : trBeg_(r, "ReconstructedParticles.tracks_begin"),
+        trEnd_(r, "ReconstructedParticles.tracks_end"),
+        trIdx_(r, "_ReconstructedParticles_tracks.index"),
+        trCol_(r, "_ReconstructedParticles_tracks.collectionID"),
+        prTrack_(r, "_CalorimeterTrackProjections_track.index"),
+        prBeg_(r, "CalorimeterTrackProjections.points_begin"),
+        prEnd_(r, "CalorimeterTrackProjections.points_end"),
+        ptSys_(r, "_CalorimeterTrackProjections_points.system"),
+        ptSurf_(r, "_CalorimeterTrackProjections_points.surface"),
+        ptX_(r, "_CalorimeterTrackProjections_points.position.x"),
+        ptY_(r, "_CalorimeterTrackProjections_points.position.y"),
+        ptZ_(r, "_CalorimeterTrackProjections_points.position.z"),
+        e_(r, "EcalBarrelScFiClusters.energy"),
+        x_(r, "EcalBarrelScFiClusters.position.x"),
+        y_(r, "EcalBarrelScFiClusters.position.y"),
+        z_(r, "EcalBarrelScFiClusters.position.z")
+  {
+  }
+
+  // nearest ScFi cluster (index, -1: none) to the barrel-ECal projection of ReconstructedParticles particle k, with its
+  // dR (eta, phi from the origin; set to -1 if the track has no barrel projection or the event no ScFi cluster);
+  // returned only if dR < dRMax
+  int Cluster(int k, double dRMax, double& dR) const
+  {
+    dR = -1;
+    TVector3 proj;
+    if (!Projection(k, proj)) {
+      return -1;
+    }
+    int best = -1;
+    for (size_t i = 0; i < e_.GetSize(); ++i) {
+      const TVector3 c(x_[i], y_[i], z_[i]);
+      const double d = std::hypot(c.Eta() - proj.Eta(), TVector2::Phi_mpi_pi(c.Phi() - proj.Phi()));
+      if (best < 0 || d < dR) {
+        best = (int)i;
+        dR = d;
+      }
+    }
+    return dR >= 0 && dR < dRMax ? best : -1;
+  }
+
+  // energy of ScFi cluster i (0 if i < 0)
+  double Energy(int i) const
+  {
+    return i >= 0 ? e_[i] : 0.;
+  }
+
+ private:
+  static const int kSystemEcalBarrel = 101;   // DD4hep system ID of the barrel ECal
+  static const int kSurfaceFront = 1;         // front face (r = 825 mm)
+
+  // the barrel-ECal front-face projection point of particle k's CentralCKFTracks track
+  bool Projection(int k, TVector3& p) const
+  {
+    if (k < 0 || trEnd_[k] <= trBeg_[k] || trCol_[trBeg_[k]] != kColCKF) {
+      return false;
+    }
+    const int track = trIdx_[trBeg_[k]];
+    for (size_t j = 0; j < prTrack_.GetSize(); ++j) {
+      if (prTrack_[j] != track) {
+        continue;
+      }
+      for (unsigned int q = prBeg_[j]; q < prEnd_[j]; ++q) {
+        if (ptSys_[q] == kSystemEcalBarrel && ptSurf_[q] == kSurfaceFront) {
+          p.SetXYZ(ptX_[q], ptY_[q], ptZ_[q]);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  TTreeReaderArray<unsigned int> trBeg_;
+  TTreeReaderArray<unsigned int> trEnd_;
+  TTreeReaderArray<int> trIdx_;
+  TTreeReaderArray<unsigned int> trCol_;
+  TTreeReaderArray<int> prTrack_;
+  TTreeReaderArray<unsigned int> prBeg_;
+  TTreeReaderArray<unsigned int> prEnd_;
+  TTreeReaderArray<unsigned int> ptSys_;
+  TTreeReaderArray<unsigned long> ptSurf_;
+  TTreeReaderArray<float> ptX_;
+  TTreeReaderArray<float> ptY_;
+  TTreeReaderArray<float> ptZ_;
+  TTreeReaderArray<float> e_;
+  TTreeReaderArray<float> x_;
+  TTreeReaderArray<float> y_;
+  TTreeReaderArray<float> z_;
 };
 
 }  // namespace em
