@@ -24,6 +24,11 @@
 #     SLIM   1: slimmed output (since 2026-12-13): ddsim keeps only Geant4 secondaries above 100 MeV in the MC truth
 #            record (MINEKIN) and EICrecon writes only the collections the analysis reads (OUTCOLL); 33x smaller
 #            reconstruction files, identical analysis results (slimming test, notes/SUMMARY.md step 9)
+#     SLIM_CALO 1 (with SLIM=1; since 2026-12-23): also the ECal clusters, their MC associations, the track projections
+#            and the track-cluster matches (electron-ID studies: kaon_band_diagnostics.C, kaon_electron_id.C,
+#            kaon_sensitivity.C "real"; +4.2 kB/event, ~12 %)
+#     SIMSEED_OLD, SIMSEED_NEW  Geant4 seed of the simulation in the old / new geometry (default: ddsim chooses one;
+#            taken from the "Choosing random seed" line of an earlier simulation log to reproduce it)
 #   Printout: "done: <log>" per step, last line ALL_OK when both geometries are done.
 #
 # Full DIS events: ~15 s/event in ddsim on lxplus (500 events ~2 h), both geometries in parallel.
@@ -93,6 +98,15 @@ SLIM_COLLECTIONS+=,B0TrackerCKFTruthSeededTrackAssociations,B0TrackerCKFTruthSee
 SLIM_COLLECTIONS+=,ReconstructedParticles,ReconstructedChargedParticles,ReconstructedChargedParticleAssociations
 SLIM_COLLECTIONS+=,ReconstructedTruthSeededChargedParticles,ReconstructedTruthSeededChargedParticleAssociations
 SLIM_COLLECTIONS+=,ReconstructedElectrons,InclusiveKinematicsElectron
+# with SLIM_CALO=1: ECal clusters + MC associations, track projections, track-cluster matches
+CALO_COLLECTIONS=EcalEndcapNClusters,EcalBarrelClusters,EcalEndcapPClusters,EcalBarrelScFiClusters
+CALO_COLLECTIONS+=,EcalBarrelImagingClusters,EcalEndcapNClusterAssociations,EcalBarrelClusterAssociations
+CALO_COLLECTIONS+=,EcalEndcapPClusterAssociations,EcalBarrelScFiClusterAssociations
+CALO_COLLECTIONS+=,EcalBarrelImagingClusterAssociations,CalorimeterTrackProjections
+CALO_COLLECTIONS+=,EcalEndcapNTrackClusterMatches,EcalBarrelTrackClusterMatches,EcalEndcapPTrackClusterMatches
+if [ "${SLIM_CALO:-0}" = 1 ]; then
+  SLIM_COLLECTIONS+=,$CALO_COLLECTIONS
+fi
 SIM_SLIM=()
 RECO_SLIM=()
 if [ "${SLIM:-0}" = 1 ]; then
@@ -104,8 +118,14 @@ sim_reco() {
   local which=$1
   local geo=$2
   local name=${FILE_PREFIX}_$1_s$SEED
+  # Geant4 seed of this geometry, if given (SIMSEED_OLD / SIMSEED_NEW)
+  local seed_var=SIMSEED_${which^^}
+  local seed_arg=()
+  if [ -n "${!seed_var}" ]; then
+    seed_arg=("SIMSEED=${!seed_var}")
+  fi
   step ${which}_sim.log SIM_OK "$SCRIPTS/sim/ddsim_hepmc.sh" GEO=$geo BEAM=$BEAM IN=$GEN_DIR/$GEN_NAME.hepmc \
-       OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} "${SIM_SLIM[@]}" || return 1
+       OUT=$name.edm4hep.root XBOOST=${XBOOST:--0.025} "${SIM_SLIM[@]}" "${seed_arg[@]}" || return 1
   local sim=$EIC_WORK/$name/$name.edm4hep.root
   step ${which}_reco.log RECO_OK "$SCRIPTS/reco/eicrecon.sh" GEO=$geo BEAM=$BEAM RECO=$RECO IN=$sim \
        OUT=$EIC_WORK/$name/$name.eicrecon$RTAG.edm4eic.root "${RECO_SLIM[@]}" || return 1

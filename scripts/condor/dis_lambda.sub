@@ -13,7 +13,9 @@
 # Variables
 #   BEAM, SEED, N, DEST                         per job (queue)
 #   RECO, OLD, NEW, RTAG, HEPMC, PREFIX, XBOOST  optional chain settings (-a VAR=value; empty = the defaults of
-#                                               dis_lambda_sample.sh)
+#                                               dis_lambda_sample.sh); also KEEP_SIM, GEOMS, SLIM, SLIM_CALO
+#   SIMSEED_OLD, SIMSEED_NEW                    optional Geant4 seeds per geometry (per job, in the queue; e.g.
+#                                               scripts/production/msf_resim_calo.sh)
 
 # ===== Job =====
 executable     = scripts/condor/dis_lambda_job.sh
@@ -29,4 +31,4 @@ RequestCpus    = 4
 # ===== Environment =====
 getenv         = False
 # optional: chain settings (empty = the defaults of dis_lambda_sample.sh)
-environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG) HEPMC=$(HEPMC) PREFIX=$(PREFIX) XBOOST=$(XBOOST) KEEP_SIM=$(KEEP_SIM) GEOMS=$(GEOMS) SLIM=$(SLIM)"
+environment    = "RECO=$(RECO) OLD=$(OLD) NEW=$(NEW) RTAG=$(RTAG) HEPMC=$(HEPMC) PREFIX=$(PREFIX) XBOOST=$(XBOOST) KEEP_SIM=$(KEEP_SIM) GEOMS=$(GEOMS) SLIM=$(SLIM) SLIM_CALO=$(SLIM_CALO) SIMSEED_OLD=$(SIMSEED_OLD) SIMSEED_NEW=$(SIMSEED_NEW)"
