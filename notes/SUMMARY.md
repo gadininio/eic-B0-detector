@@ -609,8 +609,36 @@ compared with an "EIC 2.5 fb^-1" band.
   ~75 % there. EICrecon MatchClusters attaches clusters to tracks by MC truth (all tracks), so "no cluster" in the barrel
   may be a matching artefact. (b) Migration: the band stops at ~0.6 because true high-x_K events are reconstructed far
   lower (stability 0.25 / 0.16 / 0.02 in 0.1-0.2 / 0.2-0.4 / 0.4-1, true e); the cause is x from the electron method
-  (median x_reco/x_true 0.14 / 0.046 / 0.015), not x_L ((1-x_L) factor 1.00-1.02, x_L resolution ~0.03). Likely
-  (unchecked) low-true-y events leaking through the y_e > 0.05 cut.
+  (median x_reco/x_true 0.14 / 0.046 / 0.015), not x_L ((1-x_L) factor 1.00-1.02, x_L resolution ~0.03). The cause is
+  low-true-y events passing the y_e > 0.05 cut (checked 2026-12-23, next bullet).
+- y check (2026-12-23; kaon_band_diagnostics.C part (c), diag_msf111k_*_y; 111k, old B0, true e; new B0 the same within
+  statistics): below true y ~ 0.05 the electron-method y_e no longer follows the true y but stays at ~0.05-0.1, so
+  events well below the cut pass it and get x = Q2/(s y) far too small. Fraction of the selected signal with true
+  y < 0.05 per TRUE x_K bin: 0 below 0.01, 5 % (0.01-0.02), 32 % (0.02-0.04), 56 % (0.04-0.1), 70 % (0.1-0.2), 81 %
+  (0.2-0.4), 97 % (0.4-1, 174 of 179). Their median x_reco/x_true: 0.20 / 0.070 / 0.038 / 0.015 in 0.04-0.1 / 0.1-0.2
+  / 0.2-0.4 / 0.4-1; with true y >= 0.05 it is 0.96-1.00 in every bin. They land at reconstructed x_K 0.004-0.04 (19-41 %
+  of those bins); the high reconstructed bins stay clean (<= 8 %). So the band's reach is set by the few correctly
+  reconstructed high-x_K events: at 9x130, x_K > 0.4 with y >= 0.05 needs Q2 >~ 14 GeV2 (40 such events in 0.2-0.4 and
+  5 in 0.4-1). Tighter y_e cuts (0.1, 0.2) do not raise the stability and cut the signal 2-8x at x_K 0.01-0.4. The DA
+  and Sigma methods need the hadronic final state, which the Sullivan sample does not have.
+- Electron identification by cluster scheme (2026-12-23; macros/kaon/kaon_electron_id.C, ElectronMatch.h,
+  eid_msf111k_*; 111k, 27,914 / 28,089 signal events old / new B0): E/p of the track with E from (1) the cluster EICrecon
+  attaches by MC truth (what ReconstructedElectrons uses: "reco e"), (2) EICrecon's stored position match
+  (TrackClusterMatches: track projected on the calorimeter face, nearest cluster within dR(eta, phi) < 0.5; EICrecon
+  uses it only for particle flow), (3) the barrel ScFi / imaging clusters of the electron's MC particle. True e track,
+  old B0 (new within 1-2 points): eta -4..-2 cluster 100 % in both EICrecon schemes, E/p 1.00, 91 % in 0.9-1.2;
+  -2..-1.5 cluster 70 % (truth) / 49 % (position), ScFi cluster 58 %; -1.5..-0.5 (barrel) 32 % / 31 %, but a ScFi
+  cluster in 99 %: the showers are there, the merged EcalBarrelClusters (imaging + ScFi, BEMC.cc; what both schemes use
+  in the barrel) mostly does not have them. Barrel E/p: merged 1.16, ScFi 1.22 (the merged energy is the ScFi energy;
+  imaging alone ~0.98; imaging + ScFi double counts, ~2). Efficiency per true x_K bin is flat (reco e ~80 %): most true
+  high-x_K events have a backward electron (true y < 0.05); the losses are in the barrel (true Q2 > ~9 GeV2: ~20 %
+  kept), i.e. among the correctly reconstructed high-x_K events.
+- Realistic electron (2026-12-23; kaon_sensitivity.C electron mode "real": no truth at all, the EICrecon rule (first
+  cluster, 0.9 <= E/p <= 1.2, largest-pT negative candidate) on the position matches; needs the calorimeter collections,
+  so 111k only, batch 2 and 3 are slimmed): the same track as reco e in all 21,798 / 22,011 events where both find one,
+  never another track; 1-3 points less efficient (eta -2..-1.5); band almost identical to reco e (integrated precision
+  0.81 vs 0.80 % old B0, 1.28 vs 1.24 % new B0; pdfband_msf111k_9x130_eme_real_*). Purity against pi- cannot be judged on
+  Sullivan events (almost no other negative tracks).
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -817,6 +845,9 @@ before 2026-12-14 need one fill run before they can be redrawn.
   in kaon_sensitivity.C and refilled sens_pdfbins_*. Also estimate the migration from x_L < 0.55 (generator filter).
 - x_K u_v^K band (step 11): redone with the 0.82 M sample (step 12, MC term = data term); add a flux/t-extrapolation
   systematic; at x_K < ~0.05 compare F2^K (sea included) rather than the valence curves; unfolding at x_K > 0.1.
+- Electron ID (step 11, 2026-12-23): bring reco e closer to true e in the barrel (E from the ScFi cluster, E/p window
+  from its peak), then a realistic barrel variant (our position match to ScFi clusters); purity on the Pythia DIS
+  sample (lambda_dis_9x130 keeps the clusters).
 - MC statistics at 1 fb^-1: resolved by the 0.82 M sample (step 12, L_MC = 1.01 fb^-1, slimmed output, both
   geometries): MC uncertainty per bin = data uncertainty (before: 111k, 5-22 % MC vs 1.8-8.3 % data).
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC

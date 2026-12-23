@@ -1386,3 +1386,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   with kaon_pdf_band_ecomp.C. Checked in a scratch folder: default outputs byte-identical to the committed ones.
 - make_results.sh pdfband helper: optional 5th argument nominal=1 for the band-centre line (e610c29), as pdfband_ecomp;
   no call uses it yet.
+
+## 2026-12-23: y check, electron ID by cluster scheme, realistic electron (band session)
+- Plan approved by the user ("run the plan"): (A) true vs reconstructed y; (B.1) E/p and cluster presence by matching
+  scheme for the true e track, the reco e and realistic e picks and the other negative tracks; (C.1) a "realistic e"
+  exactly as EICrecon has it (stored position matches + its E/p rule), before any variation.
+- Checked first: only the 111k files keep the calorimeter collections, projections and track-cluster matches; batch 2
+  and 3 are slimmed (SLIM=1 since 2026-12-13), so this is 111k only. Collection IDs (MurmurHash3 of the names) and the
+  match -> CentralCKFTracks -> ReconstructedParticles chain checked on one file.
+- Code: kaon_band_diagnostics.C part (c) and figure <out>_y; new macros/kaon/ElectronMatch.h (truth and position cluster
+  of a particle, realistic candidates) and kaon_electron_id.C (fill/plot; <out>_ep, <out>_eff); kaon_sensitivity.C
+  electron mode "real" (readers created only in that mode); make_results.sh section 13 (two fills per geometry, pdfband
+  with an optional electron list, "real"). Tested on 2 files, then the six 111k fills in parallel on lxplus927 (31 min,
+  ~45 % CPU each: EOS-bound). Commits 92e2502, 0commands.sh d10936c.
+- Results in SUMMARY step 11 (y check, electron ID by scheme, realistic electron). Next (asked, not started): B.2, E
+  from the barrel ScFi cluster and the E/p window from its peak, with the truth matching kept.
+
