@@ -652,6 +652,21 @@ compared with an "EIC 2.5 fb^-1" band.
   at ~1.1 and a long tail to > 3, so a wide window recovers most. Still lost with C (32 % of the barrel): no track, an
   EICrecon cluster with E/p > 1.2, ScFi E/p > 2 (not split yet). The pi- cost of a wide window needs a DIS sample.
   A first window B at 0.9-1.2 x the MEDIAN (1.41 old / 1.21 new, pulled by the tail) missed the peak: replaced.
+- Realistic fix check (2026-12-23; kaon_band_diagnostics.C, tables (d1)-(d3), bottom row of diag_msf111k_*_fix;
+  em::ScFiPosition; fed231c): the same recoverable true-e tracks, but the ScFi cluster chosen WITHOUT truth: the one
+  nearest in (eta, phi) to the track's projection on the barrel ECal front face (CalorimeterTrackProjections, system
+  101, surface 1, r = 825 mm), within dR < 0.5 (our copy of the idea of EICrecon's TrackClusterMatch; EICrecon's own
+  matches use only the merged EcalBarrelClusters). Not a fully truth-free electron: the track is still the true e
+  track, the base is still reco e (truth-attached clusters), and the windows are from the true-e distribution.
+  Old B0, barrel -1.5..-0.5 (d3): of 203 recoverable tracks 202 have a barrel projection; the nearest ScFi cluster
+  is at dR 0.34 median [0.06, 0.71]; 137 (67.5 %) are matched within 0.5, and 136 of them to the truth cluster.
+  Kept (d2), truth vs position: 44 vs 43 % (0.9-1.2), 50 vs 50 % (around the peak), 68 vs 59 % (0.9-2); transition
+  66 / 65 / 77 vs 65 / 64 / 69 %; new B0 barrel 51 / 58 / 72 vs 51 / 55 / 66 %. The tracks without a position match
+  are almost all from the E/p tail: barrel, old B0, E/p 0.9-1.35: 92 (truth) vs 89 (position) clusters, E/p > 1.35:
+  106 vs 44 (counted from fixEp1 / fixEpPos1 of diag_msf111k_9x130_old.root). So the tail clusters are mostly far
+  from the track's projection. Possible reason, not checked: the electron radiated (bremsstrahlung) before the
+  tracker measured it, so p is low, the track bends more, and the truth-associated cluster holds the photon's
+  energy too.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -861,8 +876,14 @@ before 2026-12-14 need one fill run before they can be redrawn.
 - Electron ID (step 11, 2026-12-23): fixed reco e done (truth match to the barrel ScFi cluster: barrel 22 % -> 50-68 %
   kept). Next: a realistic barrel variant (our position match of the track projection, CalorimeterTrackProjections, to
   the ScFi clusters; both stored in the 111k files, so no resimulation needed to compare); the split of the remaining
-  barrel loss; the ScFi E/p tail; purity on the Pythia DIS sample (lambda_dis_9x130 keeps the clusters). Batch 2 and 3
-  would need re-reconstruction with the calorimeter collections only if the fix is to be used on the full sample.
+  barrel loss; the ScFi E/p tail (the position-match check points to tracks far from their cluster: radiation?);
+  E/p windows per region (endcap / transition / barrel; proposed, not started); purity on the Pythia DIS sample
+  (lambda_dis_9x130 keeps the clusters). Batch 2 and 3 would need re-reconstruction with the calorimeter collections
+  only if the fix is to be used on the full sample.
+  Later (user, 2026-12-23: not now): a clean truth-free version, i.e. the realistic electron ("real" mode: EICrecon
+  position matches + its E/p rule) as the base plus the position-matched ScFi cluster where it has none, compared with
+  true e; then in kaon_sensitivity.C "real" mode for all negative tracks. Check the matching distance first (front-face
+  projection vs cluster ~17 cm deeper in a magnetic field).
 - MC statistics at 1 fb^-1: resolved by the 0.82 M sample (step 12, L_MC = 1.01 fb^-1, slimmed output, both
   geometries): MC uncertainty per bin = data uncertainty (before: 111k, 5-22 % MC vs 1.8-8.3 % data).
 - **Decision (2026-12-09): the main result is the signal-only precision** (Sullivan: 1/sqrt(S) per bin plus MC

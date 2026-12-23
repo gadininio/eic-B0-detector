@@ -1414,3 +1414,21 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   committed version). Commits d224c9e, 0commands.sh a23dbd1.
 - Results in SUMMARY step 11 (Fixed reco e). Checked: CalorimeterTrackProjections and EcalBarrelScFiClusters are in the
   111k files, so a realistic (position-matched) barrel variant can be compared without resimulation.
+
+## 2026-12-23: realistic fix check (band session)
+- User approved a realistic version of the fix (ScFi cluster by position, no truth): em::ScFiPosition in
+  ElectronMatch.h (CentralCKFTracks track of the particle -> CalorimeterTrackProjections, point with system 101 =
+  barrel ECal, surface 1 = front face, r = 825 mm; nearest EcalBarrelScFiClusters cluster in (eta, phi), dR < 0.5;
+  checked on one file: the projection track link is CentralCKFTracks, surface is a ULong_t leaf).
+  kaon_band_diagnostics.C: fixEpPos, fixPosCat, fixPosDR histograms, table (d3), bottom row of <out>_fix. 10-file
+  test, then the 111k fills for both geometries (15:07-15:38).
+- Explained to the user: the matching uses no truth, but the track is the true e track, the base is reco e (truth
+  clusters) and the windows come from the true-e distribution; and it is our copy of EICrecon's TrackClusterMatch idea,
+  not an EICrecon mode. The user then decided not to use the realistic fix further for now; documented as a check,
+  the clean truth-free version left as an open point.
+- Printouts: ROOT messages had landed inside table (d3) (stdout buffering) and the compiler warnings of the new code in
+  the old-B0 .txt: fixed (fflush before SaveAs; int() of the enum), the .txt rebuilt as the committed fill part plus the
+  plot step's tables. Commit fed231c.
+- Discussed with the user: the ScFi E/p tail is not flat but falls ~2x per 0.4 (all eta); E/p windows per region
+  proposed (endcap 0.9-1.2, transition 0.9-1.6, barrel 0.9-1.6 / 0.9-2; needs one refill), awaiting the user's OK.
+

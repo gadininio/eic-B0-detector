@@ -115,7 +115,7 @@ describe() {
       echo "band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts"
       ;;
     diag_*_fix)
-      echo "band diagnostics: events kept with reco e and with the fixed reco e (true e track without a cluster gets its largest barrel ScFi cluster; E/p windows 0.9-1.2, 0.9-1.2 x the barrel ScFi peak, 0.9-2) vs reconstructed x_K and true-e eta; ScFi E/p"
+      echo "band diagnostics: events kept with reco e and with the fixed reco e (true e track without a cluster gets its largest barrel ScFi cluster; E/p windows 0.9-1.2, 0.9-1.2 x the barrel ScFi peak, 0.9-2) vs reconstructed x_K and true-e eta; ScFi E/p; bottom row: the ScFi cluster matched by position to the track projection (no truth)"
       ;;
     eid_*_ep)
       echo "electron ID: E/p by cluster scheme (EICrecon truth / position match, barrel ScFi, imaging) per eta slice, for the true e track, the reco e and realistic e picks, other negative tracks"
