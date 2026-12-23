@@ -111,6 +111,15 @@ describe() {
     diag_*_mig)
       echo "band diagnostics: x_K migration matrices (true vs reco e), x(reco)/x(true) and (1-x_L) factors per true x_K, x_L resolution"
       ;;
+    diag_*_y)
+      echo "band diagnostics: y_e vs true y, x(reco)/x(true) vs true y, Q2 reco vs true, fraction at true y < 0.05 per true x_K, stability with tighter y_e cuts"
+      ;;
+    eid_*_ep)
+      echo "electron ID: E/p by cluster scheme (EICrecon truth / position match, barrel ScFi, imaging) per eta slice, for the true e track, the reco e and realistic e picks, other negative tracks"
+      ;;
+    eid_*_eff)
+      echo "electron ID: true / reco / realistic electron efficiency and wrong picks vs true eta, Q2, x_K; fraction of true e tracks with a cluster per scheme"
+      ;;
     electron_id_*)
       echo "event E - pz for the events with an electron candidate (and with the true electron chosen)"
       ;;
@@ -301,7 +310,10 @@ figures() {
       echo "$out.png $out.pdf ${out}_xK.png ${out}_xK.pdf"
       ;;
     kaon_band_diagnostics)
-      echo "${out}_eid.png ${out}_eid.pdf ${out}_mig.png ${out}_mig.pdf"
+      echo "${out}_eid.png ${out}_eid.pdf ${out}_mig.png ${out}_mig.pdf ${out}_y.png ${out}_y.pdf"
+      ;;
+    kaon_electron_id)
+      echo "${out}_ep.png ${out}_ep.pdf ${out}_eff.png ${out}_eff.pdf"
       ;;
     compare_acc)
       echo "$out.png $out.pdf"
@@ -318,7 +330,8 @@ figures() {
 
 # fillplot <macro> <output> <input> <more fill arguments...>: fill (reads the events of <input>, writes <output>.root and
 # the printout <output>.txt), then plot (reads <output>.root, writes the figures, appends its printout to <output>.txt).
-# For the macros with one input sample: lambda_dis.C, kaon_kinematics.C, kaon_sensitivity.C, electron_id.C, kaon_band_diagnostics.C
+# For the macros with one input sample: lambda_dis.C, kaon_kinematics.C, kaon_sensitivity.C, electron_id.C, kaon_band_diagnostics.C,
+# kaon_electron_id.C
 fillplot() {
   local macro=$1
   local out=$2
@@ -407,18 +420,21 @@ PDFBAND_Q2='"1,500"'
 # sit at the geometric centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9); outputs *_pdfbinslide_* and pdfbandslide_*
 PDFBAND_XK_SLIDE='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1"'
 
-# pdfband <dir> <tag> [kind] [prefix] [nominal]: x_K u_v^K and glue plots from
+# pdfband <dir> <tag> [kind] [prefix] [nominal] [electrons]: x_K u_v^K and glue plots from
 # <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt (kaon_pdf_band.C writes its own .txt, so it is not run through
-# run()); nominal=1: also the dotted band-centre line, outputs <prefix>_<tag>_eme_{truth,reco}_nominal*
+# run()); nominal=1: also the dotted band-centre line, outputs <prefix>_<tag>_eme_{truth,reco}_nominal*;
+# electrons: the electron modes (default "truth reco"; "real" = the realistic electron, 2026-12-23)
 pdfband() {
   local dir=$1
   local tag=$2
   local kind=${3:-pdfbins}
   local prefix=${4:-pdfband}
   local nominal=${5:-0}
-  for e in truth reco; do
+  local electrons=${6:-truth reco}
+  for e in $electrons; do
     local label="true scattered e^{-}"
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
+    [ "$e" = real ] && label="realistic scattered e^{-} (position-matched cluster)"
     local out=$dir/${prefix}_${tag}_eme_$e
     local extra=""
     if [ "$nominal" = 1 ]; then
@@ -717,12 +733,19 @@ if want 13; then
     # why the x_K band is wider with the reconstructed electron and stops at x_K ~ 0.6: electron identification and
     # x_K migration with the band's selection and bins (2026-12-22; ~27 min per geometry)
     fillplot macros/kaon/kaon_band_diagnostics.C $R/diag_msf111k_9x130_$g "$MSF_111K"
+    # the realistic electron (no truth: EICrecon's stored position matches, its E/p rule; 2026-12-23): electron
+    # identification by cluster scheme, and the band's sensitivity table with it (the slimmed batches lack the
+    # calorimeter collections, so 111k only)
+    fillplot macros/kaon/kaon_electron_id.C $R/eid_msf111k_9x130_$g "$MSF_111K"
+    fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_real "$MSF_111K" \
+        111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"real\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     fillplot2 macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "Sullivan 10k, afterburner" \
         "$MSF_111K" "Sullivan 111k, afterburner" "9#times130, $g B0" 0.6 130 4.185 138.082
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
   pdfband_ecomp $R msf111k_9x130
+  pdfband $R msf111k_9x130 pdfbins pdfband 0 real
   # the same band with the slide-like x_K edges
   pdfband $R msf111k_9x130 pdfbinslide pdfbandslide
   pdfband_ecomp $R msf111k_9x130 pdfbinslide pdfbandslide

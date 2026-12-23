@@ -22,6 +22,11 @@
 //   with the true and with the reconstructed electron (column sums = S_MC of the band's sens_pdfbins printouts:
 //   closure); with the true electron, per true x_K bin, the two factors of x_K(reco) / x_K(true):
 //   x(reco) / x(true) and (1 - x_L,true) / (1 - x_L,reco); and x_L,reco - x_L,true vs x_L,true.
+// (c) y of the selected signal (added 2026-12-23: is the migration to low x_K made of events at small true y that pass
+//   the y_e > yMin cut?), with the true and with the reconstructed electron: y_e vs true y; x(reco)/x(true) vs true y;
+//   Q2 (reco) vs Q2 (true); the fraction with true y < 0.05 per reconstructed and per true x_K bin; and the band's
+//   simulated signal and stability with tighter y_e cuts (0.1, 0.2). (The DA and Sigma methods need the hadronic final
+//   state, which the Sullivan sample does not have: the band uses the electron method.)
 // The selection functions (BestLambdaPair, InTrueRegion, FindBin) are copies of those of kaon_sensitivity.C.
 //
 // Two steps (mode):
@@ -29,7 +34,8 @@
 //   plot: draws the figures from that .root file only (seconds).
 // Creates
 //   fill: <output>.root (and the printout, on the screen; saved as <output>.txt by the command line below)
-//   plot: <output>_eid.png/.pdf (electron identification) and <output>_mig.png/.pdf (x_K migration)
+//   plot: <output>_eid.png/.pdf (electron identification), <output>_mig.png/.pdf (x_K migration) and <output>_y.png/.pdf
+//         (y of the selected signal)
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("fill","<files>","<outbase>")' > <outbase>.txt
 //   root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","<outbase>.root","<outbase>")'
@@ -69,6 +75,9 @@ const double kQ2Max = 500;   // GeV2
 const int kNX = 9;           // x_K bins; index kNX = outside the bins (migration matrices)
 const double kEpMin = 0.9;   // electron ID window (EICrecon ReconstructedElectrons)
 const double kEpMax = 1.2;
+const double kYLeak = 0.05;                     // "small true y": below the band's y_e cut
+const int kNYCut = 2;
+const double kYCuts[kNYCut] = {0.1, 0.2};       // tighter y_e cuts tried on the band selection
 
 // podio collection IDs (MurmurHash3 x86_32 of the collection name; ReconstructedChargedParticles = 0x538857ff as in
 // KaonKin.h) of the ECal cluster collections linked from ReconstructedParticles
@@ -188,6 +197,13 @@ struct Histos {
   TH2D* rx;                            // log10 x(reco)/x(true) vs true x_K (true e)
   TH2D* rl;                            // log10 (1-x_L,true)/(1-x_L,reco) vs true x_K (true e)
   TH2D* xlRes;                         // x_L,reco - x_L,true vs x_L,true (true e)
+  // (c) y of the selected signal; index m: 0 true e, 1 reco e
+  TH2D* yy[2];                         // log10 y_e vs log10 y (true)
+  TH2D* rxy[2];                        // log10 x(reco)/x(true) vs log10 y (true)
+  TH2D* qq[2];                         // log10 Q2 (reco) vs log10 Q2 (true)
+  TH1D* lowYReco[2][2];                // per reconstructed x_K bin: [m][0] all, [m][1] true y < kYLeak
+  TH1D* lowYTrue[2][2];                // the same per true x_K bin
+  TH2D* migY[kNYCut][2];               // migration with the tighter y_e cuts
 
   Histos() {
     TH1::AddDirectory(false);
@@ -217,6 +233,20 @@ struct Histos {
     rx = new TH2D("rx", ";x_{K} (true);log_{10} x_{reco} / x_{true}", 30, -3, 0, 80, -2, 2);
     rl = new TH2D("rl", ";x_{K} (true);log_{10} (1-x_{L,true}) / (1-x_{L,reco})", 30, -3, 0, 80, -2, 2);
     xlRes = new TH2D("xlRes", ";x_{L} (true);x_{L,reco} - x_{L,true}", 40, 0.6, 1.0, 80, -0.1, 0.1);
+    for (int m = 0; m < 2; ++m) {
+      yy[m] = new TH2D(TString::Format("yy%d", m), ";log_{10} y (true);log_{10} y_{e}", 60, -4, 0, 60, -4, 0);
+      rxy[m] = new TH2D(TString::Format("rxy%d", m), ";log_{10} y (true);log_{10} x_{reco} / x_{true}", 60, -4, 0, 80,
+                        -2, 2);
+      qq[m] = new TH2D(TString::Format("qq%d", m), ";log_{10} Q^{2} (true) [GeV^{2}];log_{10} Q^{2}_{e} [GeV^{2}]", 60,
+                       -0.5, 2.7, 60, -0.5, 2.7);
+      for (int a = 0; a < 2; ++a) {
+        lowYReco[m][a] = new TH1D(TString::Format("lowYReco%d_%d", m, a), "", kNX, kXKEdges.data());
+        lowYTrue[m][a] = new TH1D(TString::Format("lowYTrue%d_%d", m, a), "", kNX, kXKEdges.data());
+      }
+      for (int c = 0; c < kNYCut; ++c) {
+        migY[c][m] = (TH2D*)mig[m]->Clone(TString::Format("migY%d_%d", c, m));
+      }
+    }
   }
 
   void Write() {
@@ -238,6 +268,18 @@ struct Histos {
     rx->Write();
     rl->Write();
     xlRes->Write();
+    for (int m = 0; m < 2; ++m) {
+      yy[m]->Write();
+      rxy[m]->Write();
+      qq[m]->Write();
+      for (int a = 0; a < 2; ++a) {
+        lowYReco[m][a]->Write();
+        lowYTrue[m][a]->Write();
+      }
+      for (int c = 0; c < kNYCut; ++c) {
+        migY[c][m]->Write();
+      }
+    }
   }
 };
 
@@ -303,6 +345,32 @@ void PrintMigration(TH2D* m, const char* title) {
     printf(" %11.3f", col > 0 ? m->GetBinContent(i + 1, i + 1) / col : 0.);
   }
   printf("\n");
+}
+
+// per x_K bin: simulated signal reconstructed in the bin (column sum) and stability, for several migration matrices
+void PrintYCuts(TH2D* const* m, const char* const* names, int n, const char* title) {
+  printf("\n%s\n  %-12s", title, "x_K bin");
+  for (int k = 0; k < n; ++k) {
+    printf(" | %-24s", names[k]);
+  }
+  printf("\n  %-12s", "");
+  for (int k = 0; k < n; ++k) {
+    printf(" | %10s %13s", "S_MC", "stability");
+  }
+  printf("\n");
+  for (int i = 0; i < kNX; ++i) {
+    printf("  %-12s", BinLabel(i).Data());
+    for (int k = 0; k < n; ++k) {
+      double col = 0;
+      double row = 0;
+      for (int j = 0; j <= kNX; ++j) {
+        col += m[k]->GetBinContent(i + 1, j + 1);
+        row += m[k]->GetBinContent(j + 1, i + 1);
+      }
+      printf(" | %10.0f %13.3f", col, row > 0 ? m[k]->GetBinContent(i + 1, i + 1) / row : 0.);
+    }
+    printf("\n");
+  }
 }
 
 // ===== Fill =====
@@ -377,6 +445,8 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
   std::vector<double> fk[kNX];   // x_K(reco)/x_K(true)
   const std::vector<double> xlEdges = {0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.0};
   std::vector<double> dxl[6];    // x_L,reco - x_L,true per true x_L bin
+  std::vector<double> fxLow[kNX];    // x(reco)/x(true) per true x_K bin, true y < kYLeak (true e)
+  std::vector<double> fxHigh[kNX];   // the same, true y >= kYLeak
 
   // ===== Event loop =====
   while (r.Next()) {
@@ -529,6 +599,28 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
       const int iq = FindBin(q2b, kinReco[kE].Q2);
       const int col = (ix >= 0 && iq >= 0) ? ix : kNX;
       h.mig[m]->Fill(col + 0.5, row + 0.5);
+      // (c) y of the selected signal: y_e vs true y, the fraction at small true y, tighter y_e cuts
+      const bool smallY = kinTrue.y < kYLeak;
+      h.yy[m]->Fill(std::log10(kinTrue.y), std::log10(kinReco[kE].y));
+      h.rxy[m]->Fill(std::log10(kinTrue.y), std::log10(kinReco[kE].x / kinTrue.x));
+      h.qq[m]->Fill(std::log10(kinTrue.Q2), std::log10(kinReco[kE].Q2));
+      if (col < kNX) {
+        h.lowYReco[m][0]->Fill(xKReco);
+        if (smallY) {
+          h.lowYReco[m][1]->Fill(xKReco);
+        }
+      }
+      if (jx >= 0) {
+        h.lowYTrue[m][0]->Fill(xKTrue);
+        if (smallY) {
+          h.lowYTrue[m][1]->Fill(xKTrue);
+        }
+      }
+      for (int c = 0; c < kNYCut; ++c) {
+        if (kinReco[kE].y > kYCuts[c]) {
+          h.migY[c][m]->Fill(col + 0.5, row + 0.5);
+        }
+      }
       if (m != 0) {
         continue;
       }
@@ -545,6 +637,11 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
         fx[row].push_back(rX);
         fl[row].push_back(rL);
         fk[row].push_back(rX * rL);
+        if (smallY) {
+          fxLow[row].push_back(rX);
+        } else {
+          fxHigh[row].push_back(rX);
+        }
       }
       const int il = FindBin(xlEdges, xLTrue);
       if (il >= 0) {
@@ -606,6 +703,33 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
   for (int il = 0; il < 6; ++il) {
     printf("  x_L %.2f-%.2f %6zu | %s\n", xlEdges[il], xlEdges[il + 1], dxl[il].size(), Quantiles(dxl[il]).Data());
   }
+  printf("\n(c1) selected signal: fraction with true y < %.2g, per TRUE and per RECONSTRUCTED x_K bin\n", kYLeak);
+  printf("  %-12s | %-22s %-22s | %-22s %-22s\n", "x_K bin", "true bin, true e", "true bin, reco e",
+         "reco bin, true e", "reco bin, reco e");
+  for (int i = 0; i < kNX; ++i) {
+    printf("  %-12s", BinLabel(i).Data());
+    for (TH1D* const* hh : {h.lowYTrue[0], h.lowYTrue[1], h.lowYReco[0], h.lowYReco[1]}) {
+      const double all = hh[0]->GetBinContent(i + 1);
+      const double low = hh[1]->GetBinContent(i + 1);
+      printf(" | %6.0f of %6.0f %5.1f%%", low, all, all > 0 ? 100 * low / all : 0.);
+    }
+    printf("\n");
+  }
+  printf("\n(c2) selected signal, true e, per TRUE x_K bin: x(reco)/x(true), median [16%%, 84%%], for true y below and above %.2g\n",
+         kYLeak);
+  for (int j = 0; j < kNX; ++j) {
+    printf("  %-12s y < %.2g: %6zu %-26s | y >= %.2g: %6zu %-26s\n", BinLabel(j).Data(), kYLeak, fxLow[j].size(),
+           Quantiles(fxLow[j]).Data(), kYLeak, fxHigh[j].size(), Quantiles(fxHigh[j]).Data());
+  }
+  for (int m = 0; m < 2; ++m) {
+    TH2D* const mm[kNYCut + 1] = {h.mig[m], h.migY[0][m], h.migY[1][m]};
+    const TString n0 = TString::Format("y_e > %.2g (band)", yMin);
+    const TString n1 = TString::Format("y_e > %.2g", kYCuts[0]);
+    const TString n2 = TString::Format("y_e > %.2g", kYCuts[1]);
+    const char* names[kNYCut + 1] = {n0.Data(), n1.Data(), n2.Data()};
+    PrintYCuts(mm, names, kNYCut + 1, m == 0 ? "(c3) tighter y_e cuts, true e: simulated signal per reconstructed bin and stability"
+                                             : "(c4) tighter y_e cuts, reco e");
+  }
 
   // ===== Output file =====
   const TString geometry = fsn.Contains("_old_") ? "old B0" : fsn.Contains("_new_") ? "new B0" : "";
@@ -616,6 +740,7 @@ void Fill(const char* files, const char* outbase, double xLMin, double yMin, dou
   TNamed("title", title.Data()).Write();
   TParameter<double>("nEvents", nEv).Write();
   TParameter<double>("nSignal", nSignal).Write();
+  TParameter<double>("yMin", yMin).Write();
   file.Close();
 }
 
@@ -733,6 +858,103 @@ void DrawMigration(TH2D* m, const char* title, std::vector<TObject*>& keep) {
   n->SetMarkerSize(0.9);
   n->Draw("COLZ TEXT");
   keep.push_back(n);
+}
+
+// fraction with true y < kYLeak per x_K bin (all[1] / all[0]) for the true and the reconstructed electron
+void DrawLowYFraction(TFile* f, const char* name, const char* xTitle, std::vector<TObject*>& keep) {
+  gPad->SetLogx();
+  gPad->SetLeftMargin(0.15);
+  gPad->SetGridy();
+  TLegend* lg = new TLegend(0.2, 0.75, 0.6, 0.88);
+  lg->SetBorderSize(0);
+  lg->SetTextSize(0.04);
+  keep.push_back(lg);
+  const int color[2] = {kBlue + 1, kOrange + 1};
+  const char* label[2] = {"true e^{-}", "reconstructed e^{-}"};
+  for (int m = 0; m < 2; ++m) {
+    TH1D* all = f->Get<TH1D>(TString::Format("%s%d_0", name, m));
+    TH1D* low = f->Get<TH1D>(TString::Format("%s%d_1", name, m));
+    TH1D* fr = (TH1D*)low->Clone(TString::Format("%s_fr%d", name, m));
+    fr->Divide(low, all, 1, 1, "B");
+    fr->SetTitle(TString::Format(";%s;fraction with y (true) < %.2g", xTitle, kYLeak));
+    fr->SetMinimum(0);
+    fr->SetMaximum(1.05);
+    fr->SetLineColor(color[m]);
+    fr->SetMarkerColor(color[m]);
+    fr->SetMarkerStyle(20 + m);
+    fr->SetLineWidth(2);
+    fr->GetXaxis()->SetTitleSize(0.05);
+    fr->GetYaxis()->SetTitleSize(0.05);
+    fr->Draw(m == 0 ? "E1" : "E1 same");
+    keep.push_back(fr);
+    lg->AddEntry(fr, label[m], "lp");
+  }
+  lg->Draw();
+}
+
+// stability per true x_K bin (diagonal / row sum) of the true-e migration, for the band's and the tighter y_e cuts
+void DrawYCutStability(TFile* f, double yMin, std::vector<TObject*>& keep) {
+  gPad->SetLogx();
+  gPad->SetLeftMargin(0.15);
+  gPad->SetGridy();
+  TLegend* lg = new TLegend(0.2, 0.7, 0.6, 0.88);
+  lg->SetBorderSize(0);
+  lg->SetTextSize(0.04);
+  keep.push_back(lg);
+  const int color[kNYCut + 1] = {kBlack, kGreen + 2, kRed + 1};
+  for (int k = 0; k <= kNYCut; ++k) {
+    TH2D* m = k == 0 ? f->Get<TH2D>("mig0") : f->Get<TH2D>(TString::Format("migY%d_0", k - 1));
+    TH1D* st = new TH1D(TString::Format("stab%d", k), ";x_{K} (true);stability (true e^{-})", kNX, kXKEdges.data());
+    for (int j = 0; j < kNX; ++j) {
+      double row = 0;
+      for (int i = 0; i <= kNX; ++i) {
+        row += m->GetBinContent(i + 1, j + 1);
+      }
+      if (row > 0) {
+        st->SetBinContent(j + 1, m->GetBinContent(j + 1, j + 1) / row);
+      }
+    }
+    st->SetMinimum(0);
+    st->SetMaximum(1.05);
+    st->SetLineColor(color[k]);
+    st->SetLineWidth(2);
+    st->GetXaxis()->SetTitleSize(0.05);
+    st->GetYaxis()->SetTitleSize(0.05);
+    st->Draw(k == 0 ? "HIST" : "HIST same");
+    keep.push_back(st);
+    lg->AddEntry(st, TString::Format("y_{e} > %.2g", k == 0 ? yMin : kYCuts[k - 1]), "l");
+  }
+  lg->Draw();
+}
+
+// a log-log TH2 of the y figure with the diagonal (dashed) and the medians (red)
+void DrawLogPanel(TH2D* h2, const char* title, bool diagonal, std::vector<TObject*>& keep) {
+  gPad->SetLogz();
+  gPad->SetRightMargin(0.13);
+  gPad->SetLeftMargin(0.15);
+  h2->GetYaxis()->SetTitleOffset(1.3);
+  h2->SetTitle(title);
+  h2->GetXaxis()->SetTitleSize(0.05);
+  h2->GetYaxis()->SetTitleSize(0.05);
+  h2->Draw("COLZ");
+  TGraph* g = MedianGraph(h2);
+  if (g->GetN() > 0) {
+    g->Draw("L same");
+  }
+  keep.push_back(g);
+  const double lo = h2->GetXaxis()->GetXmin();
+  const double hi = h2->GetXaxis()->GetXmax();
+  TLine* l = diagonal ? new TLine(lo, lo, hi, hi) : new TLine(lo, 0, hi, 0);
+  l->SetLineStyle(2);
+  l->Draw();
+  keep.push_back(l);
+  if (diagonal) {
+    return;
+  }
+  TLine* v = new TLine(std::log10(kYLeak), h2->GetYaxis()->GetXmin(), std::log10(kYLeak), h2->GetYaxis()->GetXmax());
+  v->SetLineStyle(3);
+  v->Draw();
+  keep.push_back(v);
 }
 
 void Plot(const char* input, const char* output)
@@ -855,6 +1077,32 @@ void Plot(const char* input, const char* output)
     c.SaveAs(TString(output) + "_mig.png");
     gStyle->SetLineScalePS(1.5);
     c.SaveAs(TString(output) + "_mig.pdf");
+  }
+
+  // ===== Figure 3: y of the selected signal (only if the fill had it: since 2026-12-23) =====
+  if (f->Get<TH2D>("yy0")) {
+    const double yMin = f->Get<TParameter<double>>("yMin") ? f->Get<TParameter<double>>("yMin")->GetVal() : 0.05;
+    TCanvas c("c3", "", 1800, 1100);
+    tl.DrawLatex(0.5, 0.975, title + ": y of the selected signal (band selection)");
+    TPad pm("pm3", "", 0, 0, 1, 0.95);
+    pm.Draw();
+    pm.Divide(3, 2);
+    pm.cd(1);
+    DrawLogPanel(f->Get<TH2D>("yy0"), "y_{e} vs true y, true e^{-} (red: median)", true, keep);
+    pm.cd(2);
+    DrawLogPanel(f->Get<TH2D>("yy1"), "y_{e} vs true y, reconstructed e^{-} (red: median)", true, keep);
+    pm.cd(3);
+    DrawLogPanel(f->Get<TH2D>("rxy0"), "x(reco)/x(true) vs true y, true e^{-} (dotted: y = 0.05)", false, keep);
+    pm.cd(4);
+    DrawLogPanel(f->Get<TH2D>("qq0"), "Q^{2}_{e} vs true Q^{2}, true e^{-} (red: median)", true, keep);
+    pm.cd(5);
+    DrawLowYFraction(f, "lowYTrue", "x_{K} (true)", keep);
+    pm.cd(6);
+    DrawYCutStability(f, yMin, keep);
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_y.png");
+    gStyle->SetLineScalePS(1.5);
+    c.SaveAs(TString(output) + "_y.pdf");
   }
   for (auto* o : keep) {
     delete o;

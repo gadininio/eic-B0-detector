@@ -17,7 +17,10 @@
 //                         final state, e.g. Sullivan)
 //   reconstructed x_K = x / (1 - x_L,reco).
 // Scattered electron (`electron`): "truth" = the truth-matched scattered-electron track (ScatteredElectronsTruth);
-//   "reco" = found without truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate).
+//   "reco" = found without truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate; EICrecon
+//   attaches the ECal cluster to the track by MC truth); "real" (since 2026-12-23) = no truth at all: the same rule (first
+//   cluster, 0.9 <= E/p <= 1.2, PickElectron) on EICrecon's stored position matches (TrackClusterMatches; ElectronMatch.h;
+//   needs files with the calorimeter collections: the 111k sample, not the slimmed batches).
 // Truth only labels signal and gives the true bin. Signal (since 2026-12-10) = both tracks from one Lambda -> p pi-
 //   generated inside the true region (5.5-20 mrad from the proton beam, true x_L > xLMin); a pair from a Lambda generated
 //   outside it (moved in by resolution) is background, like a wrong pairing: both are in the data and are subtracted
@@ -65,11 +68,12 @@
 //   yMin, yMax         y cut (see method)
 //   yHybrid            DA / electron switch of the hybrid method
 //   mWin, minRatio     Lambda mass window [GeV] and p(+)/p(-) cut of the candidate pair
-//   electron           "truth" or "reco" (see above)
+//   electron           "truth", "reco" or "real" (see above)
 //   method             "hybrid" or "electron" (see above)
 //   xKEdges, q2Edges   bin edges, comma-separated (e.g. "0.001,0.01,0.1,1" and "1,500"); "" = the default bins below
 // Do not load in the same ROOT session as kaon_kinematics.C (it has local copies of the KaonKin.h names).
 #include "../common/LambdaB0.h"
+#include "ElectronMatch.h"
 #include "KaonKin.h"
 #include "SampleTitle.h"
 #include "TObjArray.h"
@@ -87,6 +91,7 @@
 #include "TParameter.h"
 #include "TVectorD.h"
 #include <cstdio>
+#include <memory>
 
 namespace {
 
@@ -368,6 +373,7 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   const double lumiMC = nGen / sigmaNb;          // nb^-1
   const double scale = lumi * 1e6 / lumiMC;      // lumi in fb^-1 = 1e6 nb^-1
   const bool recoE = TString(electron) == "reco";
+  const bool realE = TString(electron) == "real";
   const bool useE = TString(method) == "electron";
 
   // ===== Bins: reconstructed (and true) x_K and Q2 =====
@@ -400,6 +406,11 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   TTreeReaderArray<float> rpE(r, "ReconstructedParticles.energy");
   TTreeReaderArray<float> rq(r, "ReconstructedParticles.charge");
   TTreeReaderArray<int> eleIdx(r, "ReconstructedElectrons_objIdx.index");
+  // calorimeter collections only for the realistic electron (absent from the slimmed files)
+  std::unique_ptr<em::ClusterMatcher> matcher;
+  if (realE) {
+    matcher.reset(new em::ClusterMatcher(r));
+  }
   long nEv = 0;
   long cutflow[kNSteps] = {0};   // signal cutflow (see CutflowEvent)
   long nSel = 0;
@@ -465,8 +476,14 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
 
     // --- 2. Reconstructed kinematics: scattered electron, hadronic final state, y cut
     TVector3 e3;
-    if (recoE) {
-      int k = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
+    if (recoE || realE) {
+      int k = -1;
+      if (recoE) {
+        k = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
+      } else {
+        const em::IndexList candidates = matcher->GeometricCandidates(0.9, 1.2);
+        k = PickElectron(candidates, rpx, rpy, rpz, rq, toHeadOn);
+      }
       if (k < 0) {
         continue;
       }
@@ -547,7 +564,9 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   // ===== Printout =====
   printf("%s\n", files);
   printf("method: %s\n", method);
-  printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)" : "truth-matched track");
+  printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)"
+                                     : realE ? "realistic: largest-pT negative track with a position-matched ECal cluster, 0.9 <= E/p <= 1.2"
+                                             : "truth-matched track");
   printf("events %ld; nGen %.0f, sigma %.1f nb => L_MC = %.3f pb^-1; projection to %.0f fb^-1 (x %.0f)\n",
          nEv, nGen, sigmaNb, lumiMC / 1e3, lumi, scale);
   printf("selected (Lambda candidate, %.2g < y (DA or e, see method), y < %.2g, x_L > %.2g): %ld, signal %ld; outside the bins %ld\n",
