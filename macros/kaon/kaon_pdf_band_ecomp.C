@@ -18,6 +18,8 @@
 //   outbase             output name without extension
 //   p2p                 point-to-point systematic (0.025)
 //   minMC               smallest number of simulated signal events for a bin to be drawn (3)
+//   drawNominal         also draw the band's centre line: (SCI + CSM)/2 at the drawn bin centres, joined linearly
+//                       like the band edges (dotted; false)
 #include "kaon_pdf_band.C"
 
 namespace {
@@ -36,8 +38,27 @@ TGraph* DrawEcompBand(const Geometry& g, bool glue, int color, double alpha, std
   return fill;
 }
 
+// the band's centre line: (SCI + CSM)/2 at the centres of the bins drawn for the true or the reco electron, in x_K order
+TGraph* NominalLine(const Geometry& truth, const Geometry& reco, bool glue) {
+  std::map<double, double> points;   // x_c -> central value
+  for (const Geometry* g : {&truth, &reco}) {
+    for (const auto& bin : g->drawn) {
+      points[bin.xc] = Central(bin, glue);
+    }
+  }
+  TGraph* line = new TGraph();
+  for (const auto& p : points) {
+    line->SetPoint(line->GetN(), p.first, p.second);
+  }
+  line->SetLineColor(kBlack);
+  line->SetLineStyle(3);
+  line->SetLineWidth(2);
+  return line;
+}
+
 // one figure (valence or glue): left old B0, right new B0, each with the reco-e and the true-e band
-void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, double p2p, const TString& png) {
+void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, double p2p, bool drawNominal,
+               const TString& png) {
   TCanvas c("c", "", 1600, 650);
   c.Divide(2, 1);
   std::vector<TObject*> keep;
@@ -50,8 +71,14 @@ void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, dou
     TGraph* fillReco = DrawEcompBand(*reco[panel], glue, kRecoColor[panel], 0.9, keep);
     TGraph* fillTrue = DrawEcompBand(*truth[panel], glue, kTrueColor[panel], 0.75, keep);
     DrawCurves(sci, csm);
+    TGraph* nominal = nullptr;
+    if (drawNominal) {
+      nominal = NominalLine(*truth[panel], *reco[panel], glue);
+      nominal->Draw("L same");
+      keep.push_back(nominal);
+    }
     gPad->RedrawAxis();
-    TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
+    TLegend* lg = new TLegend(0.62, drawNominal ? 0.62 : 0.66, 0.95, 0.9);
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
     lg->SetTextSize(0.034);
@@ -60,6 +87,9 @@ void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, dou
     lg->AddEntry(csm, "DSE-CSM", "l");
     lg->AddEntry(fillTrue, TString::Format("true e^{-}: stat #oplus %g%%", 100 * p2p), "f");
     lg->AddEntry(fillReco, TString::Format("reco e^{-}: stat #oplus %g%%", 100 * p2p), "f");
+    if (nominal) {
+      lg->AddEntry(nominal, "(SCI+CSM)/2 per bin", "l");
+    }
     lg->Draw();
     keep.push_back(lg);
   }
@@ -80,7 +110,7 @@ void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, dou
 }  // namespace
 
 void kaon_pdf_band_ecomp(const char* oldTruth, const char* oldReco, const char* newTruth, const char* newReco,
-                         const char* outbase, double p2p = 0.025, double minMC = 3)
+                         const char* outbase, double p2p = 0.025, double minMC = 3, bool drawNominal = false)
 {
   gStyle->SetOptStat(0);
 
@@ -101,6 +131,6 @@ void kaon_pdf_band_ecomp(const char* oldTruth, const char* oldReco, const char* 
   WriteTable(geos, p2p, minMC, TString(outbase) + ".txt");
   const Geometry* truth[2] = {&geos[0], &geos[2]};
   const Geometry* reco[2] = {&geos[1], &geos[3]};
-  PlotEcomp(truth, reco, false, p2p, TString(outbase) + "_uv.png");
-  PlotEcomp(truth, reco, true, p2p, TString(outbase) + "_glue.png");
+  PlotEcomp(truth, reco, false, p2p, drawNominal, TString(outbase) + "_uv.png");
+  PlotEcomp(truth, reco, true, p2p, drawNominal, TString(outbase) + "_glue.png");
 }

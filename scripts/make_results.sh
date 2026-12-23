@@ -122,6 +122,12 @@ describe() {
     sens_pdfbinslide_*)
       echo "stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty"
       ;;
+    pdfbandslide_*_ecomp_nominal_uv)
+      echo "x_K u_v^K band with the slide-like x_K bins, true vs reconstructed e (left old B0, right new B0), dotted: band centre (SCI+CSM)/2 at the bin centres"
+      ;;
+    pdfbandslide_*_ecomp_nominal_glue)
+      echo "x_K g^K (10 x_K)^2 band with the slide-like x_K bins, true vs reconstructed e (left old B0, right new B0), dotted: band centre (SCI+CSM)/2 at the bin centres"
+      ;;
     pdfbandslide_*_ecomp_uv)
       echo "x_K u_v^K band with the slide-like x_K bins: true vs reconstructed scattered e (left old B0, right new B0)"
       ;;
@@ -421,16 +427,23 @@ pdfband() {
   done
 }
 
-# pdfband_ecomp <dir> <tag>: the same band, true vs reconstructed electron per geometry (valence and glue figures),
-# from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt
+# pdfband_ecomp <dir> <tag> [kind] [prefix] [nominal]: the same band, true vs reconstructed electron per geometry
+# (valence and glue figures), from <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt; nominal=1: also the dotted
+# band-centre line, outputs <prefix>_<tag>_eme_ecomp_nominal*
 pdfband_ecomp() {
   local dir=$1
   local tag=$2
   local kind=${3:-pdfbins}
   local prefix=${4:-pdfband}
+  local nominal=${5:-0}
   local p=$dir/sens_${kind}_${tag}
   local out=$dir/${prefix}_${tag}_eme_ecomp
-  local args="\"${p}_old_eme_truth.txt\",\"${p}_old_eme_reco.txt\",\"${p}_new_eme_truth.txt\",\"${p}_new_eme_reco.txt\",\"$out\""
+  local extra=""
+  if [ "$nominal" = 1 ]; then
+    out=${out}_nominal
+    extra=",0.025,3,true"
+  fi
+  local args="\"${p}_old_eme_truth.txt\",\"${p}_old_eme_reco.txt\",\"${p}_new_eme_truth.txt\",\"${p}_new_eme_reco.txt\",\"$out\"$extra"
   if [ "$DRY_RUN" = 1 ]; then
     READS="${p}_old_eme_truth.txt ${p}_old_eme_reco.txt ${p}_new_eme_truth.txt ${p}_new_eme_reco.txt" \
         show "root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+($args)'" \
@@ -810,6 +823,8 @@ print(n1 + n2, (n1 + n2) / lumi, lumi / 1e3)")
   # the same band with the slide-like x_K edges
   pdfband $R msfall_9x130 pdfbinslide pdfbandslide
   pdfband_ecomp $R msfall_9x130 pdfbinslide pdfbandslide
+  # the same with the dotted band-centre line
+  pdfband_ecomp $R msfall_9x130 pdfbinslide pdfbandslide 1
   # plot steps of the plots for the talk
   NGEN_TEXT=$(python3 -c "print(f'{$NGEN:,}')")
   CREATES="${A}_angle.png ${A}_angle.pdf ${A}_mass.png ${A}_mass.pdf" run macros/kaon/b0_angle_mass.C $A plot \
