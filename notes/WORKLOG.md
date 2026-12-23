@@ -1380,3 +1380,5 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   the ssh session ends; set -u breaks sourcing the LCG setup).
 - Same for the 0.82 M sample (user): section 14 fills on lxplus9109/9103/9101/9102 (one per node, held ssh sessions,
   21:09-22:10), pdfbandslide_msfall_* (08eb733, 0commands.sh 52cf17f); numbers in SUMMARY step 11.
+- Band-centre line (user, 2026-12-23): dotted (SCI+CSM)/2 at the bin centres on the 0.82 M true-vs-reco figures,
+  *_ecomp_nominal_{uv,glue} (b49077c, 0commands.sh 11334e0); other figures unchanged.

@@ -624,6 +624,9 @@ compared with an "EIC 2.5 fb^-1" band.
   reco e). Main band (stat + 2.5 %) in the 0.1-wide bins, old B0 true e: 8.0 / 12.3 / 18.2 / 28.0 / 30.4 / 41.1 % at
   0.25 / 0.35 / 0.45 / 0.55 / 0.65 / 0.75; new B0 true e: 12.4 / 19.2 / 35.6 / 33.6 % to 0.55; old B0 reco e: 15.2 /
   31.9 / 31.9 / 50.3 % to 0.55; new B0 reco e: 27.0 / 50.3 % to 0.35. Stability <= 0.10 in all these bins (true e).
+  Trial (user): the true-vs-reco figures of the 0.82 M sample also with a dotted band-centre line, (SCI+CSM)/2 at the
+  drawn bin centres joined linearly like the band edges, so it lies exactly midway in both bands
+  (pdfbandslide_msfall_9x130_eme_ecomp_nominal_{uv,glue}; kaon_pdf_band_ecomp.C drawNominal, default off; b49077c).
 
 **Step 12: the 0.82 M-event Sullivan sample, both geometries** (2026-12-21; make_results.sh 14,
 results/14_kaon_sullivan_combined, all 101 files of its 0commands.sh; the 111k + the second production = 816,580
