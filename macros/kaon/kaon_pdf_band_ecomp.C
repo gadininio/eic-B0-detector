@@ -38,24 +38,6 @@ TGraph* DrawEcompBand(const Geometry& g, bool glue, int color, double alpha, std
   return fill;
 }
 
-// the band's centre line: (SCI + CSM)/2 at the centres of the bins drawn for the true or the reco electron, in x_K order
-TGraph* NominalLine(const Geometry& truth, const Geometry& reco, bool glue) {
-  std::map<double, double> points;   // x_c -> central value
-  for (const Geometry* g : {&truth, &reco}) {
-    for (const auto& bin : g->drawn) {
-      points[bin.xc] = Central(bin, glue);
-    }
-  }
-  TGraph* line = new TGraph();
-  for (const auto& p : points) {
-    line->SetPoint(line->GetN(), p.first, p.second);
-  }
-  line->SetLineColor(kBlack);
-  line->SetLineStyle(3);
-  line->SetLineWidth(2);
-  return line;
-}
-
 // one figure (valence or glue): left old B0, right new B0, each with the reco-e and the true-e band
 void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, double p2p, bool drawNominal,
                const TString& png) {
@@ -73,7 +55,7 @@ void PlotEcomp(const Geometry* truth[2], const Geometry* reco[2], bool glue, dou
     DrawCurves(sci, csm);
     TGraph* nominal = nullptr;
     if (drawNominal) {
-      nominal = NominalLine(*truth[panel], *reco[panel], glue);
+      nominal = NominalLine({truth[panel], reco[panel]}, glue);
       nominal->Draw("L same");
       keep.push_back(nominal);
     }

@@ -33,6 +33,8 @@
 //   label            extra line on the plots, e.g. "true scattered e^{-}"
 //   p2p              point-to-point systematic (0.025)
 //   minMC            smallest number of simulated signal events for a bin to be drawn (3; 10 until 2026-12-22)
+//   drawNominal      also draw the band's centre line: (SCI + CSM)/2 at the drawn bin centres, joined linearly like the
+//                    band edges (dotted; false)
 #include "../common/LambdaB0.h"
 #include "DSEKaon.h"
 #include "TCanvas.h"
@@ -169,6 +171,24 @@ TGraph* BandPolygon(const Geometry& g, bool withMC, bool glue) {
   return poly;
 }
 
+// the band's centre line: (SCI + CSM)/2 at the centres of the bins drawn in any of the given bands, in x_K order
+TGraph* NominalLine(const std::vector<const Geometry*>& geos, bool glue) {
+  std::map<double, double> points;   // x_c -> central value
+  for (const Geometry* g : geos) {
+    for (const auto& bin : g->drawn) {
+      points[bin.xc] = Central(bin, glue);
+    }
+  }
+  TGraph* line = new TGraph();
+  for (const auto& p : points) {
+    line->SetPoint(line->GetN(), p.first, p.second);
+  }
+  line->SetLineColor(kBlack);
+  line->SetLineStyle(3);
+  line->SetLineWidth(2);
+  return line;
+}
+
 // a model curve on a grid in x (log-spaced, so that it is smooth on both axes)
 TGraph* ModelCurve(double (*f)(double)) {
   TGraph* curve = new TGraph();
@@ -272,7 +292,8 @@ void SetMargins() {
 }
 
 // one geometry: left valence, right glue (linear x_K, as on the slide)
-void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p2p, const TString& png) {
+void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p2p, bool drawNominal,
+                  const TString& png) {
   TCanvas c("c", "", 1600, 650);
   c.Divide(2, 1);
   std::vector<TObject*> keep;
@@ -287,8 +308,14 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     DrawFrame(glue, keep, sci, csm);
     DrawBand(g, glue, colorIndex, true, keep, fill, fillMC);
     DrawCurves(sci, csm);
+    TGraph* nominal = nullptr;
+    if (drawNominal) {
+      nominal = NominalLine({&g}, glue);
+      nominal->Draw("L same");
+      keep.push_back(nominal);
+    }
     gPad->RedrawAxis();
-    TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
+    TLegend* lg = new TLegend(0.62, drawNominal ? 0.62 : 0.66, 0.95, 0.9);
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
     lg->SetTextSize(0.034);
@@ -297,6 +324,9 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     lg->AddEntry(csm, "DSE-CSM", "l");
     lg->AddEntry(fill, TString::Format("EIC %g fb^{-1}: stat #oplus %g%%", g.lumi, 100 * p2p), "f");
     lg->AddEntry(fillMC, TString::Format("#oplus MC stat (%.0f pb^{-1})", g.lumiMC), "f");
+    if (nominal) {
+      lg->AddEntry(nominal, "(SCI+CSM)/2 per bin", "l");
+    }
     lg->Draw();
     keep.push_back(lg);
   }
@@ -314,7 +344,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
 }
 
 // both geometries on one plot (main band only), left valence, right glue
-void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, const TString& png) {
+void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, bool drawNominal, const TString& png) {
   TCanvas c("c", "", 1600, 650);
   c.Divide(2, 1);
   std::vector<TObject*> keep;
@@ -332,8 +362,18 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
       DrawBand(geos[i], glue, geos[i].name.Contains("new") ? 1 : 0, false, keep, fills[i], fillMC);
     }
     DrawCurves(sci, csm);
+    TGraph* nominal = nullptr;
+    if (drawNominal) {
+      std::vector<const Geometry*> all;
+      for (const auto& g : geos) {
+        all.push_back(&g);
+      }
+      nominal = NominalLine(all, glue);
+      nominal->Draw("L same");
+      keep.push_back(nominal);
+    }
     gPad->RedrawAxis();
-    TLegend* lg = new TLegend(0.62, 0.66, 0.95, 0.9);
+    TLegend* lg = new TLegend(0.62, drawNominal ? 0.62 : 0.66, 0.95, 0.9);
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
     lg->SetTextSize(0.034);
@@ -342,6 +382,9 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
     lg->AddEntry(csm, "DSE-CSM", "l");
     for (size_t i = 0; i < geos.size(); ++i) {
       lg->AddEntry(fills[i], TString::Format("%s: stat #oplus %g%%", geos[i].name.Data(), 100 * p2p), "f");
+    }
+    if (nominal) {
+      lg->AddEntry(nominal, "(SCI+CSM)/2 per bin", "l");
     }
     lg->Draw();
     keep.push_back(lg);
@@ -381,7 +424,7 @@ void WriteTable(const std::vector<Geometry>& geos, double p2p, double minMC, con
 }  // namespace
 
 void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, const char* label = "",
-                   double p2p = 0.025, double minMC = 3)
+                   double p2p = 0.025, double minMC = 3, bool drawNominal = false)
 {
   gStyle->SetOptStat(0);
 
@@ -411,9 +454,9 @@ void kaon_pdf_band(const char* oldTxt, const char* newTxt, const char* outbase, 
   for (size_t i = 0; i < geos.size(); ++i) {
     const int colorIndex = geos[i].name.Contains("new") ? 1 : 0;
     const TString tag = geos[i].name.Contains("new") ? "new" : "old";
-    PlotGeometry(geos[i], colorIndex, label, p2p, TString(outbase) + "_" + tag + ".png");
+    PlotGeometry(geos[i], colorIndex, label, p2p, drawNominal, TString(outbase) + "_" + tag + ".png");
   }
   if (geos.size() == 2) {
-    PlotBoth(geos, label, p2p, TString(outbase) + "_both.png");
+    PlotBoth(geos, label, p2p, drawNominal, TString(outbase) + "_both.png");
   }
 }
