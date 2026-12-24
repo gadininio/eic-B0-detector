@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 17  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-24, commit c19f843.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-24, commit 765a416.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -308,4 +308,63 @@ python3 'macros/kaon/band_compare.py' 'results/17_kaon_fixed_e/band_compare_slid
 # creates: results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.txt
 #          results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.png  <- projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6), slide-like x_K bins, same events: band width vs x_K (top), S relative to the true e (bottom), old / new B0
 #          results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("#geq 3 MC events/bin|3|590|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt;#geq 10 MC events/bin|10|593|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc","true e^{-}, minMC 10 vs 3")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.png    <- x_K u_v^K band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.pdf    (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_minmc_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("#geq 3 MC events/bin|3|590|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt;#geq 10 MC events/bin|10|593|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc","reco e^{-}, minMC 10 vs 3")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc_uv.png    <- x_K u_v^K band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc_uv.pdf    (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_minmc_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("#geq 3 MC events/bin|3|590|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt;#geq 10 MC events/bin|10|593|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc","fixed reco e^{-} (E/p 0.9-1.2), minMC 10 vs 3")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc_uv.png    <- x_K u_v^K band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc_uv.pdf    (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_minmc_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("#geq 3 MC events/bin|3|590|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt;#geq 10 MC events/bin|10|593|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc","fixed reco e^{-} (E/p 0.9-1.6), minMC 10 vs 3")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc_uv.png    <- x_K u_v^K band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc_uv.pdf    (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_minmc_glue.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("reco e^{-}|3|801|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt;fixed, E/p 0.9-1.2|3|862|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt;fixed, E/p 0.9-1.6|3|418|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt;true e^{-}|3|922|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e","scattered e^{-}: true, reco, fixed reco")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e_uv.png    <- x_K u_v^K band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e_uv.pdf    (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_4e_glue.pdf  (same figure)
 
