@@ -714,9 +714,8 @@ compared with an "EIC 2.5 fb^-1" band.
   1,711 / 1,824 (band 3.32 / 3.57 / 3.48 / 3.43 %); 0.04-0.1 1,591 / 900 / 992 / 1,233 (3.54 / 4.17 / 4.04 / 3.79 %);
   0.1-0.2 502 / 122 / 159 / 316 (5.12 / 9.41 / 8.31 / 6.16 %); 0.2-0.4 227 / 50 / 55 / 129 (7.09 / 14.31 / 13.69 /
   9.15 %); 0.4-1 68.6 / 13.9 / 15.0 / 35.4 (12.33 / 26.91 / 25.93 / 17.00 %). New B0, 0.1-0.2: 201 / 51 / 65 / 117
-  (7.48 / 14.24 / 12.67 / 9.58 %). Step 1 (association, window 0.9-1.2) gains 5-11 % of S at low x_K but little above
-  x_K = 0.2 (+10 %): the barrel ScFi E/p peaks near 1.15, so only a third of the ScFi-fix electrons are inside 0.9-1.2
-  (section 16, table (e1)). Step 2 (0.9-1.6) doubles S above x_K = 0.1 and brings the band from about 2x the true-e
+  (7.48 / 14.24 / 12.67 / 9.58 %). Step 1 (association, window 0.9-1.2) gains 3-11 % of S below x_K = 0.1, 31 % in 0.1-0.2 and 8-10 % above: the barrel ScFi E/p peaks near 1.15, so only a third of the ScFi-fix electrons are inside 0.9-1.2
+  (section 16, table (e1)). Step 2 (0.9-1.6) doubles S or more above x_K = 0.1 and brings the band from about 2x the true-e
   width (reco e: 1.8-2.2x) to 1.2-1.4x; S is still 52-63 % of true e there (old B0). Per-mode band figures
   pdfband_msfall3_9x130_eme_fix12/16_{old,new,both}.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
