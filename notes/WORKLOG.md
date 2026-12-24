@@ -1458,3 +1458,29 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   make_results_15_2026-12-24_rerun.log, commit 87a9f32, exit 0): all 23 .txt tables and all PNGs byte-identical to
   87a9f32; the 31 PDFs differ only in CreationDate (checked with the dates stripped), so they were restored from git.
   The calorimeter overwrite left the analysis unchanged.
+
+## 2026-12-23/24: calorimeter re-simulation of batches 2 and 3; E/p windows (band session)
+- Production scripts (44854c3): dis_lambda_sample.sh SLIM_CALO=1 (the ECal clusters, their MC associations,
+  CalorimeterTrackProjections and the three TrackClusterMatches added to the slimmed output) and SIMSEED_OLD/NEW (the
+  Geant4 seed per geometry); dis_lambda.sub passes them; scripts/production/msf_resim_calo.sh builds the queue from the
+  original afterburned files and the seeds of the original simulation logs; scripts/tests/resim_check.C compares a
+  file with its original (leaf sums, added collections, ScFi associations).
+- Test job on batch 2 s1000 (into a new _calo folder): all 297 numeric leaves identical in both geometries, +1.9
+  kB/event, ScFi cluster for 13 of 13 barrel true-e tracks. Then both batches submitted into new _calo folders with EOS
+  at 980.9 of 1,000 GB: my check had used du of $EIC_DATA (494 GB), not the quota. The analysis session warned; the
+  clusters were held after 97 jobs started (only the test files written) and removed.
+- On the user's OK, the files overwritten in place instead (1a69131: copy to DEST under a temporary name, then rename;
+  LOGDIR/LOGGZ: new logs gzipped to <sample>/logs_calo; INPLACE=1), after the analysis session confirmed nothing of
+  its reads the folders. 22 originals kept for the comparison. In-place test on s1000, then clusters 21436483 (1,410)
+  and 21436484 (1,386; s2288 skipped), 2026-12-23 21:21 - 2026-12-24 02:21: all ALL_OK, no leftover temporary files,
+  every file rewritten (batch 3 new s2707 shows a 1970 modification time on EOS but is the new file); the 22 originals
+  identical to the new files (297 leaves each); quota 987.2 GB. Originals and the test folder deleted (user OK).
+  The analysis session reran section 15 on the new files: identical (its WORKLOG entry above).
+- E/p windows (user: is a different window better for the ScFi-fix clusters? E/p per region and per kind of
+  track-cluster association first): kaon_ep_windows.C (fill/plot). First design showed the other negative tracks;
+  discussed with the user (the leading-track alternative misses that any candidate in the window can win) and kept.
+  10-file test (no-fix pick = EICrecon's reco e in all events), then 8 parallel fills on lxplus993 (4.5 min). Found:
+  no wrong picks at all, because the Sullivan events have no hadronic final state. On request: upper edges 1.20-2.00
+  in 0.05 steps (refill), then the EICrecon-window and common-window scans and table (e4) (refill). Results in step 11.
+- make_results.sh section 16 (44e58a4; 0commands.sh 7ed7c34), run on lxplus993 (~12 min, four fills in parallel):
+  tables identical to the work-folder run. Told the analysis session before editing make_results.sh.

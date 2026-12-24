@@ -667,6 +667,27 @@ compared with an "EIC 2.5 fb^-1" band.
   from the track's projection. Possible reason, not checked: the electron radiated (bremsstrahlung) before the
   tracker measured it, so p is low, the track bends more, and the truth-associated cluster holds the photon's
   energy too.
+- E/p windows (2026-12-24; kaon_ep_windows.C, make_results.sh section 16, results/16_kaon_ep_windows; 44e58a4):
+  batches 2 and 3 after their calorimeter re-simulation (1.40 M events per geometry; band selection with the true e:
+  44,951 events old B0, 16,863 new B0). Each negative track gets three kinds of cluster: EICrecon (the first cluster
+  EICrecon attached), ScFi fix (tracks without one: the largest truth-associated EcalBarrelScFiClusters cluster, as in
+  the fixed reco e but for every track) and inclusive (EICrecon if any, else ScFi fix); eta regions endcap -4..-2,
+  transition -2..-1.5, barrel -1.5..1.3; the pick is EICrecon's rule (largest head-on pT among the candidates).
+  E/p of the truth-matched track (table (e1), figure ep_msf23_9x130_*_ep), old B0: ScFi fix barrel peak ~1.15 and a
+  flat tail to 3 (5.3 % above 3), 33.6 / 58.7 / 71.8 / 92.4 % in 0.9-1.2 / -1.6 / -2.0 / -3.0; ScFi fix transition
+  peak ~1.05, falling tail, 45.3 / 67.1 / 79.0 / 86.9 %; EICrecon barrel (merged cluster, only 1,304 tracks) peak
+  ~1.15-1.2, 66.0 % in 0.9-1.2 but 95.9 % in 0.9-1.6; EICrecon transition 75.9 % in 0.9-1.2 with a low-side tail
+  (0.8-2.0: 83.9 %); endcap 86.9 % in 0.9-1.2, 95.5 % in 0.9-2.0.
+  Electron picked, % of the band-selected events, old B0, lower edge 0.9, no fix -> upper edge 1.2 / 1.6 / 2.0 / 3.0
+  (table (e4) with every 0.05 step; figures _scan, _scaneic, _scanboth): ScFi-fix window (EICrecon clusters keep
+  0.9-1.2): barrel 21.6 -> 44.2 / 61.0 / 69.9 / 83.7, transition 51.8 -> 66.1 / 73.0 / 76.8 / 79.3, all eta 75.5 ->
+  79.8 / 82.3 / 83.7 / 85.4. EICrecon window without the fix: endcap 86.8 -> 86.8 / 93.4 / 95.4 / 97.3; transition and
+  barrel at most 54 / 32 % (most of their electrons have no EICrecon cluster). One common window: barrel 44.2 / 70.8 /
+  79.9 / 93.7 (61 % already at 1.3: both barrel peaks sit at ~1.15), transition 66.1 / 74.8 / 78.7 / 81.6, all eta
+  79.8 / 88.4 / 91.4 / 94.5. New B0 within ~2 points; lower edge 0.8 instead of 0.9: +1-5 points (most in the
+  transition). Wrong track picked <= 0.01 % for every window: the Sullivan events have no hadronic final state (10
+  other negative tracks with a cluster in 44,929 events, old B0), so this sample gives only the gain of a wider window,
+  not its cost.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -831,6 +852,7 @@ first pitfalls: `README.md`.
 | `msf_9x130_xl55_2_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_2.sh; cluster 21173927, all 1,410 files |
 | `msf_9x130_xl55_3/gen`, `msf_9x130_xl55_3_ab/gen` | third Sullivan sample, same filter and wmax, 693,374 events, sigma_F = 0.809165 nb (856.9 pb^-1), then the afterburner | condor `msf_gen.sub` 21426637 (63 chunks, seeds 74-136; chunk 75 lost at the copy to EOS, 62 used), pipeline_xl55_3.sh (combine from s2235, 1,387 files s2235-s3621, afterburner) |
 | `msf_9x130_xl55_3_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_3.sh; cluster 21426641, 1,386 of 1,387 files (new B0 s2288 missing) |
+| `msf_9x130_xl55_2_ab`, `msf_9x130_xl55_3_ab` (2026-12-23/24) | the same events again, with the calorimeter collections (ECal clusters, their MC associations, track projections, track-cluster matches; +1.9 kB/event), replacing the files in place | `INPLACE=1 scripts/production/msf_resim_calo.sh <sample>` (SLIM_CALO=1; same afterburned input, container, geometries and EICrecon, and the original Geant4 seed per file and geometry from the simulation logs); clusters 21436483 / 21436484, 2,796 jobs ALL_OK; identical events (scripts/tests/resim_check.C on 22 files: all 297 numeric leaves); batch 3 old s2288 not redone (no new-B0 seed), so it has no calorimeter collections; new logs gzipped in `<sample>/logs_calo` |
 
 HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
 ```bash
@@ -861,8 +883,12 @@ Smoke test before a production (10 events, both geometries, into /tmp):
    Steps 2-4 for msf_9x130_xl55_2 and msf_9x130_xl55_3 run automatically after step 1 (~/private/eic/logs/
    pipeline_xl55_2.sh, pipeline_xl55_3.sh, detached; the same script with the sample name and the first file number).
 5. Analysis: make_results.sh section 13 (111k) / 14 (111k + second production) / 15 (+ third production).
+6. More collections later (e.g. SLIM_CALO=1): `scripts/production/msf_resim_calo.sh <sample> [first last]` simulates
+   the same events again (the Geant4 seeds of the simulation logs, SIMSEED_OLD/NEW); one test job first, compared with
+   the original by `scripts/tests/resim_check.C`; INPLACE=1 replaces the files (temporary name, then rename).
 Size before submitting: ~0.037 MB per event per geometry slimmed (1.2 MB unslimmed); check `eos quota -m`
-(usedlogicalbytes vs maxlogicalbytes = 1 TB).
+(usedlogicalbytes vs maxlogicalbytes = 1 TB). The quota is shared with the non-EIC folders: `du $EIC_DATA` is not the
+quota (2026-12-23: 494 GB in $EIC_DATA with 981 GB of 1 TB used).
 
 ### Analysis
 `scripts/make_results.sh [section ...]` remakes `results/<NN>_*`; each section lists its macro calls with all arguments,
@@ -915,9 +941,11 @@ before 2026-12-14 need one fill run before they can be redrawn.
   kept). Next: a realistic barrel variant (our position match of the track projection, CalorimeterTrackProjections, to
   the ScFi clusters; both stored in the 111k files, so no resimulation needed to compare); the split of the remaining
   barrel loss; the ScFi E/p tail (the position-match check points to tracks far from their cluster: radiation?);
-  E/p windows per region (endcap / transition / barrel; proposed, not started); purity on the Pythia DIS sample
-  (lambda_dis_9x130 keeps the clusters). Batch 2 and 3 would need re-reconstruction with the calorimeter collections
-  only if the fix is to be used on the full sample.
+  E/p windows: the gain is measured (step 11, section 16, 2026-12-24); the cost (wrong picks) needs a sample with the
+  hadronic final state, e.g. the Pythia DIS sample lambda_dis_9x130 (keeps the clusters); also to try (user,
+  2026-12-24): the ScFi cluster (or EcalEndcapN + ScFi) even when an EICrecon cluster exists, in the transition and
+  barrel; E/p vs track momentum for the barrel ScFi tail. Batches 2 and 3 have the calorimeter collections since their
+  re-simulation of 2026-12-23/24 (not batch 3 old s2288).
   Later (user, 2026-12-23: not now): a clean truth-free version, i.e. the realistic electron ("real" mode: EICrecon
   position matches + its E/p rule) as the base plus the position-matched ScFi cluster where it has none, compared with
   true e; then in kaon_sensitivity.C "real" mode for all negative tracks. Check the matching distance first (front-face
