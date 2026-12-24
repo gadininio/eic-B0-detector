@@ -718,6 +718,18 @@ compared with an "EIC 2.5 fb^-1" band.
   (section 16, table (e1)). Step 2 (0.9-1.6) doubles S or more above x_K = 0.1 and brings the band from about 2x the true-e
   width (reco e: 1.8-2.2x) to 1.2-1.4x; S is still 52-63 % of true e there (old B0). Per-mode band figures
   pdfband_msfall3_9x130_eme_fix12/16_{old,new,both}.
+- Slide-like x_K bins, four electrons on the same events (user, 2026-12-24; section 17, c19f843, 765a416): true, reco,
+  fix12 and fix16 filled on section 17's file list (1,509,454 events per geometry; true and reco 13 events fewer
+  selected than in section 15, the s2288 events). band_compare_slide_msfall3_9x130.txt, old B0, S at 1 fb^-1 (band %),
+  true / reco / fix12 / fix16: 0.2-0.3 158 / 40 / 44 / 93 (8.4 / 16.0 / 15.2 / 10.7); 0.3-0.4 70 / 10 / 11 / 36 (12.2 /
+  31.4 / 30.7 / 16.8); 0.4-0.5 34 / 7.5 / 8.0 / 19 (17.3 / 36.6 / 35.4 / 22.9); 0.5-0.6 15 / 3.8 / 3.8 / 7.0 (25.9 /
+  51.7 / 51.7 / 38.0). Above x_K = 0.2 fix16 keeps 47-63 % of the true-e S, reco 15-26 %, fix12 as reco.
+  Overlays (kaon_pdf_band_multi.C, new): pdfbandslide_msfall3_9x130_eme_4e_{uv,glue} (minMC 3, reco behind, then fix12,
+  fix16, true; fix12 covers reco almost exactly) and per electron pdfbandslide_msfall3_9x130_eme_<e>_minmc_{uv,glue}
+  (light: minMC 3, dark: minMC 10; the band is the same in the bins both draw). Last drawn bin, minMC 10 -> 3 (tables
+  *_minmc.txt): old B0 true 0.6-0.7 -> 0.8-0.9, reco and fix12 0.4-0.5 -> 0.6-0.7, fix16 0.6-0.7 -> 0.7-0.8; new B0 true
+  0.5-0.6 -> 0.8-0.9 (three bins of 3 events each), reco and fix12 0.3-0.4 -> 0.5-0.6, fix16 0.4-0.5 -> 0.5-0.6.
+  kaon_pdf_band.C legend: "MC stat (1.51 M events)" instead of L_MC (user; earlier band figures keep L_MC until rerun).
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.

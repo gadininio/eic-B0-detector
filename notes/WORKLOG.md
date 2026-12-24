@@ -1503,3 +1503,8 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - make_results.sh 17 on lxplus993: 48.5 min (8 fills in parallel). Results in step 12 of SUMMARY.md (old B0 at
   x_K 0.1-0.2: S true 502, reco 122, fix12 159, fix16 316; band 5.1 / 9.4 / 8.3 / 6.2 %). Commits 454be7b, 6079afb.
   Told the analysis session before the edits.
+- Later the same day (user): the four electrons with the slide-like x_K bins on the same events (8 fills, 44 min on
+  lxplus993; band_compare.py now matches bins by their edges: a printout lists only bins with simulated signal, which
+  broke the first try; the default-bin table is unchanged); the MC-stat legend in events; kaon_pdf_band_multi.C for
+  overlaid bands: minMC 10 vs 3 per electron and the four electrons with minMC 3 (layout: y axis 35 % higher, short
+  titles). Commits c19f843, 9782106, 765a416, 40aff56.
