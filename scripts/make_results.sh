@@ -106,6 +106,12 @@ describe() {
     kin_*)
       echo "DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)"
       ;;
+    ep_*_scanscfiall)
+      echo "E/p windows: the same as _scanboth, but transition and barrel tracks use their ScFi cluster even where EICrecon attached one (else the inclusive cluster)"
+      ;;
+    ep_*_scansum)
+      echo "E/p windows: the same as _scanboth, but transition tracks use the EcalEndcapN + ScFi cluster energy and barrel tracks their ScFi cluster (else the inclusive cluster)"
+      ;;
     ep_*_scaneic)
       echo "E/p windows: the same as _scan for the EICrecon-cluster E/p window (no ScFi fix)"
       ;;
@@ -116,7 +122,7 @@ describe() {
       echo "E/p windows: electron picked / nothing picked / wrong track picked vs the upper edge of the ScFi-fix E/p window (EICrecon clusters keep 0.9-1.2), per true-e eta region; dotted: no fix (EICrecon reco e)"
       ;;
     ep_*_ep)
-      echo "E/p windows: E/p of the truth-matched e track and of the other negative tracks, per kind of cluster (EICrecon, ScFi fix, inclusive) and eta region"
+      echo "E/p windows: E/p of the truth-matched e track and of the other negative tracks, per kind of cluster (EICrecon, ScFi fix, inclusive, ScFi for all tracks, EcalEndcapN + ScFi) and eta region"
       ;;
     diag_*_eid)
       echo "band diagnostics: electron identification of the true scattered e (no track / no cluster / E/p / chosen) vs eta, Q2, x_K; E/p per eta slice"
@@ -333,7 +339,8 @@ figures() {
       ;;
     kaon_ep_windows)
       echo "${out}_ep.png ${out}_ep.pdf ${out}_scan.png ${out}_scan.pdf ${out}_scaneic.png ${out}_scaneic.pdf"
-      echo "${out}_scanboth.png ${out}_scanboth.pdf"
+      echo "${out}_scanboth.png ${out}_scanboth.pdf ${out}_scanscfiall.png ${out}_scanscfiall.pdf"
+      echo "${out}_scansum.png ${out}_scansum.pdf"
       ;;
     compare_acc)
       echo "$out.png $out.pdf"
@@ -958,8 +965,10 @@ fi
 # ===== 16 E/p windows of the scattered-electron candidates =====
 # Which E/p window for the scattered-electron candidates (kaon_ep_windows.C, 2026-12-24): with the band selection
 # (true e), the E/p of the truth-matched track per kind of cluster (EICrecon; barrel ScFi "fix" for the tracks without
-# an EICrecon cluster; inclusive) and eta region, and the electron pick vs the upper edge of the E/p window (ScFi-fix
-# window, EICrecon window without the fix, one common window). Batches 2 and 3 (msf_9x130_xl55_{2,3}_ab, with the
+# an EICrecon cluster; inclusive; ScFi cluster for every track; EcalEndcapN + ScFi) and eta region, and the electron
+# pick vs the upper edge of the E/p window (ScFi-fix window, EICrecon window without the fix, one common window, the
+# common window with the ScFi cluster in the transition and barrel or with EcalEndcapN + ScFi in the transition).
+# Batches 2 and 3 (msf_9x130_xl55_{2,3}_ab, with the
 # calorimeter collections since their re-simulation of 2026-12-23; batch 3 old s2288 was not re-simulated and is left
 # out). One fill per geometry and batch (the four in parallel; file lists in $EIC_WORK), the two batches added with
 # hadd, then the plot step. The Sullivan sample has no hadronic final state: the cost of a wider window (wrong picks)

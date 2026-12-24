@@ -14,6 +14,10 @@
 //              (em::ScFiTruth of ElectronMatch.h; MC particle of the truth-matched track: MCScatteredElectrons, of the
 //              others: ReconstructedChargedParticleAssociations, highest weight)
 //   inclusive  the EICrecon cluster if there is one, else the ScFi-fix cluster
+//   ScFi all   (since 2026-12-24, user: is the ScFi cluster better even where EICrecon attached one?) the largest
+//              EcalBarrelScFiClusters cluster of the track's MC particle, for every track
+//   sum        (the same date) EcalEndcapN + ScFi: the energy of the EICrecon cluster if it is an EcalEndcapN cluster,
+//              plus that of the ScFi-all cluster (the merged barrel cluster is left out, as it holds the ScFi energy)
 // Eta regions (head-on frame, electron beam along -z): endcap -4 < eta < -2, transition -2 < eta < -1.5, barrel
 // -1.5 < eta < 1.3 (outside: only in "all").
 // (1) E/p (E of the cluster, p = |track|) of the truth-matched track and of the other negative tracks of the same
@@ -27,6 +31,9 @@
 //     per reconstructed x_K bin (band's bins, true e). Reference: no fix (EICrecon clusters only, = reco e).
 //     Also (since 2026-12-24) the same scan of the EICrecon-cluster window without the ScFi fix, and of one common window
 //     for the EICrecon and the ScFi-fix clusters (all regions; per true-electron region).
+//     And two variants of the common window (same date): "ScFi in transition + barrel" (tracks of these regions use
+//     their ScFi-all cluster, the inclusive one if they have none) and "sum in transition" (transition tracks use the
+//     sum, barrel tracks the ScFi-all cluster, each the inclusive one if missing); endcap tracks keep the inclusive one.
 // The selection functions (FindBin, BestLambdaPair, InTrueRegion) are copies of those of kaon_band_diagnostics.C.
 //
 // Two steps (mode):
@@ -36,8 +43,9 @@
 // Creates
 //   fill: <output>.root
 //   plot: <output>_ep.png/.pdf (E/p per association and region), <output>_scan.png/.pdf (ScFi-fix window scan),
-//         <output>_scaneic.png/.pdf (EICrecon-cluster window, no ScFi fix) and <output>_scanboth.png/.pdf (one window
-//         for both kinds of cluster); tables (e1)-(e4)
+//         <output>_scaneic.png/.pdf (EICrecon-cluster window, no ScFi fix), <output>_scanboth.png/.pdf (one window
+//         for both kinds of cluster), <output>_scanscfiall.png/.pdf (common window, ScFi cluster in transition +
+//         barrel) and <output>_scansum.png/.pdf (common window, sum in the transition); tables (e1)-(e4)
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_ep_windows.C+("fill","<files>","<outbase>")' > <outbase>.txt
 //   root -l -b -q 'macros/kaon/kaon_ep_windows.C+("plot","<outbase>.root","<outbase>")'
@@ -92,8 +100,9 @@ const char* const kRegionName[kNRegion + 1] = {"endcap, -4 < #eta < -2", "transi
 const char* const kRegionText[kNRegion + 1] = {"endcap", "transition", "barrel", "outside", "all eta"};
 
 // kinds of track-cluster association
-enum EAssoc { kAssocEICrecon, kAssocScFi, kAssocInclusive, kNAssoc };
-const char* const kAssocName[kNAssoc] = {"EICrecon cluster", "ScFi fix", "inclusive"};
+enum EAssoc { kAssocEICrecon, kAssocScFi, kAssocInclusive, kAssocScFiAll, kAssocSum, kNAssoc };
+const char* const kAssocName[kNAssoc] = {"EICrecon cluster", "ScFi fix", "inclusive", "ScFi, all tracks",
+                                         "EcalEndcapN + ScFi"};
 
 // windows of the ScFi-fix clusters
 const int kNLo = 2;
@@ -118,19 +127,27 @@ bool InTable(int u)
 const int kNScan = 4;
 const char* const kScanName[kNScan] = {"all regions", "endcap only", "transition only", "barrel only"};
 
-// kinds of window scan (Figures 2-4; since 2026-12-24): the ScFi-fix window (EICrecon clusters keep kEpMin-kEpMax),
-// the EICrecon-cluster window (no ScFi fix), one common window for both kinds of cluster ("all regions" each)
-enum EScanKind { kKindScFi, kKindEic, kKindBoth, kNKind };
-const char* const kKindHist[kNKind] = {"scan_0", "scanEic", "scanBoth"};
+// kinds of window scan (Figures 2-6; since 2026-12-24): the ScFi-fix window (EICrecon clusters keep kEpMin-kEpMax),
+// the EICrecon-cluster window (no ScFi fix), one common window for both kinds of cluster, and the common window with
+// the ScFi cluster in the transition and barrel or with the sum in the transition ("all regions" each)
+enum EScanKind { kKindScFi, kKindEic, kKindBoth, kKindScFiAll, kKindSum, kNKind };
+const char* const kKindHist[kNKind] = {"scan_0", "scanEic", "scanBoth", "scanScFiAll", "scanSum"};
 const char* const kKindAxis[kNKind] = {"upper edge of the ScFi-fix E/p window",
                                        "upper edge of the EICrecon-cluster E/p window",
+                                       "upper edge of the common E/p window",
+                                       "upper edge of the common E/p window",
                                        "upper edge of the common E/p window"};
-const char* const kKindTitle[kNKind] = {"ScFi-fix E/p window (all regions; EICrecon clusters keep 0.9-1.2)",
-                                        "EICrecon-cluster E/p window (no ScFi fix)",
-                                        "one E/p window for the EICrecon and the ScFi-fix clusters"};
-const char* const kKindSuffix[kNKind] = {"_scan", "_scaneic", "_scanboth"};
+const char* const kKindTitle[kNKind] = {
+    "ScFi-fix E/p window (all regions; EICrecon clusters keep 0.9-1.2)",
+    "EICrecon-cluster E/p window (no ScFi fix)",
+    "one E/p window for the EICrecon and the ScFi-fix clusters",
+    "one E/p window; transition and barrel tracks use their ScFi cluster (else EICrecon)",
+    "one E/p window; transition: EcalEndcapN + ScFi energy, barrel: ScFi cluster (else EICrecon)"};
+const char* const kKindSuffix[kNKind] = {"_scan", "_scaneic", "_scanboth", "_scanscfiall", "_scansum"};
 const char* const kKindName[kNKind] = {"ScFi-fix window (EICrecon 0.9-1.2)", "EICrecon window (no ScFi fix)",
-                                       "common window (EICrecon + ScFi fix)"};
+                                       "common window (EICrecon + ScFi fix)",
+                                       "common window, ScFi cluster in transition + barrel",
+                                       "common window, EcalEndcapN + ScFi in transition, ScFi in barrel"};
 
 // outcome of the electron pick
 enum EOutcome { kRight, kWrong, kNone, kNOutcome };
@@ -213,6 +230,8 @@ struct Track {
   double pt = 0;         // pT in the head-on frame (the pick's ordering)
   double epEic = -1;     // E/p with the EICrecon cluster (-1: none)
   double epScFi = -1;    // E/p with the ScFi-fix cluster (-1: none, or the track has an EICrecon cluster)
+  double epScFiAll = -1; // E/p with the largest ScFi cluster of the track's MC particle (-1: none)
+  double epSum = -1;     // E/p with EcalEndcapN (if that is the EICrecon cluster) + ScFi-all energy (-1: neither)
 };
 
 // E/p of the track for association a (-1: no cluster of that kind)
@@ -223,6 +242,12 @@ double TrackEp(const Track& t, int a)
   }
   if (a == kAssocScFi) {
     return t.epScFi;
+  }
+  if (a == kAssocScFiAll) {
+    return t.epScFiAll;
+  }
+  if (a == kAssocSum) {
+    return t.epSum;
   }
   return t.epEic >= 0 ? t.epEic : t.epScFi;
 }
@@ -259,16 +284,33 @@ int Pick(const std::vector<Track>& tracks, bool withFix, int scan, double lo, do
   return best;
 }
 
-// candidate of the EICrecon-window scan (kKindEic: no ScFi fix) or of the common-window scan (kKindBoth)
+// E/p used by the scans kKindEic-kKindSum (-1: no cluster): kKindEic the EICrecon cluster; kKindBoth the inclusive
+// one; kKindScFiAll the ScFi-all cluster in the transition and barrel; kKindSum the sum in the transition and the
+// ScFi-all cluster in the barrel; otherwise, or if that cluster is missing, the inclusive one
+double KindEp(const Track& t, int kind)
+{
+  if (kind == kKindEic) {
+    return t.epEic;
+  }
+  const bool transition = t.region == kTransition;
+  const bool barrel = t.region == kBarrel;
+  if (kind == kKindScFiAll && (transition || barrel) && t.epScFiAll >= 0) {
+    return t.epScFiAll;
+  }
+  if (kind == kKindSum && transition && t.epSum >= 0) {
+    return t.epSum;
+  }
+  if (kind == kKindSum && barrel && t.epScFiAll >= 0) {
+    return t.epScFiAll;
+  }
+  return TrackEp(t, kAssocInclusive);
+}
+
+// candidate of the scans kKindEic-kKindSum: its E/p of that kind in [lo, hi]
 bool IsCandidateKind(const Track& t, int kind, double lo, double hi)
 {
-  if (t.epEic >= 0) {
-    return t.epEic >= lo && t.epEic <= hi;
-  }
-  if (kind == kKindEic || t.epScFi < 0) {
-    return false;
-  }
-  return t.epScFi >= lo && t.epScFi <= hi;
+  const double ep = KindEp(t, kind);
+  return ep >= 0 && ep >= lo && ep <= hi;
 }
 
 // the pick of those scans: the candidate with the largest head-on pT; -1 if none
@@ -336,8 +378,8 @@ struct Histos {
   TH2D* ep[kNAssoc][2];       // E/p (x) vs track region (y); [a][0] truth-matched track, [a][1] other negative tracks
   TH3D* scan[kNScan][kNLo];   // upper edge index (x) x true-electron region (y) x outcome (z)
   TH3D* scanXK[kNLo];         // "all regions" scan: upper edge index x reconstructed x_K bin (kNX = outside) x outcome
-  TH3D* scanEic[kNLo];        // EICrecon-cluster window, no ScFi fix: upper edge index x true-electron region x outcome
-  TH3D* scanBoth[kNLo];       // common window for both kinds of cluster: the same
+  TH3D* scanKind[kNKind][kNLo];   // scans kKindEic-kKindSum ([kKindScFi]: unused, = scan[0]): upper edge index x
+                                  // true-electron region x outcome
   TH2D* base;                 // no fix: true-electron region x outcome
   TH2D* baseXK;               // no fix: reconstructed x_K bin x outcome
   TH1D* counts;               // bin 1: events read, 2: band-selected events, 3: pick without fix = EICrecon's reco e
@@ -360,10 +402,11 @@ struct Histos {
     for (int l = 0; l < kNLo; ++l) {
       scanXK[l] = new TH3D(TString::Format("scanXK_%d", l), "", kNUp, 0, kNUp, kNX + 1, 0, kNX + 1, kNOutcome, 0,
                            kNOutcome);
-      scanEic[l] = new TH3D(TString::Format("scanEic_%d", l), "", kNUp, 0, kNUp, kNRegion, 0, kNRegion, kNOutcome, 0,
-                            kNOutcome);
-      scanBoth[l] = new TH3D(TString::Format("scanBoth_%d", l), "", kNUp, 0, kNUp, kNRegion, 0, kNRegion, kNOutcome, 0,
-                             kNOutcome);
+      scanKind[kKindScFi][l] = nullptr;
+      for (int kind = kKindEic; kind < kNKind; ++kind) {
+        scanKind[kind][l] = new TH3D(TString::Format("%s_%d", kKindHist[kind], l), "", kNUp, 0, kNUp, kNRegion, 0,
+                                     kNRegion, kNOutcome, 0, kNOutcome);
+      }
     }
     base = new TH2D("base", "", kNRegion, 0, kNRegion, kNOutcome, 0, kNOutcome);
     baseXK = new TH2D("baseXK", "", kNX + 1, 0, kNX + 1, kNOutcome, 0, kNOutcome);
@@ -383,8 +426,9 @@ struct Histos {
     }
     for (int l = 0; l < kNLo; ++l) {
       scanXK[l]->Write();
-      scanEic[l]->Write();
-      scanBoth[l]->Write();
+      for (int kind = kKindEic; kind < kNKind; ++kind) {
+        scanKind[kind][l]->Write();
+      }
     }
     base->Write();
     baseXK->Write();
@@ -528,22 +572,28 @@ void Fill(const char* input, const char* outbase, double xLMin, double yMin, dou
       v.Transform(toHeadOn);
       t.region = Region(v.Eta());
       t.pt = v.Pt();
+      double eEic = -1;
+      bool eicIsEndcapN = false;
       if (clEnd[k] > clBeg[k]) {
-        const double e = ClusterEnergy(clCol[clBeg[k]], clIdx[clBeg[k]], eEcalN, eEcalB, eEcalP);
-        t.epEic = e >= 0 ? e / p.Mag() : -1;
+        eEic = ClusterEnergy(clCol[clBeg[k]], clIdx[clBeg[k]], eEcalN, eEcalB, eEcalP);
+        eicIsEndcapN = clCol[clBeg[k]] == em::kColEcalN && eEic >= 0;
+        t.epEic = eEic >= 0 ? eEic / p.Mag() : -1;
       }
-      if (t.epEic < 0) {
-        // MC particle of the track: the scattered electron for the truth-matched track, else the charged particle's
-        // best association (matched by momentum)
-        int mck = t.truth ? im : -1;
-        for (int c = 0; c < reco.N() && mck < 0; ++c) {
-          if ((reco.P(c) - p).Mag() < 1e-4 * p.Mag()) {
-            mck = mc[c];
-          }
+      // MC particle of the track: the scattered electron for the truth-matched track, else the charged particle's
+      // best association (matched by momentum)
+      int mck = t.truth ? im : -1;
+      for (int c = 0; c < reco.N() && mck < 0; ++c) {
+        if ((reco.P(c) - p).Mag() < 1e-4 * p.Mag()) {
+          mck = mc[c];
         }
-        const double e = scfi.Energy(mck);
-        t.epScFi = e > 0 ? e / p.Mag() : -1;
       }
+      const double eScFi = scfi.Energy(mck);
+      t.epScFiAll = eScFi > 0 ? eScFi / p.Mag() : -1;
+      if (t.epEic < 0) {
+        t.epScFi = t.epScFiAll;
+      }
+      const double eSum = (eicIsEndcapN ? eEic : 0) + (eScFi > 0 ? eScFi : 0);
+      t.epSum = eSum > 0 ? eSum / p.Mag() : -1;
       tracks.push_back(t);
     }
     if (!foundTruth) {
@@ -583,10 +633,10 @@ void Fill(const char* input, const char* outbase, double xLMin, double yMin, dou
           h.scan[sc][l]->Fill(u + 0.5, regionTrue + 0.5, out + 0.5);
           if (sc == 0) {
             h.scanXK[l]->Fill(u + 0.5, col + 0.5, out + 0.5);
-            const int outEic = Outcome(tracks, PickKind(tracks, kKindEic, kLo[l], kUp[u]));
-            const int outBoth = Outcome(tracks, PickKind(tracks, kKindBoth, kLo[l], kUp[u]));
-            h.scanEic[l]->Fill(u + 0.5, regionTrue + 0.5, outEic + 0.5);
-            h.scanBoth[l]->Fill(u + 0.5, regionTrue + 0.5, outBoth + 0.5);
+            for (int kind = kKindEic; kind < kNKind; ++kind) {
+              const int outKind = Outcome(tracks, PickKind(tracks, kind, kLo[l], kUp[u]));
+              h.scanKind[kind][l]->Fill(u + 0.5, regionTrue + 0.5, outKind + 0.5);
+            }
           }
         }
       }
@@ -793,6 +843,22 @@ void DrawScanPanel(TFile* f, int kind, int region, bool wrongRow, bool legend, s
   }
 }
 
+// number of associations in the file (fills before 2026-12-24 have the first three)
+int AssocInFile(TFile* f)
+{
+  int n = 0;
+  while (n < kNAssoc && f->Get<TH2D>(TString::Format("ep_%d_0", n))) {
+    ++n;
+  }
+  return n;
+}
+
+// is the scan kind in the file? (kKindEic/kKindBoth since 2026-12-24, kKindScFiAll/kKindSum later that day)
+bool KindInFile(TFile* f, int kind)
+{
+  return f->Get<TH3D>(TString::Format("%s_0", kKindHist[kind])) != nullptr;
+}
+
 // table (e1): E/p of the truth-matched track (fractions in windows) and other tracks per event, per association/region
 void PrintEp(TFile* f)
 {
@@ -803,7 +869,7 @@ void PrintEp(TFile* f)
   printf("  %-17s %-11s | %8s %7s %7s %7s %7s %7s %6s | %7s %7s %7s %7s %7s\n", "association", "region", "tracks",
          "0.9-1.2", "0.9-1.6", "0.9-2.0", "0.8-2.0", "0.9-3.0", ">3", "0.9-1.2", "0.9-1.6", "0.9-2.0", "0.8-2.0",
          "0.9-3.0");
-  for (int a = 0; a < kNAssoc; ++a) {
+  for (int a = 0; a < AssocInFile(f); ++a) {
     for (int k = 0; k <= kNRegion; ++k) {
       if (k == kOutside) {
         continue;
@@ -894,14 +960,17 @@ void PrintScanXK(TFile* f, int l)
   }
 }
 
-// table (e4): every upper edge (lower edge kLo[l]) of the three kinds of scan: electron picked [%] per true-electron
-// region, wrong track picked [%] of all events
+// table (e4): every upper edge (lower edge kLo[l]) of the kinds of scan in the file: electron picked [%] per
+// true-electron region, wrong track picked [%] of all events
 void PrintAllEdges(TFile* f, int l)
 {
   TH2D* base = f->Get<TH2D>("base");
   printf("\n(e4) electron picked %% per true-electron region and wrong track picked %% (all eta), every upper edge, "
          "lower edge %.1f\n", kLo[l]);
   for (int kind = 0; kind < kNKind; ++kind) {
+    if (!KindInFile(f, kind)) {
+      continue;
+    }
     TH3D* h = f->Get<TH3D>(TString::Format("%s_%d", kKindHist[kind], l));
     printf("  %s\n", kKindName[kind]);
     printf("    %-8s | %8s %10s %8s %8s | %8s\n", "upper", "endcap", "transition", "barrel", "all eta", "wrong");
@@ -937,12 +1006,14 @@ void Plot(const char* input, const char* output)
 
   // ===== Figure 1: E/p per association and region =====
   {
-    TCanvas c("c1", "", 2200, 1500);
-    tl.DrawLatex(0.5, 0.98, title + ": E/p of the band-selected events (true e^{-})");
-    TPad pm("pm1", "", 0, 0, 1, 0.96);
+    const int nAssoc = AssocInFile(f);
+    TCanvas c("c1", "", 2200, 500 * nAssoc);
+    tl.SetTextSize(0.051 / nAssoc);   // the same size as 0.017 on the 3-row canvas
+    tl.DrawLatex(0.5, 1 - 0.06 / nAssoc, title + ": E/p of the band-selected events (true e^{-})");
+    TPad pm("pm1", "", 0, 0, 1, 1 - 0.12 / nAssoc);
     pm.Draw();
-    pm.Divide(4, kNAssoc);
-    for (int a = 0; a < kNAssoc; ++a) {
+    pm.Divide(4, nAssoc);
+    for (int a = 0; a < nAssoc; ++a) {
       for (int j = 0; j < 4; ++j) {
         pm.cd(a * 4 + j + 1);
         DrawEpPanel(f, a, regions[j], keep);
@@ -959,15 +1030,18 @@ void Plot(const char* input, const char* output)
   PrintScan(f);
   PrintScanXK(f, kNLo - 1);
   PrintScanXK(f, 0);
-  const bool withKinds = f->Get<TH3D>("scanEic_0") != nullptr;   // since 2026-12-24
-  if (withKinds) {
+  if (KindInFile(f, kKindEic)) {
     PrintAllEdges(f, kNLo - 1);
     PrintAllEdges(f, 0);
   }
   fflush(stdout);   // the tables before ROOT's own messages of SaveAs (stderr) in the .txt
 
-  // ===== Figures 2-4: window scans (ScFi-fix window; EICrecon window; common window) =====
-  for (int kind = 0; kind < (withKinds ? kNKind : 1); ++kind) {
+  // ===== Figures 2-6: window scans (ScFi-fix window; EICrecon window; common window and its two variants) =====
+  tl.SetTextSize(0.017);
+  for (int kind = 0; kind < kNKind; ++kind) {
+    if (!KindInFile(f, kind)) {
+      continue;
+    }
     TCanvas c(TString::Format("c2_%d", kind), "", 2200, 1100);
     tl.DrawLatex(0.5, 0.975, title + ": " + kKindTitle[kind]);
     TPad pm(TString::Format("pm2_%d", kind), "", 0, 0, 1, 0.95);

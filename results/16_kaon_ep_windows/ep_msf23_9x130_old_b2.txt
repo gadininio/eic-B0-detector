@@ -5,3 +5,5 @@ truth-matched tracks with a cluster, per association and track region:
   EICrecon cluster    endcap 17039  transition 2447  barrel 654  outside 0
   ScFi fix            endcap 0  transition 1167  barrel 1351  outside 0
   inclusive           endcap 17039  transition 3614  barrel 2005  outside 0
+  ScFi, all tracks    endcap 492  transition 2030  barrel 2005  outside 0
+  EcalEndcapN + ScFi  endcap 17039  transition 3614  barrel 2005  outside 0
