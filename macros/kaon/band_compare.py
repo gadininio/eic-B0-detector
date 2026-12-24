@@ -14,7 +14,8 @@ Arguments
 
 Output: <outbase>.txt (also printed), <outbase>.png and <outbase>.pdf (top: band width vs x_K; bottom: S relative to
 the first electron; left old B0, right new B0). Bins with fewer than 3 simulated signal events (marked * in the
-printouts, not drawn by kaon_pdf_band.C) are drawn with open markers.
+printouts, not drawn by kaon_pdf_band.C) are drawn with open markers. A printout lists only the bins with simulated
+signal: bins are matched by their x_K edges, and a bin missing from a printout is shown as "-" (no point).
 """
 import re
 import sys
@@ -52,6 +53,24 @@ def read(fn):
     return blocks
 
 
+# ===== Bins =====
+def edges(data, g):
+    """The x_K bins (lower, upper) of geometry g present in any printout, in x_K order."""
+    found = set()
+    for d in data:
+        for r in d.get(g, []):
+            found.add((r["lo"], r["hi"]))
+    return sorted(found)
+
+
+def find(d, g, edge):
+    """The row of bin edge in printout d, geometry g, or None."""
+    for r in d.get(g, []):
+        if (r["lo"], r["hi"]) == edge:
+            return r
+    return None
+
+
 # ===== Table =====
 def table(labels, data):
     """Lines of the comparison table: per geometry and x_K bin, S and band width of each electron."""
@@ -59,18 +78,21 @@ def table(labels, data):
     lines.append("# projected x_K u_v^K band: expected selected signal S and band width (data stat. with 2.5 %; "
                  "* = fewer than 3 simulated signal events, not drawn)")
     for g in GEOMETRIES:
-        rows0 = data[0].get(g, [])
-        if not rows0:
+        bins = edges(data, g)
+        if not bins:
             continue
         lines.append(f"# {g}")
         head = f"#  {'x_K bin':<12}"
         for label in labels:
             head += f" | {label + ' S':>14} {'band%':>7}"
         lines.append(head)
-        for i, r0 in enumerate(rows0):
-            text = f"   {r0['lo']:.3f}-{r0['hi']:.3f}"
+        for edge in bins:
+            text = f"   {edge[0]:.3f}-{edge[1]:.3f}"
             for d in data:
-                r = d[g][i]
+                r = find(d, g, edge)
+                if r is None:
+                    text += f" | {'-':>13}  {'-':>7}"
+                    continue
                 mark = " " if r["drawn"] else "*"
                 text += f" | {r['sexp']:>13.4g}{mark} {r['band']:>7.2f}"
             lines.append(text)
@@ -89,15 +111,14 @@ def plot(labels, data, out):
     for col, g in enumerate(GEOMETRIES):
         top = axes[0][col]
         bottom = axes[1][col]
-        ref = data[0].get(g, [])
         for j, (label, d) in enumerate(zip(labels, data)):
-            rows = d.get(g, [])
             offset = 1.06 ** (j - (len(labels) - 1) / 2)   # small x offset per electron
-            for r, r0 in zip(rows, ref):
+            for r in d.get(g, []):
+                r0 = find(data[0], g, (r["lo"], r["hi"]))
                 face = colors[j] if r["drawn"] else "none"
                 x = r["xc"] * offset
                 top.plot([x], [r["band"]], markers[j], color=colors[j], mfc=face, ms=7)
-                if r0["sexp"] > 0:
+                if r0 is not None and r0["sexp"] > 0:
                     bottom.plot([x], [r["sexp"] / r0["sexp"]], markers[j], color=colors[j], mfc=face, ms=7)
             top.plot([], [], markers[j], color=colors[j], ms=7, label=label)
         top.set_xscale("log")

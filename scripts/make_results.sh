@@ -213,6 +213,9 @@ describe() {
     pdfband_*_ecomp_glue)
       echo "x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)"
       ;;
+    band_compare_slide_*)
+      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6), slide-like x_K bins, same events: band width vs x_K (top), S relative to the true e (bottom), old / new B0"
+      ;;
     band_compare_*)
       echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6): band width vs x_K (top), S relative to the true e (bottom), old / new B0"
       ;;
@@ -1040,6 +1043,8 @@ fi
 # (111k + second + third production) except batch 3 old s2288 (no calorimeter collections; its generated events are
 # taken out of nGen). Per geometry and mode the sensitivity fill and plot (default bins and the band's x_K bins); the
 # x_K u_v^K band per mode; then the band and S of true e, reco e (section 15) and the two fixed modes side by side.
+# The same with the slide-like x_K bins (0.1 wide above 0.2; 2026-12-24, user), there for all four electrons on this
+# sample (true and reco e included, so that the four use the same events): fills, band per electron, comparison.
 if want 17; then
   R=results/17_kaon_fixed_e
   R15=results/15_kaon_sullivan_combined3
@@ -1084,6 +1089,11 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
       inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall3_9x130_${g}_eme_$e "@$LIST" \
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     done
+    # slide-like x_K bins, all four electrons on this sample
+    for e in truth reco fix12 fix16; do
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbinslide_msfall3_9x130_${g}_eme_$e "@$LIST" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK_SLIDE $PDFBAND_Q2
+    done
   done
   wait
   # x_K u_v^K band per mode, then the four electrons side by side
@@ -1093,6 +1103,13 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
       pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=$R15/pdfband_msfall3_9x130_eme_truth.txt" \
       "reco e=$R15/pdfband_msfall3_9x130_eme_reco.txt" "fixed reco e, E/p 0.9-1.2=$R/pdfband_msfall3_9x130_eme_fix12.txt" \
       "fixed reco e, E/p 0.9-1.6=$R/pdfband_msfall3_9x130_eme_fix16.txt"
+  # the same with the slide-like x_K bins
+  pdfband $R msfall3_9x130 pdfbinslide pdfbandslide 0 "truth reco fix12 fix16"
+  C=$R/band_compare_slide_msfall3_9x130
+  B=$R/pdfbandslide_msfall3_9x130_eme
+  READS="${B}_truth.txt ${B}_reco.txt ${B}_fix12.txt ${B}_fix16.txt" \
+      pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=${B}_truth.txt" "reco e=${B}_reco.txt" \
+      "fixed reco e, E/p 0.9-1.2=${B}_fix12.txt" "fixed reco e, E/p 0.9-1.6=${B}_fix16.txt"
 fi
 
 # ===== 11b Scattered-electron finding =====

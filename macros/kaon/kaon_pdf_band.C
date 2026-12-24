@@ -35,6 +35,8 @@
 //   minMC            smallest number of simulated signal events for a bin to be drawn (3; 10 until 2026-12-22)
 //   drawNominal      also draw the band's centre line: (SCI + CSM)/2 at the drawn bin centres, joined linearly like the
 //                    band edges (dotted; false)
+// The legend entry of the light band gives the size of the simulated sample in generated events (e.g. "1.51 M events";
+//   the simulation's luminosity L_MC until 2026-12-24); the table header keeps L_MC.
 #include "../common/LambdaB0.h"
 #include "DSEKaon.h"
 #include "TCanvas.h"
@@ -77,9 +79,22 @@ struct Geometry {
   TString name;                // "old B0" or "new B0"
   double lumi = 0;             // projected luminosity [fb^-1]
   double lumiMC = 0;           // luminosity of the simulation [pb^-1]
+  double nGen = 0;             // generated events of the simulation
   std::vector<BandBin> bins;   // bins with simulated signal, in x_K order
   std::vector<BandBin> drawn;  // the bins that are drawn (S_MC >= minMC)
 };
+
+// Size of a sample in words: "1.51 M events" from 500,000 events on, "111k events" from 1,000 (truncated, as the sample
+// names), else the number
+TString EventsText(double n) {
+  if (n >= 5e5) {
+    return TString::Format("%.2f M events", n / 1e6);
+  }
+  if (n >= 1e3) {
+    return TString::Format("%dk events", (int)(n / 1e3));
+  }
+  return TString::Format("%.0f events", n);
+}
 
 // Read a kaon_sensitivity.C printout: the luminosities and, per x_K bin, the simulated signal summed over Q2 bins
 bool ReadPrintout(const char* fileName, Geometry& g) {
@@ -96,6 +111,10 @@ bool ReadPrintout(const char* fileName, Geometry& g) {
     const size_t pos = line.find("L_MC = ");
     if (pos != std::string::npos) {
       sscanf(line.c_str() + pos, "L_MC = %lf pb^-1; projection to %lf fb^-1", &g.lumiMC, &g.lumi);
+      const size_t posGen = line.find("nGen ");
+      if (posGen != std::string::npos) {
+        sscanf(line.c_str() + posGen, "nGen %lf", &g.nGen);
+      }
       continue;
     }
     // bin row: "  0.001-0.002      1-500    |  236  30 | ..."
@@ -323,7 +342,7 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
     lg->AddEntry(sci, "DSE-SCI", "l");
     lg->AddEntry(csm, "DSE-CSM", "l");
     lg->AddEntry(fill, TString::Format("EIC %g fb^{-1}: stat #oplus %g%%", g.lumi, 100 * p2p), "f");
-    lg->AddEntry(fillMC, TString::Format("#oplus MC stat (%.0f pb^{-1})", g.lumiMC), "f");
+    lg->AddEntry(fillMC, "#oplus MC stat (" + EventsText(g.nGen) + ")", "f");
     if (nominal) {
       lg->AddEntry(nominal, "(SCI+CSM)/2 per bin", "l");
     }

@@ -1,0 +1,49 @@
+
+Processing macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"fix16","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")...
+@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt
+method: electron
+scattered electron: fixed reco: largest-pT negative track with E/p in the window, cluster: EICrecon's, else the ScFi cluster of its MC particle
+  E/p window 0.9-1.60; fix check: without the ScFi clusters the same pick as "reco" in 1509453 of 1509454 events
+events 1509454; nGen 1509454, sigma 0.8 nb => L_MC = 1865.811 pb^-1; projection to 1 fb^-1 (x 1)
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 49217, signal 42860; outside the bins 3972
+  x_K bin        Q2 bin      | MC S   B | expected S at    1 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.001-0.002      1-500    | 3403 601 |     1.82e+03              |    2.540 %  |  0.81   0.80      |     2 %
+  0.002-0.004      1-500    | 6823 1098 |     3.66e+03              |    1.782 %  |  0.71   0.78      |     1 %
+  0.004-0.010      1-500    | 12129 1879 |      6.5e+03              |    1.333 %  |  0.63   0.77      |     1 %
+  0.010-0.020      1-500    | 9321 1276 |        5e+03              |    1.509 %  |  0.46   0.64      |     1 %
+  0.020-0.040      1-500    | 4576 562 |     2.45e+03              |    2.140 %  |  0.51   0.47      |     1 %
+  0.040-0.100      1-500    | 2301 278 |     1.23e+03              |    3.015 %  |  0.68   0.36      |     2 %
+  0.100-0.200      1-500    |  589  61 |          316              |    5.913 %  |  0.70   0.16      |     4 %
+  0.200-0.300      1-500    |  173  21 |         92.7              |   10.997 %  |  0.57   0.07      |     8 %
+  0.300-0.400      1-500    |   68  10 |         36.4              |   17.741 %  |  0.56   0.04      |    12 %
+  0.400-0.500      1-500    |   36   3 |         19.3              |   23.695 %  |  0.47   0.02      |    17 %
+  0.500-0.600      1-500    |   13   3 |         6.97              |   42.029 %  |  0.46   0.01      |    28 %
+  0.600-0.700      1-500    |   10   2 |         5.36              |   47.318 %  |  0.20   0.01      |    32 %
+  0.700-0.800      1-500    |    5   2 |         2.68              |   72.279 %  |  0.00   0.00      |    45 %
+  0.800-0.900      1-500    |    1   0 |        0.536              |  136.595 %  |  0.00   0.00      |   100 %
+  0.900-1.000      1-500    |    1   0 |        0.536              |  136.595 %  |  0.00   0.00      |   100 %
+total in bins: MC S 39449 B 5796; expected S 2.11e+04 at 1 fb^-1 (2.11e+06 at 100 fb^-1); integrated stat. prec. 0.7365 %
+expected selected signal cross section: 21.1 pb
+signal cutflow (cross section = count / L_MC); all simulated events 1509454 = 809 pb
+ detector (truth level, not cuts)                       events  of prev.  sigma [pb]
+   0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut       378020    100.0%       202.6
+   1 both daughters accepted (>= 3 B0 layers)           181295     48.0%       97.17
+   2 both daughters reconstructed (tracking)            136569     75.3%        73.2
+    acceptance (1 / 0) 48.0 %, tracking efficiency (2 / 1) 75.3 %, acceptance x efficiency (2 / 0) 36.1 %
+ analysis selection (no truth), same true Lambdas        events  of prev.  sigma [pb]
+   0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut       378020    100.0%       202.6
+   3 scattered electron reconstructed                   333046     88.1%       178.5
+   4 y cut                                              185163     55.6%       99.24
+   5 both daughter tracks reconstructed (acc x eff)      67166     36.3%          36
+   6 charges: p track +, pi track -                      66840     99.5%       35.82
+   7 both tracks within 30 mrad of the proton beam       66582     99.6%       35.69
+   8 p(+) / p(-) > 2.5                                   66173     99.4%       35.47
+   9 x_L(p + pi) > 0.6                                   58140     87.9%       31.16
+  10 |M(p pi) - M_Lambda| < 10 MeV                       42857     73.7%       22.97
+  11 chosen as the Lambda candidate                      42857    100.0%       22.97
+  12 1 < Q2 < 100 GeV2                                   40006     93.3%       21.44
+  13 0.001 < x_K < 0.5                                   39446     98.6%       21.14
+    total efficiency (13 / 0) 10.4 %
+  background in the bins: 230 wrong pairings, 5566 Lambdas generated outside the true region (moved in by resolution)
+
+Processing macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16")...
