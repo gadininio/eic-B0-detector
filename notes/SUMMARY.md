@@ -673,8 +673,7 @@ compared with an "EIC 2.5 fb^-1" band.
   EICrecon attached), ScFi fix (tracks without one: the largest truth-associated EcalBarrelScFiClusters cluster, as in
   the fixed reco e but for every track) and inclusive (EICrecon if any, else ScFi fix); eta regions endcap -4..-2,
   transition -2..-1.5, barrel -1.5..1.3; the pick is EICrecon's rule (largest head-on pT among the candidates).
-  E/p of the truth-matched track (table (e1), figure ep_msf23_9x130_*_ep), old B0: ScFi fix barrel peak ~1.15 and a
-  flat tail to 3 (5.3 % above 3), 33.6 / 58.7 / 71.8 / 92.4 % in 0.9-1.2 / -1.6 / -2.0 / -3.0; ScFi fix transition
+  E/p of the truth-matched track (table (e1), figure ep_msf23_9x130_*_ep), old B0: ScFi fix barrel peak ~1.15 and a long, slowly falling tail (5.3 % above 3), 33.6 / 58.7 / 71.8 / 92.4 % in 0.9-1.2 / -1.6 / -2.0 / -3.0; ScFi fix transition
   peak ~1.05, falling tail, 45.3 / 67.1 / 79.0 / 86.9 %; EICrecon barrel (merged cluster, only 1,304 tracks) peak
   ~1.15-1.2, 66.0 % in 0.9-1.2 but 95.9 % in 0.9-1.6; EICrecon transition 75.9 % in 0.9-1.2 with a low-side tail
   (0.8-2.0: 83.9 %); endcap 86.9 % in 0.9-1.2, 95.5 % in 0.9-2.0.
