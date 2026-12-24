@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 17  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-24, commit 454be7b.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-24, commit c19f843.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -18,6 +18,8 @@
 # (111k + second + third production) except batch 3 old s2288 (no calorimeter collections; its generated events are
 # taken out of nGen). Per geometry and mode the sensitivity fill and plot (default bins and the band's x_K bins); the
 # x_K u_v^K band per mode; then the band and S of true e, reco e (section 15) and the two fixed modes side by side.
+# The same with the slide-like x_K bins (0.1 wide above 0.2; 2026-12-24, user), there for all four electrons on this
+# sample (true and reco e included, so that the four use the same events): fills, band per electron, comparison.
 
 # (make_results.sh first compiles macros/kaon/kaon_sensitivity.C once, so that the parallel runs do not compile them at the same time)
 
@@ -75,6 +77,54 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/s
 #          results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_old_eme_fix16.pdf  (same figure)
 #          (appends its printout to results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_old_eme_fix16.txt)
 
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_old_eme_truth (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"truth","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_old_eme_reco (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_old_eme_fix12 (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"fix12","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_old_eme_fix16 (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_old.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"fix16","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt)
+
 ls /eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root /eos/user/g/gninio/eic/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_new_s*.eicreconnightly1127.edm4eic.root /eos/user/g/gninio/eic/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_new_s*.eicreconnightly1127.edm4eic.root | grep -v _xl55_3_ab_old_s2288. > /tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt
 # creates: /tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt
 
@@ -129,6 +179,54 @@ root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/s
 #          results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_new_eme_fix16.pdf  (same figure)
 #          (appends its printout to results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_new_eme_fix16.txt)
 
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_new_eme_truth (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"truth","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_new_eme_reco (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"reco","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_new_eme_fix12 (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"fix12","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt)
+
+# ===== kaon_sensitivity.C: sens_pdfbinslide_msfall3_9x130_new_eme_fix16 (fill, then plot) =====
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","@/tmp/gninio/eic_work/fix_lists/msfall3_9x130_new.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16",1509454,0.809006774796321,1,0.6,0.05,0.95,0.05,0.010,2.5,"fix16","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1","1,500")' > results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.root
+
+# (in parallel with the neighbouring commands in make_results.sh)
+root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.root","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16")' >> results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.png  <- stat. precision of F2^K per x_K bin, slide-like x_K bins (0.1 wide above 0.2), Q2 summed, and MC stat. uncertainty
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.pdf  (same figure)
+#          (appends its printout to results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt)
+
 root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_old_eme_fix12.txt","results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_new_eme_fix12.txt","results/17_kaon_fixed_e/pdfband_msfall3_9x130_eme_fix12","fixed reco scattered e^{-} (E/p 0.9-1.2)")'
 # reads:   results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_old_eme_fix12.txt
 #          results/17_kaon_fixed_e/sens_pdfbins_msfall3_9x130_new_eme_fix12.txt
@@ -157,4 +255,57 @@ python3 'macros/kaon/band_compare.py' 'results/17_kaon_fixed_e/band_compare_msfa
 # creates: results/17_kaon_fixed_e/band_compare_msfall3_9x130.txt
 #          results/17_kaon_fixed_e/band_compare_msfall3_9x130.png  <- projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6): band width vs x_K (top), S relative to the true e (bottom), old / new B0
 #          results/17_kaon_fixed_e/band_compare_msfall3_9x130.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth","true scattered e^{-}")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_old.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_new.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco","reconstructed scattered e^{-}")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_old.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_new.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12","fixed reco scattered e^{-} (E/p 0.9-1.2)")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_old.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_new.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12_both.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt","results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16","fixed reco scattered e^{-} (E/p 0.9-1.6)")'
+# reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt
+#          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_old.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_old.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_new.png   <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_new.pdf   (same figure)
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_both.png  <- x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, band with the slide-like x_K bins, old and new B0
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16_both.pdf  (same figure)
+
+python3 'macros/kaon/band_compare.py' 'results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130' 'true e=results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth.txt' 'reco e=results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco.txt' 'fixed reco e, E/p 0.9-1.2=results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12.txt' 'fixed reco e, E/p 0.9-1.6=results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16.txt' > /dev/null
+# reads:   results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_truth.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix12.txt
+#          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_fix16.txt
+# creates: results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.txt
+#          results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.png  <- projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6), slide-like x_K bins, same events: band width vs x_K (top), S relative to the true e (bottom), old / new B0
+#          results/17_kaon_fixed_e/band_compare_slide_msfall3_9x130.pdf  (same figure)
 
