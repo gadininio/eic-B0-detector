@@ -1488,3 +1488,18 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   kinds (ScFi for every track; EcalEndcapN + ScFi) and two common-window variants; 10-file test (155 events, no-fix
   pick = reco e in all), then make_results.sh 16 on lxplus993 (8.5 min): every earlier table line and the earlier
   scan PNGs unchanged. Result in step 11: ScFi alone is worse in the transition, the sum better from 1.4 on (+2.4 at 1.4, +3.4-3.9 from 1.6), the barrel unchanged. Commits 50d834b, cb5f9a6. Told the analysis session first.
+
+## 2026-12-24: the fixed reco electron in the band, in two steps (band session)
+- Decision (user): association = EICrecon's cluster if any, else the ScFi cluster (ScFi in place of an EICrecon cluster
+  was worse); E/p 0.9-1.6 for all regions (cautious: no hadronic final state to measure the cost); intermediate step
+  with 0.9-1.2 first. The realistic electron gets an option, default off (user: no new plots with it).
+- Code (454be7b): ElectronMatch.h FixedElectron; kaon_sensitivity.C modes fixNN with a fill check (without ScFi = reco
+  pick) and "@list" inputs (batch 3 old s2288 has no calorimeter collections: a missing branch in a chain would stop
+  the event loop, so the file is left out and its 500 generated events taken out of nGen); make_results.sh REAL_E
+  (section 13's eid fill, "real" sensitivity fill and band only with REAL_E=1; in the dry run shown with a note, so
+  0commands.sh keeps them) and section 17; band_compare.py.
+- Tests: dry run (section 13's record changes only by the REAL_E notes); 10 files, old B0: fix check 5,000 / 5,000,
+  selected reco 136, fix12 146, fix16 165; band_compare.py on section 15's true / reco printouts.
+- make_results.sh 17 on lxplus993: 48.5 min (8 fills in parallel). Results in step 12 of SUMMARY.md (old B0 at
+  x_K 0.1-0.2: S true 502, reco 122, fix12 159, fix16 316; band 5.1 / 9.4 / 8.3 / 6.2 %). Commits 454be7b, 6079afb.
+  Told the analysis session before the edits.

@@ -699,6 +699,26 @@ compared with an "EIC 2.5 fb^-1" band.
   the truth-matched transition track (table (e1)): sum 63.5 / 78.2 / 82.7 % in 0.9-1.2 / 1.6 / 2.0 (inclusive 66.2 /
   74.8 / 78.8 %): adding the ScFi energy moves E/p up and narrows the low-side tail. New B0 the same pattern
   (transition at 2.0: common 77.7, ScFi-all 70.5, sum 81.7 %).
+- Decision (user, 2026-12-24): the ScFi cluster in place of an existing EICrecon cluster is worse (transition) or
+  changes nothing (barrel), so the association stays: EICrecon's cluster if the track has one, else its ScFi cluster.
+  E/p window 0.9-1.6 for all regions: cautious, since the cost of a wider window cannot be measured without a hadronic
+  final state. Introduced in two steps, so that each change is seen alone: first the new association with EICrecon's
+  window 0.9-1.2, then 0.9-1.6.
+- Fixed reco e in the band (2026-12-24; kaon_sensitivity.C electron modes fix12 / fix16, ElectronMatch.h
+  FixedElectron, make_results.sh section 17, results/17_kaon_fixed_e; 454be7b): the section-15 sample without batch 3
+  old s2288 (no calorimeter collections), 1,509,454 events per geometry, L_MC 1,865.8 pb^-1 in both. Fill check: the
+  rule without the ScFi clusters picks the reco-e track in 1,509,454 of 1,509,454 events (new B0) and 1,509,453 of
+  1,509,454 (old B0; the one event not looked at). Selected signal (sens_msfall3_9x130_*): old B0 true e 48,515, reco e
+  36,580, fix12 38,670, fix16 42,860; new B0 18,254 / 13,772 / 14,549 / 16,129. Expected S at 1 fb^-1 / band width per
+  x_K bin, old B0, true / reco / fix12 / fix16 (band_compare_msfall3_9x130.txt and .png): 0.001-0.002 2,088 / 1,536 /
+  1,711 / 1,824 (band 3.32 / 3.57 / 3.48 / 3.43 %); 0.04-0.1 1,591 / 900 / 992 / 1,233 (3.54 / 4.17 / 4.04 / 3.79 %);
+  0.1-0.2 502 / 122 / 159 / 316 (5.12 / 9.41 / 8.31 / 6.16 %); 0.2-0.4 227 / 50 / 55 / 129 (7.09 / 14.31 / 13.69 /
+  9.15 %); 0.4-1 68.6 / 13.9 / 15.0 / 35.4 (12.33 / 26.91 / 25.93 / 17.00 %). New B0, 0.1-0.2: 201 / 51 / 65 / 117
+  (7.48 / 14.24 / 12.67 / 9.58 %). Step 1 (association, window 0.9-1.2) gains 5-11 % of S at low x_K but little above
+  x_K = 0.2 (+10 %): the barrel ScFi E/p peaks near 1.15, so only a third of the ScFi-fix electrons are inside 0.9-1.2
+  (section 16, table (e1)). Step 2 (0.9-1.6) doubles S above x_K = 0.1 and brings the band from about 2x the true-e
+  width (reco e: 1.8-2.2x) to 1.2-1.4x; S is still 52-63 % of true e there (old B0). Per-mode band figures
+  pdfband_msfall3_9x130_eme_fix12/16_{old,new,both}.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -893,7 +913,9 @@ Smoke test before a production (10 events, both geometries, into /tmp):
    `condor_submit -a RECO=container -a OLD=epic_43f427e_n1127 -a NEW=epic-26.11.0 -a RTAG=nightly1127 -a PREFIX=<name>_ab -a XBOOST=0 -a KEEP_SIM=0 -a SLIM=1 -a "queue BEAM,SEED,N,DEST,HEPMC from <queue file>" scripts/condor/dis_lambda.sub`
    Steps 2-4 for msf_9x130_xl55_2 and msf_9x130_xl55_3 run automatically after step 1 (~/private/eic/logs/
    pipeline_xl55_2.sh, pipeline_xl55_3.sh, detached; the same script with the sample name and the first file number).
-5. Analysis: make_results.sh section 13 (111k) / 14 (111k + second production) / 15 (+ third production).
+5. Analysis: make_results.sh section 13 (111k) / 14 (111k + second production) / 15 (+ third production) / 17 (the
+   fixed reco e on the section-15 sample). The realistic-electron commands of section 13 run only with REAL_E=1 (off by
+   default since 2026-12-24; their figures from 2026-12-23 stay in results/13).
 6. More collections later (e.g. SLIM_CALO=1): `scripts/production/msf_resim_calo.sh <sample> [first last]` simulates
    the same events again (the Geant4 seeds of the simulation logs, SIMSEED_OLD/NEW); one test job first, compared with
    the original by `scripts/tests/resim_check.C`; INPLACE=1 replaces the files (temporary name, then rename).
@@ -952,7 +974,7 @@ before 2026-12-14 need one fill run before they can be redrawn.
   kept). Next: a realistic barrel variant (our position match of the track projection, CalorimeterTrackProjections, to
   the ScFi clusters; both stored in the 111k files, so no resimulation needed to compare); the split of the remaining
   barrel loss; the ScFi E/p tail (the position-match check points to tracks far from their cluster: radiation?);
-  E/p windows: the gain is measured (step 11, section 16, 2026-12-24); the cost (wrong picks) needs a sample with the
+  E/p windows: the gain is measured (step 11, section 16) and the chosen 0.9-1.6 is in the band (section 17), 2026-12-24; the cost (wrong picks) needs a sample with the
   hadronic final state, e.g. the Pythia DIS sample lambda_dis_9x130 (keeps the clusters); also to try (user,
   2026-12-24): the ScFi cluster (or EcalEndcapN + ScFi) even when an EICrecon cluster exists, done (step 11: the sum
   helps in the transition for upper edges >= 1.4, ScFi-all changes nothing in the barrel); E/p vs track momentum for the barrel ScFi tail. Batches 2 and 3 have the calorimeter collections since their
