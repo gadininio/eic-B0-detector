@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 13  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-23, commit 1cbe25c.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-24, commit 454be7b.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -139,6 +139,8 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_old_fix.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_old.txt)
 
+# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)
+
 # ===== kaon_electron_id.C: eid_msf111k_9x130_old (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_electron_id.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_old")' > results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt
 # creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt
@@ -150,6 +152,8 @@ root -l -b -q 'macros/kaon/kaon_electron_id.C+("plot","results/13_kaon_sullivan_
 #          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_eff.png  <- electron ID: true / reco / realistic electron efficiency and wrong picks vs true eta, Q2, x_K; fraction of true e tracks with a cluster per scheme
 #          results/13_kaon_sullivan_111k/eid_msf111k_9x130_old_eff.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/eid_msf111k_9x130_old.txt)
+
+# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msf111k_9x130_old_eme_real (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"real","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
@@ -295,6 +299,8 @@ root -l -b -q 'macros/kaon/kaon_band_diagnostics.C+("plot","results/13_kaon_sull
 #          results/13_kaon_sullivan_111k/diag_msf111k_9x130_new_fix.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/diag_msf111k_9x130_new.txt)
 
+# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)
+
 # ===== kaon_electron_id.C: eid_msf111k_9x130_new (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_electron_id.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/eid_msf111k_9x130_new")' > results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt
 # creates: results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt
@@ -306,6 +312,8 @@ root -l -b -q 'macros/kaon/kaon_electron_id.C+("plot","results/13_kaon_sullivan_
 #          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_eff.png  <- electron ID: true / reco / realistic electron efficiency and wrong picks vs true eta, Q2, x_K; fraction of true e tracks with a cluster per scheme
 #          results/13_kaon_sullivan_111k/eid_msf111k_9x130_new_eff.pdf  (same figure)
 #          (appends its printout to results/13_kaon_sullivan_111k/eid_msf111k_9x130_new.txt)
+
+# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)
 
 # ===== kaon_sensitivity.C: sens_pdfbins_msf111k_9x130_new_eme_real (fill, then plot) =====
 root -l -b -q 'macros/kaon/kaon_sensitivity.C+("fill","/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real",111632,0.808447,1,0.6,0.05,0.95,0.05,0.010,2.5,"real","electron","0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.4,1","1,500")' > results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt
@@ -361,6 +369,8 @@ root -l -b -q 'macros/kaon/kaon_pdf_band_ecomp.C+("results/13_kaon_sullivan_111k
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_uv.pdf    (same figure)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.png  <- x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)
 #          results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_ecomp_glue.pdf  (same figure)
+
+# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)
 
 root -l -b -q 'macros/kaon/kaon_pdf_band.C+("results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt","results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_new_eme_real.txt","results/13_kaon_sullivan_111k/pdfband_msf111k_9x130_eme_real","realistic scattered e^{-} (position-matched cluster)")'
 # reads:   results/13_kaon_sullivan_111k/sens_pdfbins_msf111k_9x130_old_eme_real.txt
