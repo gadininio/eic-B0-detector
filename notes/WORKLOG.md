@@ -1508,3 +1508,11 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   broke the first try; the default-bin table is unchanged); the MC-stat legend in events; kaon_pdf_band_multi.C for
   overlaid bands: minMC 10 vs 3 per electron and the four electrons with minMC 3 (layout: y axis 35 % higher, short
   titles). Commits c19f843, 9782106, 765a416, 40aff56.
+
+## 2026-12-25: reco e with E/p 0.9-1.6 (band session)
+- User: fix12 and reco differ less than expected; add reco with the wider window, and make sure reco12 = reco.
+  kaon_sensitivity.C modes recoNN (FixedElectron without ScFi), mismatch printout of the pick check,
+  compare_sens_tables.py; section 17: reco16 (3 binnings) and reco12 (slide bins), five electrons in the comparisons
+  and the overlay (_5e replaces _4e). 10-file test: reco12 = reco in 5,000 of 5,000 events and all rows. Full run 46 min
+  (lxplus993, 8 fills). reco12 = reco in all rows; the window explains most of the high-x_K loss (SUMMARY step 12).
+  Commits 98db338, 40fa14e.

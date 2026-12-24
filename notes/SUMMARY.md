@@ -730,6 +730,20 @@ compared with an "EIC 2.5 fb^-1" band.
   *_minmc.txt): old B0 true 0.6-0.7 -> 0.8-0.9, reco and fix12 0.4-0.5 -> 0.6-0.7, fix16 0.6-0.7 -> 0.7-0.8; new B0 true
   0.5-0.6 -> 0.8-0.9 (three bins of 3 events each), reco and fix12 0.3-0.4 -> 0.5-0.6, fix16 0.4-0.5 -> 0.5-0.6.
   kaon_pdf_band.C legend: "MC stat (1.51 M events)" instead of L_MC (user; earlier band figures keep L_MC until rerun).
+- Window vs association (user, 2026-12-25; kaon_sensitivity.C modes recoNN, section 17, 98db338): reco16 = the reco
+  rule with EICrecon's clusters only and E/p 0.9-1.6. Check first: reco12 (the rule written out with 0.9-1.2) = reco,
+  13 of 13 bin rows and the selection line identical in both geometries (check_reco12_vs_reco_9x130_{old,new}.txt);
+  the per-event pick check differs in one old-B0 event (s3088 entry 1,131,378: the only candidate has E/p 0.9000 at the
+  window edge, EICrecon has no electron; not selected). Old B0, S at 1 fb^-1, reco / reco16 / fix12 / fix16
+  (band_compare_msfall3_9x130.txt): 0.001-0.002 1,536 / 1,628 / 1,711 / 1,824; 0.01-0.02 4,722 / 4,790 / 4,841 / 4,996;
+  0.04-0.1 900 / 948 / 992 / 1,233; 0.1-0.2 122 / 189 / 159 / 316; 0.2-0.4 50 / 105 / 55 / 129; 0.4-1 13.9 / 28.9 /
+  15.0 / 35.4. So above x_K = 0.2 the loss of reco e is mostly EICrecon's own clusters outside 0.9-1.2: the window
+  alone doubles S (+54 and +15), the ScFi clusters add +25 and +6 on top (fix16 - reco16) and only +5 and +1.1 at
+  0.9-1.2 (fix12 - reco). Below x_K = 0.1 the ScFi clusters give more than the window (e.g. 0.04-0.1: +285 vs +48).
+  The two do not add: the ScFi clusters gain more with the wide window (their E/p peaks near 1.15, section 16). New B0
+  the same pattern (0.2-0.4: 19.8 / 41.3 / 21.4 / 48.8). Slide bins: band_compare_slide_msfall3_9x130; overlay
+  pdfbandslide_msfall3_9x130_eme_5e (replaces _4e; reco16 between fix12 and fix16; at x_K < 0.04 reco16 is up to 0.04
+  points wider than fix12, invisible).
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
