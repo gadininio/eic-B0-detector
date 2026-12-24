@@ -686,7 +686,7 @@ compared with an "EIC 2.5 fb^-1" band.
   79.9 / 93.7 (61 % already at 1.3: both barrel peaks sit at ~1.15), transition 66.1 / 74.8 / 78.7 / 81.6, all eta
   79.8 / 88.4 / 91.4 / 94.5. New B0 within ~2 points; lower edge 0.8 instead of 0.9: +1-5 points (most in the
   transition). Wrong track picked <= 0.01 % for every window: the Sullivan events have no hadronic final state (10
-  other negative tracks with a cluster in 44,929 events, old B0), so this sample gives only the gain of a wider window,
+  other negative tracks with a cluster in the 44,951 band-selected events, old B0, figure _ep), so this sample gives only the gain of a wider window,
   not its cost.
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
