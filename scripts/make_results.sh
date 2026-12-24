@@ -162,6 +162,18 @@ describe() {
     pdfband*_nominal_old|pdfband*_nominal_new)
       echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right), DSE-SCI / DSE-CSM, projected band, dotted: band centre (SCI+CSM)/2 at the bin centres"
       ;;
+    pdfbandslide_*_minmc_uv)
+      echo "x_K u_v^K band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)"
+      ;;
+    pdfbandslide_*_minmc_glue)
+      echo "x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)"
+      ;;
+    pdfbandslide_*_4e_uv)
+      echo "x_K u_v^K band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
+      ;;
+    pdfbandslide_*_4e_glue)
+      echo "x_K g^K (10 x_K)^2 band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
+      ;;
     pdfbandslide_*_ecomp_nominal_uv)
       echo "x_K u_v^K band with the slide-like x_K bins, true vs reconstructed e (left old B0, right new B0), dotted: band centre (SCI+CSM)/2 at the bin centres"
       ;;
@@ -530,6 +542,30 @@ pdfband_ecomp() {
   fi
   echo "== $out"
   root -l -b -q "macros/kaon/kaon_pdf_band_ecomp.C+($args)" > /dev/null 2>&1
+  cat "$out.txt"
+}
+
+# pdfband_multi <outbase> <title> <bands>: overlaid bands (kaon_pdf_band_multi.C); bands = "label|minMC|colour|old|new;..."
+# (first behind)
+pdfband_multi() {
+  local out=$1
+  local title=$2
+  local bands=$3
+  local args="\"$bands\",\"$out\",\"$title\""
+  if [ "$DRY_RUN" = 1 ]; then
+    local reads=""
+    local entry
+    IFS=";" read -ra entries <<< "$bands"
+    for entry in "${entries[@]}"; do
+      IFS="|" read -r _ _ _ old new <<< "$entry"
+      reads+=" $old $new"
+    done
+    READS="${reads# }" show "root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+($args)'" \
+        "$out.txt" "${out}_uv.png" "${out}_uv.pdf" "${out}_glue.png" "${out}_glue.pdf"
+    return
+  fi
+  echo "== $out"
+  root -l -b -q "macros/kaon/kaon_pdf_band_multi.C+($args)" > /dev/null 2>&1
   cat "$out.txt"
 }
 
@@ -1110,6 +1146,22 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
   READS="${B}_truth.txt ${B}_reco.txt ${B}_fix12.txt ${B}_fix16.txt" \
       pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=${B}_truth.txt" "reco e=${B}_reco.txt" \
       "fixed reco e, E/p 0.9-1.2=${B}_fix12.txt" "fixed reco e, E/p 0.9-1.6=${B}_fix16.txt"
+  # overlaid bands, slide-like bins (user, 2026-12-24): per electron the bins drawn with minMC 10 and 3 (light: minMC 3
+  # behind, dark: minMC 10; colours kBlue-10, kBlue-7); then the four electrons with minMC 3 (widest first: reco
+  # kOrange+1, fix12 kAzure+2, fix16 kGreen+2, true kGray+2)
+  S=$R/sens_pdfbinslide_msfall3_9x130
+  declare -A ENAME=([truth]="true e^{-}" [reco]="reco e^{-}" [fix12]="fixed reco e^{-} (E/p 0.9-1.2)" \
+      [fix16]="fixed reco e^{-} (E/p 0.9-1.6)")
+  for e in truth reco fix12 fix16; do
+    F="${S}_old_eme_$e.txt|${S}_new_eme_$e.txt"
+    pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_${e}_minmc "${ENAME[$e]}, minMC 10 vs 3" \
+        "#geq 3 MC events/bin|3|590|$F;#geq 10 MC events/bin|10|593|$F"
+  done
+  M="reco e^{-}|3|801|${S}_old_eme_reco.txt|${S}_new_eme_reco.txt"
+  M+=";fixed, E/p 0.9-1.2|3|862|${S}_old_eme_fix12.txt|${S}_new_eme_fix12.txt"
+  M+=";fixed, E/p 0.9-1.6|3|418|${S}_old_eme_fix16.txt|${S}_new_eme_fix16.txt"
+  M+=";true e^{-}|3|922|${S}_old_eme_truth.txt|${S}_new_eme_truth.txt"
+  pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_4e "scattered e^{-}: true, reco, fixed reco" "$M"
 fi
 
 # ===== 11b Scattered-electron finding =====

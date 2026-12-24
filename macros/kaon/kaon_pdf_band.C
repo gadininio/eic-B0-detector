@@ -223,13 +223,14 @@ TGraph* ModelCurve(double (*f)(double)) {
 const int kBandColor[2] = {kBlue - 9, kOrange - 4};   // fill: old, new (main band opacity 0.75, MC-stat band 0.3)
 
 // frame and the two model curves (valence or glue) on the current pad; returns the curves for the legend
-void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm) {
+void DrawFrame(bool glue, std::vector<TObject*>& keep, TGraph*& sci, TGraph*& csm, double yScale = 1) {
   TString titles = ";x_{K};x_{K} u_{v}^{K}(x_{K})";
   double yMax = 0.65;
   if (glue) {
     titles = ";x_{K};x_{K} g^{K}(x_{K}) #times (10 x_{K})^{2}";
     yMax = 2.9;   // the group uses 0-1.9; more room here for the labels above the curves
   }
+  yMax *= yScale;   // more room above (kaon_pdf_band_multi.C: wide bands under the labels)
   TH1D* frame = new TH1D(TString::Format("frame%zu", keep.size()), titles, 100, 0, 1);
   frame->SetMinimum(0);
   frame->SetMaximum(yMax);
