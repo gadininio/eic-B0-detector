@@ -8,6 +8,9 @@
 #   DRY_RUN=1 scripts/make_results.sh 13   # run nothing: print every command of section 13 (variables and loops
 #                                          # written out) with the files it reads and creates; used by
 #                                          # scripts/write_commands.sh for results/<section>/0commands.sh
+#   REAL_E=1 scripts/make_results.sh 13    # also the realistic-electron commands of section 13 (kaon_electron_id.C,
+#                                          # the "real" sensitivity fill and band); off by default since 2026-12-24
+#                                          # (user: not used for now; the figures made with it stay in results/13)
 # Arguments
 #   section numbers (first two characters are compared); none = all sections
 # The analysis macros with a fill and a plot step are called as macro("fill", <input>, <output>, ...) (reads the events,
@@ -29,7 +32,8 @@
 # Sections (in the order they run): 01 first look, 02 geometric acceptance, 03 daughter acceptance,
 # 04 tracking efficiency, 05 acceptance x efficiency, 06 mass, 07 hit seeding, 08 momentum, 09 DIS,
 # 11 kaon structure function, 12 Sullivan signal model, 13 the 111k Sullivan sample, 14 the 111k + second production,
-# 15 the 111k + second + third production, 16 E/p windows of the electron candidates, 11b electron finding,
+# 15 the 111k + second + third production, 16 E/p windows of the electron candidates, 17 the fixed reco electron,
+# 11b electron finding,
 # 10 B0 geometry.
 # In each section R is its results folder.
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -51,6 +55,7 @@ ONLY="$*"
 # ROOT's messages that are left out of the printouts (.txt)
 FILTER="no dictionary for class|^Processing|ACLiC|^Info in <TCanvas|TNetXNGFile|SetEntryBase|SetLocalEntry|^$"
 DRY_RUN=${DRY_RUN:-0}
+REAL_E=${REAL_E:-0}
 
 # describe <figure>: what the figure shows, in a few words (printed next to it in the dry run); nothing if not known.
 # More specific patterns first.
@@ -208,6 +213,9 @@ describe() {
     pdfband_*_ecomp_glue)
       echo "x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)"
       ;;
+    band_compare_*)
+      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6): band width vs x_K (top), S relative to the true e (bottom), old / new B0"
+      ;;
     pdfband_*_both)
       echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0"
       ;;
@@ -267,6 +275,17 @@ note() {
   if [ "$DRY_RUN" = 1 ]; then
     echo "# ===== $* ====="
   fi
+}
+
+# real_e: true if the realistic-electron commands are to run (REAL_E=1); in the dry run always true, with a comment,
+# so that 0commands.sh keeps the record of the figures made with it
+real_e() {
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "# (the next command runs only with REAL_E=1: the realistic electron, off by default since 2026-12-24)"
+    echo
+    return 0
+  fi
+  [ "$REAL_E" = 1 ]
 }
 
 # run <macro> <txt base> <args...>: compiled macro, printout to <txt base>.txt (the first argument is quoted as a
@@ -450,7 +469,8 @@ PDFBAND_XK_SLIDE='"0.001,0.002,0.004,0.01,0.02,0.04,0.1,0.2,0.3,0.4,0.5,0.6,0.7,
 # pdfband <dir> <tag> [kind] [prefix] [nominal] [electrons]: x_K u_v^K and glue plots from
 # <dir>/sens_pdfbins_<tag>_{old,new}_eme_{truth,reco}.txt (kaon_pdf_band.C writes its own .txt, so it is not run through
 # run()); nominal=1: also the dotted band-centre line, outputs <prefix>_<tag>_eme_{truth,reco}_nominal*;
-# electrons: the electron modes (default "truth reco"; "real" = the realistic electron, 2026-12-23)
+# electrons: the electron modes (default "truth reco"; "real" = the realistic electron, 2026-12-23; "fix12", "fix16" =
+# the fixed reco electron, 2026-12-24)
 pdfband() {
   local dir=$1
   local tag=$2
@@ -462,6 +482,7 @@ pdfband() {
     local label="true scattered e^{-}"
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
     [ "$e" = real ] && label="realistic scattered e^{-} (position-matched cluster)"
+    [[ $e == fix* ]] && label="fixed reco scattered e^{-} (E/p 0.9-${e:3:1}.${e:4:1})"
     local out=$dir/${prefix}_${tag}_eme_$e
     local extra=""
     if [ "$nominal" = 1 ]; then
@@ -763,16 +784,22 @@ if want 13; then
     # the realistic electron (no truth: EICrecon's stored position matches, its E/p rule; 2026-12-23): electron
     # identification by cluster scheme, and the band's sensitivity table with it (the slimmed batches lack the
     # calorimeter collections, so 111k only)
-    fillplot macros/kaon/kaon_electron_id.C $R/eid_msf111k_9x130_$g "$MSF_111K"
-    fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_real "$MSF_111K" \
-        111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"real\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+    if real_e; then
+      fillplot macros/kaon/kaon_electron_id.C $R/eid_msf111k_9x130_$g "$MSF_111K"
+    fi
+    if real_e; then
+      fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msf111k_9x130_${g}_eme_real "$MSF_111K" \
+          111632 0.808447 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"real\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+    fi
     fillplot2 macros/kaon/compare_acc.C $R/compare_acc_10k_111k_9x130_$g "$MSF_AB" "Sullivan 10k, afterburner" \
         "$MSF_111K" "Sullivan 111k, afterburner" "9#times130, $g B0" 0.6 130 4.185 138.082
   done
   # x_K u_v^K with the DSE-SCI / DSE-CSM curves and the projected 1 fb^-1 band (step 11)
   pdfband $R msf111k_9x130
   pdfband_ecomp $R msf111k_9x130
-  pdfband $R msf111k_9x130 pdfbins pdfband 0 real
+  if real_e; then
+    pdfband $R msf111k_9x130 pdfbins pdfband 0 real
+  fi
   # the same band with the slide-like x_K edges
   pdfband $R msf111k_9x130 pdfbinslide pdfbandslide
   pdfband_ecomp $R msf111k_9x130 pdfbinslide pdfbandslide
@@ -1003,6 +1030,69 @@ if want 16; then
     CREATES="$(figures macros/kaon/kaon_ep_windows.C $OUT)" run macros/kaon/kaon_ep_windows.C $OUT plot "\"$OUT.root\"" \
         "\"$OUT\""
   done
+fi
+
+# ===== 17 The fixed reconstructed electron =====
+# The scattered electron found without truth, with the electron candidates' cluster taken as EICrecon's if the track has
+# one, else the largest barrel ScFi cluster of its MC particle (the "fixed reco e", kaon_sensitivity.C electron modes
+# fixNN, 2026-12-24; E/p window chosen in section 16): in two steps, first the new cluster association with EICrecon's
+# window (fix12: E/p 0.9-1.2), then the wider window (fix16: 0.9-1.6). The sample and normalization of section 15
+# (111k + second + third production) except batch 3 old s2288 (no calorimeter collections; its generated events are
+# taken out of nGen). Per geometry and mode the sensitivity fill and plot (default bins and the band's x_K bins); the
+# x_K u_v^K band per mode; then the band and S of true e, reco e (section 15) and the two fixed modes side by side.
+if want 17; then
+  R=results/17_kaon_fixed_e
+  R15=results/15_kaon_sullivan_combined3
+  if [ "$DRY_RUN" != 1 ]; then
+    mkdir -p $R "$EIC_WORK/fix_lists"
+  fi
+  precompile macros/kaon/kaon_sensitivity.C
+  SIGMA_111K=0.808447
+  for g in old new; do
+    LIST=$EIC_WORK/fix_lists/msfall3_9x130_$g.txt
+    FILES_GLOB="$EIC_DATA/msf_9x130_xl55_ab/msf_9x130_xl55_ab_${g}_s???.eicreconnightly1127.edm4eic.root"
+    FILES_GLOB+=" $EIC_DATA/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    FILES_GLOB+=" $EIC_DATA/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_${g}_s*.eicreconnightly1127.edm4eic.root"
+    if [ "$DRY_RUN" = 1 ]; then
+      show "ls $FILES_GLOB | grep -v _xl55_3_ab_old_s2288. > $LIST" $LIST
+    else
+      ls $FILES_GLOB | grep -v "_xl55_3_ab_old_s2288\." > $LIST
+    fi
+    read P2 F2 N2 SIGMA_2 < <(msf_events msf_9x130_xl55_2 $g)
+    read P3 F3 N3 SIGMA_3 < <(msf_events msf_9x130_xl55_3 $g)
+    # batch 3 old s2288 left out: its generated events out of N3
+    N3_OUT=0
+    if [ $g = old ] && [ -f "$EIC_DATA/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_old_s2288.eicreconnightly1127.edm4eic.root" ]; then
+      N3_OUT=$(grep -c "^E " "$EIC_DATA/msf_9x130_xl55_3_ab/gen/msf_9x130_xl55_3_ab_s2288.hepmc")
+    fi
+    N3=$((N3 - N3_OUT))
+    read NGEN SIGMA_EFF LUMI_PB < <(python3 -c "
+n1, s1, n2, s2, n3, s3 = 111632, $SIGMA_111K, $N2, $SIGMA_2, $N3, $SIGMA_3
+lumi = n1 / s1 + (n2 / s2 if n2 else 0) + (n3 / s3 if n3 else 0)       # nb^-1
+print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
+    NORMALIZATION="normalization ($g B0): second production $N2 events ($P2 of $F2 files), third $N3 events ($P3 of $F3 files, minus $N3_OUT of s2288), nGen $NGEN, sigma_eff $SIGMA_EFF nb, L_MC $LUMI_PB pb^-1"
+    if [ "$DRY_RUN" = 1 ]; then
+      echo "# $NORMALIZATION"
+      echo "# (computed by make_results.sh; written to $R/normalization_9x130_$g.txt)"
+      echo
+    else
+      echo "== $R $NORMALIZATION" | tee $R/normalization_9x130_$g.txt
+    fi
+    for e in fix12 fix16; do
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_msfall3_9x130_${g}_eme_$e "@$LIST" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
+      inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall3_9x130_${g}_eme_$e "@$LIST" \
+          $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
+    done
+  done
+  wait
+  # x_K u_v^K band per mode, then the four electrons side by side
+  pdfband $R msfall3_9x130 pdfbins pdfband 0 "fix12 fix16"
+  C=$R/band_compare_msfall3_9x130
+  READS="$R15/pdfband_msfall3_9x130_eme_truth.txt $R15/pdfband_msfall3_9x130_eme_reco.txt" \
+      pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=$R15/pdfband_msfall3_9x130_eme_truth.txt" \
+      "reco e=$R15/pdfband_msfall3_9x130_eme_reco.txt" "fixed reco e, E/p 0.9-1.2=$R/pdfband_msfall3_9x130_eme_fix12.txt" \
+      "fixed reco e, E/p 0.9-1.6=$R/pdfband_msfall3_9x130_eme_fix16.txt"
 fi
 
 # ===== 11b Scattered-electron finding =====

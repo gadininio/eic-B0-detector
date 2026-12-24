@@ -20,7 +20,12 @@
 //   "reco" = found without truth (KaonKin.h PickElectron: largest-pT negative ReconstructedElectrons candidate; EICrecon
 //   attaches the ECal cluster to the track by MC truth); "real" (since 2026-12-23) = no truth at all: the same rule (first
 //   cluster, 0.9 <= E/p <= 1.2, PickElectron) on EICrecon's stored position matches (TrackClusterMatches; ElectronMatch.h;
-//   needs files with the calorimeter collections: the 111k sample, not the slimmed batches).
+//   needs files with the calorimeter collections: the 111k sample, not the slimmed batches);
+//   "fixNN" (since 2026-12-24, e.g. "fix12", "fix16") = the reco rule (largest-pT negative candidate) with the cluster
+//   EICrecon attached if the track has one, else the largest barrel ScFi cluster of the track's MC particle (the same
+//   truth link EICrecon uses to attach its clusters; ElectronMatch.h FixedElectron), and 0.9 <= E/p <= NN/10; needs the
+//   calorimeter collections (111k sample; batches 2 and 3 since 2026-12-23/24, not batch 3 old s2288). The fill checks
+//   that the same rule without the ScFi clusters picks the same track as "reco" (printout "fix check").
 // Truth only labels signal and gives the true bin. Signal (since 2026-12-10) = both tracks from one Lambda -> p pi-
 //   generated inside the true region (5.5-20 mrad from the proton beam, true x_L > xLMin); a pair from a Lambda generated
 //   outside it (moved in by resolution) is background, like a wrong pairing: both are in the data and are subtracted
@@ -58,7 +63,8 @@
 //   root -l -b -q 'macros/kaon/kaon_sensitivity.C+("plot","<outbase>.root","<outbase>")'
 // Arguments
 //   mode               "fill" or "plot"
-//   input              fill: comma-separated list of EICrecon output files or patterns (E_p from the names: 9x130,
+//   input              fill: comma-separated list of EICrecon output files or patterns, or "@<list>" = a text file
+//                      with one file name per line (since 2026-12-24) (E_p from the names: 9x130,
 //                      10x100, 5x41, else 275 GeV; title from msf_, _old_, _new_); plot: the .root file of the fill
 //   output             output name without extension
 //   (fill only)
@@ -68,7 +74,7 @@
 //   yMin, yMax         y cut (see method)
 //   yHybrid            DA / electron switch of the hybrid method
 //   mWin, minRatio     Lambda mass window [GeV] and p(+)/p(-) cut of the candidate pair
-//   electron           "truth", "reco" or "real" (see above)
+//   electron           "truth", "reco", "real" or "fixNN" (see above)
 //   method             "hybrid" or "electron" (see above)
 //   xKEdges, q2Edges   bin edges, comma-separated (e.g. "0.001,0.01,0.1,1" and "1,500"); "" = the default bins below
 // Do not load in the same ROOT session as kaon_kinematics.C (it has local copies of the KaonKin.h names).
@@ -91,7 +97,9 @@
 #include "TParameter.h"
 #include "TVectorD.h"
 #include <cstdio>
+#include <fstream>
 #include <memory>
+#include <string>
 
 namespace {
 
@@ -107,6 +115,40 @@ std::vector<double> ParseEdges(const char* list, const std::vector<double>& defa
   }
   delete parts;
   return edges;
+}
+
+// input files as one comma-separated string: each "@<list>" entry replaced by the file names in the text file <list>
+// (one per line)
+TString ExpandInputs(const char* input)
+{
+  TString out;
+  TObjArray* parts = TString(input).Tokenize(",");
+  for (int i = 0; i < parts->GetEntriesFast(); ++i) {
+    const TString tok = ((TObjString*)parts->At(i))->GetString();
+    if (!tok.BeginsWith("@")) {
+      out += (out.Length() ? "," : "") + tok;
+      continue;
+    }
+    std::ifstream list(TString(tok(1, tok.Length() - 1)).Data());
+    std::string line;
+    while (std::getline(list, line)) {
+      if (!line.empty()) {
+        out += (out.Length() ? "," : "") + TString(line.c_str());
+      }
+    }
+  }
+  delete parts;
+  return out;
+}
+
+// E/p upper edge of a "fixNN" electron mode (NN / 10; 0 if the mode is not one)
+double FixUpperEdge(const char* electron)
+{
+  const TString e(electron);
+  if (!e.BeginsWith("fix") || e.Length() < 4) {
+    return 0;
+  }
+  return TString(e(3, e.Length() - 3)).Atof() / 10;
 }
 
 // index of the bin of v between the edges, -1 outside
@@ -365,7 +407,7 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   using namespace lb0;
   using namespace kk;
   const double thFwd = 30;   // mrad
-  TString fsn(files);
+  const TString fsn = ExpandInputs(files);
   const double Ep = fsn.Contains("9x130") ? 130 : fsn.Contains("10x100") ? 100 : fsn.Contains("5x41") ? 41 : 275;
   auto XL = [&](const TVector3& p) {
     return BeamFrame(p).Z() / Ep;
@@ -374,6 +416,12 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   const double scale = lumi * 1e6 / lumiMC;      // lumi in fb^-1 = 1e6 nb^-1
   const bool recoE = TString(electron) == "reco";
   const bool realE = TString(electron) == "real";
+  const double fixHi = FixUpperEdge(electron);
+  const bool fixE = fixHi > 0;
+  if (fixE && fixHi <= 0.9) {
+    printf("electron mode %s: the E/p upper edge must be above 0.9\n", electron);
+    return;
+  }
   const bool useE = TString(method) == "electron";
 
   // ===== Bins: reconstructed (and true) x_K and Q2 =====
@@ -411,6 +459,13 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   if (realE) {
     matcher.reset(new em::ClusterMatcher(r));
   }
+  // and for the fixed electron
+  std::unique_ptr<em::FixedElectron> fixer;
+  if (fixE) {
+    fixer.reset(new em::FixedElectron(r));
+  }
+  long nFixChecked = 0;   // fix check: events checked, and those where the rule without ScFi = "reco"
+  long nFixSame = 0;
   long nEv = 0;
   long cutflow[kNSteps] = {0};   // signal cutflow (see CutflowEvent)
   long nSel = 0;
@@ -476,13 +531,27 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
 
     // --- 2. Reconstructed kinematics: scattered electron, hadronic final state, y cut
     TVector3 e3;
-    if (recoE || realE) {
+    if (recoE || realE || fixE) {
       int k = -1;
       if (recoE) {
         k = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
-      } else {
+      } else if (realE) {
         const em::IndexList candidates = matcher->GeometricCandidates(0.9, 1.2);
         k = PickElectron(candidates, rpx, rpy, rpz, rq, toHeadOn);
+      } else {
+        std::vector<TVector3> chargedP;
+        for (int c = 0; c < reco.N(); ++c) {
+          chargedP.push_back(reco.P(c));
+        }
+        const std::vector<int> chargedMC = reco.BestMC();
+        const em::IndexList candidates = fixer->Candidates(0.9, fixHi, true, chargedP, chargedMC);
+        k = PickElectron(candidates, rpx, rpy, rpz, rq, toHeadOn);
+        // check: the rule without the ScFi clusters and with 0.9-1.2 is EICrecon's (= "reco")
+        const em::IndexList noFix = fixer->Candidates(0.9, 1.2, false, chargedP, chargedMC);
+        ++nFixChecked;
+        if (PickElectron(noFix, rpx, rpy, rpz, rq, toHeadOn) == PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn)) {
+          ++nFixSame;
+        }
       }
       if (k < 0) {
         continue;
@@ -566,7 +635,12 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   printf("method: %s\n", method);
   printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)"
                                      : realE ? "realistic: largest-pT negative track with a position-matched ECal cluster, 0.9 <= E/p <= 1.2"
+                                     : fixE ? "fixed reco: largest-pT negative track with E/p in the window, cluster: EICrecon's, else the ScFi cluster of its MC particle"
                                              : "truth-matched track");
+  if (fixE) {
+    printf("  E/p window 0.9-%.2f; fix check: without the ScFi clusters the same pick as \"reco\" in %ld of %ld events\n",
+           fixHi, nFixSame, nFixChecked);
+  }
   printf("events %ld; nGen %.0f, sigma %.1f nb => L_MC = %.3f pb^-1; projection to %.0f fb^-1 (x %.0f)\n",
          nEv, nGen, sigmaNb, lumiMC / 1e3, lumi, scale);
   printf("selected (Lambda candidate, %.2g < y (DA or e, see method), y < %.2g, x_L > %.2g): %ld, signal %ld; outside the bins %ld\n",
@@ -631,6 +705,9 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   const TString beam = kaontitle::Beam(fsn, Ep);
   TString geometry = fsn.Contains("_old_") ? ", old B0" : fsn.Contains("_new_") ? ", new B0" : "";
   TString options = TString(recoE ? ", reco e^{-}" : "") + (useE ? ", electron method" : "");
+  if (fixE) {
+    options = TString::Format(", fixed reco e^{-} (E/p 0.9-%.1f)", fixHi) + (useE ? ", electron method" : "");
+  }
   TString title = TString::Format("%s, %s%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
                                   sample.Data(), beam.Data(), geometry.Data(), xLMin, yMin, useE ? "e" : "DA", yMax, options.Data());
   // the bins with signal

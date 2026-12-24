@@ -1,14 +1,16 @@
 // ElectronMatch.h
 //
 // The ECal clusters of a ReconstructedParticles track, by three schemes, for the electron-identification studies
-// (kaon_electron_id.C) and the "real" electron mode of kaon_sensitivity.C (since 2026-12-23):
+// (kaon_electron_id.C), the "real" electron mode of kaon_sensitivity.C (since 2026-12-23) and its "fix" modes
+// (FixedElectron, since 2026-12-24):
 //   truth      the clusters EICrecon attached to the particle (MatchClusters: same MC particle; the
 //              _ReconstructedParticles_clusters link): what ReconstructedElectrons uses (first cluster, 0.9 <= E/p <= 1.2)
 //   geometric  EICrecon's own position matching, stored as <Calo>TrackClusterMatches (TrackClusterMatch: the track
 //              projected on the calorimeter face, nearest cluster within dR(eta, phi) < 0.5), for EcalEndcapN,
 //              EcalBarrel and EcalEndcapP; EICrecon uses it only for particle flow, not for ReconstructedElectrons
 //   (kaon_electron_id.C also reads the barrel ScFi and imaging clusters through their MC associations)
-// Needs files with the calorimeter collections (the 111k Sullivan sample; batch 2 and 3 are slimmed).
+// Needs files with the calorimeter collections (the 111k Sullivan sample; batches 2 and 3 since their re-simulation of
+// 2026-12-23/24, except batch 3 old s2288).
 //
 // Contents
 //   collection IDs     podio IDs (MurmurHash3 x86_32 of the names) of the collections used
@@ -22,6 +24,9 @@
 //                      the projection of a particle's CentralCKFTracks track on the barrel ECal front face
 //                      (CalorimeterTrackProjections, system 101, surface 1, r = 825 mm), within dR < dRMax: no truth;
 //                      our copy of the idea of EICrecon's TrackClusterMatch, applied to the ScFi clusters
+//   FixedElectron      (since 2026-12-24, "fix" electron modes of kaon_sensitivity.C) the electron candidates with the
+//                      cluster EICrecon attached (first one) if the track has one, else the ScFiTruth cluster of the
+//                      track's MC particle; E/p in a window ("inclusive" of kaon_ep_windows.C)
 #pragma once
 #include "TTreeReader.h"
 #include "TTreeReaderArray.h"
@@ -363,6 +368,99 @@ class ScFiPosition {
   TTreeReaderArray<float> x_;
   TTreeReaderArray<float> y_;
   TTreeReaderArray<float> z_;
+};
+
+// ===== FixedElectron =====
+class FixedElectron {
+ public:
+  explicit FixedElectron(TTreeReader& r)
+      : rpx_(r, "ReconstructedParticles.momentum.x"),
+        rpy_(r, "ReconstructedParticles.momentum.y"),
+        rpz_(r, "ReconstructedParticles.momentum.z"),
+        rq_(r, "ReconstructedParticles.charge"),
+        clBeg_(r, "ReconstructedParticles.clusters_begin"),
+        clEnd_(r, "ReconstructedParticles.clusters_end"),
+        clIdx_(r, "_ReconstructedParticles_clusters.index"),
+        clCol_(r, "_ReconstructedParticles_clusters.collectionID"),
+        eN_(r, "EcalEndcapNClusters.energy"),
+        eB_(r, "EcalBarrelClusters.energy"),
+        eP_(r, "EcalEndcapPClusters.energy"),
+        scfi_(r)
+  {
+  }
+
+  // the electron candidates: negative ReconstructedParticles with epMin <= E/p <= epMax. Cluster: the first one EICrecon
+  // attached; for a track without one (and withScFi) the largest ScFi cluster of its MC particle. MC particle: that of
+  // the charged particle with the same momentum (chargedP, chargedMC: the charged particles and their best MC
+  // association, e.g. lb0::RecoEvent P() and BestMC()). withScFi = false: EICrecon's ReconstructedElectrons rule.
+  IndexList Candidates(double epMin, double epMax, bool withScFi, const std::vector<TVector3>& chargedP,
+                       const std::vector<int>& chargedMC) const
+  {
+    IndexList out;
+    for (int k = 0; k < (int)rpx_.GetSize(); ++k) {
+      if (rq_[k] >= 0) {
+        continue;
+      }
+      const TVector3 p(rpx_[k], rpy_[k], rpz_[k]);
+      double e = EicEnergy(k);
+      if (e < 0 && withScFi) {
+        e = scfi_.Energy(McOf(p, chargedP, chargedMC));
+      }
+      if (e <= 0) {
+        continue;
+      }
+      const double ep = e / p.Mag();
+      if (ep >= epMin && ep <= epMax) {
+        out.v.push_back(k);
+      }
+    }
+    return out;
+  }
+
+ private:
+  // energy of the first cluster EICrecon attached to particle k (-1: none, or another collection)
+  double EicEnergy(int k) const
+  {
+    if (clEnd_[k] <= clBeg_[k]) {
+      return -1;
+    }
+    const unsigned int col = clCol_[clBeg_[k]];
+    const int idx = clIdx_[clBeg_[k]];
+    if (col == kColEcalN && idx >= 0 && idx < (int)eN_.GetSize()) {
+      return eN_[idx];
+    }
+    if (col == kColEcalB && idx >= 0 && idx < (int)eB_.GetSize()) {
+      return eB_[idx];
+    }
+    if (col == kColEcalP && idx >= 0 && idx < (int)eP_.GetSize()) {
+      return eP_[idx];
+    }
+    return -1;
+  }
+
+  // MC particle of the charged particle with momentum p (-1: none found)
+  static int McOf(const TVector3& p, const std::vector<TVector3>& chargedP, const std::vector<int>& chargedMC)
+  {
+    for (size_t c = 0; c < chargedP.size() && c < chargedMC.size(); ++c) {
+      if ((chargedP[c] - p).Mag() < 1e-4 * p.Mag()) {
+        return chargedMC[c];
+      }
+    }
+    return -1;
+  }
+
+  TTreeReaderArray<float> rpx_;
+  TTreeReaderArray<float> rpy_;
+  TTreeReaderArray<float> rpz_;
+  TTreeReaderArray<float> rq_;
+  TTreeReaderArray<unsigned int> clBeg_;
+  TTreeReaderArray<unsigned int> clEnd_;
+  TTreeReaderArray<int> clIdx_;
+  TTreeReaderArray<unsigned int> clCol_;
+  TTreeReaderArray<float> eN_;
+  TTreeReaderArray<float> eB_;
+  TTreeReaderArray<float> eP_;
+  ScFiTruth scfi_;
 };
 
 }  // namespace em
