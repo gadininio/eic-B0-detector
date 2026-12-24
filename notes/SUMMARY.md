@@ -719,7 +719,7 @@ compared with an "EIC 2.5 fb^-1" band.
   width (reco e: 1.8-2.2x) to 1.2-1.4x; S is still 52-63 % of true e there (old B0). Per-mode band figures
   pdfband_msfall3_9x130_eme_fix12/16_{old,new,both}.
 - Slide-like x_K bins, four electrons on the same events (user, 2026-12-24; section 17, c19f843, 765a416): true, reco,
-  fix12 and fix16 filled on section 17's file list (1,509,454 events per geometry; true and reco 13 events fewer
+  fix12 and fix16 filled on section 17's file list (1,509,454 events per geometry; old B0: 15 (true) and 14 (reco) events fewer
   selected than in section 15, the s2288 events). band_compare_slide_msfall3_9x130.txt, old B0, S at 1 fb^-1 (band %),
   true / reco / fix12 / fix16: 0.2-0.3 158 / 40 / 44 / 93 (8.4 / 16.0 / 15.2 / 10.7); 0.3-0.4 70 / 10 / 11 / 36 (12.2 /
   31.4 / 30.7 / 16.8); 0.4-0.5 34 / 7.5 / 8.0 / 19 (17.3 / 36.6 / 35.4 / 22.9); 0.5-0.6 15 / 3.8 / 3.8 / 7.0 (25.9 /
