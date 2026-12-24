@@ -723,7 +723,7 @@ compared with an "EIC 2.5 fb^-1" band.
   selected than in section 15, the s2288 events). band_compare_slide_msfall3_9x130.txt, old B0, S at 1 fb^-1 (band %),
   true / reco / fix12 / fix16: 0.2-0.3 158 / 40 / 44 / 93 (8.4 / 16.0 / 15.2 / 10.7); 0.3-0.4 70 / 10 / 11 / 36 (12.2 /
   31.4 / 30.7 / 16.8); 0.4-0.5 34 / 7.5 / 8.0 / 19 (17.3 / 36.6 / 35.4 / 22.9); 0.5-0.6 15 / 3.8 / 3.8 / 7.0 (25.9 /
-  51.7 / 51.7 / 38.0). Above x_K = 0.2 fix16 keeps 47-63 % of the true-e S, reco 15-26 %, fix12 as reco.
+  51.7 / 51.7 / 38.0). In 0.2-0.6 fix16 keeps 46-59 % of the true-e S, reco 15-26 %, fix12 as reco.
   Overlays (kaon_pdf_band_multi.C, new): pdfbandslide_msfall3_9x130_eme_4e_{uv,glue} (minMC 3, reco behind, then fix12,
   fix16, true; fix12 covers reco almost exactly) and per electron pdfbandslide_msfall3_9x130_eme_<e>_minmc_{uv,glue}
   (light: minMC 3, dark: minMC 10; the band is the same in the bins both draw). Last drawn bin, minMC 10 -> 3 (tables
