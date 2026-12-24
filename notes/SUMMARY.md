@@ -687,6 +687,19 @@ compared with an "EIC 2.5 fb^-1" band.
   transition). Wrong track picked <= 0.01 % for every window: the Sullivan events have no hadronic final state (10
   other negative tracks with a cluster in the 44,951 band-selected events, old B0, figure _ep), so this sample gives only the gain of a wider window,
   not its cost.
+- ScFi cluster where EICrecon attached one (2026-12-24, user's question; 50d834b, section 16 refill): two more kinds
+  of cluster, the largest truth ScFi cluster for every track ("ScFi all") and the EcalEndcapN cluster (when it is the
+  EICrecon one) plus the ScFi-all cluster ("sum"; the merged barrel cluster is left out, it holds the ScFi energy),
+  and two variants of the common window: ScFi-all in the transition and barrel; sum in the transition and ScFi-all in
+  the barrel (each falls back to the inclusive cluster; endcap unchanged). Electron picked, old B0, lower edge 0.9,
+  upper edge 1.2 / 1.6 / 2.0 / 3.0 (table (e4); figures ep_msf23_9x130_*_scanscfiall, _scansum): barrel, common
+  window 44.2 / 70.8 / 79.9 / 93.7 -> ScFi-all 44.4 / 71.2 / 80.3 / 94.2 (+0.2-0.5: only 1,304 barrel electrons have
+  an EICrecon cluster); transition, common window 66.1 / 74.8 / 78.7 / 81.6 -> ScFi-all 59.1 / 67.8 / 72.0 / 74.7
+  (worse: the EcalEndcapN energy is lost) -> sum 63.4 / 78.2 / 82.6 / 85.5 (worse at 1.2, better by 3-4 points from
+  1.4 on; 69.7 vs 69.1 at 1.3); all eta, common 79.8 / 88.4 / 91.4 / 94.5 -> sum 79.3 / 89.0 / 92.0 / 95.2. E/p of
+  the truth-matched transition track (table (e1)): sum 63.5 / 78.2 / 82.7 % in 0.9-1.2 / 1.6 / 2.0 (inclusive 66.2 /
+  74.8 / 78.8 %): adding the ScFi energy moves E/p up and narrows the low-side tail. New B0 the same pattern
+  (transition at 2.0: common 77.7, ScFi-all 70.5, sum 81.7 %).
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.
@@ -942,8 +955,8 @@ before 2026-12-14 need one fill run before they can be redrawn.
   barrel loss; the ScFi E/p tail (the position-match check points to tracks far from their cluster: radiation?);
   E/p windows: the gain is measured (step 11, section 16, 2026-12-24); the cost (wrong picks) needs a sample with the
   hadronic final state, e.g. the Pythia DIS sample lambda_dis_9x130 (keeps the clusters); also to try (user,
-  2026-12-24): the ScFi cluster (or EcalEndcapN + ScFi) even when an EICrecon cluster exists, in the transition and
-  barrel; E/p vs track momentum for the barrel ScFi tail. Batches 2 and 3 have the calorimeter collections since their
+  2026-12-24): the ScFi cluster (or EcalEndcapN + ScFi) even when an EICrecon cluster exists, done (step 11: the sum
+  helps in the transition for upper edges >= 1.4, ScFi-all changes nothing in the barrel); E/p vs track momentum for the barrel ScFi tail. Batches 2 and 3 have the calorimeter collections since their
   re-simulation of 2026-12-23/24 (not batch 3 old s2288).
   Later (user, 2026-12-23: not now): a clean truth-free version, i.e. the realistic electron ("real" mode: EICrecon
   position matches + its E/p rule) as the base plus the position-matched ScFi cluster where it has none, compared with
