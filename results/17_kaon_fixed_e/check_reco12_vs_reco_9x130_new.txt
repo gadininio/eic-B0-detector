@@ -1,0 +1,3 @@
+# results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco12.txt
+#   vs results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
+bin rows: 13 of 13 identical (13 vs 13 rows); selection line identical

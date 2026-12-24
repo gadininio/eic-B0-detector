@@ -168,11 +168,11 @@ describe() {
     pdfbandslide_*_minmc_glue)
       echo "x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)"
       ;;
-    pdfbandslide_*_4e_uv)
-      echo "x_K u_v^K band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
+    pdfbandslide_*_5e_uv)
+      echo "x_K u_v^K band, slide-like x_K bins, minMC 3: true, reco, reco with E/p 0.9-1.6 and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
       ;;
-    pdfbandslide_*_4e_glue)
-      echo "x_K g^K (10 x_K)^2 band, slide-like x_K bins, minMC 3: true, reco and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
+    pdfbandslide_*_5e_glue)
+      echo "x_K g^K (10 x_K)^2 band, slide-like x_K bins, minMC 3: true, reco, reco with E/p 0.9-1.6 and fixed reco e (E/p 0.9-1.2, 0.9-1.6) overlaid, same events (left old B0, right new B0)"
       ;;
     pdfbandslide_*_ecomp_nominal_uv)
       echo "x_K u_v^K band with the slide-like x_K bins, true vs reconstructed e (left old B0, right new B0), dotted: band centre (SCI+CSM)/2 at the bin centres"
@@ -225,11 +225,14 @@ describe() {
     pdfband_*_ecomp_glue)
       echo "x_K g^K (10 x_K)^2 with DSE-SCI / DSE-CSM: projected band with the true vs the reconstructed scattered e (left old B0, right new B0)"
       ;;
+    check_reco12_vs_reco_*)
+      echo "check: the bin rows of the reco12 and reco sensitivity printouts (slide-like bins) compared"
+      ;;
     band_compare_slide_*)
-      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6), slide-like x_K bins, same events: band width vs x_K (top), S relative to the true e (bottom), old / new B0"
+      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6, reco with 0.9-1.6), slide-like x_K bins, same events: band width vs x_K (top), S relative to the true e (bottom), old / new B0"
       ;;
     band_compare_*)
-      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6): band width vs x_K (top), S relative to the true e (bottom), old / new B0"
+      echo "projected x_K u_v^K band per way of finding the scattered e (true, reco, fixed reco with E/p 0.9-1.2 and 0.9-1.6, reco with 0.9-1.6): band width vs x_K (top), S relative to the true e (bottom), old / new B0"
       ;;
     pdfband_*_both)
       echo "x_K u_v^K (left) and x_K g^K (10 x_K)^2 (right) with DSE-SCI / DSE-CSM and the projected band, old and new B0"
@@ -498,6 +501,7 @@ pdfband() {
     [ "$e" = reco ] && label="reconstructed scattered e^{-}"
     [ "$e" = real ] && label="realistic scattered e^{-} (position-matched cluster)"
     [[ $e == fix* ]] && label="fixed reco scattered e^{-} (E/p 0.9-${e:3:1}.${e:4:1})"
+    [[ $e =~ ^reco[0-9]+$ ]] && label="reco scattered e^{-} (E/p 0.9-${e:4:1}.${e:5:1})"
     local out=$dir/${prefix}_${tag}_eme_$e
     local extra=""
     if [ "$nominal" = 1 ]; then
@@ -1081,6 +1085,9 @@ fi
 # x_K u_v^K band per mode; then the band and S of true e, reco e (section 15) and the two fixed modes side by side.
 # The same with the slide-like x_K bins (0.1 wide above 0.2; 2026-12-24, user), there for all four electrons on this
 # sample (true and reco e included, so that the four use the same events): fills, band per electron, comparison.
+# Since 2026-12-25 (user) also reco16, the reco rule with E/p 0.9-1.6 and EICrecon's clusters only (the window without
+# the ScFi clusters), in all three binnings, and reco12 (the same with 0.9-1.2) with the slide-like bins, compared row
+# by row with reco (check_reco12_vs_reco_9x130_<g>.txt).
 if want 17; then
   R=results/17_kaon_fixed_e
   R15=results/15_kaon_sullivan_combined3
@@ -1119,49 +1126,57 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
     else
       echo "== $R $NORMALIZATION" | tee $R/normalization_9x130_$g.txt
     fi
-    for e in fix12 fix16; do
+    for e in fix12 fix16 reco16; do
       inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_msfall3_9x130_${g}_eme_$e "@$LIST" \
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\""
       inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbins_msfall3_9x130_${g}_eme_$e "@$LIST" \
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK $PDFBAND_Q2
     done
-    # slide-like x_K bins, all four electrons on this sample
-    for e in truth reco fix12 fix16; do
+    # slide-like x_K bins, all electrons on this sample (reco12: the check that it is reco)
+    for e in truth reco fix12 fix16 reco16 reco12; do
       inpar fillplot macros/kaon/kaon_sensitivity.C $R/sens_pdfbinslide_msfall3_9x130_${g}_eme_$e "@$LIST" \
           $NGEN $SIGMA_EFF 1 0.6 0.05 0.95 0.05 0.010 2.5 "\"$e\"" "\"electron\"" $PDFBAND_XK_SLIDE $PDFBAND_Q2
     done
   done
   wait
-  # x_K u_v^K band per mode, then the four electrons side by side
-  pdfband $R msfall3_9x130 pdfbins pdfband 0 "fix12 fix16"
+  # check: reco12 (the rule written out) = reco (EICrecon's ReconstructedElectrons), bin row by bin row
+  for g in old new; do
+    S=$R/sens_pdfbinslide_msfall3_9x130_$g
+    READS="${S}_eme_reco12.txt ${S}_eme_reco.txt" pyrun "$R/check_reco12_vs_reco_9x130_$g.txt" \
+        macros/kaon/compare_sens_tables.py $R/check_reco12_vs_reco_9x130_$g.txt ${S}_eme_reco12.txt ${S}_eme_reco.txt
+  done
+  # x_K u_v^K band per mode, then the electrons side by side
+  pdfband $R msfall3_9x130 pdfbins pdfband 0 "fix12 fix16 reco16"
   C=$R/band_compare_msfall3_9x130
   READS="$R15/pdfband_msfall3_9x130_eme_truth.txt $R15/pdfband_msfall3_9x130_eme_reco.txt" \
       pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=$R15/pdfband_msfall3_9x130_eme_truth.txt" \
       "reco e=$R15/pdfband_msfall3_9x130_eme_reco.txt" "fixed reco e, E/p 0.9-1.2=$R/pdfband_msfall3_9x130_eme_fix12.txt" \
-      "fixed reco e, E/p 0.9-1.6=$R/pdfband_msfall3_9x130_eme_fix16.txt"
+      "fixed reco e, E/p 0.9-1.6=$R/pdfband_msfall3_9x130_eme_fix16.txt" "reco e, E/p 0.9-1.6=$R/pdfband_msfall3_9x130_eme_reco16.txt"
   # the same with the slide-like x_K bins
-  pdfband $R msfall3_9x130 pdfbinslide pdfbandslide 0 "truth reco fix12 fix16"
+  pdfband $R msfall3_9x130 pdfbinslide pdfbandslide 0 "truth reco fix12 fix16 reco16"
   C=$R/band_compare_slide_msfall3_9x130
   B=$R/pdfbandslide_msfall3_9x130_eme
-  READS="${B}_truth.txt ${B}_reco.txt ${B}_fix12.txt ${B}_fix16.txt" \
+  READS="${B}_truth.txt ${B}_reco.txt ${B}_fix12.txt ${B}_fix16.txt ${B}_reco16.txt" \
       pyrun "$C.txt $C.png $C.pdf" macros/kaon/band_compare.py $C "true e=${B}_truth.txt" "reco e=${B}_reco.txt" \
-      "fixed reco e, E/p 0.9-1.2=${B}_fix12.txt" "fixed reco e, E/p 0.9-1.6=${B}_fix16.txt"
+      "fixed reco e, E/p 0.9-1.2=${B}_fix12.txt" "fixed reco e, E/p 0.9-1.6=${B}_fix16.txt" \
+      "reco e, E/p 0.9-1.6=${B}_reco16.txt"
   # overlaid bands, slide-like bins (user, 2026-12-24): per electron the bins drawn with minMC 10 and 3 (light: minMC 3
-  # behind, dark: minMC 10; colours kBlue-10, kBlue-7); then the four electrons with minMC 3 (widest first: reco
-  # kOrange+1, fix12 kAzure+2, fix16 kGreen+2, true kGray+2)
+  # behind, dark: minMC 10; colours kBlue-10, kBlue-7); then the five electrons with minMC 3 (widest first: reco
+  # kOrange+1, fix12 kAzure+2, reco16 kViolet+1, fix16 kGreen+2, true kGray+2)
   S=$R/sens_pdfbinslide_msfall3_9x130
   declare -A ENAME=([truth]="true e^{-}" [reco]="reco e^{-}" [fix12]="fixed reco e^{-} (E/p 0.9-1.2)" \
-      [fix16]="fixed reco e^{-} (E/p 0.9-1.6)")
-  for e in truth reco fix12 fix16; do
+      [fix16]="fixed reco e^{-} (E/p 0.9-1.6)" [reco16]="reco e^{-} (E/p 0.9-1.6)")
+  for e in truth reco fix12 fix16 reco16; do
     F="${S}_old_eme_$e.txt|${S}_new_eme_$e.txt"
     pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_${e}_minmc "${ENAME[$e]}, minMC 10 vs 3" \
         "#geq 3 MC events/bin|3|590|$F;#geq 10 MC events/bin|10|593|$F"
   done
   M="reco e^{-}|3|801|${S}_old_eme_reco.txt|${S}_new_eme_reco.txt"
   M+=";fixed, E/p 0.9-1.2|3|862|${S}_old_eme_fix12.txt|${S}_new_eme_fix12.txt"
+  M+=";reco, E/p 0.9-1.6|3|881|${S}_old_eme_reco16.txt|${S}_new_eme_reco16.txt"
   M+=";fixed, E/p 0.9-1.6|3|418|${S}_old_eme_fix16.txt|${S}_new_eme_fix16.txt"
   M+=";true e^{-}|3|922|${S}_old_eme_truth.txt|${S}_new_eme_truth.txt"
-  pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_4e "scattered e^{-}: true, reco, fixed reco" "$M"
+  pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_5e "scattered e^{-}: true, reco, fixed reco" "$M"
 fi
 
 # ===== 11b Scattered-electron finding =====

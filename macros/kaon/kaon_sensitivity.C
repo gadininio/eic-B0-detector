@@ -25,7 +25,10 @@
 //   EICrecon attached if the track has one, else the largest barrel ScFi cluster of the track's MC particle (the same
 //   truth link EICrecon uses to attach its clusters; ElectronMatch.h FixedElectron), and 0.9 <= E/p <= NN/10; needs the
 //   calorimeter collections (111k sample; batches 2 and 3 since 2026-12-23/24, not batch 3 old s2288). The fill checks
-//   that the same rule without the ScFi clusters picks the same track as "reco" (printout "fix check").
+//   that the same rule without the ScFi clusters picks the same track as "reco" (printout "fix check");
+//   "recoNN" (since 2026-12-25, e.g. "reco12", "reco16") = the same rule with EICrecon's clusters only (no ScFi
+//   fallback) and 0.9 <= E/p <= NN/10: "reco12" is "reco" written out (checked), "reco16" separates the effect of the
+//   wider window from that of the ScFi clusters. The first mismatches of the check are printed.
 // Truth only labels signal and gives the true bin. Signal (since 2026-12-10) = both tracks from one Lambda -> p pi-
 //   generated inside the true region (5.5-20 mrad from the proton beam, true x_L > xLMin); a pair from a Lambda generated
 //   outside it (moved in by resolution) is background, like a wrong pairing: both are in the data and are subtracted
@@ -74,7 +77,7 @@
 //   yMin, yMax         y cut (see method)
 //   yHybrid            DA / electron switch of the hybrid method
 //   mWin, minRatio     Lambda mass window [GeV] and p(+)/p(-) cut of the candidate pair
-//   electron           "truth", "reco", "real" or "fixNN" (see above)
+//   electron           "truth", "reco", "real", "fixNN" or "recoNN" (see above)
 //   method             "hybrid" or "electron" (see above)
 //   xKEdges, q2Edges   bin edges, comma-separated (e.g. "0.001,0.01,0.1,1" and "1,500"); "" = the default bins below
 // Do not load in the same ROOT session as kaon_kinematics.C (it has local copies of the KaonKin.h names).
@@ -97,6 +100,7 @@
 #include "TParameter.h"
 #include "TVectorD.h"
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -141,14 +145,20 @@ TString ExpandInputs(const char* input)
   return out;
 }
 
-// E/p upper edge of a "fixNN" electron mode (NN / 10; 0 if the mode is not one)
-double FixUpperEdge(const char* electron)
+// E/p upper edge of an electron mode <prefix>NN, e.g. "fix16" or "reco16" (NN / 10; 0 if the mode is not one, e.g.
+// plain "reco")
+double WindowUpperEdge(const char* electron, const char* prefix)
 {
   const TString e(electron);
-  if (!e.BeginsWith("fix") || e.Length() < 4) {
+  const int n = strlen(prefix);
+  if (!e.BeginsWith(prefix) || e.Length() <= n) {
     return 0;
   }
-  return TString(e(3, e.Length() - 3)).Atof() / 10;
+  const TString digits = e(n, e.Length() - n);
+  if (!digits.IsDigit()) {
+    return 0;
+  }
+  return digits.Atof() / 10;
 }
 
 // index of the bin of v between the edges, -1 outside
@@ -416,9 +426,13 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   const double scale = lumi * 1e6 / lumiMC;      // lumi in fb^-1 = 1e6 nb^-1
   const bool recoE = TString(electron) == "reco";
   const bool realE = TString(electron) == "real";
-  const double fixHi = FixUpperEdge(electron);
-  const bool fixE = fixHi > 0;
-  if (fixE && fixHi <= 0.9) {
+  const double fixHi = WindowUpperEdge(electron, "fix");
+  const bool fixE = fixHi > 0;                  // EICrecon's cluster, else the ScFi cluster
+  const double recoHi = WindowUpperEdge(electron, "reco");
+  const bool recoWinE = recoHi > 0;             // EICrecon's cluster only
+  const bool windowE = fixE || recoWinE;
+  const double winHi = fixE ? fixHi : recoHi;   // E/p upper edge of either
+  if (windowE && winHi <= 0.9) {
     printf("electron mode %s: the E/p upper edge must be above 0.9\n", electron);
     return;
   }
@@ -459,13 +473,14 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   if (realE) {
     matcher.reset(new em::ClusterMatcher(r));
   }
-  // and for the fixed electron
+  // and for the electron with an E/p window (fixed, recoNN)
   std::unique_ptr<em::FixedElectron> fixer;
-  if (fixE) {
+  if (windowE) {
     fixer.reset(new em::FixedElectron(r));
   }
-  long nFixChecked = 0;   // fix check: events checked, and those where the rule without ScFi = "reco"
+  long nFixChecked = 0;   // check: events checked, and those where the rule without ScFi and 0.9-1.2 = "reco"
   long nFixSame = 0;
+  const long kMaxMismatchPrint = 5;   // the first mismatches of the check are printed
   long nEv = 0;
   long cutflow[kNSteps] = {0};   // signal cutflow (see CutflowEvent)
   long nSel = 0;
@@ -531,7 +546,7 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
 
     // --- 2. Reconstructed kinematics: scattered electron, hadronic final state, y cut
     TVector3 e3;
-    if (recoE || realE || fixE) {
+    if (recoE || realE || windowE) {
       int k = -1;
       if (recoE) {
         k = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
@@ -544,13 +559,20 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
           chargedP.push_back(reco.P(c));
         }
         const std::vector<int> chargedMC = reco.BestMC();
-        const em::IndexList candidates = fixer->Candidates(0.9, fixHi, true, chargedP, chargedMC);
+        const em::IndexList candidates = fixer->Candidates(0.9, winHi, fixE, chargedP, chargedMC);
         k = PickElectron(candidates, rpx, rpy, rpz, rq, toHeadOn);
         // check: the rule without the ScFi clusters and with 0.9-1.2 is EICrecon's (= "reco")
         const em::IndexList noFix = fixer->Candidates(0.9, 1.2, false, chargedP, chargedMC);
+        const int kNoFix = PickElectron(noFix, rpx, rpy, rpz, rq, toHeadOn);
+        const int kReco = PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn);
         ++nFixChecked;
-        if (PickElectron(noFix, rpx, rpy, rpz, rq, toHeadOn) == PickElectron(eleIdx, rpx, rpy, rpz, rq, toHeadOn)) {
+        if (kNoFix == kReco) {
           ++nFixSame;
+        } else if (nFixChecked - nFixSame <= kMaxMismatchPrint) {
+          printf("check mismatch: entry %lld of %s: rule pick %d (E/p %.4f), reco pick %d (E/p %.4f), "
+                 "%zu ReconstructedElectrons\n", r.GetCurrentEntry(), ch->GetFile()->GetName(), kNoFix,
+                 kNoFix >= 0 ? fixer->EicEp(kNoFix) : -1., kReco, kReco >= 0 ? fixer->EicEp(kReco) : -1.,
+                 (size_t)eleIdx.GetSize());
         }
       }
       if (k < 0) {
@@ -636,10 +658,11 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   printf("scattered electron: %s\n", recoE ? "reconstructed without truth (largest-pT ReconstructedElectrons candidate)"
                                      : realE ? "realistic: largest-pT negative track with a position-matched ECal cluster, 0.9 <= E/p <= 1.2"
                                      : fixE ? "fixed reco: largest-pT negative track with E/p in the window, cluster: EICrecon's, else the ScFi cluster of its MC particle"
+                                     : recoWinE ? "reco with an E/p window: largest-pT negative track with E/p in the window, EICrecon's cluster only"
                                              : "truth-matched track");
-  if (fixE) {
-    printf("  E/p window 0.9-%.2f; fix check: without the ScFi clusters the same pick as \"reco\" in %ld of %ld events\n",
-           fixHi, nFixSame, nFixChecked);
+  if (windowE) {
+    printf("  E/p window 0.9-%.2f; %s check: without the ScFi clusters and with 0.9-1.2 the same pick as \"reco\" in %ld of %ld events\n",
+           winHi, fixE ? "fix" : "reco", nFixSame, nFixChecked);
   }
   printf("events %ld; nGen %.0f, sigma %.1f nb => L_MC = %.3f pb^-1; projection to %.0f fb^-1 (x %.0f)\n",
          nEv, nGen, sigmaNb, lumiMC / 1e3, lumi, scale);
@@ -707,6 +730,9 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   TString options = TString(recoE ? ", reco e^{-}" : "") + (useE ? ", electron method" : "");
   if (fixE) {
     options = TString::Format(", fixed reco e^{-} (E/p 0.9-%.1f)", fixHi) + (useE ? ", electron method" : "");
+  }
+  if (recoWinE) {
+    options = TString::Format(", reco e^{-} (E/p 0.9-%.1f)", recoHi) + (useE ? ", electron method" : "");
   }
   TString title = TString::Format("%s, %s%s, x_{L} > %.2g, %.2g < y_{%s}, y < %.2g%s: expected precision",
                                   sample.Data(), beam.Data(), geometry.Data(), xLMin, yMin, useE ? "e" : "DA", yMax, options.Data());

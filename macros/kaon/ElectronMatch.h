@@ -26,7 +26,8 @@
 //                      our copy of the idea of EICrecon's TrackClusterMatch, applied to the ScFi clusters
 //   FixedElectron      (since 2026-12-24, "fix" electron modes of kaon_sensitivity.C) the electron candidates with the
 //                      cluster EICrecon attached (first one) if the track has one, else the ScFiTruth cluster of the
-//                      track's MC particle; E/p in a window ("inclusive" of kaon_ep_windows.C)
+//                      track's MC particle; E/p in a window ("inclusive" of kaon_ep_windows.C); without the ScFi
+//                      clusters the "recoNN" modes (2026-12-25); EicEp(k): E/p with EICrecon's cluster
 #pragma once
 #include "TTreeReader.h"
 #include "TTreeReaderArray.h"
@@ -415,6 +416,16 @@ class FixedElectron {
       }
     }
     return out;
+  }
+
+  // E/p of particle k with the first cluster EICrecon attached (-1: none)
+  double EicEp(int k) const
+  {
+    const double e = EicEnergy(k);
+    if (e < 0) {
+      return -1;
+    }
+    return e / TVector3(rpx_[k], rpy_[k], rpz_[k]).Mag();
   }
 
  private:
