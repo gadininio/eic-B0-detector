@@ -695,8 +695,7 @@ compared with an "EIC 2.5 fb^-1" band.
   upper edge 1.2 / 1.6 / 2.0 / 3.0 (table (e4); figures ep_msf23_9x130_*_scanscfiall, _scansum): barrel, common
   window 44.2 / 70.8 / 79.9 / 93.7 -> ScFi-all 44.4 / 71.2 / 80.3 / 94.2 (+0.2-0.5: only 1,304 barrel electrons have
   an EICrecon cluster); transition, common window 66.1 / 74.8 / 78.7 / 81.6 -> ScFi-all 59.1 / 67.8 / 72.0 / 74.7
-  (worse: the EcalEndcapN energy is lost) -> sum 63.4 / 78.2 / 82.6 / 85.5 (worse at 1.2, better by 3-4 points from
-  1.4 on; 69.7 vs 69.1 at 1.3); all eta, common 79.8 / 88.4 / 91.4 / 94.5 -> sum 79.3 / 89.0 / 92.0 / 95.2. E/p of
+  (worse: the EcalEndcapN energy is lost) -> sum 63.4 / 78.2 / 82.6 / 85.5 (worse at 1.2, better from 1.4 on (+2.4 at 1.4, +3.4-3.9 from 1.6); 69.7 vs 69.1 at 1.3); all eta, common 79.8 / 88.4 / 91.4 / 94.5 -> sum 79.3 / 89.0 / 92.0 / 95.2. E/p of
   the truth-matched transition track (table (e1)): sum 63.5 / 78.2 / 82.7 % in 0.9-1.2 / 1.6 / 2.0 (inclusive 66.2 /
   74.8 / 78.8 %): adding the ScFi energy moves E/p up and narrows the low-side tail. New B0 the same pattern
   (transition at 2.0: common 77.7, ScFi-all 70.5, sum 81.7 %).

@@ -1487,5 +1487,4 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - ScFi cluster where EICrecon attached one (user's question on table (e2)): kaon_ep_windows.C got two more cluster
   kinds (ScFi for every track; EcalEndcapN + ScFi) and two common-window variants; 10-file test (155 events, no-fix
   pick = reco e in all), then make_results.sh 16 on lxplus993 (8.5 min): every earlier table line and the earlier
-  scan PNGs unchanged. Result in step 11: ScFi alone is worse in the transition, the sum better by 3-4 points for
-  upper edges >= 1.4, the barrel unchanged. Commits 50d834b, cb5f9a6. Told the analysis session first.
+  scan PNGs unchanged. Result in step 11: ScFi alone is worse in the transition, the sum better from 1.4 on (+2.4 at 1.4, +3.4-3.9 from 1.6), the barrel unchanged. Commits 50d834b, cb5f9a6. Told the analysis session first.
