@@ -1,0 +1,1 @@
+1509954 events, 481753 true Lambda -> p pi- with x_L > 0.6 -> results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130_fill.root

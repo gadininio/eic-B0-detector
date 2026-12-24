@@ -715,8 +715,9 @@ files present; projected to 1 fb^-1; ran 92 min on lxplus966, commit aa5086c).
 - Figures as in section 13 for both geometries (dis, kin, sens, sens_slide, sens_pdfbins, pdfband, angle_mass,
   lambda_true_kin); all with the x-axis title spacing of lb0::SpaceTitles.
 
-**Step 13: a third Sullivan production, 0.7 M more events** (2026-12-22, in production; $EIC_DATA/msf_9x130_xl55_3{,_ab};
-make_results.sh 15, results/15_kaon_sullivan_combined3).
+**Step 13: a third Sullivan production, 0.7 M more events, and the 1.51 M-event sample** (2026-12-22/23;
+$EIC_DATA/msf_9x130_xl55_3{,_ab}; make_results.sh 15, results/15_kaon_sullivan_combined3, all 102 files of its
+0commands.sh; ran 85 min on lxplus9116, commit 1c9e725).
 - Goal: L_MC ~1.9 fb^-1 (816,580 + ~705,000 events), so the MC term of the precision and of the x_K band is below the
   data's at 1 fb^-1 (about 0.73 of it) instead of equal.
 - Same as the second production: 63 chunks x 2 M raw events, seeds 74-136 (111k: 1-10, second: 11-73, 10k samples:
@@ -728,8 +729,45 @@ make_results.sh 15, results/15_kaon_sullivan_combined3).
 - Analysis: make_results.sh section 15 = section 14 with the third production added, per geometry
   L = 111,632/sigma_F(111k) + N_2/sigma_F(2) + N_3/sigma_F(3) (helper msf_events: generated events in the files
   present). Its dry run is identical to section 14's apart from the names and the third file list, and with no
-  third-production files it gives section 14's normalization (816,580 events, 1,009.53 pb^-1). Runs when the simulation
-  is done.
+  third-production files it gives section 14's normalization (816,580 events, 1,009.53 pb^-1).
+- Production outcome (pipeline_xl55_3.log, msf_9x130_xl55_3_gen.txt): 62 of 63 chunks; chunk 75 generated normally
+  (11,215 kept) but its copy to EOS failed (mkdir /eos/user/g: File exists, a worker-node EOS problem) and was not
+  redone (1.6 % of the events; the combination weights each chunk by its own trials, so no bias). nTrials 1,142,771,907,
+  sigma_F 0.809165 nb (second: 0.80894, 111k: 0.808447), 693,374 events = 856.9 pb^-1 in 1,387 files s2235-s3621.
+  Simulation cluster 21426641: 1,386 of 1,387 jobs ALL_OK; s2288 failed in the new-B0 reconstruction (its log stayed in
+  the job scratch), its old-B0 file is fine; not rerun (user). So the new B0 has 500 events fewer.
+- Normalization (normalization_9x130_{old,new}.txt): old B0 1,509,954 events, L_MC 1,866.4 pb^-1; new B0 1,509,454,
+  1,865.8 pb^-1; sigma_eff 0.80901 nb.
+- Same as the 0.82 M sample (sens_msfall3_*_eme_{reco,truth}.txt "total in bins" and "total efficiency" lines,
+  angle_mass_msfall3_9x130.txt, the angle plot legend):
+  | | old B0, 816k | old B0, 1.51 M | new B0, 816k | new B0, 1.51 M |
+  |---|---|---|---|---|
+  | both daughters accepted (true Lambda, 5.5-20 mrad, x_L > 0.6) | 47.9 % | 48.0 % | 16.4 % | 16.3 % |
+  | total efficiency, true / reco e | 11.4 / 9.0 % | 11.4 / 9.0 % | 4.3 / 3.4 % | 4.3 / 3.4 % |
+  | selected signal cross section, reco e | 18.3 pb | 18.3 pb | 7.0 pb | 6.9 pb |
+  | integrated stat. precision at 1 fb^-1, reco e | 0.79 % | 0.79 % | 1.25 % | 1.25 % |
+  | same, true e | 0.71 % | 0.71 % | 1.11 % | 1.11 % |
+  | Lambda mass sigma (truth-matched pairs) | 8.0 MeV (72,972) | 7.9 MeV (135,113) | 6.5 (23,565) | 6.5 (43,258) |
+- Per bin (sens_*_eme_* tables, bins with >= 20 MC signal events): precision at 1 fb^-1 / section 14, median 0.998
+  (old B0) and 1.012 (new B0), all bins 0.95-1.14 (the outliers are sparse bins); the MC uncertainty per bin is 1.33-1.38
+  x smaller (median; sqrt(1.85) = 1.36), i.e. about 0.73 of the data's at 1 fb^-1; bins with >= 20 MC signal events,
+  reco e: old B0 21 -> 22, new B0 17 -> 20.
+- x_K band (pdfband_msfall3_9x130_eme_{truth,reco}.txt; same recipe as step 12):
+  | | old B0, true e | new B0, true e | old B0, reco e | new B0, reco e |
+  |---|---|---|---|---|
+  | stat + 2.5 %, to 0.2-0.4 | 2.8-7.1 % | 3.2-11.0 % | 2.8-14.3 % | 3.3-22.6 % |
+  | + MC stat, to 0.2-0.4 | 2.9-8.6 % | 3.5-13.4 % | 3.0-17.6 % | 3.6-27.9 % |
+  | 0.4-1 bin: MC events, band | 128, 12.3 % | 44, 20.7 % | 26, 26.9 % | 10, 43.3 % |
+  The band at 1 fb^-1 moves within its statistical spread (it uses the expected signal per bin, estimated from the MC);
+  the MC term shrinks: in the 0.4-1 bin with reco e from 34.5 to 33.3 % (old B0) and 63.5 to 53.6 % (new B0).
+- True Lambda kinematics (lambda_true_kin_msfall3_9x130.txt, 481,753 true Lambda -> p pi-, x_L > 0.6): as in step 12
+  (17.9 % in 8-18 mrad, 78.5 % in 5.5-20 mrad, 93.8 % in 50-100 GeV; angle median 6.33 mrad).
+- Titles of the angle_mass and lambda_true_kin figures show the new-B0 count (1,509,454 events) for both geometries
+  (NGEN of the last geometry; in section 14 both counts were equal).
+- The run ended with "make_results.sh: line 889: syntax error near unexpected token fi" (exit 2) after its last step:
+  b49077c changed make_results.sh 4 min into the run; bash had already read section 15 whole, then continued at its
+  old byte offset in the longer file. All outputs complete and as in the dry run. Rule since: no edits of
+  make_results.sh while it runs (agreed between the sessions).
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
@@ -791,8 +829,8 @@ first pitfalls: `README.md`.
 | `msf_9x130_xl55_ab` | its simulation + reconstruction, reconstruction files only | condor as `msf_9x130_ab` with `PREFIX=msf_9x130_xl55_ab KEEP_SIM=0`, seeds 601-824; clusters 20806589 (58 OK) + 20806883 (166 reruns) |
 | `msf_9x130_xl55_2/gen`, `msf_9x130_xl55_2_ab/gen` | second Sullivan sample, same filter and wmax, ~700,000 events, then the afterburner | condor `msf_gen.sub` 21170971 (63 chunks, seeds 11-73), pipeline_xl55_2.sh (combine from s825, afterburner) |
 | `msf_9x130_xl55_2_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_2.sh; cluster 21173927, all 1,410 files |
-| `msf_9x130_xl55_3/gen`, `msf_9x130_xl55_3_ab/gen` | third Sullivan sample, same filter and wmax, ~700,000 events, then the afterburner | condor `msf_gen.sub` 21426637 (63 chunks, seeds 74-136), pipeline_xl55_3.sh (combine from s2235, afterburner) |
-| `msf_9x130_xl55_3_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_3.sh (in production) |
+| `msf_9x130_xl55_3/gen`, `msf_9x130_xl55_3_ab/gen` | third Sullivan sample, same filter and wmax, 693,374 events, sigma_F = 0.809165 nb (856.9 pb^-1), then the afterburner | condor `msf_gen.sub` 21426637 (63 chunks, seeds 74-136; chunk 75 lost at the copy to EOS, 62 used), pipeline_xl55_3.sh (combine from s2235, 1,387 files s2235-s3621, afterburner) |
+| `msf_9x130_xl55_3_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_3.sh; cluster 21426641, 1,386 of 1,387 files (new B0 s2288 missing) |
 
 HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
 ```bash

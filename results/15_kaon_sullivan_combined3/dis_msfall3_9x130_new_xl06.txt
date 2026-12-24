@@ -1,0 +1,16 @@
+/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_new_s???.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_new_s*.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_new_s*.eicreconnightly1127.edm4eic.root
+events 1509454; generated Lambdas 1509454 (1.000 / event), at < 30 mrad 1509454, B0-direction (5.5-20 mrad) 793377
+kaon-SF selection: x_L > 0.60 (E_p = 130 GeV) on the B0-direction Lambdas and on the (+,-) pairs
+events with a B0-direction Lambda: 793377 (52.6%)
+B0-direction Lambdas: p pi- 378983 (47.8%), before z = 5.8 m 311409 (39.3%), both accepted 61820 (16.3% of p pi-)
+truth seeding  eff p  94.2% (111415/118297)  pi  64.9% (84634/130496)  both reco 39589 = 10.4% per p pi- decay (AxE), 5.0% per B0-dir. Lambda;  events with one: 39589 (2.62% of events)
+hit seeding    eff p  99.3% (117498/118297)  pi  71.7% (93552/130496)  both reco 44650 = 11.8% per p pi- decay (AxE), 5.6% per B0-dir. Lambda;  events with one: 44650 (2.96% of events)
+truth seeding  fiducial (both accepted, 61820): eff p  93.5%  pi  64.3%  both  62.1%;  fiducial AxE 10.1% per p pi- decay
+hit seeding    fiducial (both accepted, 61820): eff p  99.4%  pi  71.9%  both  71.4%;  fiducial AxE 11.7% per p pi- decay
+truth seeding  forward tracks / event 0.26; (+,-) pairs with p+/p- > 2.5: 40037, signal 39701; in +-10 MeV: S 35761 B 125
+hit seeding    forward tracks / event 0.27; (+,-) pairs with p+/p- > 2.5: 44680, signal 44212; in +-10 MeV: S 38141 B 159
+truth seeding  mass of truth-matched pairs (39701): Gaussian fit (+-15 MeV): mean 1.1162 +- 0.0000 GeV  sigma 0.0062 +- 0.0000 GeV
+hit seeding    mass of truth-matched pairs (44212): Gaussian fit (+-15 MeV): mean 1.1161 +- 0.0000 GeV  sigma 0.0065 +- 0.0000 GeV
+selected Lambdas: x_L mean 0.669, |t| mean 0.931 GeV^2; both reconstructed (hit seeding) 44650: x_L mean 0.661, |t| mean 1.176 GeV^2
+reconstructed Lambda (hit seeding): x_L reco-true mean 0.0004 RMS 0.0239; |t| reco-true mean 0.006 RMS 0.068 GeV^2 (under/overflow 0/438)
+reconstructed Lambda (hit seeding, 44650): x_L reco-true median -0.0001, central 68 % [-0.0198, +0.0209], width 0.0407; |t| reco-true median +0.002, central 68 % [-0.032, +0.040], width 0.072 GeV^2

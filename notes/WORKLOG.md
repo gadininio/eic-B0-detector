@@ -1432,3 +1432,25 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Discussed with the user: the ScFi E/p tail is not flat but falls ~2x per 0.4 (all eta); E/p windows per region
   proposed (endcap 0.9-1.2, transition 0.9-1.6, barrel 0.9-1.6 / 0.9-2; needs one refill), awaiting the user's OK.
 
+
+## 2026-12-22/23: third production done, make_results.sh section 15 (1.51 M events)
+- docs/sullivan_production/0commands.{sh,md} (user: the production chain written out for one chunk and one job, for
+  reading; commit 3b0839c).
+- Production: generation 62 of 63 chunks (chunk 75: copy to EOS failed, "mkdir: cannot create directory /eos/user/g:
+  File exists"; not redone, 1.6 % of the events); combine 693,374 events, sigma_F 0.809165 nb, 1,387 files s2235-s3621;
+  afterburner; simulation cluster 21426641 submitted 2026-12-22 11:27, 1,386 of 1,387 ALL_OK (s2288 new-B0
+  reconstruction failed, log lost in the job scratch; user: run section 15 without it).
+- AFS was 97 % full (user): deleted the three older ~/.vscode-server/cli/servers versions (memory rule), then on the
+  user's OK the obsolete Claude Code extension 2.1.353 and ~/.vscode-server/data/CachedExtensionVSIXs/*: 70 %.
+- make_results.sh 15 (user OK), dry run first (exit 0; normalization old 1,509,954 / new 1,509,454 events). A detached
+  start (nohup setsid) died at logout without output; rerun in the foreground over a held ssh connection on lxplus9116
+  (~/private/eic/logs/run15.sh, log make_results_15_2026-12-23.log), 09:39-11:04. It ended with a syntax error at line
+  889 after its last step, because b49077c (band session) changed make_results.sh at 09:43; section 15 had been read
+  whole before, all 102 outputs complete. Agreed with the band session: no make_results.sh edits during a run.
+- Checked against section 14 (SUMMARY step 13): same acceptance, efficiency, cross section, integrated precision and
+  mass resolution; per-bin precision ratio median 0.998 / 1.012 (old / new B0); MC uncertainty per bin 1.33-1.38x smaller.
+- Calorimeter re-simulation (band session): submitted 2026-12-23 into new _calo folders with EOS at 980.9 of 1,000 GB;
+  I warned it (~109 GB needed), it held the clusters; on the user's OK it then overwrote batches 2 and 3 in place
+  (clusters 21436483/4, temporary name + rename, same events + calo collections, +5 GB). Section 15 was run on the
+  originals before; a rerun on the overwritten files is to check that nothing changes.
+- Website: step 13 (section 15) added.

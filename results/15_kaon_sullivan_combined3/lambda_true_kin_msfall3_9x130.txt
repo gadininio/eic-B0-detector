@@ -1,0 +1,4 @@
+Sullivan 9#times130 (1,509,454 events): 1509954 events, 481753 true Lambda -> p pi- (x_L cut of the fill)
+  fraction inside the gun angle range 8-18 mrad: 17.9 %; inside the analysis region 5.5-20 mrad: 78.5 %
+  fraction inside the gun momentum range 50-100 GeV: 93.8 %
+  angle: mean 6.70 mrad, median 6.33 mrad; momentum: mean 87.3 GeV, median 85.7 GeV

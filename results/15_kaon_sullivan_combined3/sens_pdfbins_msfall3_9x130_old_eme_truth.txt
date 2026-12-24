@@ -1,0 +1,38 @@
+/eos/user/g/gninio/eic/msf_9x130_xl55_ab/msf_9x130_xl55_ab_old_s???.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_2_ab/msf_9x130_xl55_2_ab_old_s*.eicreconnightly1127.edm4eic.root,/eos/user/g/gninio/eic/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_old_s*.eicreconnightly1127.edm4eic.root
+method: electron
+scattered electron: truth-matched track
+events 1509954; nGen 1509954, sigma 0.8 nb => L_MC = 1866.429 pb^-1; projection to 1 fb^-1 (x 1)
+selected (Lambda candidate, 0.05 < y (DA or e, see method), y < 0.95, x_L > 0.6): 55736, signal 48515; outside the bins 6171
+  x_K bin        Q2 bin      | MC S   B | expected S at    1 fb^-1 | stat. prec. | purity stability | MC stat.
+  0.001-0.002      1-500    | 3898 689 |     2.09e+03              |    2.374 %  |  0.76   0.80      |     2 %
+  0.002-0.004      1-500    | 7243 1182 |     3.88e+03              |    1.731 %  |  0.70   0.77      |     1 %
+  0.004-0.010      1-500    | 12636 1945 |     6.77e+03              |    1.306 %  |  0.63   0.76      |     1 %
+  0.010-0.020      1-500    | 9808 1356 |     5.25e+03              |    1.472 %  |  0.47   0.62      |     1 %
+  0.020-0.040      1-500    | 5153 634 |     2.76e+03              |    2.017 %  |  0.54   0.49      |     1 %
+  0.040-0.100      1-500    | 2970 377 |     1.59e+03              |    2.661 %  |  0.70   0.39      |     2 %
+  0.100-0.200      1-500    |  936 114 |          501              |    4.730 %  |  0.71   0.21      |     3 %
+  0.200-0.400      1-500    |  424  54 |          227              |    7.045 %  |  0.74   0.11      |     5 %
+  0.400-1.000      1-500    |  128  18 |         68.6              |   12.897 %  |  0.74   0.04      |     9 %
+total in bins: MC S 43196 B 6369; expected S 2.31e+04 at 1 fb^-1 (2.31e+06 at 100 fb^-1); integrated stat. prec. 0.7041 %
+expected selected signal cross section: 23.1 pb
+signal cutflow (cross section = count / L_MC); all simulated events 1509954 = 809 pb
+ detector (truth level, not cuts)                       events  of prev.  sigma [pb]
+   0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut       378163    100.0%       202.6
+   1 both daughters accepted (>= 3 B0 layers)           181348     48.0%       97.16
+   2 both daughters reconstructed (tracking)            136605     75.3%       73.19
+    acceptance (1 / 0) 48.0 %, tracking efficiency (2 / 1) 75.3 %, acceptance x efficiency (2 / 0) 36.1 %
+ analysis selection (no truth), same true Lambdas        events  of prev.  sigma [pb]
+   0 true Lambda -> p pi-, 5.5-20 mrad, x_L > cut       378163    100.0%       202.6
+   3 scattered electron reconstructed                   366687     97.0%       196.5
+   4 y cut                                              209681     57.2%       112.3
+   5 both daughter tracks reconstructed (acc x eff)      76087     36.3%       40.77
+   6 charges: p track +, pi track -                      75730     99.5%       40.57
+   7 both tracks within 30 mrad of the proton beam       75432     99.6%       40.42
+   8 p(+) / p(-) > 2.5                                   74967     99.4%       40.17
+   9 x_L(p + pi) > 0.6                                   65856     87.8%       35.28
+  10 |M(p pi) - M_Lambda| < 10 MeV                       48512     73.7%       25.99
+  11 chosen as the Lambda candidate                      48512    100.0%       25.99
+  12 1 < Q2 < 100 GeV2                                   43898     90.5%       23.52
+  13 0.001 < x_K < 0.5                                   43193     98.4%       23.14
+    total efficiency (13 / 0) 11.4 %
+  background in the bins: 252 wrong pairings, 6117 Lambdas generated outside the true region (moved in by resolution)

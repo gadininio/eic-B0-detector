@@ -1,0 +1,1 @@
+== results/15_kaon_sullivan_combined3 normalization (old B0): second production 704948 events (1410 of 1410 files), third 693374 events (1387 of 1387 files), nGen 1509954, sigma_eff 0.8090068271801268 nb, L_MC 1866.429242955951 pb^-1
