@@ -1454,3 +1454,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   (clusters 21436483/4, temporary name + rename, same events + calo collections, +5 GB). Section 15 was run on the
   originals before; a rerun on the overwritten files is to check that nothing changes.
 - Website: step 13 (section 15) added.
+- Rerun of make_results.sh 15 on the overwritten batch 2/3 files (user OK; lxplus966, 10:41-12:28 on 2026-12-24, log
+  make_results_15_2026-12-24_rerun.log, commit 87a9f32, exit 0): all 23 .txt tables and all PNGs byte-identical to
+  87a9f32; the 31 PDFs differ only in CreationDate (checked with the dates stripped), so they were restored from git.
+  The calorimeter overwrite left the analysis unchanged.
