@@ -739,7 +739,8 @@ compared with an "EIC 2.5 fb^-1" band.
   0.04-0.1 900 / 948 / 992 / 1,233; 0.1-0.2 122 / 189 / 159 / 316; 0.2-0.4 50 / 105 / 55 / 129; 0.4-1 13.9 / 28.9 /
   15.0 / 35.4. So above x_K = 0.2 the loss of reco e is mostly EICrecon's own clusters outside 0.9-1.2: the window
   alone doubles S (+54 and +15), the ScFi clusters add +25 and +6 on top (fix16 - reco16) and only +5 and +1.1 at
-  0.9-1.2 (fix12 - reco). Below x_K = 0.1 the ScFi clusters give more than the window (e.g. 0.04-0.1: +285 vs +48).
+  0.9-1.2 (fix12 - reco). Below x_K = 0.2 the ScFi clusters give more than the window (e.g. 0.04-0.1: +285 vs +48;
+  0.1-0.2: +127 vs +67), except 0.002-0.004 (+298 vs +384).
   The two do not add: the ScFi clusters gain more with the wide window (their E/p peaks near 1.15, section 16). New B0
   the same pattern (0.2-0.4: 19.8 / 41.3 / 21.4 / 48.8). Slide bins: band_compare_slide_msfall3_9x130; overlay
   pdfbandslide_msfall3_9x130_eme_5e (replaces _4e; reco16 between fix12 and fix16; at x_K < 0.04 reco16 is up to 0.04
