@@ -1,0 +1,7 @@
+1386 input entries (/eos/user/g/gninio/eic/msf_9x130_xl55_3_ab/msf_9x130_xl55_3_ab_old_s2235.eicreconnightly1127.edm4eic.root ...), 1386 files
+events 692874; band-selected with the true e 22281
+checks: truth-matched track not among the negative ReconstructedParticles 1; pick without fix = EICrecon's reco e (same outcome) in 22281 of 22281 events
+truth-matched tracks with a cluster, per association and track region:
+  EICrecon cluster    endcap 16717  transition 2469  barrel 650  outside 0
+  ScFi fix            endcap 0  transition 1111  barrel 1324  outside 0
+  inclusive           endcap 16717  transition 3580  barrel 1974  outside 0
