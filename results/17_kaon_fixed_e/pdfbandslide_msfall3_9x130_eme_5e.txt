@@ -1,4 +1,4 @@
-# old B0: 1 fb^-1, simulation 1.51 M events; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
+# old B0: 1 fb^-1, simulation 1.51 M evts; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
 #   band 1: reco e^{-}                               minMC 3
 #   band 2: fixed, E/p 0.9-1.2                       minMC 3
 #   band 3: reco, E/p 0.9-1.6                        minMC 3
@@ -20,7 +20,7 @@
   0.700-0.800 |            1*   0.536  136.62 |            1*   0.536  136.62 |            5     2.68   61.14 |            5     2.68   61.14 |            8    4.288   48.36
   0.800-0.900 |             -       -       - |             -       -       - |            1*   0.536  136.62 |            1*   0.536  136.62 |            4    2.144   68.34
   0.900-1.000 |             -       -       - |             -       -       - |            1*   0.536  136.62 |            1*   0.536  136.62 |            2*   1.072   96.62
-# new B0: 1 fb^-1, simulation 1.51 M events; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
+# new B0: 1 fb^-1, simulation 1.51 M evts; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
 #   band 1: reco e^{-}                               minMC 3
 #   band 2: fixed, E/p 0.9-1.2                       minMC 3
 #   band 3: reco, E/p 0.9-1.6                        minMC 3

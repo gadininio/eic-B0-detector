@@ -34,6 +34,12 @@
 //     And two variants of the common window (same date): "ScFi in transition + barrel" (tracks of these regions use
 //     their ScFi-all cluster, the inclusive one if they have none) and "sum in transition" (transition tracks use the
 //     sum, barrel tracks the ScFi-all cluster, each the inclusive one if missing); endcap tracks keep the inclusive one.
+// (3) (since 2026-12-27, user: the electron-identification figure of kaon_band_diagnostics.C for the large sample, with
+//     the tracks without an EICrecon cluster split by whether a ScFi cluster exists) Fate of the truth-matched track
+//     with EICrecon's reco e: picked; E/p in 0.9-1.2 but another track picked; EICrecon cluster with E/p < 0.9 or
+//     > 1.2; no EICrecon cluster but a ScFi cluster; no cluster at all; track not among the negative tracks. Vs the
+//     true electron eta, the true Q2 and the reconstructed x_K (true e, the slides' bins); table (e5) per region.
+//     Association names since that date: "ScFi cluster only" (was "ScFi fix"), "fixed e" (was "inclusive").
 // The selection functions (FindBin, BestLambdaPair, InTrueRegion) are copies of those of kaon_band_diagnostics.C.
 //
 // Two steps (mode):
@@ -42,10 +48,14 @@
 //   plot: draws the figures and prints the tables from that .root file only (seconds).
 // Creates
 //   fill: <output>.root
-//   plot: <output>_ep.png/.pdf (E/p per association and region), <output>_scan.png/.pdf (ScFi-fix window scan),
+//   plot: <output>_ep.png/.pdf (E/p per association and region; mean E/p of the truth-matched track in each panel),
+//         <output>_scan.png/.pdf (ScFi-fix window scan),
 //         <output>_scaneic.png/.pdf (EICrecon-cluster window, no ScFi fix), <output>_scanboth.png/.pdf (one window
 //         for both kinds of cluster), <output>_scanscfiall.png/.pdf (common window, ScFi cluster in transition +
-//         barrel) and <output>_scansum.png/.pdf (common window, sum in the transition); tables (e1)-(e4)
+//         barrel), <output>_scansum.png/.pdf (common window, sum in the transition), <output>_epkinds.png/.pdf (E/p of
+//         the truth-matched track, EICrecon cluster / ScFi cluster only / fixed e overlaid, per region) and, for fills
+//         since 2026-12-27, <output>_fate.png/.pdf (fate of the truth-matched track with EICrecon's reco e vs true eta,
+//         true Q2 and reconstructed x_K); tables (e1)-(e5)
 // Usage (from the repository top):
 //   root -l -b -q 'macros/kaon/kaon_ep_windows.C+("fill","<files>","<outbase>")' > <outbase>.txt
 //   root -l -b -q 'macros/kaon/kaon_ep_windows.C+("plot","<outbase>.root","<outbase>")'
@@ -101,8 +111,26 @@ const char* const kRegionText[kNRegion + 1] = {"endcap", "transition", "barrel",
 
 // kinds of track-cluster association
 enum EAssoc { kAssocEICrecon, kAssocScFi, kAssocInclusive, kAssocScFiAll, kAssocSum, kNAssoc };
-const char* const kAssocName[kNAssoc] = {"EICrecon cluster", "ScFi fix", "inclusive", "ScFi, all tracks",
-                                         "EcalEndcapN + ScFi"};
+const char* const kAssocName[kNAssoc] = {"EICrecon cluster", "ScFi cluster only", "fixed e", "ScFi, all tracks",
+                                         "EcalEndcapN + ScFi"};   // "ScFi fix", "inclusive" before 2026-12-27
+
+// x_K bins of the slides (B. Fraisse et al., Lehigh 2026, slide 19) for the electron-fate figure
+const std::vector<double> kXKSlide = {0.001, 0.002, 0.004, 0.01, 0.02, 0.04, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8,
+                                      0.9, 1};
+
+// fate of the truth-matched electron track with EICrecon's reco e (band-selected events; since 2026-12-27)
+enum EFate { kFateNoTrack, kFateNoCluster, kFateScFiOnly, kFateLow, kFateHigh, kFateNotPicked, kFatePicked, kNFate };
+const char* const kFateName[kNFate] = {"track not among the negative tracks", "no cluster at all",
+                                       "no EICrecon cluster, ScFi cluster", "EICrecon cluster, E/p < 0.9",
+                                       "EICrecon cluster, E/p > 1.2", "E/p in 0.9-1.2, not picked",
+                                       "picked (reco e^{-})"};
+const char* const kFateText[kNFate] = {"no track", "no cluster", "ScFi only", "E/p<0.9", "E/p>1.2", "not picked",
+                                       "picked"};
+const int kFateColor[kNFate] = {kGray + 2, kRed + 1, kOrange + 3, kOrange + 1, kMagenta + 1, kGreen + 2, kBlue + 1};
+const int kNFateEta = 22;   // true-electron eta bins of 0.25 in -4 to 1.5
+const double kFateEtaMin = -4;
+const double kFateEtaMax = 1.5;
+const int kNFateQ2 = 18;    // true Q2 bins, logarithmic in kQ2Min-kQ2Max
 
 // windows of the ScFi-fix clusters
 const int kNLo = 2;
@@ -336,6 +364,40 @@ int Outcome(const std::vector<Track>& tracks, int picked)
   return tracks[picked].truth ? kRight : kWrong;
 }
 
+// fate (EFate) of the truth-matched track with EICrecon's reco e; eicPicked: EICrecon's pick is that track
+int Fate(const std::vector<Track>& tracks, bool eicPicked)
+{
+  if (eicPicked) {
+    return kFatePicked;
+  }
+  for (const Track& t : tracks) {
+    if (!t.truth) {
+      continue;
+    }
+    if (t.epEic < 0) {
+      return t.epScFiAll >= 0 ? kFateScFiOnly : kFateNoCluster;
+    }
+    if (t.epEic < kEpMin) {
+      return kFateLow;
+    }
+    if (t.epEic > kEpMax) {
+      return kFateHigh;
+    }
+    return kFateNotPicked;
+  }
+  return kFateNoTrack;
+}
+
+// logarithmic bin edges from lo to hi
+std::vector<double> LogEdges(int n, double lo, double hi)
+{
+  std::vector<double> edges;
+  for (int i = 0; i <= n; ++i) {
+    edges.push_back(lo * std::pow(hi / lo, (double)i / n));
+  }
+  return edges;
+}
+
 // energy of cluster idx of collection col (-1: another collection or out of range)
 double ClusterEnergy(unsigned int col, int idx, const TTreeReaderArray<float>& eN, const TTreeReaderArray<float>& eB,
                      const TTreeReaderArray<float>& eP)
@@ -383,10 +445,19 @@ struct Histos {
   TH2D* base;                 // no fix: true-electron region x outcome
   TH2D* baseXK;               // no fix: reconstructed x_K bin x outcome
   TH1D* counts;               // bin 1: events read, 2: band-selected events, 3: pick without fix = EICrecon's reco e
+  TH2D* fateEta;              // fate of the truth-matched track (y) vs true electron eta (head-on frame)
+  TH2D* fateQ2;               // the same vs true Q2
+  TH2D* fateXK;               // the same vs reconstructed x_K (true e, slide bins; Q2 in kQ2Min-kQ2Max)
 
   Histos()
   {
     TH1::AddDirectory(false);
+    const std::vector<double> q2Edges = LogEdges(kNFateQ2, kQ2Min, kQ2Max);
+    fateEta = new TH2D("fateEta", ";#eta of the true scattered e^{-};fate", kNFateEta, kFateEtaMin, kFateEtaMax, kNFate,
+                       0, kNFate);
+    fateQ2 = new TH2D("fateQ2", ";Q^{2} (true) [GeV^{2}];fate", kNFateQ2, q2Edges.data(), kNFate, 0, kNFate);
+    fateXK = new TH2D("fateXK", ";x_{K} (reconstructed, true e^{-});fate", (int)kXKSlide.size() - 1, kXKSlide.data(),
+                      kNFate, 0, kNFate);
     for (int a = 0; a < kNAssoc; ++a) {
       for (int w = 0; w < 2; ++w) {
         ep[a][w] = new TH2D(TString::Format("ep_%d_%d", a, w), ";E_{cluster} / p_{track};region", kNEpBins, 0,
@@ -433,6 +504,9 @@ struct Histos {
     base->Write();
     baseXK->Write();
     counts->Write();
+    fateEta->Write();
+    fateQ2->Write();
+    fateXK->Write();
   }
 };
 
@@ -626,6 +700,12 @@ void Fill(const char* input, const char* outbase, double xLMin, double yMin, dou
     if (eicOut == baseOut) {
       ++nBaseSame;
     }
+    const int fate = Fate(tracks, eicTruth);
+    h.fateEta->Fill(etHeadOn.Eta(), fate + 0.5);
+    h.fateQ2->Fill(kinTrue.Q2, fate + 0.5);
+    if (iq >= 0) {
+      h.fateXK->Fill(xKReco, fate + 0.5);
+    }
     for (int sc = 0; sc < kNScan; ++sc) {
       for (int l = 0; l < kNLo; ++l) {
         for (int u = 0; u < kNUp; ++u) {
@@ -702,6 +782,7 @@ void DrawEpPanel(TFile* f, int a, int region, std::vector<TObject*>& keep)
   keep.push_back(po);
   const double nT = pt->Integral(0, pt->GetNbinsX() + 1);
   const double nO = po->Integral(0, po->GetNbinsX() + 1);
+  const double meanT = pt->GetMean();   // within 0-kEpHistMax (overflow left out)
   pt->Rebin(2);
   po->Rebin(2);
   gPad->SetLogy();
@@ -734,6 +815,158 @@ void DrawEpPanel(TFile* f, int a, int region, std::vector<TObject*>& keep)
   lg->AddEntry(po, TString::Format("other negative tracks (%.0f)", nO), "l");
   lg->Draw();
   keep.push_back(lg);
+  if (nT > 0) {
+    TLatex* tm = new TLatex(0.62, 0.66, TString::Format("#LT E/p #GT = %.2f", meanT));
+    tm->SetNDC();
+    tm->SetTextSize(0.05);
+    tm->Draw();
+    keep.push_back(tm);
+  }
+}
+
+// Figure 7 panel: E/p of the truth-matched track per association (EICrecon cluster, ScFi cluster only, fixed e),
+// region (kNRegion: all), overlaid; mean within 0-kEpHistMax in the legend
+void DrawEpKindsPanel(TFile* f, int region, std::vector<TObject*>& keep)
+{
+  const int assoc[3] = {kAssocEICrecon, kAssocScFi, kAssocInclusive};
+  const int color[3] = {kBlue + 1, kRed + 1, kBlack};
+  const int width[3] = {2, 2, 3};
+  const int style[3] = {1, 1, 2};
+  std::vector<TH1D*> hs;
+  double yMax = 1;
+  for (int i = 0; i < 3; ++i) {
+    TH1D* p = EpProjection(f->Get<TH2D>(TString::Format("ep_%d_0", assoc[i])), region,
+                           TString::Format("epk_%d_%d", assoc[i], region));
+    p->Rebin(2);
+    yMax = std::max(yMax, p->GetMaximum());
+    hs.push_back(p);
+    keep.push_back(p);
+  }
+  gPad->SetLogy();
+  gPad->SetLeftMargin(0.14);
+  gPad->SetRightMargin(0.03);
+  TLegend* lg = new TLegend(0.27, 0.66, 0.99, 0.89);
+  lg->SetBorderSize(0);
+  lg->SetFillStyle(0);
+  lg->SetTextSize(0.042);
+  lg->SetHeader("cluster (tracks; mean E/p)");
+  keep.push_back(lg);
+  for (int i = 0; i < 3; ++i) {
+    TH1D* p = hs[i];
+    const double n = p->Integral(0, p->GetNbinsX() + 1);
+    if (i == 0) {
+      p->SetTitle(TString::Format("%s;E_{cluster} / p_{track};tracks / 0.04", kRegionName[region]));
+      p->SetMinimum(0.5);
+      p->SetMaximum(yMax * 40);
+      p->GetXaxis()->SetTitleSize(0.055);
+      p->GetYaxis()->SetTitleSize(0.055);
+    }
+    p->SetLineColor(color[i]);
+    p->SetLineWidth(width[i]);
+    p->SetLineStyle(style[i]);
+    p->Draw(i == 0 ? "HIST" : "HIST same");
+    const TString mean = n > 0 ? TString::Format("; %.2f", p->GetMean()) : TString("");
+    lg->AddEntry(p, TString::Format("%s (%.0f%s)", kAssocName[assoc[i]], n, mean.Data()), "l");
+  }
+  for (double cut : {kEpMin, kEpMax, 1.6}) {
+    TLine* l = new TLine(cut, 0.5, cut, yMax * 2);
+    l->SetLineStyle(cut > kEpMax + 0.1 ? 3 : 2);
+    l->SetLineColor(kGray + 2);
+    l->Draw();
+    keep.push_back(l);
+  }
+  lg->Draw();
+}
+
+// Figure 8 panel: fate of the truth-matched track (fractions of the band-selected events per bin) vs the x variable of
+// the fate histogram; logX for Q2 and x_K; eta: region edges drawn (dashed; the slides add the names)
+void DrawFatePanel(TH2D* h, bool logX, bool etaRegions, std::vector<TObject*>& keep)
+{
+  gPad->SetLeftMargin(0.13);
+  gPad->SetRightMargin(0.03);
+  gPad->SetBottomMargin(0.14);
+  gPad->SetLogx(logX);
+  const int nx = h->GetNbinsX();
+  TH1D* frame = h->ProjectionX(TString::Format("%s_frame", h->GetName()));
+  frame->Reset();
+  frame->SetTitle(TString::Format(";%s;fraction of the events", h->GetXaxis()->GetTitle()));
+  frame->SetMinimum(0);
+  frame->SetMaximum(1.08);
+  frame->GetXaxis()->SetTitleSize(0.055);
+  frame->GetYaxis()->SetTitleSize(0.055);
+  frame->GetXaxis()->SetLabelSize(0.045);
+  frame->GetYaxis()->SetLabelSize(0.045);
+  frame->SetLineColor(0);
+  if (etaRegions) {
+    frame->GetXaxis()->SetRangeUser(-3.25, 0.75);   // where the band-selected electrons are
+  }
+  frame->Draw("HIST");   // (not "AXIS": that draws no title)
+  keep.push_back(frame);
+  for (int c = 0; c < kNFate; ++c) {
+    TGraph* g = new TGraph();
+    for (int i = 1; i <= nx; ++i) {
+      const double total = h->Integral(i, i, 1, kNFate);
+      if (total < 20) {   // too few events for a fraction
+        continue;
+      }
+      const double x = logX ? std::sqrt(h->GetXaxis()->GetBinLowEdge(i) * h->GetXaxis()->GetBinUpEdge(i))
+                            : h->GetXaxis()->GetBinCenter(i);
+      g->SetPoint(g->GetN(), x, h->GetBinContent(i, c + 1) / total);
+    }
+    g->SetLineColor(kFateColor[c]);
+    g->SetMarkerColor(kFateColor[c]);
+    g->SetMarkerStyle(20);
+    g->SetMarkerSize(0.9);
+    g->SetLineWidth(2);
+    if (g->GetN() > 0) {
+      g->Draw("LP same");
+    }
+    keep.push_back(g);
+  }
+  if (!etaRegions) {
+    return;
+  }
+  const double edges[2] = {-2.0, -1.5};
+  for (double e : edges) {
+    TLine* l = new TLine(e, 0, e, 1.08);
+    l->SetLineStyle(2);
+    l->SetLineColor(kGray + 1);
+    l->Draw();
+    keep.push_back(l);
+  }
+}
+
+// is the fate histogram in the file? (fills since 2026-12-27)
+bool FateInFile(TFile* f)
+{
+  return f->Get<TH2D>("fateEta") != nullptr;
+}
+
+// table (e5): fate of the truth-matched track per true-electron region (events and %)
+void PrintFate(TFile* f)
+{
+  TH2D* h = f->Get<TH2D>("fateEta");
+  printf("\n(e5) fate of the truth-matched electron track with EICrecon's reco e, per true-electron region "
+         "(band-selected events, %% of the region)\n");
+  printf("  %-11s %8s", "region", "events");
+  for (int c = 0; c < kNFate; ++c) {
+    printf(" | %10s", kFateText[c]);
+  }
+  printf("\n");
+  const double lo[4] = {-4.0, -2.0, -1.5, -4.0};
+  const double hi[4] = {-2.0, -1.5, 1.5, 1.5};   // (the histogram's bins end at 1.25 and 1.5, not at 1.3)
+  const char* name[4] = {"endcap", "transition", "barrel*", "all eta*"};
+  for (int k = 0; k < 4; ++k) {
+    const int b1 = h->GetXaxis()->FindBin(lo[k] + 1e-6);
+    const int b2 = h->GetXaxis()->FindBin(hi[k] - 1e-6);
+    const double total = h->Integral(b1, b2, 1, kNFate);
+    printf("  %-11s %8.0f", name[k], total);
+    for (int c = 0; c < kNFate; ++c) {
+      printf(" | %9.1f%%", total > 0 ? 100 * h->Integral(b1, b2, c + 1, c + 1) / total : 0.);
+    }
+    printf("\n");
+  }
+  printf("  * barrel: -1.5 < eta < 1.5 here (the histogram's eta bins), all eta: -4 < eta < 1.5\n");
 }
 
 // fraction (0-1) of the events of a true-electron region (kNRegion: all) with outcome o: scan histogram, upper edge u
@@ -797,16 +1030,17 @@ void DrawScanPanel(TFile* f, int kind, int region, bool wrongRow, bool legend, s
   }
   gPad->SetLeftMargin(0.14);
   gPad->SetRightMargin(0.03);
-  gPad->SetGridy();
   TH1D* frame = new TH1D(TString::Format("frame_%d_%d_%d", kind, region, wrongRow), "", 10, 1.1, 3.1);
   keep.push_back(frame);
   frame->SetTitle(TString::Format("%s (%.0f events);%s;%s", kRegionName[region], RegionEvents(base, region),
                                   kKindAxis[kind],
-                                  wrongRow ? "wrong track picked [% of the events]" : "fraction of the events"));
+                                  wrongRow ? "wrong track picked [%]" : "fraction of the events"));
   frame->SetMinimum(0);
   frame->SetMaximum(yTop);
-  frame->GetXaxis()->SetTitleSize(0.05);
-  frame->GetYaxis()->SetTitleSize(0.05);
+  frame->GetXaxis()->SetTitleSize(0.055);
+  frame->GetYaxis()->SetTitleSize(0.055);
+  frame->GetXaxis()->SetLabelSize(0.045);
+  frame->GetYaxis()->SetLabelSize(0.045);
   frame->SetLineColor(0);
   frame->Draw("HIST");   // (not "AXIS": that draws no title)
   TLegend* lg = new TLegend(0.3, wrongRow ? 0.62 : 0.3, 0.97, wrongRow ? 0.88 : 0.7);
@@ -1034,6 +1268,9 @@ void Plot(const char* input, const char* output)
     PrintAllEdges(f, kNLo - 1);
     PrintAllEdges(f, 0);
   }
+  if (FateInFile(f)) {
+    PrintFate(f);
+  }
   fflush(stdout);   // the tables before ROOT's own messages of SaveAs (stderr) in the .txt
 
   // ===== Figures 2-6: window scans (ScFi-fix window; EICrecon window; common window and its two variants) =====
@@ -1057,6 +1294,64 @@ void Plot(const char* input, const char* output)
     c.SaveAs(TString(output) + kKindSuffix[kind] + ".png");
     gStyle->SetLineScalePS(1.5);
     c.SaveAs(TString(output) + kKindSuffix[kind] + ".pdf");
+  }
+
+  // ===== Figure 7: E/p of the truth-matched track, the three associations overlaid, per region =====
+  {
+    TCanvas c("c7", "", 2200, 560);
+    tl.SetTextSize(0.033);
+    tl.DrawLatex(0.5, 0.96, title + ": E/p of the truth-matched e^{-} track per kind of cluster");
+    TPad pm("pm7", "", 0, 0, 1, 0.91);
+    pm.Draw();
+    pm.Divide(4, 1);
+    for (int j = 0; j < 4; ++j) {
+      pm.cd(j + 1);
+      DrawEpKindsPanel(f, regions[j], keep);
+    }
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_epkinds.png");
+    gStyle->SetLineScalePS(1.5);
+    c.SaveAs(TString(output) + "_epkinds.pdf");
+  }
+
+  // ===== Figure 8: fate of the truth-matched electron track with EICrecon's reco e (fills since 2026-12-27) =====
+  if (FateInFile(f)) {
+    TCanvas c("c8", "", 2200, 620);
+    tl.SetTextSize(0.03);
+    tl.DrawLatex(0.5, 0.965, title + ": fate of the true e^{-} track with EICrecon's reco e^{-}");
+    TPad pm("pm8", "", 0, 0, 0.8, 0.92);
+    pm.Draw();
+    pm.Divide(3, 1);
+    pm.cd(1);
+    DrawFatePanel(f->Get<TH2D>("fateEta"), false, true, keep);
+    pm.cd(2);
+    DrawFatePanel(f->Get<TH2D>("fateQ2"), true, false, keep);
+    pm.cd(3);
+    DrawFatePanel(f->Get<TH2D>("fateXK"), true, false, keep);
+    c.cd();
+    TPad pl("pl8", "", 0.8, 0, 1, 0.92);
+    pl.Draw();
+    pl.cd();
+    TLegend* lg = new TLegend(0.0, 0.3, 1.0, 0.8);
+    lg->SetBorderSize(0);
+    lg->SetFillStyle(0);
+    lg->SetTextSize(0.042);
+    lg->SetHeader("true e^{-} track (bins with #geq 20 events):");
+    keep.push_back(lg);
+    for (int k = kNFate - 1; k >= 0; --k) {
+      TGraph* g = new TGraph();
+      g->SetLineColor(kFateColor[k]);
+      g->SetMarkerColor(kFateColor[k]);
+      g->SetMarkerStyle(20);
+      g->SetLineWidth(2);
+      keep.push_back(g);
+      lg->AddEntry(g, kFateName[k], "lp");
+    }
+    lg->Draw();
+    lb0::SpaceTitles(&c);
+    c.SaveAs(TString(output) + "_fate.png");
+    gStyle->SetLineScalePS(1.5);
+    c.SaveAs(TString(output) + "_fate.pdf");
   }
   for (auto* o : keep) {
     delete o;

@@ -105,7 +105,7 @@ def plot(labels, data, out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    colors = ["black", "tab:orange", "tab:blue", "tab:green", "tab:purple", "tab:red"]
+    colors = ["black", "tab:orange", "tab:blue", "tab:cyan", "tab:purple", "tab:red"]   # 4th tab:green until 2026-12-27
     markers = ["o", "s", "^", "v", "D", "P"]
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
     for col, g in enumerate(GEOMETRIES):

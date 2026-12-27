@@ -111,6 +111,12 @@ describe() {
     kin_*)
       echo "DIS kinematics: x-Q2, y and x_K coverage; Q2 and x resolution (electron, double-angle)"
       ;;
+    ep_*_epkinds)
+      echo "E/p windows: E/p of the truth-matched e track, EICrecon cluster / ScFi cluster only / fixed e overlaid (means in the legend), per eta region"
+      ;;
+    ep_*_fate)
+      echo "E/p windows: fate of the truth-matched e track with EICrecon's reco e (picked, E/p in window not picked, E/p out of window, ScFi cluster only, no cluster) vs true eta, true Q2, reco x_K"
+      ;;
     ep_*_scanscfiall)
       echo "E/p windows: the same as _scanboth, but transition and barrel tracks use their ScFi cluster even where EICrecon attached one (else the inclusive cluster)"
       ;;
@@ -127,7 +133,7 @@ describe() {
       echo "E/p windows: electron picked / nothing picked / wrong track picked vs the upper edge of the ScFi-fix E/p window (EICrecon clusters keep 0.9-1.2), per true-e eta region; dotted: no fix (EICrecon reco e)"
       ;;
     ep_*_ep)
-      echo "E/p windows: E/p of the truth-matched e track and of the other negative tracks, per kind of cluster (EICrecon, ScFi fix, inclusive, ScFi for all tracks, EcalEndcapN + ScFi) and eta region"
+      echo "E/p windows: E/p of the truth-matched e track and of the other negative tracks, per kind of cluster (EICrecon, ScFi cluster only, fixed e, ScFi for all tracks, EcalEndcapN + ScFi) and eta region; mean E/p in each panel"
       ;;
     diag_*_eid)
       echo "band diagnostics: electron identification of the true scattered e (no track / no cluster / E/p / chosen) vs eta, Q2, x_K; E/p per eta slice"
@@ -377,7 +383,7 @@ figures() {
     kaon_ep_windows)
       echo "${out}_ep.png ${out}_ep.pdf ${out}_scan.png ${out}_scan.pdf ${out}_scaneic.png ${out}_scaneic.pdf"
       echo "${out}_scanboth.png ${out}_scanboth.pdf ${out}_scanscfiall.png ${out}_scanscfiall.pdf"
-      echo "${out}_scansum.png ${out}_scansum.pdf"
+      echo "${out}_scansum.png ${out}_scansum.pdf ${out}_epkinds.png ${out}_epkinds.pdf ${out}_fate.png ${out}_fate.pdf"
       ;;
     compare_acc)
       echo "$out.png $out.pdf"
@@ -1038,6 +1044,9 @@ fi
 # an EICrecon cluster; inclusive; ScFi cluster for every track; EcalEndcapN + ScFi) and eta region, and the electron
 # pick vs the upper edge of the E/p window (ScFi-fix window, EICrecon window without the fix, one common window, the
 # common window with the ScFi cluster in the transition and barrel or with EcalEndcapN + ScFi in the transition).
+# Since 2026-12-27 also the fate of the truth-matched track with EICrecon's reco e (the electron-identification figure
+# of section 13 on the large sample, tracks without an EICrecon cluster split by whether a ScFi cluster exists) and the
+# E/p of the three kinds of cluster overlaid; association names "ScFi cluster only" and "fixed e"; no grid in the scans.
 # Batches 2 and 3 (msf_9x130_xl55_{2,3}_ab, with the
 # calorimeter collections since their re-simulation of 2026-12-23; batch 3 old s2288 was not re-simulated and is left
 # out). One fill per geometry and batch (the four in parallel; file lists in $EIC_WORK), the two batches added with
@@ -1162,7 +1171,8 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
       "reco e, E/p 0.9-1.6=${B}_reco16.txt"
   # overlaid bands, slide-like bins (user, 2026-12-24): per electron the bins drawn with minMC 10 and 3 (light: minMC 3
   # behind, dark: minMC 10; colours kBlue-10, kBlue-7); then the five electrons with minMC 3 (widest first: reco
-  # kOrange+1, fix12 kAzure+2, reco16 kViolet+1, fix16 kGreen+2, true kGray+2)
+  # kOrange+1, fix12 kAzure+2, reco16 kViolet+1, fix16 kCyan+1, true kGray+2; fix16 kGreen+2 until 2026-12-27, too
+  # close to the green dashed DSE-SCI curve)
   S=$R/sens_pdfbinslide_msfall3_9x130
   declare -A ENAME=([truth]="true e^{-}" [reco]="reco e^{-}" [fix12]="fixed reco e^{-} (E/p 0.9-1.2)" \
       [fix16]="fixed reco e^{-} (E/p 0.9-1.6)" [reco16]="reco e^{-} (E/p 0.9-1.6)")
@@ -1174,7 +1184,7 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
   M="reco e^{-}|3|801|${S}_old_eme_reco.txt|${S}_new_eme_reco.txt"
   M+=";fixed, E/p 0.9-1.2|3|862|${S}_old_eme_fix12.txt|${S}_new_eme_fix12.txt"
   M+=";reco, E/p 0.9-1.6|3|881|${S}_old_eme_reco16.txt|${S}_new_eme_reco16.txt"
-  M+=";fixed, E/p 0.9-1.6|3|418|${S}_old_eme_fix16.txt|${S}_new_eme_fix16.txt"
+  M+=";fixed, E/p 0.9-1.6|3|433|${S}_old_eme_fix16.txt|${S}_new_eme_fix16.txt"
   M+=";true e^{-}|3|922|${S}_old_eme_truth.txt|${S}_new_eme_truth.txt"
   pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_5e "scattered e^{-}: true, reco, fixed reco" "$M"
 fi

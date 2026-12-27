@@ -3,7 +3,7 @@ events 692874; band-selected with the true e 8285
 checks: truth-matched track not among the negative ReconstructedParticles 1; pick without fix = EICrecon's reco e (same outcome) in 8285 of 8285 events
 truth-matched tracks with a cluster, per association and track region:
   EICrecon cluster    endcap 6153  transition 957  barrel 248  outside 1
-  ScFi fix            endcap 0  transition 421  barrel 499  outside 0
-  inclusive           endcap 6153  transition 1378  barrel 747  outside 1
+  ScFi cluster only   endcap 0  transition 421  barrel 499  outside 0
+  fixed e             endcap 6153  transition 1378  barrel 747  outside 1
   ScFi, all tracks    endcap 180  transition 766  barrel 747  outside 1
   EcalEndcapN + ScFi  endcap 6153  transition 1378  barrel 747  outside 1

@@ -745,6 +745,21 @@ compared with an "EIC 2.5 fb^-1" band.
   the same pattern (0.2-0.4: 19.8 / 41.3 / 21.4 / 48.8). Slide bins: band_compare_slide_msfall3_9x130; overlay
   pdfbandslide_msfall3_9x130_eme_5e (replaces _4e; reco16 between fix12 and fix16; at x_K < 0.04 reco16 is up to 0.04
   points wider than fix12, invisible).
+- Fate of the true-e track with reco e on the large sample (2026-12-27, for the supervisor slides; section 16 refill,
+  kaon_ep_windows.C part (3), table (e5), figures ep_msf23_9x130_*_fate): the electron-identification figure of
+  section 13 (111k) on batches 2+3 (1.40 M events), tracks without an EICrecon cluster split by whether a ScFi cluster
+  exists, vs true eta, true Q2 and reconstructed x_K (slide bins). % of the band-selected events, old / new B0:
+  endcap (33,776 / 12,569 events) picked 86.8 / 87.3, E/p > 1.2 12.2 / 11.8, E/p < 0.9 0.9 / 1.0; transition (7,193 /
+  2,776) picked 51.8 / 51.8, no EICrecon cluster but a ScFi cluster 31.7 / 30.3, E/p < 0.9 13.9 / 14.8, E/p > 1.2
+  2.6 / 3.0; barrel (-1.5..1.5 here, the histogram's bins; 3,982 / 1,518) picked 21.6 / 21.5, ScFi only 67.1 / 66.4,
+  E/p > 1.2 10.2 / 10.9. No cluster at all <= 0.1 %, "E/p in window, not picked" 0 (no hadrons). So every electron
+  that lost its EICrecon cluster still has a ScFi cluster (111k: 72 of 72, -1.5 < eta < -0.5, new B0). Tables (e1)-(e4)
+  of the refill identical to the 2026-12-24 ones. Also new: ep_msf23_9x130_*_epkinds (E/p of the truth-matched track,
+  EICrecon / ScFi cluster only / fixed e overlaid, means in the legend; barrel new B0: 1.14 / 1.56 / 1.41), the mean
+  E/p in each _ep panel, no grid and larger axis titles in the scans; association names "ScFi cluster only" (was
+  "ScFi fix") and "fixed e" (was "inclusive"). Band figures of sections 15 and 17 re-plotted: legend "1.51 M evts",
+  fix16 band kCyan+1 in the overlays (was kGreen+2, too close to the green DSE-SCI curve; band_compare.py tab:cyan);
+  the printouts unchanged apart from "evts".
 - Slide-like x_K bins (2026-12-22): the slide-19 band corners, measured on the image (x axis calibrated on the ticks,
   +-0.002), sit at the GEOMETRIC centres of 0.1-0.2, 0.2-0.3, ..., 0.8-0.9 (0.141, 0.244, 0.346, 0.447, 0.547, 0.649,
   0.749, 0.849) plus one at ~0.067 (0.04-0.1 or 0.05-0.1): below 0.2 the same as our edges, above 0.2 0.1-wide bins.

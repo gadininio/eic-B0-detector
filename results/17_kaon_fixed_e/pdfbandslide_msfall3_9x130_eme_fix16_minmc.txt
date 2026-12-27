@@ -1,4 +1,4 @@
-# old B0: 1 fb^-1, simulation 1.51 M events; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
+# old B0: 1 fb^-1, simulation 1.51 M evts; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
 #   band 1: #geq 3 MC events/bin                     minMC 3
 #   band 2: #geq 10 MC events/bin                    minMC 10
 #  x_K bin     | band 1: S_MC   S_exp   band% | band 2: S_MC   S_exp   band%
@@ -17,7 +17,7 @@
   0.700-0.800 |            5     2.68   61.14 |            5*    2.68   61.14
   0.800-0.900 |            1*   0.536  136.62 |            1*   0.536  136.62
   0.900-1.000 |            1*   0.536  136.62 |            1*   0.536  136.62
-# new B0: 1 fb^-1, simulation 1.51 M events; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
+# new B0: 1 fb^-1, simulation 1.51 M evts; per band: S_MC, S_exp, band% = sqrt(1/S + 0.025^2); * = not drawn (S_MC < minMC); - = no simulated signal
 #   band 1: #geq 3 MC events/bin                     minMC 3
 #   band 2: #geq 10 MC events/bin                    minMC 10
 #  x_K bin     | band 1: S_MC   S_exp   band% | band 2: S_MC   S_exp   band%

@@ -1516,3 +1516,12 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   and the overlay (_5e replaces _4e). 10-file test: reco12 = reco in 5,000 of 5,000 events and all rows. Full run 46 min
   (lxplus993, 8 fills). reco12 = reco in all rows; the window explains most of the high-x_K loss (SUMMARY step 12).
   Commits 98db338, 40fa14e.
+
+## 2026-12-27: figures for the supervisor slides (band session, fork)
+- User (slides on minMC and the fixed reco e): the electron-ID figure on the full sample with the ScFi-only category,
+  an E/p overlay per region, means, no grid, new association names; band plots: fix16 not green, "evts".
+- kaon_ep_windows.C: fate histograms (true eta, true Q2, reco x_K) and table (e5), figures _epkinds and _fate, means in
+  _ep; kaon_pdf_band.C "evts" and legend margin 0.2 (the MC entry reached the frame); band_compare.py and section 17:
+  fix16 cyan. kaon_band_diagnostics.C was not used: ~6 h per geometry on 1.51 M; section 16 refill took 9 min
+  (lxplus957). Refill check: tables (e1)-(e4) identical (labels renamed). Section 15 and 17 band plot steps re-run:
+  printouts identical apart from "evts". Told the other band session before the edits.

@@ -35,8 +35,8 @@
 //   minMC            smallest number of simulated signal events for a bin to be drawn (3; 10 until 2026-12-22)
 //   drawNominal      also draw the band's centre line: (SCI + CSM)/2 at the drawn bin centres, joined linearly like the
 //                    band edges (dotted; false)
-// The legend entry of the light band gives the size of the simulated sample in generated events (e.g. "1.51 M events";
-//   the simulation's luminosity L_MC until 2026-12-24); the table header keeps L_MC.
+// The legend entry of the light band gives the size of the simulated sample in generated events (e.g. "1.51 M evts";
+//   "events" until 2026-12-27, the simulation's luminosity L_MC until 2026-12-24); the table header keeps L_MC.
 #include "../common/LambdaB0.h"
 #include "DSEKaon.h"
 #include "TCanvas.h"
@@ -84,16 +84,16 @@ struct Geometry {
   std::vector<BandBin> drawn;  // the bins that are drawn (S_MC >= minMC)
 };
 
-// Size of a sample in words: "1.51 M events" from 500,000 events on, "111k events" from 1,000 (truncated, as the sample
+// Size of a sample in words: "1.51 M evts" from 500,000 events on, "111k evts" from 1,000 (truncated, as the sample
 // names), else the number
 TString EventsText(double n) {
   if (n >= 5e5) {
-    return TString::Format("%.2f M events", n / 1e6);
+    return TString::Format("%.2f M evts", n / 1e6);
   }
   if (n >= 1e3) {
-    return TString::Format("%dk events", (int)(n / 1e3));
+    return TString::Format("%dk evts", (int)(n / 1e3));
   }
-  return TString::Format("%.0f events", n);
+  return TString::Format("%.0f evts", n);
 }
 
 // Read a kaon_sensitivity.C printout: the luminosities and, per x_K bin, the simulated signal summed over Q2 bins
@@ -335,10 +335,11 @@ void PlotGeometry(const Geometry& g, int colorIndex, const char* label, double p
       keep.push_back(nominal);
     }
     gPad->RedrawAxis();
-    TLegend* lg = new TLegend(0.62, drawNominal ? 0.62 : 0.66, 0.95, 0.9);
+    TLegend* lg = new TLegend(0.615, drawNominal ? 0.62 : 0.66, 0.95, 0.9);   // x1 0.62, text 0.034 until 2026-12-27
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
-    lg->SetTextSize(0.034);
+    lg->SetTextSize(0.033);
+    lg->SetMargin(0.2);   // (default 0.25: the MC entry reached the frame)
     lg->SetHeader("DSE at #zeta = 5.2 GeV:");
     lg->AddEntry(sci, "DSE-SCI", "l");
     lg->AddEntry(csm, "DSE-CSM", "l");
@@ -393,10 +394,11 @@ void PlotBoth(const std::vector<Geometry>& geos, const char* label, double p2p, 
       keep.push_back(nominal);
     }
     gPad->RedrawAxis();
-    TLegend* lg = new TLegend(0.62, drawNominal ? 0.62 : 0.66, 0.95, 0.9);
+    TLegend* lg = new TLegend(0.615, drawNominal ? 0.62 : 0.66, 0.95, 0.9);   // x1 0.62, text 0.034 until 2026-12-27
     lg->SetBorderSize(0);
     lg->SetFillStyle(0);
-    lg->SetTextSize(0.034);
+    lg->SetTextSize(0.033);
+    lg->SetMargin(0.2);
     lg->SetHeader("DSE at #zeta = 5.2 GeV:");
     lg->AddEntry(sci, "DSE-SCI", "l");
     lg->AddEntry(csm, "DSE-CSM", "l");
