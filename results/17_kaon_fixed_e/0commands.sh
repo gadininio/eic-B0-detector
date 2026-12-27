@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 17  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-25, commit 98db338.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-27, commit 4db2b7e.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -496,7 +496,7 @@ root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("#geq 3 MC events/bin|3|590|re
 #          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco16_minmc_glue.png  <- x_K g^K (10 x_K)^2 band, slide-like x_K bins: bins drawn with >= 10 (dark) and >= 3 (light) simulated signal events (left old B0, right new B0)
 #          results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_reco16_minmc_glue.pdf  (same figure)
 
-root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("reco e^{-}|3|801|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt;fixed, E/p 0.9-1.2|3|862|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt;reco, E/p 0.9-1.6|3|881|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco16.txt;fixed, E/p 0.9-1.6|3|418|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt;true e^{-}|3|922|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_5e","scattered e^{-}: true, reco, fixed reco")'
+root -l -b -q 'macros/kaon/kaon_pdf_band_multi.C+("reco e^{-}|3|801|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt;fixed, E/p 0.9-1.2|3|862|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix12.txt;reco, E/p 0.9-1.6|3|881|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco16.txt;fixed, E/p 0.9-1.6|3|433|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix16.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_fix16.txt;true e^{-}|3|922|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_truth.txt|results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_truth.txt","results/17_kaon_fixed_e/pdfbandslide_msfall3_9x130_eme_5e","scattered e^{-}: true, reco, fixed reco")'
 # reads:   results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_reco.txt
 #          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_new_eme_reco.txt
 #          results/17_kaon_fixed_e/sens_pdfbinslide_msfall3_9x130_old_eme_fix12.txt
