@@ -1525,3 +1525,13 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   fix16 cyan. kaon_band_diagnostics.C was not used: ~6 h per geometry on 1.51 M; section 16 refill took 9 min
   (lxplus957). Refill check: tables (e1)-(e4) identical (labels renamed). Section 15 and 17 band plot steps re-run:
   printouts identical apart from "evts". Told the other band session before the edits.
+
+## 2026-12-27: website PDF links and contents jumps
+- PDF links did not open: the claude.ai frame blocks the page's own PDF files (new tab and download). A script
+  at the end of the page now points every relative .pdf link (figures, enlarged view, slide decks) to the same
+  file in the public repo, https://github.com/gadininio/eic-B0-detector/blob/main/docs/site/ (also links that
+  the figure tabs set later). A new figure's PDF link works once its PDF is pushed to docs/site/figs.
+- Contents links landed above the chosen section: smooth scrolling plus lazy images without a size, which grew
+  while the page slid. Removed the smooth scrolling, added width/height (the PNG's pixels) to all 67 figure
+  images, and after a contents click the page keeps the section at the top while images load (until the reader
+  scrolls, at most 6 s). New figures: give the <img> width and height.

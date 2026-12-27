@@ -41,7 +41,6 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -159,7 +158,6 @@ pre { background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 5px; over
 @media (max-width: 600px) { .issue { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; } }
 .planned { border: 1px dashed var(--line); border-radius: 6px; padding: 1rem 1.2rem; display: grid; gap: 0.6rem; max-width: 920px; }
 footer { max-width: 1180px; margin: 4rem auto 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 <script>
 window.MathJax = {
@@ -292,12 +290,12 @@ window.MathJax = {
       <figure data-fig>
         <div class="fig-bar"><span class="label">Λ-tagged DIS 9×130, all \(x_L\)</span>
           <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new.png">new B0</button></div></div>
-        <img src="figs/dis_9x130_old.png" alt="Lambda-tagged DIS 9x130 without an x_L cut: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+        <img src="figs/dis_9x130_old.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 without an x_L cut: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
         <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, yield and mass (truth and hit seeding) for all B0-direction Λs.</figcaption>
       </figure>
       <figure>
         <div class="fig-bar"><span class="label">B0 coverage, old vs new geometry</span></div>
-        <img src="figs/b0_coverage_maps_beamline.png" alt="Straight-line coverage maps of the four B0 stations for the old and new geometry, with the proton beam pipe, the electron quadrupole and the B0 magnet bore." loading="lazy">
+        <img src="figs/b0_coverage_maps_beamline.png" width="2080" height="1118" alt="Straight-line coverage maps of the four B0 stations for the old and new geometry, with the proton beam pipe, the electron quadrupole and the B0 magnet bore." loading="lazy">
         <figcaption>Where straight lines from the interaction point cross the B0 stations, with the beam pipe, the electron final-focus quadrupole and the B0 magnet bore.</figcaption>
       </figure>
     </section>
@@ -408,13 +406,13 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06.png" alt="Lambda-tagged DIS 9x130 with x_L above 0.6: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+              <img src="figs/dis_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 with x_L above 0.6: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
               <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\)</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_xl_t.png" alt="x_L and \(|t|\) distributions of selected Lambdas, generated and reconstructed, and their resolution." loading="lazy">
+              <img src="figs/dis_9x130_old_xl06_xl_t.png" width="1596" height="1172" alt="x_L and \(|t|\) distributions of selected Lambdas, generated and reconstructed, and their resolution." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ.</figcaption>
             </figure>
           </div>
@@ -504,13 +502,13 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Kinematics and \(x_K\)</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old.png" alt="x-Q2 coverage and y of high-x_L Lambda events, x_K true and reconstructed, x_K resolution, Q2 resolution, and x resolution against y for the electron and double-angle methods." loading="lazy">
+              <img src="figs/kin_9x130_old.png" width="2596" height="1222" alt="x-Q2 coverage and y of high-x_L Lambda events, x_K true and reconstructed, x_K resolution, Q2 resolution, and x resolution against y for the electron and double-angle methods." loading="lazy">
               <figcaption>Top: x–\(Q^2\) and y of events with a high-\(x_L\) Λ (red: Λ reconstructed), \(x_K\) true and reconstructed, \(x_K\) resolution with \(y_{\mathrm{DA}}\) &gt; 0.01. Bottom: \(Q^2\) resolution (blue ours, grey EICrecon in the wrong frame), x resolution against y for the electron and double-angle methods.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K\) distributions</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_xK.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_xK.png" alt="x_K distributions: generated and reconstructed, reconstructed per method versus true, event-by-event reco versus true, resolution per method, and x_K versus Q2." loading="lazy">
+              <img src="figs/kin_9x130_old_xK.png" width="2096" height="1222" alt="x_K distributions: generated and reconstructed, reconstructed per method versus true, event-by-event reco versus true, resolution per method, and x_K versus Q2." loading="lazy">
               <figcaption>Top: \(x_K\) generated (all, y &gt; 0.01) and at the true value for reconstructed signal candidates; reconstructed \(x_K\) per method against the true one for the candidates with \(y_{\mathrm{DA}}\) &gt; 0.01; reco against true event by event. Bottom: resolution per method, \(x_K\) against \(Q^2\) with the reconstructed candidates, numbers.</figcaption>
             </figure>
             <p>Generated \(x_K\) spreads over the whole range 0–1, with the most events below 0.1 (median 0.33). Events with y &gt; 0.01 are all below \(x_K\) ≈ 0.2, and so are the candidates that pass \(y_{\mathrm{DA}}\) &gt; 0.01: at 9×130 the y cut limits the reach to \(x_K\) ≲ 0.2–0.3. Candidates below the cut still follow the diagonal with DA (about 20–30 % high), which is worth rechecking with more events.</p>
@@ -560,25 +558,25 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K\) distributions, 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k_xK.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_20k_xK.png" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
+              <img src="figs/kin_9x130_old_20k_xK.png" width="2096" height="1222" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
               <figcaption>As in step 3, with 20 000 events.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Kinematics, 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_20k.png" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
+              <img src="figs/kin_9x130_old_20k.png" width="2596" height="1222" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
               <figcaption>Coverage, y, \(x_K\), \(Q^2\) resolution and x resolution against y for the electron and double-angle methods.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_20k.png" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+              <img src="figs/dis_9x130_old_xl06_20k.png" width="2396" height="1052" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
               <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, yield and mass with truth and hit seeding.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_20k_xl_t.png" alt="x_L and |t| distributions and resolution with 10000 events." loading="lazy">
+              <img src="figs/dis_9x130_old_xl06_20k_xl_t.png" width="1596" height="1172" alt="x_L and |t| distributions and resolution with 10000 events." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\), generated and reconstructed, and their resolution.</figcaption>
             </figure>
           </div>
@@ -620,7 +618,7 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_20k.png">new B0</button></div></div>
-              <img src="figs/sens_9x130_old_20k.png" alt="Left: statistical precision of F2K per x_K and Q2 bin at 10 and 100 inverse femtobarn. Right: statistical uncertainty of the simulation per bin." loading="lazy">
+              <img src="figs/sens_9x130_old_20k.png" width="1496" height="672" alt="Left: statistical precision of F2K per x_K and Q2 bin at 10 and 100 inverse femtobarn. Right: statistical uncertainty of the simulation per bin." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per bin, filled at 10 fb⁻¹, open at 100 fb⁻¹, one colour per \(Q^2\) bin. Right: the statistical uncertainty of our simulation in the same bins.</figcaption>
             </figure>
           </div>
@@ -674,7 +672,7 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision with the reconstructed electron</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_20k_recoe.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_20k_recoe.png">new B0</button></div></div>
-              <img src="figs/sens_9x130_old_20k_recoe.png" alt="Expected statistical precision per x_K and Q2 bin with the scattered electron found without truth, and the simulation statistics per bin." loading="lazy">
+              <img src="figs/sens_9x130_old_20k_recoe.png" width="1496" height="672" alt="Expected statistical precision per x_K and Q2 bin with the scattered electron found without truth, and the simulation statistics per bin." loading="lazy">
               <figcaption>As in step 5, with the scattered electron found without truth.</figcaption>
             </figure>
           </div>
@@ -728,26 +726,26 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Precision per bin, S = Sullivan, B = Pythia</span>
                 <div class="seg" role="group" aria-label="B0 geometry and electron"><button type="button" aria-pressed="true" data-src="figs/combine_9x130_old_eme_truth.png">old, truth e⁻</button><button type="button" aria-pressed="false" data-src="figs/combine_9x130_old_eme_reco.png">old, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/combine_9x130_new_eme_truth.png">new, truth e⁻</button><button type="button" aria-pressed="false" data-src="figs/combine_9x130_new_eme_reco.png">new, reco e⁻</button></div></div>
-              <img src="figs/combine_9x130_old_eme_truth.png" alt="Expected statistical precision per x_K and Q2 bin with the Sullivan sample as signal and Pythia Lambdas as background, compared with signal only." loading="lazy">
+              <img src="figs/combine_9x130_old_eme_truth.png" width="1040" height="715" alt="Expected statistical precision per x_K and Q2 bin with the Sullivan sample as signal and Pythia Lambdas as background, compared with signal only." loading="lazy">
               <figcaption>Filled: \(\sqrt{S+B}/S\); open: \(1/\sqrt{S}\); one colour per \(Q^2\) bin. Electron method, \(0.05 &lt; y_e &lt; 0.95\), 10 fb⁻¹.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, Sullivan sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msf_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msf_9x130_old_xl06.png" alt="Sullivan sample, Lambda side: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+              <img src="figs/dis_msf_9x130_old_xl06.png" width="2396" height="1052" alt="Sullivan sample, Lambda side: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
               <figcaption>As in step 1, for the Sullivan sample. <a class="pdf" href="figs/dis_msf_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Why the acceptance × efficiency is lower for Sullivan.</b> Split into its two factors (old / new B0): both daughters accepted 44.9 / 15.4 % (Sullivan) vs 60.0 / 31.8 % (Pythia); both reconstructed once accepted 77 / 72 % vs 82 / 81 %. So it is mostly acceptance. The comparison below shows that, for a Λ at a given angle (or \(|t|\) above about 0.75 GeV²), the B0 acceptance and \(A\times\varepsilon\) are the same in both samples within errors. Sullivan Λs are simply concentrated at small angles (mean 7.1 vs 9.4 mrad) and small \(|t|\) (0.93 vs 1.31 GeV²), where the acceptance is lowest: in the new B0 it is about zero below 7 mrad, about 0.25 at 7–8 mrad and about 0.5 above 9 mrad. The lower Sullivan curves against momentum and decay position only reflect that angle mix.</p>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, Sullivan vs Pythia</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_9x130_new.png">new B0</button></div></div>
-              <img src="figs/compare_acc_9x130_old.png" alt="Lambda angle, |t|, momentum and decay z distributions for Pythia and Sullivan, and the acceptance and acceptance times efficiency against each." loading="lazy">
+              <img src="figs/compare_acc_9x130_old.png" width="2396" height="1622" alt="Lambda angle, |t|, momentum and decay z distributions for Pythia and Sullivan, and the acceptance and acceptance times efficiency against each." loading="lazy">
               <figcaption>B0-direction \(\Lambda\to p\pi^-\) with \(x_L &gt; 0.6\), Pythia (black) vs Sullivan (red). Row 1: distributions normalized to unity (shapes) of the Λ angle, \(|t|\), momentum and decay z. Row 2: both daughters accepted against each. Row 3: both reconstructed (\(A\times\varepsilon\)). Macro <code>macros/kaon/compare_acc.C</code>.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">The same, normalized to the cross section</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_9x130_old_xsec.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_9x130_new_xsec.png">new B0</button></div></div>
-              <img src="figs/compare_acc_9x130_old_xsec.png" alt="Cross-section distributions of the Lambda angle, |t|, momentum and decay z for Pythia and Sullivan, all decays and with both daughters reconstructed, log scale." loading="lazy">
+              <img src="figs/compare_acc_9x130_old_xsec.png" width="2396" height="1122" alt="Cross-section distributions of the Lambda angle, |t|, momentum and decay z for Pythia and Sullivan, all decays and with both daughters reconstructed, log scale." loading="lazy">
               <figcaption>\(d\sigma/dX\) in pb per unit of X (log scale): row 1 all B0-direction \(\Lambda\to p\pi^-\) with \(x_L &gt; 0.6\), row 2 with both daughters reconstructed. Each event weighs \(1/\mathcal{L}\) of its sample (Pythia 0.64 pb⁻¹, Sullivan 4.19 pb⁻¹). Totals (old / new B0): Pythia 2119 / 2152 pb, reconstructed 1042 / 561 pb; Sullivan 196 / 197 pb, reconstructed 68 / 22 pb.</figcaption>
             </figure>
           </div>
@@ -802,19 +800,19 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance vs Λ direction, decay z and position at 6 m (run 1)</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ab_acceptance_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ab_acceptance_9x130_new.png">new B0</button></div></div>
-              <img src="figs/ab_acceptance_9x130_old.png" alt="Acceptance versus theta_x, theta_y, phi, decay z and x, y at 6 m, without and with the afterburner, old B0." loading="lazy">
+              <img src="figs/ab_acceptance_9x130_old.png" width="2096" height="1272" alt="Acceptance versus theta_x, theta_y, phi, decay z and x, y at 6 m, without and with the afterburner, old B0." loading="lazy">
               <figcaption>Black: no afterburner; red: afterburner (run 1). The difference sits at \(\theta_x\) from −7 to 0 mrad; the re-simulation shows it is a fluctuation.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Resolution, without vs with the afterburner</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_ab_9x130_new.png">new B0</button></div></div>
-              <img src="figs/compare_ab_9x130_old.png" alt="Resolution of |t| (total, beam-only, detector-only), x_L, x and x_K, without and with the afterburner." loading="lazy">
+              <img src="figs/compare_ab_9x130_old.png" width="2096" height="1222" alt="Resolution of |t| (total, beam-only, detector-only), x_L, x and x_K, without and with the afterburner." loading="lazy">
               <figcaption>Top: \(|t|\) reco − true (total), beam-only, detector-only. Bottom: \(x_L\), x and \(x_K\) (electron method). Black: no afterburner; red: afterburner. Legends give the central 68 %.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, without vs with the afterburner</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_ab_9x130_new.png">new B0</button></div></div>
-              <img src="figs/compare_acc_ab_9x130_old.png" alt="Lambda distributions and acceptance versus angle, |t|, momentum and decay z, without and with the afterburner." loading="lazy">
+              <img src="figs/compare_acc_ab_9x130_old.png" width="2396" height="1622" alt="Lambda distributions and acceptance versus angle, |t|, momentum and decay z, without and with the afterburner." loading="lazy">
               <figcaption>As in step 7, comparing the Sullivan sample without (black) and with (red) the afterburner.</figcaption>
             </figure>
           </div>
@@ -939,12 +937,12 @@ window.MathJax = {
             <p>The new B0 agrees with the gun and is better than the old B0 (50 µm sensors). The old B0 with hit seeding is about 20 % wider than for the gun, consistent with its lower mass-window efficiency in the cutflow (72 % against 81 %). The old-geometry gun peak sat 2 MeV high (1.1175 GeV); here it does not (1.1161 GeV). The B0 tracker and its field are the same for the gun (18×275 settings) and this 9×130 sample: the B0 dipole (B0PF) has the same field in all beam settings, and only magnets downstream of the tracker differ. The remaining differences are the Λ spectrum (gun: flat 50–100 GeV at 8–18 mrad; Sullivan: about 87 GeV, mostly 5–8 mrad), the beam effects (afterburner) and the EICrecon version (gun: the #3116 build; Sullivan: the 11-27 nightly).</p>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Generated Λ angle distribution and B0 acceptance vs angle (old and new B0)</span></div>
-              <img src="figs/angle_mass_msf111k_9x130_angle.png" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 111k Sullivan sample." loading="lazy">
+              <img src="figs/angle_mass_msf111k_9x130_angle.png" width="1096" height="722" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 111k Sullivan sample." loading="lazy">
               <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis). The histogram is the distribution of the <i>generated</i> events, after the generator filter (Λ at 5–21 mrad and \(x_L &gt; 0.55\) in the head-on frame, in all Sullivan productions), not the full physics distribution: the sharp rise at 4.5–5.25 mrad is the filter edge, not physics, and the true distribution keeps rising below 5 mrad. The edge is smeared by a few tenths of a mrad because the plot uses the simulated Λs after the afterburner (beam effects; the 25 mrad crossing is only rotated back). The acceptance points are ratios per angle bin and the 5.5–20 mrad averages lie inside the filter, so neither depends on it. No Λs below 5 mrad were simulated, but the old B0 accepts only about 1–6 % at 5–5.5 mrad and almost nothing at 4.5 mrad (the new B0 nothing below about 6.3 mrad), so the angle part of the filter loses little signal. Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black) and new B0 (red). In the analysis region the Λs are mostly at 5.5–6.5 mrad, where the new B0 accepts almost nothing while the old B0 already reaches 0.15–0.5: that is why the new B0 keeps about a third (16.6 % against 47.9 % at 5.5–20 mrad). <a class="pdf" href="figs/angle_mass_msf111k_9x130_angle.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Mass peaks of the signal pairs (old and new B0)</span></div>
-              <img src="figs/angle_mass_msf111k_9x130_mass.png" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0." loading="lazy">
+              <img src="figs/angle_mass_msf111k_9x130_mass.png" width="996" height="722" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0." loading="lazy">
               <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 8.2 MeV (old B0) and 6.6 MeV (new B0). <a class="pdf" href="figs/angle_mass_msf111k_9x130_mass.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Head-on frame fix (2026-12-13).</b> The kinematics were computed in a "head-on" frame reached by a pure x boost, which is correct only when both beams are tilted alike (the ddsim-boosted Pythia and no-afterburner samples). With the afterburner only the proton is tilted, and that boost tilted the electron beam by about 23 mrad, which spoiled the electron method (\(Q^2\) resolution ±22 % instead of a few %). The frame is now a full Lorentz transformation (centre-of-mass boost, rotation of the proton onto +z, boost back along z). For the afterburner samples the \(Q^2\) and x resolution are now the same as without the afterburner (and as EICrecon's); the numbers on this page are after the fix. The Pythia and no-afterburner results are unchanged.</p>
@@ -959,44 +957,44 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, 111k sample (signal only)</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/sens_msf111k_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msf111k_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/sens_msf111k_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
+              <img src="figs/sens_msf111k_9x130_old_eme_truth.png" width="1496" height="672" alt="Statistical precision of F2K per bin at 10 and 100 fb^-1, and the MC statistical uncertainty per bin, 111k Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin (\(x_K\) from 0.001) at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msf111k_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Kinematics of the 111k sample</b> (the same plots as for the Pythia sample in steps 2–6; old and new B0, true and reconstructed scattered electron). The Sullivan sample has no hadronic system X, only the generator's stand-in K⁺, so <b>only the electron method is meaningful</b> here: the JB, DA, Σ and hybrid panels are shown for completeness but have no physical meaning for this sample.</p>
             <figure data-fig>
               <div class="fig-bar"><span class="label">DIS kinematics, 111k Sullivan sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msf111k_9x130_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_old_recoe.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_recoe.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msf111k_9x130_old.png" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 111k Sullivan sample." loading="lazy">
+              <img src="figs/kin_msf111k_9x130_old.png" width="2596" height="1222" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 111k Sullivan sample." loading="lazy">
               <figcaption>Coverage in x and \(Q^2\), y, \(x_K\), \(Q^2\) resolution and x resolution against y, for the events with a B0-direction Λ at \(x_L &gt; 0.6\); electron method (the hadronic methods have no meaning for this sample, see above).</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K\): true and reconstructed, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msf111k_9x130_old_xK.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_xK.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_old_recoe_xK.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msf111k_9x130_new_recoe_xK.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msf111k_9x130_old_xK.png" alt="x_K distributions, generated and reconstructed, and x_K resolution, 111k Sullivan sample." loading="lazy">
+              <img src="figs/kin_msf111k_9x130_old_xK.png" width="2096" height="1222" alt="x_K distributions, generated and reconstructed, and x_K resolution, 111k Sullivan sample." loading="lazy">
               <figcaption>\(x_K\) generated (black) and for reconstructed signal Λs, reconstructed vs true \(x_K\), \(x_K\) resolution, and \(x_K\) vs \(Q^2\).</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msf111k_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 111k Sullivan sample." loading="lazy">
+              <img src="figs/dis_msf111k_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 111k Sullivan sample." loading="lazy">
               <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_msf111k_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 111k Sullivan sample." loading="lazy">
+              <img src="figs/dis_msf111k_9x130_old_xl06_xl_t.png" width="1596" height="1172" alt="x_L and |t| of the selected Lambdas and their resolution, 111k Sullivan sample." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. \(|t|\) starts at about 0.5 GeV²: the B0's smallest angle (5.5 mrad) with \(x_L &gt; 0.6\) sets a minimum \(p_T\). <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06_xl_t.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Scattered-electron finding without truth, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/electron_id_msf111k_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/electron_id_msf111k_9x130_new.png">new B0</button></div></div>
-              <img src="figs/electron_id_msf111k_9x130_old.png" alt="Electron finding efficiency and choice versus true y, 111k Sullivan sample." loading="lazy">
+              <img src="figs/electron_id_msf111k_9x130_old.png" width="896" height="672" alt="Electron finding efficiency and choice versus true y, 111k Sullivan sample." loading="lazy">
               <figcaption>Electron finding without truth (largest-\(p_T\) negative EICrecon electron candidate, 0.9 &lt; E/p &lt; 1.2) against true y: candidate found, true electron among the candidates, correct choice; 10,000 events per geometry.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Normalization check: 10k vs 111k, cross section</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_acc_10k_111k_9x130_old_xsec.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_acc_10k_111k_9x130_new_xsec.png">new B0</button></div></div>
-              <img src="figs/compare_acc_10k_111k_9x130_old_xsec.png" alt="d sigma / dX of the Lambda angle, |t|, momentum and decay z for the 10k and 111k Sullivan samples." loading="lazy">
+              <img src="figs/compare_acc_10k_111k_9x130_old_xsec.png" width="2396" height="1122" alt="d sigma / dX of the Lambda angle, |t|, momentum and decay z for the 10k and 111k Sullivan samples." loading="lazy">
               <figcaption>dσ/dX for B0-direction Λ → pπ⁻ with \(x_L > 0.6\): all decays (top) and both daughters reconstructed (bottom), 10k (black) and 111k (red) samples, both with the afterburner.</figcaption>
             </figure>
           </div>
@@ -1105,85 +1103,85 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
-              <img src="figs/pdfband_msf111k_9x130_eme_truth_old.png" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 uncertainty band of the B0 measurement." loading="lazy">
+              <img src="figs/pdfband_msf111k_9x130_eme_truth_old.png" width="1596" height="622" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 uncertainty band of the B0 measurement." loading="lazy">
               <figcaption>DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\), as on the Lehigh slide, with the same relative band around the mean of the two gluon curves (the group's convention: a Λ-tagged \(F_2^K\) constrains the gluon only through its \(Q^2\) dependence). <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">The same band with the earlier 10-event threshold (only the plots that change)</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.png">111k, old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_truth_minmc10_new.png">111k, new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_reco_minmc10_new.png">111k, new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_minmc10_new.png">0.82 M, new B0, reco e⁻</button></div></div>
-              <img src="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.png" alt="The projected x_K band drawn only for bins with at least 10 simulated signal events, for comparison with the 3-event threshold." loading="lazy">
+              <img src="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.png" width="1596" height="622" alt="The projected x_K band drawn only for bins with at least 10 simulated signal events, for comparison with the 3-event threshold." loading="lazy">
               <figcaption>As above, but bins with fewer than 10 simulated signal events not drawn (the threshold until 2026-12-22); compare with the same variant in the figure above (3 events). <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True vs reconstructed electron, per B0 geometry</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_ecomp_uv.png">valence, 111k</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_ecomp_glue.png">gluon, 111k</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_ecomp_uv.png">valence, 0.82 M</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_ecomp_glue.png">gluon, 0.82 M</button></div></div>
-              <img src="figs/pdfband_msf111k_9x130_eme_ecomp_uv.png" alt="Left old B0, right new B0: projected band with the true electron (darker) and with the reconstructed electron (lighter, behind), with the DSE-SCI and DSE-CSM curves." loading="lazy">
+              <img src="figs/pdfband_msf111k_9x130_eme_ecomp_uv.png" width="1596" height="622" alt="Left old B0, right new B0: projected band with the true electron (darker) and with the reconstructed electron (lighter, behind), with the DSE-SCI and DSE-CSM curves." loading="lazy">
               <figcaption>Left: old B0, right: new B0. Darker band: true (truth-matched) e⁻; lighter band behind: reconstructed e⁻ (EICrecon electron ID). Main band only (data statistics ⊕ 2.5 %), bins with ≥ 3 simulated events. <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_ecomp_uv.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: identification of the scattered electron, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_eid.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_eid.png">new B0</button></div></div>
-              <img src="figs/diag_msf111k_9x130_old_eid.png" alt="Eta and energy of the true scattered electron, and what happens to it in the electron identification versus eta, x_K and Q2; E/p in eta slices." loading="lazy">
+              <img src="figs/diag_msf111k_9x130_old_eid.png" width="1796" height="1072" alt="Eta and energy of the true scattered electron, and what happens to it in the electron identification versus eta, x_K and Q2; E/p in eta slices." loading="lazy">
               <figcaption>Signal events (true Λ in 5.5–20 mrad, \(x_L &gt; 0.6\)): \(\eta\) and energy of the true scattered electron; fraction of events per category (no track, no ECal cluster, E/p &lt; 0.9, E/p &gt; 1.2, chosen as the electron) vs \(\eta\), true \(x_K\) and true \(Q^2\); E/p of the true electron's track (first cluster) in \(\eta\) slices, with the 0.9 and 1.2 cuts. <a class="pdf" href="figs/diag_msf111k_9x130_old_eid.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: \(x_K\) migration, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_mig.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_mig.png">new B0</button></div></div>
-              <img src="figs/diag_msf111k_9x130_old_mig.png" alt="Migration matrices of the band's x_K bins with the true and reconstructed electron, the two factors of x_K reco over true, and the x_L resolution." loading="lazy">
+              <img src="figs/diag_msf111k_9x130_old_mig.png" width="1796" height="1072" alt="Migration matrices of the band's x_K bins with the true and reconstructed electron, the two factors of x_K reco over true, and the x_L resolution." loading="lazy">
               <figcaption>Band selection: fraction of each true \(x_K\) bin reconstructed in each bin ("out" = outside the bins), with the true and the reconstructed electron; electron-ID categories vs reconstructed \(x_K\); \(x_{reco}/x_{true}\) and \((1-x_{L,true})/(1-x_{L,reco})\) vs true \(x_K\) (red: median); \(x_L\) resolution of the Λ candidate. <a class="pdf" href="figs/diag_msf111k_9x130_old_mig.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: y of the selected signal, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_y.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_y.png">new B0</button></div></div>
-              <img src="figs/diag_msf111k_9x130_old_y.png" alt="Reconstructed y versus true y, x reco over x true versus true y, Q2 reconstructed versus true, the fraction with true y below 0.05 per true x_K bin, and the stability with tighter y cuts." loading="lazy">
+              <img src="figs/diag_msf111k_9x130_old_y.png" width="1796" height="1072" alt="Reconstructed y versus true y, x reco over x true versus true y, Q2 reconstructed versus true, the fraction with true y below 0.05 per true x_K bin, and the stability with tighter y cuts." loading="lazy">
               <figcaption>Band selection: \(y_e\) vs true y with the true and the reconstructed e⁻; \(x_{reco}/x_{true}\) vs true y (dotted: y = 0.05); \(Q^2_e\) vs true \(Q^2\) (red: medians); fraction of the selected signal with true y &lt; 0.05 per true \(x_K\) bin; stability per true \(x_K\) bin with \(y_e\) &gt; 0.05 (the band), 0.1 and 0.2 (true e⁻). <a class="pdf" href="figs/diag_msf111k_9x130_old_y.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Electron ID: E/p by cluster scheme, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/eid_msf111k_9x130_old_ep.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/eid_msf111k_9x130_new_ep.png">new B0</button></div></div>
-              <img src="figs/eid_msf111k_9x130_old_ep.png" alt="E over p in four eta slices for the true electron track, the tracks chosen as reco and realistic electron, and other negative tracks, with one curve per cluster scheme." loading="lazy">
+              <img src="figs/eid_msf111k_9x130_old_ep.png" width="2196" height="1972" alt="E over p in four eta slices for the true electron track, the tracks chosen as reco and realistic electron, and other negative tracks, with one curve per cluster scheme." loading="lazy">
               <figcaption>Signal events. Rows: the true e⁻ track, the track chosen as reco e⁻, the track chosen as realistic e⁻, other negative central tracks; columns: \(\eta\) slices of the track. Curves: E from EICrecon's truth-attached cluster, its position match, the barrel ScFi cluster, the imaging cluster, and ScFi + imaging (truth associations); each normalised to all tracks of the slice, so the legend's "no cl." is the share without a cluster; dashed: 0.9 and 1.2. E/p above 2.5 is put in the last bin. <a class="pdf" href="figs/eid_msf111k_9x130_old_ep.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Electron ID: efficiency of true, reco and realistic e⁻, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/eid_msf111k_9x130_old_eff.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/eid_msf111k_9x130_new_eff.png">new B0</button></div></div>
-              <img src="figs/eid_msf111k_9x130_old_eff.png" alt="Fraction of the signal events with the true electron track, with reco and realistic electron equal to it, and with another track chosen, versus true eta, Q2 and x_K; fraction of true electron tracks with a cluster per scheme versus eta." loading="lazy">
+              <img src="figs/eid_msf111k_9x130_old_eff.png" width="1596" height="1172" alt="Fraction of the signal events with the true electron track, with reco and realistic electron equal to it, and with another track chosen, versus true eta, Q2 and x_K; fraction of true electron tracks with a cluster per scheme versus eta." loading="lazy">
               <figcaption>Fraction of the signal events with the true e⁻ track, with reco e⁻ or realistic e⁻ = that track, and with another track chosen (dashed), vs the true \(\eta\), \(Q^2\) and \(x_K\); bottom right: fraction of the true e⁻ tracks with a cluster in each scheme vs \(\eta\). <a class="pdf" href="figs/eid_msf111k_9x130_old_eff.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\) band with the realistic electron, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_real_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_real_new.png">new B0</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_real_both.png">both</button></div></div>
-              <img src="figs/pdfband_msf111k_9x130_eme_real_old.png" alt="The projected x_K band with the realistic electron (EICrecon position match, no truth), with the DSE-SCI and DSE-CSM curves." loading="lazy">
+              <img src="figs/pdfband_msf111k_9x130_eme_real_old.png" width="1596" height="622" alt="The projected x_K band with the realistic electron (EICrecon position match, no truth), with the DSE-SCI and DSE-CSM curves." loading="lazy">
               <figcaption>As the band figure above, with the realistic e⁻ (EICrecon's position-matched cluster, no truth); compare with the reco e⁻ buttons there. <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_real_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">E/p of the electron candidates per kind of cluster and region, batches 2+3</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_ep.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_ep.png">new B0</button></div></div>
-              <img src="figs/ep_msf23_9x130_old_ep.png" alt="E/p distributions of the truth-matched electron track and of the other negative tracks, for the EICrecon cluster, the ScFi fix and the inclusive association, in the endcap, transition, barrel and all eta." loading="lazy">
+              <img src="figs/ep_msf23_9x130_old_ep.png" width="2196" height="2472" alt="E/p distributions of the truth-matched electron track and of the other negative tracks, for the EICrecon cluster, the ScFi fix and the inclusive association, in the endcap, transition, barrel and all eta." loading="lazy">
               <figcaption>Band-selected signal with the true e⁻: E/p of the truth-matched electron track (black) and of the other negative tracks in the same events (red), log scale. Rows: EICrecon cluster, ScFi cluster only (tracks without an EICrecon cluster; “ScFi fix” until 2026-12-27), fixed e⁻ (EICrecon if any, else ScFi; “inclusive” until then), ScFi cluster for every track, EcalEndcapN + ScFi; columns: endcap, transition, barrel, all \(\eta\). ⟨E/p⟩: mean of the truth-matched track in 0–3 (since 2026-12-27). <a class="pdf" href="figs/ep_msf23_9x130_old_ep.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Electron picked vs the upper edge of the E/p window, batches 2+3</span>
                 <div class="seg" role="group" aria-label="window and B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_scan.png">ScFi-fix window, old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_scan.png">ScFi-fix window, new B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_old_scaneic.png">EICrecon window, old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_scaneic.png">EICrecon window, new B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_old_scanboth.png">common window, old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_scanboth.png">common window, new B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_old_scanscfiall.png">ScFi in transition + barrel, old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_scanscfiall.png">ScFi in transition + barrel, new B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_old_scansum.png">sum in transition, old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_scansum.png">sum in transition, new B0</button></div></div>
-              <img src="figs/ep_msf23_9x130_old_scan.png" alt="Fraction of the band-selected events where the electron is picked, and where nothing is picked, versus the upper edge of the E/p window, per true-electron region; bottom: fraction with a wrong track picked." loading="lazy">
+              <img src="figs/ep_msf23_9x130_old_scan.png" width="2196" height="1072" alt="Fraction of the band-selected events where the electron is picked, and where nothing is picked, versus the upper edge of the E/p window, per true-electron region; bottom: fraction with a wrong track picked." loading="lazy">
               <figcaption>Band-selected signal with the true e⁻, per true-electron region (columns: endcap, transition, barrel, all \(\eta\)): top, the electron picked and nothing picked vs the upper edge of the window, lower edge 0.9 (solid) and 0.8 (dashed), EICrecon's reco e⁻ dotted; bottom, wrong track picked. Buttons: the window scanned is that of the ScFi-fix clusters (EICrecon clusters keep 0.9–1.2), that of the EICrecon clusters (no fix), or one window for both; the last four: one window, with the ScFi cluster in the transition and barrel, or with EcalEndcapN + ScFi in the transition and the ScFi cluster in the barrel. <a class="pdf" href="figs/ep_msf23_9x130_old_scan.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Fate of the true e⁻ track with reco e⁻, batches 2+3</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_fate.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_fate.png">new B0</button></div></div>
-              <img src="figs/ep_msf23_9x130_old_fate.png" alt="Fraction of the band-selected events per fate of the true electron track (picked, E/p out of window, no EICrecon cluster but a ScFi cluster, no cluster) versus true eta, true Q2 and reconstructed x_K." loading="lazy">
+              <img src="figs/ep_msf23_9x130_old_fate.png" width="2196" height="592" alt="Fraction of the band-selected events per fate of the true electron track (picked, E/p out of window, no EICrecon cluster but a ScFi cluster, no cluster) versus true eta, true Q2 and reconstructed x_K." loading="lazy">
               <figcaption>Band-selected signal with the true e⁻: fate of the truth-matched e⁻ track with EICrecon's reco e⁻, vs the true \(\eta\) (dashed: −2 and −1.5, the region edges), the true \(Q^2\) and the reconstructed \(x_K\) (true e⁻, slide bins); bins with ≥ 20 events. Brown: no EICrecon cluster, but a barrel ScFi cluster. <a class="pdf" href="figs/ep_msf23_9x130_old_fate.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">E/p of the true e⁻ track, three kinds of cluster overlaid, batches 2+3</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_epkinds.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_epkinds.png">new B0</button></div></div>
-              <img src="figs/ep_msf23_9x130_old_epkinds.png" alt="E/p of the truth-matched electron track for the EICrecon cluster, the ScFi cluster only and the fixed electron, overlaid, per eta region." loading="lazy">
+              <img src="figs/ep_msf23_9x130_old_epkinds.png" width="2196" height="532" alt="E/p of the truth-matched electron track for the EICrecon cluster, the ScFi cluster only and the fixed electron, overlaid, per eta region." loading="lazy">
               <figcaption>E/p of the truth-matched e⁻ track: EICrecon cluster (blue), ScFi cluster only (red; tracks without an EICrecon cluster), fixed e⁻ (black dashed, the two together); legend: tracks and mean E/p in 0–3. Dashed lines 0.9 and 1.2, dotted 1.6. <a class="pdf" href="figs/ep_msf23_9x130_old_epkinds.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Reco e⁻ vs fixed reco e⁻ (barrel ScFi cluster by truth, top; by position, bottom), 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_fix.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_fix.png">new B0</button></div></div>
-              <img src="figs/diag_msf111k_9x130_old_fix.png" alt="Fraction of the band-selected events kept with the reco electron and with the fixed reco electron in three E/p windows, versus reconstructed x_K and versus eta of the true electron; ScFi E/p of the recovered tracks with the windows." loading="lazy">
+              <img src="figs/diag_msf111k_9x130_old_fix.png" width="1796" height="1122" alt="Fraction of the band-selected events kept with the reco electron and with the fixed reco electron in three E/p windows, versus reconstructed x_K and versus eta of the true electron; ScFi E/p of the recovered tracks with the windows." loading="lazy">
               <figcaption>Band-selected signal with the true e⁻: fraction kept with EICrecon's reco e⁻ (orange) and with the fixed reco e⁻ (true e⁻ track without an EICrecon cluster gets its largest barrel ScFi cluster) in the windows E/p 0.9–1.2 (green), 0.9–1.2 × the barrel peak (red) and 0.9–2 (magenta), vs reconstructed \(x_K\) (left) and \(\eta\) of the true e⁻ (middle); right: ScFi E/p of the tracks the fix can recover (black: all, blue: barrel), with the windows. Top row: ScFi cluster by truth; bottom row: the ScFi cluster nearest to the track's projection (no truth), window B from its own peak. <a class="pdf" href="figs/diag_msf111k_9x130_old_fix.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
@@ -1239,58 +1237,58 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msfall_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
-              <img src="figs/pdfband_msfall_9x130_eme_truth_old.png" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/pdfband_msfall_9x130_eme_truth_old.png" width="1596" height="622" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>As in step 11, now with 1,010 pb⁻¹ of simulation. DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\). <a class="pdf" href="figs/pdfband_msfall_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, reconstructed electron, 1 fb⁻¹</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_slide_msfall_9x130_old_eme_reco.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_slide_msfall_9x130_new_eme_reco.png">new B0</button></div></div>
-              <img src="figs/sens_slide_msfall_9x130_old_eme_reco.png" alt="Statistical precision of F2K per x_K bin for four Q2 ranges at 1 fb^-1, reconstructed electron, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/sens_slide_msfall_9x130_old_eme_reco.png" width="1096" height="672" alt="Statistical precision of F2K per x_K bin for four Q2 ranges at 1 fb^-1, reconstructed electron, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (signal only, electron method with the reconstructed electron), one colour per \(Q^2\) range; open markers: bins with fewer than 20 MC events. <a class="pdf" href="figs/sens_slide_msfall_9x130_old_eme_reco.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision and MC statistics per bin, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/sens_msfall_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/sens_msfall_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/sens_msfall_9x130_old_eme_truth.png" width="1496" height="672" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open); the legend box hides some of the 1 fb⁻¹ points, which the plot above shows. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msfall_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True Λ angle and momentum, against the Λ-gun range</span></div>
-              <img src="figs/lambda_true_kin_msfall_9x130.png" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
+              <img src="figs/lambda_true_kin_msfall_9x130.png" width="2196" height="972" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
               <figcaption>True Λ → pπ⁻ with \(x_L &gt; 0.6\): (a) angle to the proton beam, with the Λ-gun range 8–18 mrad shaded and the analysis region 5.5–20 mrad dotted; (b) momentum, with the gun range 50–100 GeV shaded. The Sullivan Λs sit at 5–8 mrad, mostly below the angles the gun studies covered; the drop below 5 mrad is the generator filter (5–21 mrad), not physics. <a class="pdf" href="figs/lambda_true_kin_msfall_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Generated Λ angle distribution and B0 acceptance vs angle (old and new B0)</span></div>
-              <img src="figs/angle_mass_msfall_9x130_angle.png" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/angle_mass_msfall_9x130_angle.png" width="1096" height="722" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis), after the generator filter (5–21 mrad, \(x_L &gt; 0.55\)): the rise at 5 mrad is the filter edge, as explained under the 111k figure in step 9. Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black, 47.9 % at 5.5–20 mrad) and new B0 (red, 16.4 %). <a class="pdf" href="figs/angle_mass_msfall_9x130_angle.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Mass peaks of the signal pairs (old and new B0)</span></div>
-              <img src="figs/angle_mass_msfall_9x130_mass.png" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/angle_mass_msfall_9x130_mass.png" width="996" height="722" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 8.0 MeV (old B0, 72,972 pairs) and 6.5 MeV (new B0, 23,565 pairs). <a class="pdf" href="figs/angle_mass_msfall_9x130_mass.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">DIS kinematics, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall_9x130_old_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_old_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_reco.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msfall_9x130_old_truth.png" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/kin_msfall_9x130_old_truth.png" width="2596" height="1222" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Coverage in x and \(Q^2\), y, \(x_K\), \(Q^2\) resolution and x resolution against y, for the events with a B0-direction Λ at \(x_L &gt; 0.6\). As for the 111k, only the electron method is meaningful (the sample has no hadronic system X). <a class="pdf" href="figs/kin_msfall_9x130_old_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K\): true and reconstructed, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall_9x130_old_truth_xK.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_truth_xK.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_old_reco_xK.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall_9x130_new_reco_xK.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msfall_9x130_old_truth_xK.png" alt="x_K distributions, generated and reconstructed, and x_K resolution, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/kin_msfall_9x130_old_truth_xK.png" width="2096" height="1222" alt="x_K distributions, generated and reconstructed, and x_K resolution, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>\(x_K\) generated and for reconstructed signal Λs, reconstructed vs true \(x_K\), \(x_K\) resolution per method, and \(x_K\) vs \(Q^2\). <a class="pdf" href="figs/kin_msfall_9x130_old_truth_xK.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msfall_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/dis_msfall_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall_9x130_new_xl06_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_msfall_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 816,580-event Sullivan sample." loading="lazy">
+              <img src="figs/dis_msfall_9x130_old_xl06_xl_t.png" width="1596" height="1172" alt="x_L and |t| of the selected Lambdas and their resolution, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06_xl_t.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
@@ -1347,58 +1345,58 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msfall3_9x130_eme_truth_old.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_truth_new.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_truth_both.png">both, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_reco_old.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_reco_new.png">new B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_reco_both.png">both, reco e⁻</button></div></div>
-              <img src="figs/pdfband_msfall3_9x130_eme_truth_old.png" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/pdfband_msfall3_9x130_eme_truth_old.png" width="1596" height="622" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>As in step 12, now with 1,866 pb⁻¹ of simulation. DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\). <a class="pdf" href="figs/pdfband_msfall3_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, reconstructed electron, 1 fb⁻¹</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_slide_msfall3_9x130_old_eme_reco.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_slide_msfall3_9x130_new_eme_reco.png">new B0</button></div></div>
-              <img src="figs/sens_slide_msfall3_9x130_old_eme_reco.png" alt="Statistical precision of F2K per x_K bin for four Q2 ranges at 1 fb^-1, reconstructed electron, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/sens_slide_msfall3_9x130_old_eme_reco.png" width="1096" height="672" alt="Statistical precision of F2K per x_K bin for four Q2 ranges at 1 fb^-1, reconstructed electron, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (signal only, electron method with the reconstructed electron), one colour per \(Q^2\) range; open markers: bins with fewer than 20 MC events. <a class="pdf" href="figs/sens_slide_msfall3_9x130_old_eme_reco.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision and MC statistics per bin, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/sens_msfall3_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall3_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall3_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/sens_msfall3_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/sens_msfall3_9x130_old_eme_truth.png" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/sens_msfall3_9x130_old_eme_truth.png" width="1496" height="672" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open); the legend box hides some of the 1 fb⁻¹ points, which the plot above shows. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msfall3_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True Λ angle and momentum, against the Λ-gun range</span></div>
-              <img src="figs/lambda_true_kin_msfall3_9x130.png" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
+              <img src="figs/lambda_true_kin_msfall3_9x130.png" width="2196" height="972" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
               <figcaption>True Λ → pπ⁻ with \(x_L &gt; 0.6\): (a) angle to the proton beam, with the Λ-gun range 8–18 mrad shaded and the analysis region 5.5–20 mrad dotted; (b) momentum, with the gun range 50–100 GeV shaded. The Sullivan Λs sit at 5–8 mrad, mostly below the angles the gun studies covered; the drop below 5 mrad is the generator filter (5–21 mrad), not physics. <a class="pdf" href="figs/lambda_true_kin_msfall3_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Generated Λ angle distribution and B0 acceptance vs angle (old and new B0)</span></div>
-              <img src="figs/angle_mass_msfall3_9x130_angle.png" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/angle_mass_msfall3_9x130_angle.png" width="1096" height="722" alt="Lambda angle distribution with the old and new B0 acceptance versus angle, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Blue: angle of the true Λ → pπ⁻ (\(x_L &gt; 0.6\)) to the proton beam (right axis), after the generator filter (5–21 mrad, \(x_L &gt; 0.55\)): the rise at 5 mrad is the filter edge, as explained under the 111k figure in step 9. Points: acceptance (both daughters with own hits in ≥ 3 B0 layers) vs angle, old B0 (black, 48.0 % at 5.5–20 mrad) and new B0 (red, 16.3 %). <a class="pdf" href="figs/angle_mass_msfall3_9x130_angle.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Mass peaks of the signal pairs (old and new B0)</span></div>
-              <img src="figs/angle_mass_msfall3_9x130_mass.png" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/angle_mass_msfall3_9x130_mass.png" width="996" height="722" alt="Normalized M(p pi-) of truth-matched signal pairs with Gaussian fits, old and new B0, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>M(p π⁻) of the truth-matched signal pairs (hit seeding), normalized to unit area, with Gaussian fits within ±15 MeV: σ = 7.9 MeV (old B0, 135,113 pairs) and 6.5 MeV (new B0, 43,258 pairs). <a class="pdf" href="figs/angle_mass_msfall3_9x130_mass.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">DIS kinematics, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall3_9x130_old_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_new_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_old_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_new_reco.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msfall3_9x130_old_truth.png" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/kin_msfall3_9x130_old_truth.png" width="2596" height="1222" alt="Kinematic coverage, y, x_K, Q2 resolution and x resolution against y, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Coverage in x and \(Q^2\), y, \(x_K\), \(Q^2\) resolution and x resolution against y, for the events with a B0-direction Λ at \(x_L &gt; 0.6\). As for the 111k, only the electron method is meaningful (the sample has no hadronic system X). <a class="pdf" href="figs/kin_msfall3_9x130_old_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K\): true and reconstructed, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/kin_msfall3_9x130_old_truth_xK.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_new_truth_xK.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_old_reco_xK.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/kin_msfall3_9x130_new_reco_xK.png">new B0, reco e⁻</button></div></div>
-              <img src="figs/kin_msfall3_9x130_old_truth_xK.png" alt="x_K distributions, generated and reconstructed, and x_K resolution, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/kin_msfall3_9x130_old_truth_xK.png" width="2096" height="1222" alt="x_K distributions, generated and reconstructed, and x_K resolution, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>\(x_K\) generated and for reconstructed signal Λs, reconstructed vs true \(x_K\), \(x_K\) resolution per method, and \(x_K\) vs \(Q^2\). <a class="pdf" href="figs/kin_msfall3_9x130_old_truth_xK.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall3_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall3_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msfall3_9x130_old_xl06.png" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/dis_msfall3_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall3_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall3_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall3_9x130_new_xl06_xl_t.png">new B0</button></div></div>
-              <img src="figs/dis_msfall3_9x130_old_xl06_xl_t.png" alt="x_L and |t| of the selected Lambdas and their resolution, 1,509,954-event Sullivan sample." loading="lazy">
+              <img src="figs/dis_msfall3_9x130_old_xl06_xl_t.png" width="1596" height="1172" alt="x_L and |t| of the selected Lambdas and their resolution, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>\(x_L\) and \(|t|\) of the selected Λs (black generated, red reconstructed), and the resolution of the reconstructed Λ. <a class="pdf" href="figs/dis_msfall3_9x130_old_xl06_xl_t.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
@@ -1456,7 +1454,7 @@ window.MathJax = {
             </div>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Band width and \(S\) per way of finding the electron</span></div>
-              <img src="figs/band_compare_msfall3_9x130.png" alt="Band width per x_K bin and S relative to the true electron, for the true, reco and fixed reco electron with E/p 0.9-1.2 and 0.9-1.6, old and new B0." loading="lazy">
+              <img src="figs/band_compare_msfall3_9x130.png" width="1560" height="1040" alt="Band width per x_K bin and S relative to the true electron, for the true, reco and fixed reco electron with E/p 0.9-1.2 and 0.9-1.6, old and new B0." loading="lazy">
               <figcaption>Top: band width per \(x_K\) bin (data stat. with 2.5 %). Bottom: \(S\) relative to the true e⁻. Left old B0, right new B0. Black true e⁻, orange reco e⁻, blue fixed reco e⁻ with E/p 0.9–1.2, cyan with 0.9–1.6 (green until 2026-12-27), purple reco e⁻ with 0.9–1.6 (added 2026-12-25). <a class="pdf" href="figs/band_compare_msfall3_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Window or ScFi clusters?</b> (2026-12-25) A fifth configuration, <code>reco16</code>: the reco rule with EICrecon's clusters only and E/p 0.9–1.6, so the wider window without the ScFi clusters. Check first: the same rule with 0.9–1.2 (<code>reco12</code>) reproduces reco e⁻ exactly, all 13 bin rows and the selection line in both geometries (<code>check_reco12_vs_reco_9x130_{old,new}.txt</code>). Old B0, \(S\) at 1 fb⁻¹ (<code>band_compare_msfall3_9x130.txt</code>):</p>
@@ -1493,26 +1491,26 @@ window.MathJax = {
             </div>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Band width and \(S\), slide-like bins</span></div>
-              <img src="figs/band_compare_slide_msfall3_9x130.png" alt="Band width per slide-like x_K bin and S relative to the true electron, four ways of finding the electron on the same events, old and new B0." loading="lazy">
+              <img src="figs/band_compare_slide_msfall3_9x130.png" width="1560" height="1040" alt="Band width per slide-like x_K bin and S relative to the true electron, four ways of finding the electron on the same events, old and new B0." loading="lazy">
               <figcaption>As above with the slide-like bins; open markers: fewer than 3 simulated events. Above \(x_K = 0.4\) the bins hold at most 64 simulated events, so the points scatter. <a class="pdf" href="figs/band_compare_slide_msfall3_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">The five electrons overlaid, slide-like bins, minMC 3</span>
                 <div class="seg" role="group" aria-label="distribution"><button type="button" aria-pressed="true" data-src="figs/pdfbandslide_msfall3_9x130_eme_5e_uv.png">valence</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_5e_glue.png">glue</button></div></div>
-              <img src="figs/pdfbandslide_msfall3_9x130_eme_5e_uv.png" alt="x_K u_v^K bands of the true, reco, reco with E/p 0.9-1.6 and fixed reco electron overlaid, slide-like bins, old and new B0." loading="lazy">
+              <img src="figs/pdfbandslide_msfall3_9x130_eme_5e_uv.png" width="1596" height="622" alt="x_K u_v^K bands of the true, reco, reco with E/p 0.9-1.6 and fixed reco electron overlaid, slide-like bins, old and new B0." loading="lazy">
               <figcaption>Bands (stat ⊕ 2.5 %) drawn widest first: reco e⁻ (orange) behind, fixed with E/p 0.9–1.2 (blue; it covers reco almost exactly), reco with 0.9–1.6 (purple), fixed with 0.9–1.6 (cyan; green until 2026-12-27, too close to the green DSE-SCI curve), true e⁻ (grey) on top. Left old B0, right new B0. Table: <code>pdfbandslide_msfall3_9x130_eme_5e.txt</code>. <a class="pdf" href="figs/pdfbandslide_msfall3_9x130_eme_5e_uv.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>minMC 10 vs 3</b> (bins drawn only with at least minMC simulated signal events; 10 until 2026-12-22, 3 since): the band is the same in the bins both draw; minMC 3 extends it. Last drawn bin, minMC 10 → 3 (<code>pdfbandslide_msfall3_9x130_eme_&lt;e&gt;_minmc.txt</code>): old B0 true e⁻ 0.6–0.7 → 0.8–0.9, reco and fixed 0.9–1.2 0.4–0.5 → 0.6–0.7, fixed 0.9–1.6 0.6–0.7 → 0.7–0.8; new B0 true e⁻ 0.5–0.6 → 0.8–0.9 (three bins of 3 events each), reco and fixed 0.9–1.2 0.3–0.4 → 0.5–0.6, fixed 0.9–1.6 0.4–0.5 → 0.5–0.6.</p>
             <figure data-fig>
               <div class="fig-bar"><span class="label">minMC 10 vs 3, slide-like bins</span>
                 <div class="seg" role="group" aria-label="electron"><button type="button" aria-pressed="true" data-src="figs/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.png">true e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_reco_minmc_uv.png">reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_fix12_minmc_uv.png">fixed 0.9–1.2</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_fix16_minmc_uv.png">fixed 0.9–1.6</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_reco16_minmc_uv.png">reco 0.9–1.6</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_truth_minmc_glue.png">true e⁻, glue</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_reco_minmc_glue.png">reco e⁻, glue</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_fix12_minmc_glue.png">fixed 0.9–1.2, glue</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_fix16_minmc_glue.png">fixed 0.9–1.6, glue</button><button type="button" aria-pressed="false" data-src="figs/pdfbandslide_msfall3_9x130_eme_reco16_minmc_glue.png">reco 0.9–1.6, glue</button></div></div>
-              <img src="figs/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.png" alt="x_K u_v^K band with the bins drawn at minMC 10 (dark) and minMC 3 (light), slide-like bins, old and new B0." loading="lazy">
+              <img src="figs/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.png" width="1596" height="622" alt="x_K u_v^K band with the bins drawn at minMC 10 (dark) and minMC 3 (light), slide-like bins, old and new B0." loading="lazy">
               <figcaption>Dark: bins with at least 10 simulated signal events; light, behind: at least 3. Left old B0, right new B0. <a class="pdf" href="figs/pdfbandslide_msfall3_9x130_eme_truth_minmc_uv.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\) band, fixed reco e⁻</span>
                 <div class="seg" role="group" aria-label="mode and geometry"><button type="button" aria-pressed="true" data-src="figs/pdfband_msfall3_9x130_eme_fix16_old.png">old B0, E/p 0.9–1.6</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_fix16_new.png">new B0, E/p 0.9–1.6</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_fix12_old.png">old B0, E/p 0.9–1.2</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall3_9x130_eme_fix12_new.png">new B0, E/p 0.9–1.2</button></div></div>
-              <img src="figs/pdfband_msfall3_9x130_eme_fix16_old.png" alt="x_K u_v^K and x_K g^K with DSE-SCI and DSE-CSM and the projected band, fixed reconstructed electron." loading="lazy">
+              <img src="figs/pdfband_msfall3_9x130_eme_fix16_old.png" width="1596" height="622" alt="x_K u_v^K and x_K g^K with DSE-SCI and DSE-CSM and the projected band, fixed reconstructed electron." loading="lazy">
               <figcaption>\(x_K u_v^K\) (left) and \(x_K g^K (10 x_K)^2\) (right) with DSE-SCI / DSE-CSM and the projected 1 fb⁻¹ band (dark: stat ⊕ 2.5 %, light: ⊕ MC stat). <a class="pdf" href="figs/pdfband_msfall3_9x130_eme_fix16_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
@@ -1775,5 +1773,65 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   mark();
+})();
+</script>
+<script>
+// PDF links: the claude.ai frame does not open the page's own PDF files, so every relative .pdf link
+// (figures, enlarged view, slide decks) goes to the same file in the public repo, docs/site/
+(function () {
+  var base = 'https://github.com/gadininio/eic-B0-detector/blob/main/docs/site/';
+  function toRepo(a) {
+    var h = a.getAttribute('href');
+    if (h && /\.pdf$/i.test(h) && !/^[a-z]+:/i.test(h)) {
+      a.setAttribute('href', base + h.replace(/^\.\//, ''));
+    }
+  }
+  document.querySelectorAll('a[href]').forEach(toRepo);
+  // figure tabs set a new relative link: change it at the click, before the browser follows it
+  function onPress(e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (a) {
+      toRepo(a);
+    }
+  }
+  document.addEventListener('click', onPress, true);
+  document.addEventListener('auxclick', onPress, true);
+  document.addEventListener('contextmenu', onPress, true);
+})();
+
+// contents links: after the jump, keep the chosen section at the top while images above it still load,
+// until the reader scrolls or 6 s have passed
+(function () {
+  var target = null, until = 0;
+  function stop() {
+    target = null;
+  }
+  function realign() {
+    if (target && Date.now() < until) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  document.querySelectorAll('img').forEach(function (img) {
+    img.addEventListener('load', realign);
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) {
+      return;
+    }
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (el) {
+      target = el;
+      until = Date.now() + 6000;
+    }
+  });
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, function (e) {
+      if (t === 'mousedown' && e.target.closest && e.target.closest('a[href^="#"]')) {
+        return;
+      }
+      stop();
+    }, { passive: true });
+  });
 })();
 </script>
