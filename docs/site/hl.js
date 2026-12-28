@@ -1,5 +1,6 @@
 // ===== Reader highlights and notes =====
-// Select text in the page body, then "Highlight" or "Note". Each highlight is stored as its quote plus
+// Select text in the page body, then "Highlight" (the bar sits below the selection: claude.ai puts its
+// own Comment button above it); click a highlight to add a note. Each highlight is stored as its quote plus
 // 40 characters of context on each side, so it finds its place again after the page is edited; one
 // it cannot find is listed as "not found" in the Highlights panel. Storage: the viewer's own private
 // db subtree (data/users/<id>/lists/highlights, synced across devices) when the page can write there,
@@ -444,8 +445,7 @@
   bar.className = 'hl-ui';
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', 'Highlight selection');
-  bar.innerHTML = '<button type="button" class="primary" data-act="hl">Highlight</button>' +
-    '<button type="button" data-act="note">Note</button>';
+  bar.innerHTML = '<button type="button" class="primary" data-act="hl">Highlight</button>';
   document.body.appendChild(bar);
 
   var pop = document.createElement('div');
@@ -493,11 +493,8 @@
       return;
     }
     bar.style.display = 'flex';
-    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    var top = coarse ? rect.bottom + window.scrollY + 10 : rect.top + window.scrollY - bar.offsetHeight - 8;
-    if (top < window.scrollY + 4) {
-      top = rect.bottom + window.scrollY + 10;
-    }
+    // always below the selection: claude.ai shows its own Comment button above it
+    var top = rect.bottom + window.scrollY + 10;
     var left = rect.left + window.scrollX + rect.width / 2 - bar.offsetWidth / 2;
     left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + document.documentElement.clientWidth - bar.offsetWidth - 8));
     bar.style.top = top + 'px';
@@ -537,7 +534,7 @@
     return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
-  function createFromPending(withNote) {
+  function createFromPending() {
     if (!pending) {
       return;
     }
@@ -560,9 +557,6 @@
       sel.removeAllRanges();
     }
     save(id, h);
-    if (withNote) {
-      openPop(id);
-    }
   }
 
   bar.addEventListener('pointerdown', function (e) {
@@ -573,7 +567,7 @@
     if (!b) {
       return;
     }
-    createFromPending(b.dataset.act === 'note');
+    createFromPending();
   });
 
   // ---------- UI: note popover ----------
@@ -703,7 +697,7 @@
     var arr = ordered();
     if (!arr.length) {
       var li0 = document.createElement('li');
-      li0.textContent = 'Select text on the page, then choose Highlight or Note.';
+      li0.textContent = 'Select text on the page, then choose Highlight. Click a highlight to add a note.';
       ul.appendChild(li0);
       return;
     }
