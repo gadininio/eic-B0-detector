@@ -299,19 +299,18 @@ window.MathJax = {
         </div>
         <span class="label">Rows explained</span>
         <div id="lambda-rows">
-        <p>The same rows appear in the later Λ tables. Rows 2 and 3 are fractions of the Λs that decay to \(p\pi^-\); row 4 is a fraction of all B0-direction Λs.</p>
+        <p>The same rows appear in the later Λ tables. All counts are of generated B0-direction Λs, written \(\Lambda_{\rm B0}\). Rows 2 and 3 are fractions of the \(\Lambda_{\rm B0}\) that decay to \(p\pi^-\); row 4 is a fraction of all \(\Lambda_{\rm B0}\). The examples are the 18×275 old-B0 column (<code>results/09_dis/dis_old.txt</code>).</p>
         <ul>
-          <li><b>B0-direction Λs:</b> generated Λs at 5.5–20 mrad from the proton beam. An angle cut only, not checked against the layout: Λs heading into the new geometry's φ gap still count.</li>
-          <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the B0-direction Λs that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations.
-            \[ A = \frac{N(\Lambda \to p\pi^-,\ \text{both daughters with own hits in} \ge 3\ \text{B0 stations})}{N(\Lambda \to p\pi^-)} \]
-            18×275, old B0: 115 / 216 = 53.2 %. \(N(\Lambda \to p\pi^-)\) counts the B0-direction Λs whose generator record has exactly two daughters, p and \(\pi^-\), wherever the decay happens: 192 of the 216 decay before z = 5.8 m, and the 24 later ones stay in the denominator although they can almost never be reconstructed.</li>
+          <li><b>B0-direction Λs</b> \(N(\Lambda_{\rm B0})\): generated Λs at 5.5–20 mrad from the proton beam. An angle cut only, not checked against the layout: Λs heading into the new geometry's φ gap still count.</li>
+          <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the \(\Lambda_{\rm B0}\) that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations.
+            \[ A = \frac{N(\Lambda_{\rm B0} \to p\pi^-,\ \text{both daughters with own hits in} \ge 3\ \text{B0 stations})}{N(\Lambda_{\rm B0} \to p\pi^-)} = \frac{115}{216} = 53.2\,\% \]
+            \(N(\Lambda_{\rm B0} \to p\pi^-)\) counts the \(\Lambda_{\rm B0}\) whose generator record has exactly two daughters, p and \(\pi^-\), wherever the decay happens: 192 of the 216 decay before z = 5.8 m, and the 24 later ones stay in the denominator although they can almost never be reconstructed.</li>
           <li><b>Acceptance × efficiency per \(p\pi^-\) decay</b> (A×ε): the same denominator, now with both daughters reconstructed as tracks (digitization, seeding, track finding and track selection on top of A).
-            \[ A\times\varepsilon = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\Lambda \to p\pi^-)} \]
-            18×275, old B0: 78 / 216 = 36.1 %.</li>
-          <li><b>Reconstructed per B0-direction Λ</b> (yield Y): the same numerator over all B0-direction Λs, whatever they do afterwards. The number that turns into a rate.
-            \[ Y = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\text{B0-direction}\ \Lambda)} = f_{p\pi}\cdot A\times\varepsilon \]
-            \[ f_{p\pi} = \frac{N(\Lambda \to p\pi^-)}{N(\text{B0-direction}\ \Lambda)} \]
-            18×275, old B0: Y = 78 / 417 = 18.7 %, \(f_{p\pi}\) = 216 / 417 = 51.8 %. \(f_{p\pi}\) is not the branching ratio (63.9 %): about 20 % of the Λs interact in material before they decay and then have more than two daughters. Over the four columns row 4 / row 3 = 0.49–0.54.</li>
+            \[ A\times\varepsilon = \frac{N(\Lambda_{\rm B0} \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\Lambda_{\rm B0} \to p\pi^-)} = \frac{78}{216} = 36.1\,\% \]</li>
+          <li><b>Reconstructed per B0-direction Λ</b> (overall efficiency \(\varepsilon_{\rm tot}\)): the same numerator over <em>all</em> \(\Lambda_{\rm B0}\), inclusive in how each Λ ends: decay to \(p\pi^-\), decay to \(n\pi^0\) (the other 36 % of decays), or an interaction in material before it decays. Only the \(p\pi^-\) decays can enter the numerator, so \(\varepsilon_{\rm tot}\) is the chance that a Λ heading for the B0 gives a reconstructed \(p\pi^-\) pair.
+            \[ \varepsilon_{\rm tot} = \frac{N(\Lambda_{\rm B0} \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\Lambda_{\rm B0})} = \frac{78}{417} = 18.7\,\% \]
+            \[ \varepsilon_{\rm tot} = f_{p\pi}\cdot A\times\varepsilon, \qquad f_{p\pi} = \frac{N(\Lambda_{\rm B0} \to p\pi^-)}{N(\Lambda_{\rm B0})} = \frac{216}{417} = 51.8\,\% \]
+            \(f_{p\pi}\) is below the branching ratio (63.9 %) because about 19 % of the \(\Lambda_{\rm B0}\) interact in material before they decay (51.8 / 63.9 = 0.81). Over the four columns row 4 / row 3 = 0.49–0.54.</li>
           <li><b>Mass ±10 MeV: signal / background:</b> counts, not fractions. Candidates are all (+,−) pairs of forward tracks (θ &lt; 30 mrad) with \(p_+/p_- &gt; 2.5\), within ±10 MeV of the PDG mass. Signal: both tracks truth-matched to the daughters of the same Λ; background: the rest.</li>
         </ul>
         <p>Why the signal is below "both reconstructed" (hit seeding; <code>results/09_dis/dis_old.txt</code>, <code>dis_new.txt</code>, <code>dis_9x130_old.txt</code>, <code>dis_9x130_new.txt</code>): each step down is a cut. The printout does not separate the forward-track and the ratio cut.</p>
@@ -332,8 +331,8 @@ window.MathJax = {
       <figure data-fig>
         <div class="fig-bar"><span class="label">Λ-tagged DIS 9×130, all \(x_L\)</span>
           <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new.png">new B0</button></div></div>
-        <img src="figs/dis_9x130_old.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 without an x_L cut: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
-        <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, yield and mass (truth and hit seeding) for all B0-direction Λs.</figcaption>
+        <img src="figs/dis_9x130_old.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 without an x_L cut: spectrum, acceptance, efficiency, efficiency per B0-direction Λ and mass." loading="lazy">
+        <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, efficiency per B0-direction Λ and mass (truth and hit seeding) for all B0-direction Λs.</figcaption>
       </figure>
       <figure>
         <div class="fig-bar"><span class="label">B0 coverage, old vs new geometry</span></div>
@@ -448,8 +447,8 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 with x_L above 0.6: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
-              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
+              <img src="figs/dis_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 with x_L above 0.6: spectrum, acceptance, efficiency, efficiency per B0-direction Λ and mass." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: efficiency per B0-direction Λ, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\)</span>
@@ -612,8 +611,8 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k.png">new B0</button></div></div>
-              <img src="figs/dis_9x130_old_xl06_20k.png" width="2396" height="1052" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
-              <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, yield and mass with truth and hit seeding.</figcaption>
+              <img src="figs/dis_9x130_old_xl06_20k.png" width="2396" height="1052" alt="Lambda side with 10000 events: spectrum, acceptance, efficiency, efficiency per B0-direction Λ and mass." loading="lazy">
+              <figcaption>Spectrum, acceptance, tracking efficiency, A×ε, efficiency per B0-direction Λ and mass with truth and hit seeding.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 20 000 events</span>
@@ -774,7 +773,7 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, Sullivan sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msf_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msf_9x130_old_xl06.png" width="2396" height="1052" alt="Sullivan sample, Lambda side: spectrum, acceptance, efficiency, yield and mass." loading="lazy">
+              <img src="figs/dis_msf_9x130_old_xl06.png" width="2396" height="1052" alt="Sullivan sample, Lambda side: spectrum, acceptance, efficiency, efficiency per B0-direction Λ and mass." loading="lazy">
               <figcaption>As in step 1, for the Sullivan sample. <a class="pdf" href="figs/dis_msf_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <p><b>Why the acceptance × efficiency is lower for Sullivan.</b> Split into its two factors (old / new B0): both daughters accepted 44.9 / 15.4 % (Sullivan) vs 60.0 / 31.8 % (Pythia); both reconstructed once accepted 77 / 72 % vs 82 / 81 %. So it is mostly acceptance. The comparison below shows that, for a Λ at a given angle (or \(|t|\) above about 0.75 GeV²), the B0 acceptance and \(A\times\varepsilon\) are the same in both samples within errors. Sullivan Λs are simply concentrated at small angles (mean 7.1 vs 9.4 mrad) and small \(|t|\) (0.93 vs 1.31 GeV²), where the acceptance is lowest: in the new B0 it is about zero below 7 mrad, about 0.25 at 7–8 mrad and about 0.5 above 9 mrad. The lower Sullivan curves against momentum and decay position only reflect that angle mix.</p>
@@ -1018,8 +1017,8 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 111k sample</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/dis_msf111k_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf111k_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msf111k_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 111k Sullivan sample." loading="lazy">
-              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+              <img src="figs/dis_msf111k_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, efficiency per B0-direction Λ and mass, 111k Sullivan sample." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: efficiency per B0-direction Λ, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msf111k_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 111k sample</span>
@@ -1324,8 +1323,8 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 0.82 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msfall_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 816,580-event Sullivan sample." loading="lazy">
-              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+              <img src="figs/dis_msfall_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, efficiency per B0-direction Λ and mass, 816,580-event Sullivan sample." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: efficiency per B0-direction Λ, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 0.82 M sample</span>
@@ -1432,8 +1431,8 @@ window.MathJax = {
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass, 1.51 M sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msfall3_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msfall3_9x130_new_xl06.png">new B0</button></div></div>
-              <img src="figs/dis_msfall3_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, yield and mass, 1,509,954-event Sullivan sample." loading="lazy">
-              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: yield, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall3_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+              <img src="figs/dis_msfall3_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda spectrum, acceptance, tracking efficiency, A x eff, efficiency per B0-direction Λ and mass, 1,509,954-event Sullivan sample." loading="lazy">
+              <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: efficiency per B0-direction Λ, mass with truth and hit seeding (green = truth-labelled signal), main numbers. <a class="pdf" href="figs/dis_msfall3_9x130_old_xl06.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\), 1.51 M sample</span>
@@ -1637,7 +1636,7 @@ window.MathJax = {
         <dt>Tracking efficiency \(\varepsilon\)</dt><dd>\(\varepsilon_p = N(p\ \text{reconstructed}) / N(p\ \text{accepted})\), and the same for \(\pi^-\), over every accepted daughter. The geometry cancels. Includes digitization (B0 threshold), seeding, track finding (CKF) and track selection.</dd>
         <dt>Fiducial efficiency</dt><dd>\(\varepsilon_p\), \(\varepsilon_\pi\) and \(\varepsilon_{\mathrm{both}}\) measured only on decays with <b>both</b> daughters accepted, so that \(A \cdot \varepsilon_{\mathrm{both}}\) is exactly the fiducial A×ε. With the per-daughter ε above, \(A\,\varepsilon_p\,\varepsilon_\pi\) does not reproduce A×ε: those use all accepted protons (pions), a softer set.</dd>
         <dt>A×ε</dt><dd>\(N(\text{both reconstructed}) / N(p\pi^-)\), per \(p\pi^-\) decay. It also counts the few decays reconstructed although a daughter has fewer than 3 stations of its own hits, so it is 0–2 points above the fiducial \(A \cdot \varepsilon_{\mathrm{both}}\).</dd>
-        <dt>Yield</dt><dd>\(Y = N(\text{both reconstructed}) / N(\text{B0-direction}\ \Lambda) = f_{p\pi}\cdot A\times\varepsilon\), where \(f_{p\pi}\) ≈ 0.5 is the fraction that decays to \(p\pi^-\) (branching ratio 64 %, and about 20 % of the Λs never decay but interact in material). The unbiased per-Λ number.</dd>
+        <dt>Overall efficiency \(\varepsilon_{\rm tot}\)</dt><dd>\(\varepsilon_{\rm tot} = N(\Lambda_{\rm B0} \to p\pi^-,\ \text{both reconstructed}) / N(\Lambda_{\rm B0}) = f_{p\pi}\cdot A\times\varepsilon\), per B0-direction Λ (\(\Lambda_{\rm B0}\)), inclusive in how the Λ ends (\(p\pi^-\), \(n\pi^0\), or an interaction in material). \(f_{p\pi} = N(\Lambda_{\rm B0} \to p\pi^-) / N(\Lambda_{\rm B0})\) ≈ 0.5: branching ratio 64 %, and about 20 % of the Λs interact in material before they decay. The tables' row "reconstructed per B0-direction Λ"; earlier versions of this page called it the yield.</dd>
         <dt>Per generated Λ (gun)</dt><dd>The same counts divided by all generated Λs of the particle gun.</dd>
         <dt>Geometric acceptance</dt><dd>Fraction of straight lines from the interaction point (geantino gun) crossing at least 3 stations. Pure detector coverage, not a Λ acceptance: the Λ is neutral, and its daughters start at a displaced vertex and the \(\pi^-\) is bent by the B0 dipole.</dd>
         <dt>Sensitive area / coverage</dt><dd>Silicon area per station (cm²), versus the fraction of straight lines in the 5.5–20 mrad cone, weighted by solid angle, that cross sensors in at least 3 stations. Area counts all silicon; coverage asks where it is relative to the cone and whether the stations line up.</dd>
