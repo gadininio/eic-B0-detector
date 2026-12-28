@@ -79,7 +79,7 @@ main { display: grid; gap: 3.5rem; min-width: 0; }
 section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 .study { border-top: 3px solid var(--ink); padding-top: 1.4rem; }
 .study-head { display: grid; gap: 0.4rem; }
-.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; max-width: 920px; }
+.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; max-width: 72ch; }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .muted { color: var(--muted); }
@@ -120,8 +120,8 @@ figcaption a.pdf { font-family: var(--f-mono); font-size: 0.72rem; white-space: 
 .qmrc { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.9rem 1.4rem; max-width: 920px; }
 @media (max-width: 600px) { .qmrc { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; } .qmrc > .label { margin-top: 0.7rem; } }
 .qmrc > .label { padding-top: 0.25rem; }
-.qmrc > div { display: grid; gap: 0.6rem; min-width: 0; }
-.qmrc ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.qmrc > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; min-width: 0; }
+.qmrc ul { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .conclusion { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 0.7rem 1rem; border-radius: 0 4px 4px 0; }
 .finding { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 0.7rem 1rem; border-radius: 0 4px 4px 0; }
 
@@ -268,31 +268,38 @@ window.MathJax = {
         <span class="label">Study 1 · 2026-11-02 to 11-19 · done</span>
         <h2 id="lambda-h">\(\Lambda \to p\pi^-\) reconstruction</h2>
       </div>
-      <div class="prose">
-        <p>The first study reconstructed the Λ mass from B0 tracks, step by step: a single-Λ particle gun (50–275 GeV, 8–18 mrad), then Pythia8 Λ-tagged DIS at 18×275 and 9×130, in the old and new B0 geometry. Full detail is in <code>notes/SUMMARY.md</code>, sections 1–11; results in <code>results/01_first_look</code> to <code>results/10_b0_geometry</code> (<code>make_results.sh</code> sections 01–10).</p>
-        <ul>
+      <div class="qmrc">
+        <span class="label">Overview</span>
+        <div><p>The first study reconstructed the Λ mass from B0 tracks, step by step: a single-Λ particle gun (50–275 GeV, 8–18 mrad), then Pythia8 Λ-tagged DIS at 18×275 and 9×130, in the old and new B0 geometry. Full detail is in <code>notes/SUMMARY.md</code>, sections 1–11; results in <code>results/01_first_look</code> to <code>results/10_b0_geometry</code> (<code>make_results.sh</code> sections 01–10).</p></div>
+        <span class="label">Findings</span>
+        <div>
+          <ul>
           <li><b>Seeding.</b> B0 tracks of Λ daughters need seeds for secondaries (EICrecon#2901) or hit seeding (EICrecon#3116, still open). Hit seeding finds a seed for every accepted daughter.</li>
           <li><b>Mass.</b> Peak at the PDG mass with σ ≈ 6–7 MeV. Without truth, a momentum-ratio cut p(+)/p(−) &gt; 2.5 keeps 98 % of the signal.</li>
           <li><b>Soft \(\pi^-\).</b> \(\pi^-\) below about 10 GeV are often lost in the track finder (CKF). Not a seeding problem; cause still open.</li>
           <li><b>Λ-tagged DIS generation.</b> Pythia8 NC DIS, \(Q^2\) &gt; 1 GeV², events kept only with a Λ at θ &lt; 25 mrad. At 9×130, as a fraction of all generated DIS events: 8.8 % have a Λ at any angle, 6.7 % one below 25 mrad (the filter), 4.6 % one in the B0 range, 1.0 % one in the B0 range with \(x_L\) &gt; 0.6. Of the events with a Λ at any angle, 76 % have one below 25 mrad, 52 % one in the B0 range and 11 % one in the B0 range with \(x_L\) &gt; 0.6.</li>
           <li><b>Decay before the B0.</b> The fraction of Λs that decay to \(p\pi^-\) before the B0 is \(\mathrm{BR}\cdot\left(1-e^{-L/\lambda}\right)\), with BR = 64 %, \(L = 5.8\ \mathrm{m}\) the distance to the B0 and \(\lambda = \beta\gamma c\tau = (p/m)\,c\tau = p\,[\mathrm{GeV}]\cdot 7.07\ \mathrm{cm}\) the mean decay length in the lab (\(c\tau\) = 7.89 cm, \(m\) = 1.1157 GeV). \(e^{-L/\lambda}\) is the probability to survive a distance \(L\), so faster Λs decay less often before the B0: at 50 GeV \(\lambda\) = 3.5 m and 81 % decay (52 % to \(p\pi^-\)), at 275 GeV \(\lambda\) = 19.4 m and 26 % decay (17 % to \(p\pi^-\)). A Λ that has not decayed by 6 m nearly always interacts in material.</li>
           <li><b>Geometry.</b> The new B0 (AC-LGAD stations) covers 56 % of straight lines at 5.5–20 mrad, against 92 % for the old disks. It has a ±45° gap on the electron side and a larger effective beam hole.</li>
-        </ul>
-      </div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>Λ-tagged DIS, all \(x_L\), hit seeding</th><th class="r">18×275 old</th><th class="r">18×275 new</th><th class="r">9×130 old</th><th class="r">9×130 new</th></tr></thead>
-          <tbody>
-            <tr><td>B0-direction Λs (1000 events)</td><td class="r">417</td><td class="r">417</td><td class="r">703</td><td class="r">703</td></tr>
-            <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">53.2 %</td><td class="r">16.0 %</td><td class="r">51.9 %</td><td class="r">21.8 %</td></tr>
-            <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">36.1 %</td><td class="r">10.2 %</td><td class="r">31.2 %</td><td class="r">12.6 %</td></tr>
-            <tr><td>reconstructed per B0-direction Λ</td><td class="r">18.7 %</td><td class="r">5.0 %</td><td class="r">16.8 %</td><td class="r">6.7 %</td></tr>
-            <tr><td>mass ±10 MeV: signal / background</td><td class="r">54 / 54</td><td class="r">18 / 10</td><td class="r">89 / 24</td><td class="r">34 / 8</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="prose" id="lambda-rows">
-        <p><b>What the rows mean</b> (the same rows appear in the later Λ tables). Rows 2 and 3 are fractions of the Λs that decay to \(p\pi^-\); row 4 is a fraction of all B0-direction Λs.</p>
+          </ul>
+        </div>
+        <span class="label">Result</span>
+        <div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Λ-tagged DIS, all \(x_L\), hit seeding</th><th class="r">18×275 old</th><th class="r">18×275 new</th><th class="r">9×130 old</th><th class="r">9×130 new</th></tr></thead>
+              <tbody>
+                <tr><td>B0-direction Λs (1000 events)</td><td class="r">417</td><td class="r">417</td><td class="r">703</td><td class="r">703</td></tr>
+                <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">53.2 %</td><td class="r">16.0 %</td><td class="r">51.9 %</td><td class="r">21.8 %</td></tr>
+                <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">36.1 %</td><td class="r">10.2 %</td><td class="r">31.2 %</td><td class="r">12.6 %</td></tr>
+                <tr><td>reconstructed per B0-direction Λ</td><td class="r">18.7 %</td><td class="r">5.0 %</td><td class="r">16.8 %</td><td class="r">6.7 %</td></tr>
+                <tr><td>mass ±10 MeV: signal / background</td><td class="r">54 / 54</td><td class="r">18 / 10</td><td class="r">89 / 24</td><td class="r">34 / 8</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <span class="label">Rows explained</span>
+        <div id="lambda-rows">
+        <p>The same rows appear in the later Λ tables. Rows 2 and 3 are fractions of the Λs that decay to \(p\pi^-\); row 4 is a fraction of all B0-direction Λs.</p>
         <ul>
           <li><b>B0-direction Λs:</b> generated Λs at 5.5–20 mrad from the proton beam. An angle cut only, not checked against the layout: Λs heading into the new geometry's φ gap still count.</li>
           <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the B0-direction Λs that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations.
@@ -302,7 +309,8 @@ window.MathJax = {
             \[ A\times\varepsilon = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\Lambda \to p\pi^-)} \]
             18×275, old B0: 78 / 216 = 36.1 %.</li>
           <li><b>Reconstructed per B0-direction Λ</b> (yield Y): the same numerator over all B0-direction Λs, whatever they do afterwards. The number that turns into a rate.
-            \[ Y = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\text{B0-direction}\ \Lambda)} = f_{p\pi}\cdot A\times\varepsilon, \qquad f_{p\pi} = \frac{N(\Lambda \to p\pi^-)}{N(\text{B0-direction}\ \Lambda)} \]
+            \[ Y = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\text{B0-direction}\ \Lambda)} = f_{p\pi}\cdot A\times\varepsilon \]
+            \[ f_{p\pi} = \frac{N(\Lambda \to p\pi^-)}{N(\text{B0-direction}\ \Lambda)} \]
             18×275, old B0: Y = 78 / 417 = 18.7 %, \(f_{p\pi}\) = 216 / 417 = 51.8 %. \(f_{p\pi}\) is not the branching ratio (63.9 %): about 20 % of the Λs interact in material before they decay and then have more than two daughters. Over the four columns row 4 / row 3 = 0.49–0.54.</li>
           <li><b>Mass ±10 MeV: signal / background:</b> counts, not fractions. Candidates are all (+,−) pairs of forward tracks (θ &lt; 30 mrad) with \(p_+/p_- &gt; 2.5\), within ±10 MeV of the PDG mass. Signal: both tracks truth-matched to the daughters of the same Λ; background: the rest.</li>
         </ul>
@@ -319,6 +327,7 @@ window.MathJax = {
         </div>
         <p>About 10–15 % of the reconstructed Λs fail the forward-track or ratio cut and another 5–18 % fall outside the mass window. The same printouts give \(f_{p\pi}\) = 49–54 % over the four columns.</p>
         <p>Full definitions: <a href="#defs-acc">Acceptance and efficiency</a>, <a href="#defs-mass">Mass and selection</a>.</p>
+        </div>
       </div>
       <figure data-fig>
         <div class="fig-bar"><span class="label">Λ-tagged DIS 9×130, all \(x_L\)</span>
