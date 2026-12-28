@@ -619,6 +619,7 @@
     var ta = pop.querySelector('textarea');
     ta.value = h.note || '';
     pop.style.display = 'grid';
+    fitNote(ta);
     var anchor = marksOf(id)[0] || mathOf(id)[0];
     var top = window.scrollY + 80;
     var left = window.scrollX + 16;
@@ -637,6 +638,18 @@
     pop.style.display = 'none';
     popId = null;
   }
+
+  // the note box grows with its text, from the CSS min-height (empty) up to max-height, then scrolls
+  function fitNote(ta) {
+    ta.style.height = 'auto';
+    var max = parseFloat(getComputedStyle(ta).maxHeight) || Infinity;
+    var h = ta.scrollHeight + ta.offsetHeight - ta.clientHeight;
+    ta.style.height = Math.min(h, max) + 'px';
+    ta.style.overflowY = h > max ? 'auto' : 'hidden';
+  }
+  pop.querySelector('textarea').addEventListener('input', function (e) {
+    fitNote(e.target);
+  });
 
   // Ctrl+Enter (Cmd+Enter on a Mac) in the note box saves the note
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
