@@ -68,7 +68,7 @@
             entries.push({ n: c, s: count, map: null, math: true });
             push('\uFFFC');
             lastSpace = false;
-          } else if (!SKIP.has(t)) {
+          } else if (!SKIP.has(t) && c.id !== 'highlights') {
             var block = BLOCK.has(t);
             if (block && !lastSpace) {
               push(' ');
@@ -198,6 +198,9 @@
       var m = document.createElement('mark');
       m.className = 'hl' + (note ? ' has-note' : '');
       m.dataset.hl = id;
+      if (!document.getElementById('hl-' + id)) {
+        m.id = 'hl-' + id;
+      }
       if (note) {
         m.title = note;
       }
@@ -476,7 +479,7 @@
   panel.setAttribute('aria-label', 'My highlights');
   panel.innerHTML = '<h2>My highlights</h2><div class="hl-status"></div>' +
     '<div class="row"><button type="button" data-act="copy">Copy all as text</button>' +
-    '<button type="button" data-act="hide">Close</button></div><ul id="hl-list"></ul>';
+    '<button type="button" data-act="hide">Close</button></div><ul id="hl-list" class="hl-list"></ul>';
   document.body.appendChild(panel);
 
   var pending = null;   // {a, b, sec} of the current selection
@@ -687,71 +690,89 @@
     return arr;
   }
 
-  function renderList() {
-    panel.querySelector('.hl-status').textContent = statusText;
-    if (panel.style.display === 'none' || !panel.style.display) {
-      return;
+  // one list entry: section (link), quote (link to the highlight), note, buttons
+  function buildItem(x) {
+    var li = document.createElement('li');
+    var sec = document.createElement(x.h.sec && /^[A-Za-z0-9_-]+$/.test(x.h.sec) ? 'a' : 'div');
+    sec.className = 'sec';
+    sec.textContent = x.h.secLabel || '';
+    if (sec.localName === 'a') {
+      sec.href = '#' + x.h.sec;
     }
-    var ul = panel.querySelector('#hl-list');
+    var q = document.createElement(x.el ? 'a' : 'div');
+    q.className = 'q';
+    var qt = x.h.quote.replace(/\uFFFC/g, '[math]');
+    q.textContent = qt.length > 220 ? qt.slice(0, 220) + '…' : qt;
+    if (x.el) {
+      q.href = '#hl-' + x.id;
+      q.addEventListener('click', function (e) {
+        e.preventDefault();
+        goTo(x.id, x.h);
+      });
+    }
+    li.appendChild(sec);
+    li.appendChild(q);
+    if (x.h.note) {
+      var n = document.createElement('div');
+      n.className = 'note';
+      n.textContent = x.h.note;
+      li.appendChild(n);
+    }
+    if (!x.el) {
+      var lost = document.createElement('div');
+      lost.className = 'lost';
+      lost.textContent = 'Not found on the page any more (the text was changed).';
+      li.appendChild(lost);
+    }
+    var row = document.createElement('div');
+    row.className = 'row';
+    var ed = document.createElement('button');
+    ed.type = 'button';
+    ed.textContent = x.h.note ? 'Edit note' : 'Add note';
+    ed.disabled = !x.el;
+    ed.addEventListener('click', function () {
+      goTo(x.id, x.h);
+      openPop(x.id);
+    });
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = 'Remove';
+    del.addEventListener('click', function () {
+      removeHl(x.id);
+    });
+    row.appendChild(ed);
+    row.appendChild(del);
+    li.appendChild(row);
+    return li;
+  }
+
+  function fillList(ul, arr) {
     ul.textContent = '';
-    var arr = ordered();
     if (!arr.length) {
       var li0 = document.createElement('li');
-      li0.textContent = 'Select text on the page, then choose Highlight. Click a highlight to add a note.';
+      li0.className = 'empty';
+      li0.textContent = 'No highlights yet. Select text on the page, then choose Highlight. Click a highlight to add a note.';
       ul.appendChild(li0);
       return;
     }
     arr.forEach(function (x) {
-      var li = document.createElement('li');
-      var sec = document.createElement('div');
-      sec.className = 'sec';
-      sec.textContent = x.h.secLabel || '';
-      var q = document.createElement('div');
-      q.className = 'q';
-      var qt = x.h.quote.replace(/\uFFFC/g, '[math]');
-      q.textContent = qt.length > 220 ? qt.slice(0, 220) + '…' : qt;
-      li.appendChild(sec);
-      li.appendChild(q);
-      if (x.h.note) {
-        var n = document.createElement('div');
-        n.className = 'note';
-        n.textContent = x.h.note;
-        li.appendChild(n);
-      }
-      if (!x.el) {
-        var lost = document.createElement('div');
-        lost.className = 'lost';
-        lost.textContent = 'Not found on the page any more (the text was changed).';
-        li.appendChild(lost);
-      }
-      var row = document.createElement('div');
-      row.className = 'row';
-      var go = document.createElement('button');
-      go.type = 'button';
-      go.textContent = x.el ? 'Go to' : 'Go to section';
-      go.addEventListener('click', function () {
-        goTo(x.id, x.h);
-      });
-      var ed = document.createElement('button');
-      ed.type = 'button';
-      ed.textContent = x.h.note ? 'Edit note' : 'Add note';
-      ed.disabled = !x.el;
-      ed.addEventListener('click', function () {
-        goTo(x.id, x.h);
-        openPop(x.id);
-      });
-      var del = document.createElement('button');
-      del.type = 'button';
-      del.textContent = 'Remove';
-      del.addEventListener('click', function () {
-        removeHl(x.id);
-      });
-      row.appendChild(go);
-      row.appendChild(ed);
-      row.appendChild(del);
-      li.appendChild(row);
-      ul.appendChild(li);
+      ul.appendChild(buildItem(x));
     });
+  }
+
+  // the floating panel (when open) and the "My highlights" section of the page
+  function renderList() {
+    document.querySelectorAll('.hl-status').forEach(function (el) {
+      el.textContent = statusText;
+    });
+    var arr = ordered();
+    var pageList = document.getElementById('hl-list-page');
+    if (pageList) {
+      fillList(pageList, arr);
+    }
+    if (panel.style.display === 'grid') {
+      fillList(panel.querySelector('#hl-list'), arr);
+    }
   }
 
   function goTo(id, h) {
@@ -786,13 +807,16 @@
     togglePanel(panel.style.display !== 'grid');
   });
 
-  panel.addEventListener('click', function (e) {
+  function onListButton(e) {
     var b = e.target.closest('button[data-act]');
     if (!b) {
       return;
     }
     if (b.dataset.act === 'hide') {
       togglePanel(false);
+      return;
+    }
+    if (b.dataset.act !== 'copy') {
       return;
     }
     var lines = ['EIC B0 Notebook: my highlights', ''];
@@ -817,11 +841,16 @@
     } catch (err) {
       done(false);
     }
-  });
+  }
+  panel.addEventListener('click', onListButton);
+  var pageSec = document.getElementById('highlights');
+  if (pageSec) {
+    pageSec.addEventListener('click', onListButton);
+  }
 
   renderFab();
   togglePanel(false);
-  panel.querySelector('.hl-status').textContent = statusText;
+  renderList();
 
   // start after MathJax has typeset the page, so the text index sees the final formulas
   var mj = window.MathJax && window.MathJax.startup && window.MathJax.startup.promise;
