@@ -83,6 +83,7 @@ section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.86rem; }
+.rows-link { font-size: 0.8rem; font-weight: 400; white-space: normal; }
 
 .status { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.4rem 1.5rem; }
 .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
@@ -185,7 +186,7 @@ window.MathJax = {
       <a href="#status">Where we are</a>
       <a href="#studies">Studies</a>
       <a href="#slides">Slides</a>
-      <a class="grp" href="#lambda">Λ in the B0</a>
+      <a class="grp" href="#lambda">Λ → pπ⁻ reconstruction</a>
       <a class="grp" href="#kaon-sf">Kaon structure function</a>
       <a class="sub" href="#ksf-chain">Analysis chain</a>
       <a class="sub" href="#ksf-step0">0 · Where the Λs go</a>
@@ -240,7 +241,7 @@ window.MathJax = {
     <section id="studies" aria-labelledby="studies-h">
       <h2 id="studies-h">Studies</h2>
       <div class="studies">
-        <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) in the B0</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
+        <a class="card" href="#lambda"><span class="pill ok">done</span><h3>\(\Lambda \to p\pi^-\) reconstruction</h3><p>Acceptance, tracking, mass and geometry, from a particle gun to Λ-tagged DIS. The base for everything else.</p></a>
         <a class="card" href="#kaon-sf"><span class="pill run">in progress</span><h3>Kaon structure function</h3><p>Sullivan process with a forward Λ tag. Steps 0–13 at 9×130: Λ side, kinematics, \(x_K\), expected precision, electron without truth, Sullivan signal model, 111k, 0.82 M and 1.51 M-event Sullivan samples with the afterburner, \(x_K u_v^K\) band against the DSE models.</p></a>
         <a class="card" href="#kaon-ff"><span class="pill todo">next</span><h3>Kaon EM form factor</h3><p>Exclusive \(e\,p \to e'\,K^+\Lambda\): the same Λ tag plus the \(K^+\) and t.</p></a>
         <a class="card" href="#lambda-pol"><span class="pill todo">planned</span><h3>Λ polarization</h3><p>Proton angle in the Λ rest frame and its acceptance × efficiency.</p></a>
@@ -253,8 +254,8 @@ window.MathJax = {
       <div class="issues">
         <div class="issue"><span class="pill run">27 Dec 2026</span><p><b><a href="slides/2026-12-27_kaon_e_update.pdf" target="_blank" rel="noopener">Kaon structure function in the B0 detector: more stat, smaller minMC and a fixed reconstructed electron</a></b> (update for the supervisor, 27 pages). The full 1.51 M Sullivan sample and how much its MC statistics widen the band (9–18 % below \(x_K\) = 0.1, 22–24 % above, new B0); the \(x_K\) bins of the Lehigh projection; minMC 10 → 3 (true e⁻: band to 0.8–0.9); where reco e⁻ is lost (transition and barrel: no EICrecon cluster, but a ScFi cluster exists); the fixed reco e⁻ (EICrecon cluster, else the barrel ScFi cluster) and the E/p window 0.9–1.6; signal 79 → 91 % of the true-e⁻ signal, band in \(x_K\) 0.1–0.6 closes 53–78 % of the reco–true gap. Steps <a href="#ksf-step13">13</a>–<a href="#ksf-step14">14</a>.</p></div>
         <div class="issue"><span class="pill ok">14 Dec 2026</span><p><b><a href="slides/2026-12-14_b0_lambda_kaon_sf.pdf" target="_blank" rel="noopener">The ePIC B0 tracker: old vs new geometry with forward Λs — Λ → pπ⁻ reconstruction and the kaon structure function</a></b> (Exclusive, Diffraction &amp; Tagging meeting, with Michael Pitt, 32 pages). Part I: B0 coverage 92 → 56 %; Λ gun and Sullivan Λs at 9×130 (acceptance × efficiency 36 → 12 %, the new B0's beam hole and electron-side gap); Part II: Sullivan signal sample (111k events), resolutions, cutflow, statistical precision at 1 fb⁻¹ (integrated 0.80 % old, 1.24 % new) and the first \(x_K u_v^K\) band vs DSE. Steps <a href="#ksf-step7">7</a>–<a href="#ksf-step11">11</a>.</p></div>
-        <div class="issue"><span class="pill ok">12 Nov 2026</span><p><b><a href="slides/2026-11-12_b0_lambda_update.pdf" target="_blank" rel="noopener">Λ → pπ⁻ in the ePIC B0 tracker: update</a></b> (14 pages). Hit seeding (EICrecon#3116): a seed for every accepted daughter, the soft-π⁻ loss is in the CKF; 5 keV as the default B0 threshold (#3084); Λs up to 275 GeV: fewer decay before the B0 but they are reconstructed better. <a href="#lambda">Λ in the B0</a>.</p></div>
-        <div class="issue"><span class="pill ok">3 Nov 2026</span><p><b><a href="slides/2026-11-03_b0_lambda.pdf" target="_blank" rel="noopener">Λ → pπ⁻ in the ePIC B0 tracker: acceptance, tracking efficiency and the reconstructed Λ mass</a></b> (16 pages). Old B0 vs eic/epic#1194 with a Λ gun (50–100 GeV, 8–18 mrad): truth seeding for displaced daughters (EICrecon#2901), geometric acceptance 95 → 70 %, the 5 keV threshold for 50 µm sensors, tracking efficiency, Λ mass σ ≈ 6–7 MeV. <a href="#lambda">Λ in the B0</a>.</p></div>
+        <div class="issue"><span class="pill ok">12 Nov 2026</span><p><b><a href="slides/2026-11-12_b0_lambda_update.pdf" target="_blank" rel="noopener">Λ → pπ⁻ in the ePIC B0 tracker: update</a></b> (14 pages). Hit seeding (EICrecon#3116): a seed for every accepted daughter, the soft-π⁻ loss is in the CKF; 5 keV as the default B0 threshold (#3084); Λs up to 275 GeV: fewer decay before the B0 but they are reconstructed better. <a href="#lambda">Λ → pπ⁻ reconstruction</a>.</p></div>
+        <div class="issue"><span class="pill ok">3 Nov 2026</span><p><b><a href="slides/2026-11-03_b0_lambda.pdf" target="_blank" rel="noopener">Λ → pπ⁻ in the ePIC B0 tracker: acceptance, tracking efficiency and the reconstructed Λ mass</a></b> (16 pages). Old B0 vs eic/epic#1194 with a Λ gun (50–100 GeV, 8–18 mrad): truth seeding for displaced daughters (EICrecon#2901), geometric acceptance 95 → 70 %, the 5 keV threshold for 50 µm sensors, tracking efficiency, Λ mass σ ≈ 6–7 MeV. <a href="#lambda">Λ → pπ⁻ reconstruction</a>.</p></div>
       </div>
     </section>
 
@@ -262,7 +263,7 @@ window.MathJax = {
     <section id="lambda" class="study" aria-labelledby="lambda-h">
       <div class="study-head">
         <span class="label">Study 1 · 2026-11-02 to 11-19 · done</span>
-        <h2 id="lambda-h">\(\Lambda \to p\pi^-\) in the B0</h2>
+        <h2 id="lambda-h">\(\Lambda \to p\pi^-\) reconstruction</h2>
       </div>
       <div class="prose">
         <p>The first study reconstructed the Λ mass from B0 tracks, step by step: a single-Λ particle gun (50–275 GeV, 8–18 mrad), then Pythia8 Λ-tagged DIS at 18×275 and 9×130, in the old and new B0 geometry. Full detail is in <code>notes/SUMMARY.md</code>, sections 1–11; results in <code>results/01_first_look</code> to <code>results/10_b0_geometry</code> (<code>make_results.sh</code> sections 01–10).</p>
@@ -270,8 +271,8 @@ window.MathJax = {
           <li><b>Seeding.</b> B0 tracks of Λ daughters need seeds for secondaries (EICrecon#2901) or hit seeding (EICrecon#3116, still open). Hit seeding finds a seed for every accepted daughter.</li>
           <li><b>Mass.</b> Peak at the PDG mass with σ ≈ 6–7 MeV. Without truth, a momentum-ratio cut p(+)/p(−) &gt; 2.5 keeps 98 % of the signal.</li>
           <li><b>Soft \(\pi^-\).</b> \(\pi^-\) below about 10 GeV are often lost in the track finder (CKF). Not a seeding problem; cause still open.</li>
-          <li><b>Λ-tagged DIS generation.</b> Pythia8 NC DIS, \(Q^2\) &gt; 1 GeV², events kept only with a Λ at θ &lt; 25 mrad. At 9×130: 8.8 % of events have a Λ at any angle, 6.7 % one below 25 mrad (the filter), 4.6 % one in the B0 range, 1.0 % one in the B0 range with \(x_L\) &gt; 0.6.</li>
-          <li><b>Decay before the B0.</b> Follows \(\mathrm{BR}\cdot\left(1-e^{-L/\lambda}\right)\) with \(\lambda = p\,[\mathrm{GeV}]\cdot 7.07\ \mathrm{cm}\) and \(L = 5.8\ \mathrm{m}\); a Λ that has not decayed by 6 m nearly always interacts in material.</li>
+          <li><b>Λ-tagged DIS generation.</b> Pythia8 NC DIS, \(Q^2\) &gt; 1 GeV², events kept only with a Λ at θ &lt; 25 mrad. At 9×130, as a fraction of all generated DIS events: 8.8 % have a Λ at any angle, 6.7 % one below 25 mrad (the filter), 4.6 % one in the B0 range, 1.0 % one in the B0 range with \(x_L\) &gt; 0.6. Of the events with a Λ at any angle, 76 % have one below 25 mrad, 53 % one in the B0 range and 11 % one in the B0 range with \(x_L\) &gt; 0.6.</li>
+          <li><b>Decay before the B0.</b> The fraction of Λs that decay to \(p\pi^-\) before the B0 is \(\mathrm{BR}\cdot\left(1-e^{-L/\lambda}\right)\), with BR = 64 %, \(L = 5.8\ \mathrm{m}\) the distance to the B0 and \(\lambda = \beta\gamma c\tau = (p/m)\,c\tau = p\,[\mathrm{GeV}]\cdot 7.07\ \mathrm{cm}\) the mean decay length in the lab (\(c\tau\) = 7.89 cm, \(m\) = 1.1157 GeV). \(e^{-L/\lambda}\) is the probability to survive a distance \(L\), so faster Λs decay less often before the B0: at 50 GeV \(\lambda\) = 3.5 m and 81 % decay (52 % to \(p\pi^-\)), at 275 GeV \(\lambda\) = 19.4 m and 26 % decay (17 % to \(p\pi^-\)). A Λ that has not decayed by 6 m nearly always interacts in material.</li>
           <li><b>Geometry.</b> The new B0 (AC-LGAD stations) covers 56 % of straight lines at 5.5–20 mrad, against 92 % for the old disks. It has a ±45° gap on the electron side and a larger effective beam hole.</li>
         </ul>
       </div>
@@ -286,6 +287,17 @@ window.MathJax = {
             <tr><td>mass ±10 MeV: signal / background</td><td class="r">54 / 54</td><td class="r">18 / 10</td><td class="r">89 / 24</td><td class="r">34 / 8</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="prose small" id="lambda-rows">
+        <p><b>What the rows mean</b> (the same rows appear in the later Λ tables). Rows 2 and 3 are fractions of the Λs that decay to \(p\pi^-\); row 4 is a fraction of all B0-direction Λs.</p>
+        <ul>
+          <li><b>B0-direction Λs:</b> generated Λs at 5.5–20 mrad from the proton beam. An angle cut only, not checked against the layout: Λs heading into the new geometry's φ gap still count.</li>
+          <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the B0-direction Λs that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations. Λs that decay too late to reach the stations stay in the denominator.</li>
+          <li><b>Acceptance × efficiency per \(p\pi^-\) decay</b> (A×ε): the same denominator, now with both daughters reconstructed as tracks. Adds digitization, seeding, track finding and track selection.</li>
+          <li><b>Reconstructed per B0-direction Λ</b> (yield): the same numerator over all B0-direction Λs, \(Y = f_{p\pi}\cdot A\times\varepsilon\). \(f_{p\pi}\) ≈ 0.5 is the share that decays to \(p\pi^-\) at all (BR 64 %, and about 20 % never decay but interact in material); here row 4 / row 3 = 0.49–0.54. The number that turns into a rate.</li>
+          <li><b>Mass ±10 MeV: signal / background:</b> counts, not fractions. Candidates are all (+,−) pairs of forward tracks (θ &lt; 30 mrad) with \(p_+/p_- &gt; 2.5\), within ±10 MeV of the PDG mass. Signal: both tracks truth-matched to the daughters of the same Λ; background: the rest.</li>
+        </ul>
+        <p>Full definitions: <a href="#defs-acc">Acceptance and efficiency</a>, <a href="#defs-mass">Mass and selection</a>.</p>
       </div>
       <figure data-fig>
         <div class="fig-bar"><span class="label">Λ-tagged DIS 9×130, all \(x_L\)</span>
@@ -388,7 +400,7 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, \(x_L\) &gt; 0.6 (162 B0-direction Λs)</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <thead><tr><th>9×130, \(x_L\) &gt; 0.6 (162 B0-direction Λs) · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
                   <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">61.9 %</td><td class="r">30.1 %</td></tr>
                   <tr><td>acceptance × efficiency per \(p\pi^-\) decay (truth / hit seeding)</td><td class="r">42.9 / 51.2 %</td><td class="r">19.2 / 24.7 %</td></tr>
@@ -536,7 +548,7 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding, 20 000 events</th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
+                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding, 20 000 events · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
                 <tbody>
                   <tr><td>B0-direction Λs</td><td class="r">3017</td><td class="r">3017</td></tr>
                   <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">60.0 %</td><td class="r">31.8 %</td></tr>
@@ -703,7 +715,7 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding</th><th class="r">Sullivan, old / new B0</th><th class="r">Pythia, old / new B0</th></tr></thead>
+                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">Sullivan, old / new B0</th><th class="r">Pythia, old / new B0</th></tr></thead>
                 <tbody>
                   <tr><td>mean \(x_L\), mean \(|t|\) of B0-direction Λs</td><td class="r">0.67, 0.93 GeV²</td><td class="r">0.72, 1.32 GeV²</td></tr>
                   <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">44.9 / 15.4 %</td><td class="r">60.0 / 31.8 %</td></tr>
@@ -772,7 +784,7 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>Sullivan, \(x_L &gt; 0.6\), central 68 %</th><th class="r">old B0: no AB → AB</th><th class="r">new B0: no AB → AB</th></tr></thead>
+                <thead><tr><th>Sullivan, \(x_L &gt; 0.6\), central 68 % · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">old B0: no AB → AB</th><th class="r">new B0: no AB → AB</th></tr></thead>
                 <tbody>
                   <tr><td>\(|t|\) beam-only [GeV²]</td><td class="r">0 → [−0.027, +0.032]</td><td class="r">0 → [−0.032, +0.036]</td></tr>
                   <tr class="hl"><td>\(|t|\) total, reco − true [GeV²]</td><td class="r">[−0.052, +0.084] → [−0.056, +0.086]</td><td class="r">[−0.026, +0.046] → [−0.054, +0.048]</td></tr>
@@ -1575,7 +1587,7 @@ window.MathJax = {
         <dt>B0-direction Λ</dt><dd>Generated Λ at \(5.5 &lt; \theta &lt; 20\) mrad from the proton beam. This is an angular proxy for "pointing at the B0": it is not checked against the real layout, so Λs pointing into the new geometry's φ gap still count.</dd>
         <dt>\(\Lambda \to p\pi^-\) decay</dt><dd>A generated Λ (generator status 1, or 2 in campaign files where the generator decays it) with exactly two daughters, p and \(\pi^-\). A Λ that interacts in material has more daughters and does not count.</dd>
         <dt>B0 station (layer)</dt><dd>Hits grouped in z: a gap of more than 50 mm starts a new station. Four stations at z ≈ 5.8–6.9 m; the front and back faces of a new-geometry station count as one.</dd>
-        <dt>Decay before the B0</dt><dd>Decay vertex at z &lt; 5.8 m. Its probability per Λ follows \(\mathrm{BR}\cdot\left(1-e^{-L/\lambda}\right)\) with \(\lambda = p\,[\mathrm{GeV}]\cdot 7.07\ \mathrm{cm}\) and \(L = 5.8\ \mathrm{m}\).</dd>
+        <dt>Decay before the B0</dt><dd>Decay vertex at z &lt; 5.8 m. The probability per Λ to decay there to \(p\pi^-\) is \(\mathrm{BR}\cdot\left(1-e^{-L/\lambda}\right)\): BR = 64 %, \(L = 5.8\ \mathrm{m}\) the distance to the B0, \(\lambda = \beta\gamma c\tau = p\,[\mathrm{GeV}]\cdot 7.07\ \mathrm{cm}\) the mean decay length in the lab, and \(e^{-L/\lambda}\) the probability to survive the distance \(L\).</dd>
         <dt>Truth / hit seeding</dt><dd>B0 tracks seeded from the true vertex and momentum (EICrecon#2901), or from triplets of hits (EICrecon#3116).</dd>
         <dt>Reconstructed daughter</dt><dd>A reconstructed charged particle whose best truth match (highest association weight) is the daughter, in <code>ReconstructedTruthSeededChargedParticles</code> (truth seeding) or <code>ReconstructedChargedParticles</code> (hit seeding).</dd>
       </dl>
@@ -1635,9 +1647,9 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
         <table>
           <thead><tr><th>results folder (= make_results.sh section)</th><th>content</th><th>on this page</th></tr></thead>
           <tbody>
-            <tr><td><code>01_first_look</code> to <code>08_momentum</code></td><td>Λ gun: first look, acceptance, tracking efficiency, A×ε, mass, hit seeding, momentum</td><td>Λ in the B0</td></tr>
-            <tr><td><code>09_dis</code></td><td>Pythia8 Λ-tagged DIS, 18×275 and 9×130</td><td>Λ in the B0</td></tr>
-            <tr><td><code>10_b0_geometry</code></td><td>B0 coverage maps</td><td>Λ in the B0</td></tr>
+            <tr><td><code>01_first_look</code> to <code>08_momentum</code></td><td>Λ gun: first look, acceptance, tracking efficiency, A×ε, mass, hit seeding, momentum</td><td>Λ → pπ⁻ reconstruction</td></tr>
+            <tr><td><code>09_dis</code></td><td>Pythia8 Λ-tagged DIS, 18×275 and 9×130</td><td>Λ → pπ⁻ reconstruction</td></tr>
+            <tr><td><code>10_b0_geometry</code></td><td>B0 coverage maps</td><td>Λ → pπ⁻ reconstruction</td></tr>
             <tr><td>(none: <code>macros/exploration</code>)</td><td>Λ \(x_L\) and angle in campaign and Pythia samples</td><td>kaon SF step 0</td></tr>
             <tr><td><code>11_kaon_sf</code></td><td>Pythia 9×130 with \(x_L &gt; 0.6\): Λ side, kinematics, \(x_K\), precision, electron finding (11b)</td><td>kaon SF steps 1–6</td></tr>
             <tr><td><code>12_kaon_sullivan</code></td><td>Sullivan 10k, without and with the afterburner</td><td>kaon SF steps 7–8</td></tr>
