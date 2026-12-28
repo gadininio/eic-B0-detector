@@ -5,12 +5,25 @@
 // it cannot find is listed as "not found" in the Highlights panel. Storage: the viewer's own private
 // db subtree (data/users/<id>/lists/highlights, synced across devices) when the page can write there,
 // else this browser's localStorage.
+//
+// Reusable kit (master: ~/.claude/web-kits/highlights). Options on the script tag:
+//   <script src="hl.js" data-root="main" data-key="..." data-title="..."></script>
+//   data-root   CSS selector of the highlightable text (default: main, else article, else body)
+//   data-key    localStorage key for the browser fallback (default: "hl:" + page title)
+//   data-title  heading of "Copy all as text" (default: the page title)
+// An element with id="highlights" holding <ul id="hl-list-page" class="hl-list"> becomes the page's
+// "My highlights" section; the page needs the capabilities {db: {}, user: {}} for account storage.
 (function () {
-  var root = document.querySelector('main');
+  var me = document.currentScript;
+  var opt = (me && me.dataset) || {};
+  var root = (opt.root && document.querySelector(opt.root)) || document.querySelector('main') ||
+    document.querySelector('article') || document.body;
   if (!root) {
     return;
   }
-  var LOCAL_KEY = 'b0nb-highlights-v1';
+  var LOCAL_KEY = opt.key || ('hl:' + (document.title || location.pathname));
+  var TITLE = opt.title || document.title || 'This page';
+  var SKIP_IDS = new Set(['highlights', 'hl-bar', 'hl-pop', 'hl-panel', 'hl-fab']);
   var CTX = 40;
   var BLOCK = new Set(['p', 'div', 'li', 'td', 'th', 'tr', 'dt', 'dd', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
     'figcaption', 'br', 'ul', 'ol', 'dl', 'table', 'section', 'article', 'figure']);
@@ -68,7 +81,7 @@
             entries.push({ n: c, s: count, map: null, math: true });
             push('\uFFFC');
             lastSpace = false;
-          } else if (!SKIP.has(t) && c.id !== 'highlights') {
+          } else if (!SKIP.has(t) && !SKIP_IDS.has(c.id)) {
             var block = BLOCK.has(t);
             if (block && !lastSpace) {
               push(' ');
@@ -261,11 +274,21 @@
   // section heading the highlight is in, for the list
   function sectionOf(node) {
     var el = node.nodeType === 1 ? node : node.parentElement;
-    var box = el ? el.closest('article.step, section') : null;
-    if (!box) {
+    if (!el) {
       return { id: '', label: '' };
     }
-    var head = box.querySelector('.step-head .label, h2, h3');
+    var box = el.closest('article[id], section[id]') || el.closest('article, section');
+    if (!box) {
+      // no sections: the last heading before the text
+      var last = null;
+      root.querySelectorAll('h1, h2, h3, h4').forEach(function (h) {
+        if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          last = h;
+        }
+      });
+      return { id: last && last.id ? last.id : '', label: last ? last.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : '' };
+    }
+    var head = box.querySelector('.step-head .label, h1, h2, h3, h4');
     var label = head ? head.textContent.replace(/\s+/g, ' ').trim() : '';
     if (box.localName === 'article') {
       var sec = box.closest('section');
@@ -831,7 +854,7 @@
     if (b.dataset.act !== 'copy') {
       return;
     }
-    var lines = ['EIC B0 Notebook: my highlights', ''];
+    var lines = [TITLE + ': my highlights', ''];
     ordered().forEach(function (x) {
       if (x.h.secLabel) {
         lines.push('[' + x.h.secLabel + ']');
