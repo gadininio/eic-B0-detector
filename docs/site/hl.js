@@ -530,6 +530,11 @@
   var selTimer = null;
   function onSelection() {
     clearTimeout(selTimer);
+    var now = window.getSelection();
+    if (!now || now.isCollapsed) {
+      hideBar();   // selection cleared: hide at once, no delay
+      return;
+    }
     selTimer = setTimeout(function () {
       if (mode === 'loading') {
         return;
@@ -555,6 +560,13 @@
     }, 220);
   }
   document.addEventListener('selectionchange', onSelection);
+  // a press anywhere outside the bar hides it immediately
+  document.addEventListener('pointerdown', function (e) {
+    if (bar.style.display !== 'none' && !bar.contains(e.target)) {
+      clearTimeout(selTimer);
+      hideBar();
+    }
+  }, true);
 
   function newId() {
     return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
