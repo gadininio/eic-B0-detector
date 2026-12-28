@@ -459,7 +459,7 @@
   pop.innerHTML = '<div class="q"></div>' +
     '<textarea id="hl-note" placeholder="Your note (optional)" aria-label="Note"></textarea>' +
     '<div class="row"><button type="button" class="primary" data-act="save">Save note</button>' +
-    '<button type="button" data-act="del">Remove highlight</button>' +
+    '<button type="button" data-act="del" title="Remove this highlight and its note">Remove</button>' +
     '<button type="button" data-act="close">Close</button></div>';
   document.body.appendChild(pop);
   var popId = null;
