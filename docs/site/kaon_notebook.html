@@ -79,8 +79,9 @@ main { display: grid; gap: 3.5rem; min-width: 0; }
 section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1.5rem; }
 .study { border-top: 3px solid var(--ink); padding-top: 1.4rem; }
 .study-head { display: grid; gap: 0.4rem; }
-.prose { display: grid; gap: 0.8rem; max-width: 920px; }
-.prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; max-width: 920px; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.prose ul { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.86rem; }
 .rows-link { font-size: 0.8rem; font-weight: 400; white-space: normal; }
@@ -294,9 +295,15 @@ window.MathJax = {
         <p><b>What the rows mean</b> (the same rows appear in the later Λ tables). Rows 2 and 3 are fractions of the Λs that decay to \(p\pi^-\); row 4 is a fraction of all B0-direction Λs.</p>
         <ul>
           <li><b>B0-direction Λs:</b> generated Λs at 5.5–20 mrad from the proton beam. An angle cut only, not checked against the layout: Λs heading into the new geometry's φ gap still count.</li>
-          <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the B0-direction Λs that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations. Λs that decay too late to reach the stations stay in the denominator.</li>
-          <li><b>Acceptance × efficiency per \(p\pi^-\) decay</b> (A×ε): the same denominator, now with both daughters reconstructed as tracks. Adds digitization, seeding, track finding and track selection.</li>
-          <li><b>Reconstructed per B0-direction Λ</b> (yield): the same numerator over all B0-direction Λs, \(Y = f_{p\pi}\cdot A\times\varepsilon\). \(f_{p\pi}\) ≈ 0.5 is the share that decays to \(p\pi^-\) at all (BR 64 %, and about 20 % never decay but interact in material); here row 4 / row 3 = 0.49–0.54. The number that turns into a rate.</li>
+          <li><b>Both daughters accepted, per \(p\pi^-\) decay</b> (acceptance A): of the B0-direction Λs that decay to \(p\pi^-\), the share whose p and \(\pi^-\) each leave their own hits in at least 3 B0 stations.
+            \[ A = \frac{N(\Lambda \to p\pi^-,\ \text{both daughters with own hits in} \ge 3\ \text{B0 stations})}{N(\Lambda \to p\pi^-)} \]
+            18×275, old B0: 115 / 216 = 53.2 %. \(N(\Lambda \to p\pi^-)\) counts the B0-direction Λs whose generator record has exactly two daughters, p and \(\pi^-\), wherever the decay happens: 192 of the 216 decay before z = 5.8 m, and the 24 later ones stay in the denominator although they can almost never be reconstructed.</li>
+          <li><b>Acceptance × efficiency per \(p\pi^-\) decay</b> (A×ε): the same denominator, now with both daughters reconstructed as tracks (digitization, seeding, track finding and track selection on top of A).
+            \[ A\times\varepsilon = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\Lambda \to p\pi^-)} \]
+            18×275, old B0: 78 / 216 = 36.1 %.</li>
+          <li><b>Reconstructed per B0-direction Λ</b> (yield Y): the same numerator over all B0-direction Λs, whatever they do afterwards. The number that turns into a rate.
+            \[ Y = \frac{N(\Lambda \to p\pi^-,\ p\ \text{and}\ \pi^-\ \text{both reconstructed})}{N(\text{B0-direction}\ \Lambda)} = f_{p\pi}\cdot A\times\varepsilon, \qquad f_{p\pi} = \frac{N(\Lambda \to p\pi^-)}{N(\text{B0-direction}\ \Lambda)} \]
+            18×275, old B0: Y = 78 / 417 = 18.7 %, \(f_{p\pi}\) = 216 / 417 = 51.8 %. \(f_{p\pi}\) is not the branching ratio (63.9 %): about 20 % of the Λs interact in material before they decay and then have more than two daughters. Over the four columns row 4 / row 3 = 0.49–0.54.</li>
           <li><b>Mass ±10 MeV: signal / background:</b> counts, not fractions. Candidates are all (+,−) pairs of forward tracks (θ &lt; 30 mrad) with \(p_+/p_- &gt; 2.5\), within ±10 MeV of the PDG mass. Signal: both tracks truth-matched to the daughters of the same Λ; background: the rest.</li>
         </ul>
         <p>Why the signal is below "both reconstructed" (hit seeding; <code>results/09_dis/dis_old.txt</code>, <code>dis_new.txt</code>, <code>dis_9x130_old.txt</code>, <code>dis_9x130_new.txt</code>): each step down is a cut. The printout does not separate the forward-track and the ratio cut.</p>
@@ -310,7 +317,7 @@ window.MathJax = {
             </tbody>
           </table>
         </div>
-        <p>About 10–15 % of the reconstructed Λs fail the forward-track or ratio cut and another 5–18 % fall outside the mass window. The same printouts give \(f_{p\pi}\) = 49–54 % (216 of 417 B0-direction Λs decay to \(p\pi^-\) at 18×275).</p>
+        <p>About 10–15 % of the reconstructed Λs fail the forward-track or ratio cut and another 5–18 % fall outside the mass window. The same printouts give \(f_{p\pi}\) = 49–54 % over the four columns.</p>
         <p>Full definitions: <a href="#defs-acc">Acceptance and efficiency</a>, <a href="#defs-mass">Mass and selection</a>.</p>
       </div>
       <figure data-fig>
