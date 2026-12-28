@@ -38,3 +38,5 @@ mark.hl.hl-flash, mjx-container.hl-flash { outline: 2px solid var(--accent, #0b6
 #highlights > .row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 #hl-pop .row { flex-wrap: nowrap; }
 #hl-pop .row button { padding: 0 0.75rem; white-space: nowrap; }
+.hide-notes .hl-list .note { display: none; }
+.hide-notes .hl-list li.has-note .q::after { content: " · note"; color: var(--muted, #5a6675); font-size: 0.8em; }

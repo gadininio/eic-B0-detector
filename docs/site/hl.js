@@ -501,7 +501,8 @@
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'My highlights');
   panel.innerHTML = '<h2>My highlights</h2><div class="hl-status"></div>' +
-    '<div class="row"><button type="button" data-act="copy">Copy all as text</button>' +
+    '<div class="row"><button type="button" data-act="notes"></button>' +
+    '<button type="button" data-act="copy">Copy all as text</button>' +
     '<button type="button" data-act="hide">Close</button></div><ul id="hl-list" class="hl-list"></ul>';
   document.body.appendChild(panel);
 
@@ -753,6 +754,9 @@
   // one list entry: section (link), quote (link to the highlight), note, buttons
   function buildItem(x) {
     var li = document.createElement('li');
+    if (x.h.note) {
+      li.className = 'has-note';
+    }
     var sec = document.createElement(x.h.sec && /^[A-Za-z0-9_-]+$/.test(x.h.sec) ? 'a' : 'div');
     sec.className = 'sec';
     sec.textContent = x.h.secLabel || '';
@@ -867,6 +871,39 @@
     togglePanel(panel.style.display !== 'grid');
   });
 
+  // a press outside the panel closes it (the button that opens it, the note box and the selection bar count
+  // as inside)
+  document.addEventListener('pointerdown', function (e) {
+    if (panel.style.display !== 'grid') {
+      return;
+    }
+    if (panel.contains(e.target) || fab.contains(e.target) || pop.contains(e.target) || bar.contains(e.target)) {
+      return;
+    }
+    togglePanel(false);
+  });
+
+  // notes shown or hidden in both lists (panel and page section); remembered in this browser
+  var NOTES_KEY = LOCAL_KEY + ':notes-shown';
+  var notesShown = true;
+  try {
+    notesShown = localStorage.getItem(NOTES_KEY) !== '0';
+  } catch (err) {
+    notesShown = true;
+  }
+  function applyNotesShown() {
+    [panel, document.getElementById('highlights')].forEach(function (box) {
+      if (!box) {
+        return;
+      }
+      box.classList.toggle('hide-notes', !notesShown);
+      box.querySelectorAll('button[data-act=notes]').forEach(function (b) {
+        b.textContent = notesShown ? 'Hide notes' : 'Show notes';
+        b.setAttribute('aria-pressed', notesShown ? 'false' : 'true');
+      });
+    });
+  }
+
   function onListButton(e) {
     var b = e.target.closest('button[data-act]');
     if (!b) {
@@ -874,6 +911,16 @@
     }
     if (b.dataset.act === 'hide') {
       togglePanel(false);
+      return;
+    }
+    if (b.dataset.act === 'notes') {
+      notesShown = !notesShown;
+      try {
+        localStorage.setItem(NOTES_KEY, notesShown ? '1' : '0');
+      } catch (err) {
+        // not remembered in this view
+      }
+      applyNotesShown();
       return;
     }
     if (b.dataset.act !== 'copy') {
@@ -906,7 +953,15 @@
   var pageSec = document.getElementById('highlights');
   if (pageSec) {
     pageSec.addEventListener('click', onListButton);
+    var secRow = pageSec.querySelector('.row');
+    if (secRow && !secRow.querySelector('[data-act=notes]')) {
+      var nb = document.createElement('button');
+      nb.type = 'button';
+      nb.dataset.act = 'notes';
+      secRow.insertBefore(nb, secRow.firstChild);
+    }
   }
+  applyNotesShown();
 
   renderFab();
   togglePanel(false);
