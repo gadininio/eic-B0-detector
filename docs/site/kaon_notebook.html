@@ -297,6 +297,18 @@ window.MathJax = {
           <li><b>Reconstructed per B0-direction Λ</b> (yield): the same numerator over all B0-direction Λs, \(Y = f_{p\pi}\cdot A\times\varepsilon\). \(f_{p\pi}\) ≈ 0.5 is the share that decays to \(p\pi^-\) at all (BR 64 %, and about 20 % never decay but interact in material); here row 4 / row 3 = 0.49–0.54. The number that turns into a rate.</li>
           <li><b>Mass ±10 MeV: signal / background:</b> counts, not fractions. Candidates are all (+,−) pairs of forward tracks (θ &lt; 30 mrad) with \(p_+/p_- &gt; 2.5\), within ±10 MeV of the PDG mass. Signal: both tracks truth-matched to the daughters of the same Λ; background: the rest.</li>
         </ul>
+        <p>Why the signal is below "both reconstructed" (hit seeding; <code>results/09_dis/dis_old.txt</code>, <code>dis_new.txt</code>, <code>dis_9x130_old.txt</code>, <code>dis_9x130_new.txt</code>): each step down is a cut. The printout does not separate the forward-track and the ratio cut.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Λs</th><th class="r">18×275 old</th><th class="r">18×275 new</th><th class="r">9×130 old</th><th class="r">9×130 new</th></tr></thead>
+            <tbody>
+              <tr><td>both daughters reconstructed</td><td class="r">78</td><td class="r">21</td><td class="r">118</td><td class="r">47</td></tr>
+              <tr><td>signal pairs with both tracks forward (θ &lt; 30 mrad) and \(p_+/p_- &gt; 2.5\)</td><td class="r">68</td><td class="r">19</td><td class="r">106</td><td class="r">40</td></tr>
+              <tr><td>signal within ±10 MeV</td><td class="r">54</td><td class="r">18</td><td class="r">89</td><td class="r">34</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>About 10–15 % of the reconstructed Λs fail the forward-track or ratio cut and another 5–18 % fall outside the mass window. The same printouts give \(f_{p\pi}\) = 49–54 % (216 of 417 B0-direction Λs decay to \(p\pi^-\) at 18×275).</p>
         <p>Full definitions: <a href="#defs-acc">Acceptance and efficiency</a>, <a href="#defs-mass">Mass and selection</a>.</p>
       </div>
       <figure data-fig>
