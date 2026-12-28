@@ -32,7 +32,7 @@ mark.hl.hl-flash, mjx-container.hl-flash { outline: 2px solid var(--accent, #0b6
 @media print { #hl-fab, #hl-panel, #hl-bar, #hl-pop { display: none !important; } }
 .hl-list a.q:hover { text-decoration: underline; }
 .hl-list .row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-#highlights .hl-list { max-width: 72ch; }
+#highlights .hl-list { max-width: 920px; }
 #highlights .hl-list .q { font-size: 0.95rem; }
 #highlights .hl-list .empty { color: var(--muted, #5a6675); border-top: 0; }
 #highlights > .row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
