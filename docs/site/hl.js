@@ -603,6 +603,18 @@
     popId = null;
   }
 
+  // Ctrl+Enter (Cmd+Enter on a Mac) in the note box saves the note
+  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  var saveBtn = pop.querySelector('[data-act=save]');
+  saveBtn.textContent = isMac ? 'Save note (⌘↵)' : 'Save note (Ctrl+Enter)';
+  saveBtn.title = isMac ? 'Cmd+Enter' : 'Ctrl+Enter';
+  pop.querySelector('textarea').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      saveBtn.click();
+    }
+  });
+
   pop.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || !popId) {
