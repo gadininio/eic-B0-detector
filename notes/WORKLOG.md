@@ -1588,3 +1588,6 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   "signal per step = signal cutflow") and background = the rest. User chose: no background in the current plots (the
   printouts have it only in the bins, which no drawn bar matches once x_K is gone). Compiled kaon_sensitivity.C (temp
   copy), tested the per-step plot path on an invented printout (/tmp, deleted), made the six plots, website updated.
+- Cutflow plots: legend line "eps = S / S of the previous step" dropped (user; the website caption explains eps);
+  "both" plots: 100% on the first bars. User keeps the label "e' reconstructed" (prime = scattered electron). Six
+  plots redone, website figures updated.

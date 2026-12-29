@@ -351,6 +351,8 @@ void cutflow_plot(const char* sensOutbase, const char* outbase, const char* titl
       if (i > 0) {
         const double relative = 100 * bar.signal / p.bars[i - 1].signal;   // efficiency of this step
         lines.push_back(TString::Format(both ? "%.1f%%" : "#varepsilon = %.1f%%", relative));
+      } else if (both) {
+        lines.push_back("100%");   // the "both" bars carry no S, so the first bar gets its fraction
       }
       for (size_t k = 0; k < lines.size(); ++k) {
         text.DrawLatex(x, s + b + 0.015 * yTop + k * lineStep, lines[k]);
@@ -400,8 +402,6 @@ void cutflow_plot(const char* sensOutbase, const char* outbase, const char* titl
   if (!backgroundPerStep) {
     legend.AddEntry((TObject*)nullptr, "background: from the next fill (per-step table)", "");
   }
-  legend.AddEntry((TObject*)nullptr, anyBackground ? "#varepsilon = S / S of the previous step; P = S / (S + B)"
-                                                   : "#varepsilon = S / S of the previous step", "");
   legend.Draw();
   lb0::SpaceTitles(&canvas, 1.4, 0.24);
   canvas.SaveAs(TString(outbase) + ".png");
