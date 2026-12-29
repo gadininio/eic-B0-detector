@@ -264,7 +264,8 @@ high x_L (here > 0.6) and small |t|.
 **The campaign Sullivan generator (checked 2026-11-25).** eicMesonSFGen 1.0.0 = github.com/JeffersonLab/eic_mesonsf_generator
 tag v1.0.0, `src/EIC_mesonMC_Lambda.cpp` (R. Trotta, A. Singh; the meson-structure group's fast MC, arXiv:2102.11788).
 It samples phase space flat: Q² uniform, ln x uniform, e′ φ uniform, and the Λ isotropic with |p| ≤ pSMax in the
-proton rest frame; the physics is only a weight σ_tagged = σ_DIS(CTEQ6) × f_K/F2_N with f_K = kaon splitting
+proton rest frame (pSMax = 1.772 GeV, set for |t| ≤ 2 GeV² but with the neutron mass, so |t| ≤ 1.80 GeV²
+for the Λ: no Sullivan Λ above 12 mrad in the B0); the physics is only a weight σ_tagged = σ_DIS(CTEQ6) × f_K/F2_N with f_K = kaon splitting
 function × kaon F2 (s-exponential form factor). The HepMC output writes no weight, and X is not hadronized: the
 final state is e′, Λ and a "K⁺" whose momentum is −q (it is computed as p_spectator − Λ − X). In the campaign files
 EventHeader weights are 0/empty, momentum is not conserved, and the K⁺ was tracked by Geant4 as a real 10–15 GeV

@@ -1563,3 +1563,7 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   were right). Now built from the run's bin edges, p(+)/p(-), x_L and mass-window values; identical text for the
   default runs. Compiled (ACLiC, temporary copy); nothing rerun. The 40 committed printouts with non-default bins
   (results/13: 10, 14: 8, 15: 4, 17: 18) keep the old labels until their next refill.
+- Docs of the generator |t| limit (user OK): `msf_reweight.C` header comment, SUMMARY.md (Sullivan generator) and
+  the website (reweighting paragraph) now say |t| ≤ 1.80 GeV² for the Λ. Checked in the 111k sample
+  (`angle_mass_msf111k_9x130_old.root`, hAngle, true Λ → pπ⁻ with x_L > 0.6): 998 Λs at 10–11 mrad, 298 at 11–12, 0 above.
+  Generator log of chunk 1: |t| 10/50/90 % = 0.64 / 0.88 / 1.33 GeV², angle 5.3 / 6.5 / 9.2 mrad.

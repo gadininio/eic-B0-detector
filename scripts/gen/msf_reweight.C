@@ -18,7 +18,8 @@
 //
 // Generator sampling (what the weight divides by)
 //   ln x uniform in [xmin, xmax]; ln Q2 uniform (logQ2 = true, our patch) or Q2 uniform in [Q2min, Q2max];
-//   Lambda momentum uniform inside a sphere of radius pSMax in the proton rest frame (|t| < 2 GeV^2).
+//   Lambda momentum uniform inside a sphere of radius pSMax in the proton rest frame. The generator sets pSMax for
+//   |t| < 2 GeV^2 but with the neutron mass (GeneratorPSMax, as in EIC_mesonMC.h), so for the Lambda |t| < 1.80 GeV^2.
 //   Phase-space volume V = ln(Q2max/Q2min) [or Q2max - Q2min] * ln(xmax/xmin) * 4/3 pi pSMax^3.
 //   In the proton rest frame d3p = (E_rest / 2) dt dx_L dphi, and the Sullivan formula is already integrated over phi, so
 //     d sigma / (d ln x  d ln Q2  d3p) = d4sigma/(dx dQ2 dx_L dt) * x * Q2 * 2 / E_rest / (2 pi).
