@@ -1567,3 +1567,14 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   the website (reweighting paragraph) now say |t| ≤ 1.80 GeV² for the Λ. Checked in the 111k sample
   (`angle_mass_msf111k_9x130_old.root`, hAngle, true Λ → pπ⁻ with x_L > 0.6): 998 Λs at 10–11 mrad, 298 at 11–12, 0 above.
   Generator log of chunk 1: |t| 10/50/90 % = 0.64 / 0.88 / 1.33 GeV², angle 5.3 / 6.5 / 9.2 mrad.
+- Cutflow bar chart (user: like meson-structure truth_cutflow_mixed.png at 5e8cfe6, per geometry, step 9 table, 1.51 M
+  sample). Background per step needs a refill (the printouts have it only in the bins). User: plot now from the
+  existing printouts, and the next fill must give the per-step background; both electrons, separate figures.
+  - New `macros/kaon/cutflow_plot.C` (plot only, reads <sens>.txt): green = signal cutflow, grey = background where
+    known; eps, P, S, B above the bars. Section 15 of make_results.sh (`cutflowplot`), 0commands.sh rewritten. Ran the
+    four plots (results/15, png + pdf). Tested the per-step path on an invented printout in /tmp (deleted).
+  - `kaon_sensitivity.C`: per-step candidates (BestPairUpTo, IsSignalPair): after the electron and y cuts, the best pair
+    after the Lambda cuts up to each step 6-10 (step 10 = BestLambdaPair), then 11 candidate, 12 Q2, 13 x_K, as signal
+    or background; printed as "per-step candidates" after the cutflow (no existing parser reads it; bin table and
+    cutflow unchanged). Compiled (ACLiC, temporary copy); not run on events.
+  - Website: the figure (four-way toggle) and three points after the 1.51 M efficiency table.

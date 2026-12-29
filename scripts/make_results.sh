@@ -467,6 +467,21 @@ slideplot() {
   root -l -b -q "macros/kaon/sens_slide_plot.C+(\"$sens\",\"$out\",\"$title\")" > /dev/null 2>&1
 }
 
+# cutflowplot <sensitivity output> <output> <title>: signal cutflow bar chart (cutflow_plot.C, plot only, from the
+# printout <sensitivity output>.txt of a kaon_sensitivity.C fill)
+cutflowplot() {
+  local sens=$1
+  local out=$2
+  local title=$3
+  local command="root -l -b -q 'macros/kaon/cutflow_plot.C+(\"$sens\",\"$out\",\"$title\")'"
+  if [ "$DRY_RUN" = 1 ]; then
+    READS="$sens.txt" show "$command" "$out.png" "$out.pdf"
+    return
+  fi
+  echo "== $out"
+  root -l -b -q "macros/kaon/cutflow_plot.C+(\"$sens\",\"$out\",\"$title\")" > /dev/null 2>&1
+}
+
 # pyrun <created files> <script> <arguments...>: a python script; its output to /dev/null
 pyrun() {
   local created=$1
@@ -979,14 +994,16 @@ fi
 # it runs; the normalization is computed from them, per geometry,
 #   L = 111,632 / sigma_F(111k) + N_2 / sigma_F(2) + N_3 / sigma_F(3),  nGen = 111,632 + N_2 + N_3,  sigma_eff = nGen / L,
 # with N_i and sigma_F(i) from msf_events (generated events in the files present, sigma_F of the _gen.txt summary).
-# Same macros, arguments and plots as section 14 (1 fb^-1).
+# Same macros, arguments and plots as section 14 (1 fb^-1). Since 2026-12-29 also the signal cutflow as bar charts
+# (cutflow_plot.C, per geometry and electron, from the fill printouts; background per step once the fill has run with
+# the per-step candidates of kaon_sensitivity.C, before that only after the last cut).
 if want 15; then
   R=results/15_kaon_sullivan_combined3
   if [ "$DRY_RUN" != 1 ]; then
     mkdir -p $R
   fi
   precompile macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C \
-      macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C
+      macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C macros/kaon/cutflow_plot.C
   SIGMA_111K=0.808447
   A=$R/angle_mass_msfall3_9x130
   T=$R/lambda_true_kin_msfall3_9x130
@@ -1034,6 +1051,16 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
       "\"${A}_old.root,${A}_new.root\"" "\"$A\"" "\"Sullivan, three productions ($NGEN_TEXT events), 9#times130, afterburner\""
   for g in old new; do
     slideplot $R/sens_msfall3_9x130_${g}_eme_reco $R/sens_slide_msfall3_9x130_${g}_eme_reco "$g B0, reco e^{-}, 1 fb^{-1}"
+  done
+  # signal cutflow bar charts (cutflow_plot.C, from the fill printouts)
+  for g in old new; do
+    for e in truth reco; do
+      ELECTRON=true
+      if [ $e = reco ]; then
+        ELECTRON=reco
+      fi
+      cutflowplot $R/sens_msfall3_9x130_${g}_eme_$e $R/cutflow_msfall3_9x130_${g}_eme_$e "$g B0, $ELECTRON e^{-}"
+    done
   done
   run macros/kaon/lambda_true_kin.C $T plot "\"${T}_fill.root\"" "\"$T\"" "\"Sullivan 9#times130 ($NGEN_TEXT events)\""
 fi

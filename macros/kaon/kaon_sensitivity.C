@@ -48,6 +48,11 @@
 //   1 < Q2 < 100 GeV2; the printout names the range and the cut values of the run); with the
 //   fraction of the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
 //   (migration in) is printed separately.
+// Selected candidates per step (since 2026-12-29; printed after the signal cutflow, read by cutflow_plot.C): in the events
+//   that pass the electron and y cuts, the best pair (closest to the Lambda mass) after the Lambda cuts up to each step
+//   in turn (6 charges, 7 both within 30 mrad, 8 p(+)/p(-), 9 x_L, 10 mass window; BestPairUpTo), labelled signal (as
+//   above) or background; 11 the candidate (= step 10), 12 Q2 inside the bins, 13 x_K too (= the bin table's totals).
+//   Unlike the signal cutflow, which follows the true signal Lambda's own tracks, this counts what the selection keeps.
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
 //   the |t| and x_L dependence (integrated over x_L > xLMin and the B0 |t| range).
 //
@@ -217,6 +222,65 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
   const TVector3 pBeamFrame = lb0::BeamFrame(ev.P(lambdaIndex));
   const double thetaMrad = pBeamFrame.Theta() * 1000;
   return thetaMrad >= 5.5 && thetaMrad <= 20 && pBeamFrame.Z() / Ep >= xLMin;
+}
+
+// Steps of the selected candidates (see the step list below)
+const int kFirstPairStep = 6;   // first step that needs a (+,-) pair: from here on background can be counted
+const int kMassStep = 10;       // the mass window: the last of the Lambda cuts
+
+// Signal pair: both tracks truth-matched (mc = best MC particle of each reconstructed particle) to the daughters of one
+// Lambda -> p pi- generated inside the true region
+bool IsSignalPair(lb0::MCEvent& ev, const std::vector<int>& mc, int iProton, int iPion, double Ep, double xLMin) {
+  const int lambdaOfP = ev.LambdaOf(mc[iProton], 2212);
+  const int lambdaOfPi = ev.LambdaOf(mc[iPion], -211);
+  if (lambdaOfP < 0 || lambdaOfP != lambdaOfPi) {
+    return false;
+  }
+  return InTrueRegion(ev, lambdaOfP, Ep, xLMin);
+}
+
+// Best pair after the Lambda cuts up to step lastStep (6 charges: + as proton, - as pi-; 7 both tracks at beam-frame
+// theta < thFwd; 8 p(+)/p(-) > minRatio; 9 x_L(pair) >= xLMin; 10 |M - M_Lambda| < mWin), among all reconstructed
+// particles: the pair closest to the Lambda mass. With lastStep = kMassStep it is the pair of BestLambdaPair (same
+// order, same ties). Sets iProton, iPion (both -1 if none).
+void BestPairUpTo(lb0::RecoEvent& reco, int lastStep, double thFwd, double Ep, double xLMin, double minRatio,
+                  double mWin, int& iProton, int& iPion) {
+  std::vector<bool> forward(reco.N());
+  for (int k = 0; k < reco.N(); ++k) {
+    forward[k] = lb0::BeamFrame(reco.P(k)).Theta() * 1000 < thFwd;
+  }
+  iProton = -1;
+  iPion = -1;
+  double bestDm = 1e30;
+  for (int a = 0; a < reco.N(); ++a) {
+    for (int b = 0; b < reco.N(); ++b) {
+      if (!(reco.q[a] > 0 && reco.q[b] < 0)) {
+        continue;
+      }
+      if (lastStep >= 7 && !(forward[a] && forward[b])) {
+        continue;
+      }
+      TLorentzVector vp;
+      TLorentzVector vpi;
+      vp.SetVectM(reco.P(a), lb0::kMassProton);
+      vpi.SetVectM(reco.P(b), lb0::kMassPion);
+      if (lastStep >= 8 && vp.P() / vpi.P() <= minRatio) {
+        continue;
+      }
+      if (lastStep >= 9 && lb0::BeamFrame(vp.Vect() + vpi.Vect()).Z() / Ep < xLMin) {
+        continue;
+      }
+      const double dm = std::fabs((vp + vpi).M() - lb0::kMassLambda);
+      if (lastStep >= kMassStep && dm >= mWin) {
+        continue;
+      }
+      if (dm < bestDm) {
+        bestDm = dm;
+        iProton = a;
+        iPion = b;
+      }
+    }
+  }
 }
 
 // ===== Signal cutflow =====
@@ -497,6 +561,8 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   long nSelOut = 0;
   long bkgWrongPairInBins = 0;   // background in the bins: tracks not from one Lambda
   long bkgOutsideInBins = 0;     // background in the bins: a Lambda generated outside the true region
+  long selSig[kNSteps] = {0};    // selected candidates per step (steps kFirstPairStep-13): signal
+  long selBkg[kNSteps] = {0};    // and background
 
   // ===== Event loop =====
   while (r.Next()) {
@@ -613,6 +679,20 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
 
     // --- 3. Lambda candidate (no truth)
     std::vector<int> mc = reco.BestMC();
+    // selected candidates per step: the best pair after the Lambda cuts up to each step, signal or background
+    for (int k = kFirstPairStep; k <= kMassStep; ++k) {
+      int a;
+      int b;
+      BestPairUpTo(reco, k, thFwd, Ep, xLMin, minRatio, mWin, a, b);
+      if (a < 0) {
+        continue;
+      }
+      if (IsSignalPair(ev, mc, a, b, Ep, xLMin)) {
+        ++selSig[k];
+      } else {
+        ++selBkg[k];
+      }
+    }
     int iProton;
     int iPion;
     BestLambdaPair(reco, thFwd, Ep, xLMin, minRatio, mWin, iProton, iPion);
@@ -643,6 +723,15 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
     }
     flow.passed[12] = iq >= 0;
     flow.passed[13] = ix >= 0;
+    // selected candidates per step: 11 the candidate, 12 Q2 inside the bins, 13 x_K too
+    long* selected = sig ? selSig : selBkg;
+    ++selected[11];
+    if (iq >= 0) {
+      ++selected[12];
+      if (ix >= 0) {
+        ++selected[13];
+      }
+    }
     if (ix < 0 || iq < 0) {
       ++nSelOut;
       continue;
@@ -731,6 +820,13 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   printf("    total efficiency (%d / 0) %.1f %%\n", last, Ratio(last, 0));
   printf("  background in the bins: %ld wrong pairings, %ld Lambdas generated outside the true region (moved in by resolution)\n",
          bkgWrongPairInBins, bkgOutsideInBins);
+  printf("per-step candidates (best pair after the Lambda cuts so far, events after the electron and y cuts)\n");
+  printf("                                                       signal  backgr.  purity\n");
+  for (int k = kFirstPairStep; k < kNSteps; ++k) {
+    const long n = selSig[k] + selBkg[k];
+    const double purity = n > 0 ? 100. * selSig[k] / n : 0.;
+    printf("  %2d %-47s %9ld %8ld %6.1f%%\n", k, stepNames[k].c_str(), selSig[k], selBkg[k], purity);
+  }
 
   // ===== Output file: everything the figure needs =====
   // title: sample and beam from the file names (SampleTitle.h): Pythia8 or Sullivan, afterburner, beam energies

@@ -862,6 +862,12 @@ $EIC_DATA/msf_9x130_xl55_3{,_ab}; make_results.sh 15, results/15_kaon_sullivan_c
   b49077c changed make_results.sh 4 min into the run; bash had already read section 15 whole, then continued at its
   old byte offset in the longer file. All outputs complete and as in the dry run. Rule since: no edits of
   make_results.sh while it runs (agreed between the sessions).
+- Signal cutflow as bar charts (2026-12-29; macros/kaon/cutflow_plot.C, plot only, from the fill printouts;
+  cutflow_msfall3_9x130_{old,new}_eme_{truth,reco}): the analysis selection of step 9 table 2 in % of the true signal
+  Lambdas, background stacked. Total efficiency (old / new B0) 11.4 / 4.3 % true e, 9.0 / 3.4 % reco e; purity in the
+  bins 87.2 / 92.0 % (true e), 87.3 / 92.0 % (reco e). The existing printouts have the background only in the bins, so
+  only the last bar has it. kaon_sensitivity.C now also prints "per-step candidates" (S and B of the best pair after
+  each Lambda cut, steps 6-13): after the next fill of section 15 the plot stacks B at every step from the charges on.
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).

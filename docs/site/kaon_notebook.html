@@ -1335,6 +1335,17 @@ window.MathJax = {
             <ul>
               <li><b>Unchanged at 1 fb⁻¹:</b> acceptance, efficiency, cross section, integrated precision and mass resolution agree with the 0.82 M sample (which is part of this one). Per (\(x_K\), \(Q^2\)) bin with ≥ 20 MC signal events, the precision at 1 fb⁻¹ divided by step 11's has a median of 0.998 (old B0) and 1.012 (new B0); all bins lie within 0.95–1.14, the outliers being sparse bins.</li>
             </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Signal cutflow, 1.51 M sample</span>
+                <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/cutflow_msfall3_9x130_old_eme_truth.png">old B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/cutflow_msfall3_9x130_new_eme_truth.png">new B0, true e⁻</button><button type="button" aria-pressed="false" data-src="figs/cutflow_msfall3_9x130_old_eme_reco.png">old B0, reco e⁻</button><button type="button" aria-pressed="false" data-src="figs/cutflow_msfall3_9x130_new_eme_reco.png">new B0, reco e⁻</button></div></div>
+              <img src="figs/cutflow_msfall3_9x130_old_eme_truth.png" width="1796" height="972" alt="Bar chart of the signal cutflow: percentage of the true signal Lambdas left after each cut, with the background stacked on the last bar, 1,509,954-event Sullivan sample." loading="lazy">
+              <figcaption>The analysis selection of step 9's table 2 as bars: green, the true signal Λs (Λ → pπ⁻ generated at 5.5–20 mrad with \(x_L &gt; 0.6\)) whose own p and π⁻ tracks pass the cuts so far, in % of all of them; ε = that fraction. Grey: the background in the bins (wrong pairings and Λs generated outside the true region), so far counted only after the last cut; there P = S/(S+B), with S and B the simulated events in the bins. Macro <code>macros/kaon/cutflow_plot.C</code>, from the printouts <code>sens_msfall3_9x130_*_eme_*.txt</code>. <a class="pdf" href="figs/cutflow_msfall3_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <ul>
+              <li><b>Where the signal goes</b> (old / new B0, true e⁻): the y cut keeps 57 % of the events with a reconstructed electron, both daughter tracks 36 % / 12 % of the rest (the acceptance gap of the new B0), \(x_L\) of the pair 88 % / 92 %, the mass window 74 % / 81 %, the \(Q^2\) range 90 % / 91 %. Total efficiency 11.4 % / 4.3 %; with the reco e⁻ 9.0 % / 3.4 % (the electron is found in 80 % instead of 97 %).</li>
+              <li><b>Purity after all cuts:</b> 87.2 % (old B0) and 92.0 % (new B0) with the true e⁻, 87.3 % and 92.0 % with the reco e⁻.</li>
+              <li><b>Background per step:</b> the fill counts it from 2026-12-29 on (signal and background of the best pair after each Λ cut); the plot shows it at every step from the charges on once section 15 is refilled.</li>
+            </ul>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>\(x_K u_v^K\) band (step 10 recipe), relative, 1 fb⁻¹</th><th class="r">old B0, true e⁻</th><th class="r">new B0, true e⁻</th><th class="r">old B0, reco e⁻</th><th class="r">new B0, reco e⁻</th></tr></thead>
