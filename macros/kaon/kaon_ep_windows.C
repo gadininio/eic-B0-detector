@@ -1028,7 +1028,7 @@ void DrawScanPanel(TFile* f, int kind, int region, bool wrongRow, bool legend, s
   if (wrongRow) {
     yTop = std::max(0.5, 1.3 * yTop);
   }
-  gPad->SetLeftMargin(0.14);
+  gPad->SetLeftMargin(wrongRow ? 0.17 : 0.14);   // lower row: wider labels (0.45), the y title needs room
   gPad->SetRightMargin(0.03);
   TH1D* frame = new TH1D(TString::Format("frame_%d_%d_%d", kind, region, wrongRow), "", 10, 1.1, 3.1);
   keep.push_back(frame);
@@ -1043,7 +1043,7 @@ void DrawScanPanel(TFile* f, int kind, int region, bool wrongRow, bool legend, s
   frame->GetYaxis()->SetLabelSize(0.045);
   frame->SetLineColor(0);
   frame->Draw("HIST");   // (not "AXIS": that draws no title)
-  TLegend* lg = new TLegend(0.3, wrongRow ? 0.62 : 0.3, 0.97, wrongRow ? 0.88 : 0.7);
+  TLegend* lg = new TLegend(wrongRow ? 0.22 : 0.3, wrongRow ? 0.62 : 0.26, 0.97, wrongRow ? 0.88 : 0.72);
   lg->SetBorderSize(0);
   lg->SetFillColorAlpha(kWhite, 0.85);
   lg->SetTextSize(0.042);
@@ -1068,9 +1068,7 @@ void DrawScanPanel(TFile* f, int kind, int region, bool wrongRow, bool legend, s
     l->SetLineWidth(2);
     l->Draw();
     keep.push_back(l);
-    if (o == outcomes[0]) {
-      lg->AddEntry(l, "no fix (EICrecon reco e)", "l");
-    }
+    lg->AddEntry(l, TString::Format("reco e^{-}: %s", kOutcomeName[o]), "l");   // one entry per dotted line
   }
   if (legend) {
     lg->Draw();

@@ -1535,3 +1535,15 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
   while the page slid. Removed the smooth scrolling, added width/height (the PNG's pixels) to all 67 figure
   images, and after a contents click the page keeps the section at the top while images load (until the reader
   scrolls, at most 6 s). New figures: give the <img> width and height.
+
+## 2026-12-29 — window-scan legend; links to cited papers
+
+- Window-scan figures of section 16 (`kaon_ep_windows.C`, `DrawScanPanel`): the dotted reco-e⁻ reference lines
+  (EICrecon, window 0.9–1.2) are drawn for each outcome, but only the blue one ("electron picked") had a legend
+  entry; the grey one (nothing picked) had none. Now one entry per dotted line ("reco e⁻: electron picked",
+  "reco e⁻: nothing picked", lower row "reco e⁻: wrong track picked"); legend box taller, lower row: wider left
+  margin. Re-plotted (plot step only, from the existing .root files, both geometries); the printouts are
+  identical to the committed ones. Website caption and the deck (slide 9, backup 23) updated.
+- Website: links on every cited paper or talk (Lehigh slide 19 on indico, Cui et al. EPJC 80 (2020) 1064,
+  Xie et al. Chin. Phys. C 46 (2022) 064107 = arXiv:2109.08483, meson-structure files at 5e8cfe6), each checked
+  (Crossref for the DOIs). New website rule 6: link and check every citation.
