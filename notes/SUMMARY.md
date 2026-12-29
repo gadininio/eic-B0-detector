@@ -863,11 +863,14 @@ $EIC_DATA/msf_9x130_xl55_3{,_ab}; make_results.sh 15, results/15_kaon_sullivan_c
   old byte offset in the longer file. All outputs complete and as in the dry run. Rule since: no edits of
   make_results.sh while it runs (agreed between the sessions).
 - Signal cutflow as bar charts (2026-12-29; macros/kaon/cutflow_plot.C, plot only, from the fill printouts;
-  cutflow_msfall3_9x130_{old,new}_eme_{truth,reco}): the analysis selection of step 9 table 2 in % of the true signal
-  Lambdas, background stacked. Total efficiency (old / new B0) 11.4 / 4.3 % true e, 9.0 / 3.4 % reco e; purity in the
-  bins 87.2 / 92.0 % (true e), 87.3 / 92.0 % (reco e). The existing printouts have the background only in the bins, so
-  only the last bar has it. kaon_sensitivity.C now also prints "per-step candidates" (S and B of the best pair after
-  each Lambda cut, steps 6-13): after the next fill of section 15 the plot stacks B at every step from the charges on.
+  cutflow_msfall3_9x130_{old,new,both}_eme_{truth,reco}; "both" = the two geometries side by side): the analysis
+  selection of step 9 table 2 as fractions of the true signal Lambdas, eps of each step relative to the previous one.
+  Not drawn: the x_K range of the bins (no cut). Labelled as no cuts: the truth-matched Lambda candidate (100 % in the
+  Sullivan sample, no hadronic final state) and the Q2 range of the bins. Left after the Q2 range (old / new B0, true e):
+  11.6 / 4.4 %. kaon_sensitivity.C now also prints "per-step candidates": per step 6-13 the selected events (a pair
+  passing the Lambda cuts so far; from step 11 the candidate, its Q2, x_K in the bins), split into signal = the signal
+  cutflow (checked in the printout) and background = the rest. The existing printouts lack it, so the plots show the
+  signal only; after the next fill of section 15 they stack the background with the purity from the charges on.
 
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).

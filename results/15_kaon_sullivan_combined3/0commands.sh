@@ -3,7 +3,7 @@
 #
 # RECORD of the commands that produce the files in this folder: for reading, not for running as is. To
 # reproduce the folder use  bash scripts/make_results.sh 15  (the same commands, partly in parallel).
-# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-29, commit 4b5a53e + uncommitted changes.
+# Written by scripts/write_commands.sh from the dry run of scripts/make_results.sh, 2026-12-29, commit ddaddef + uncommitted changes.
 # All commands run from the repository top (~/private/eic/eic-B0-detector) after
 #   source scripts/env.sh; source "$EIC_ROOT_SETUP"
 # The printouts (.txt) are written without ROOT's own messages (make_results.sh filters them out).
@@ -18,8 +18,8 @@
 #   L = 111,632 / sigma_F(111k) + N_2 / sigma_F(2) + N_3 / sigma_F(3),  nGen = 111,632 + N_2 + N_3,  sigma_eff = nGen / L,
 # with N_i and sigma_F(i) from msf_events (generated events in the files present, sigma_F of the _gen.txt summary).
 # Same macros, arguments and plots as section 14 (1 fb^-1). Since 2026-12-29 also the signal cutflow as bar charts
-# (cutflow_plot.C, per geometry and electron, from the fill printouts; background per step once the fill has run with
-# the per-step candidates of kaon_sensitivity.C, before that only after the last cut).
+# (cutflow_plot.C, per geometry and electron and both geometries together, from the fill printouts; background per step
+# once the fill has run with the per-step candidates of kaon_sensitivity.C, before that the signal only).
 
 # (make_results.sh first compiles macros/dis/lambda_dis.C macros/kaon/kaon_kinematics.C macros/kaon/kaon_sensitivity.C macros/kaon/b0_angle_mass.C macros/kaon/lambda_true_kin.C macros/kaon/sens_slide_plot.C macros/kaon/cutflow_plot.C once, so that the parallel runs do not compile them at the same time)
 
@@ -282,6 +282,18 @@ root -l -b -q 'macros/kaon/cutflow_plot.C+("results/15_kaon_sullivan_combined3/s
 # reads:   results/15_kaon_sullivan_combined3/sens_msfall3_9x130_new_eme_reco.txt
 # creates: results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_new_eme_reco.png
 #          results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_new_eme_reco.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/cutflow_plot.C+("results/15_kaon_sullivan_combined3/sens_msfall3_9x130_old_eme_truth,results/15_kaon_sullivan_combined3/sens_msfall3_9x130_new_eme_truth","results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_truth","true e^{-}")'
+# reads:   results/15_kaon_sullivan_combined3/sens_msfall3_9x130_old_eme_truth.txt
+#          results/15_kaon_sullivan_combined3/sens_msfall3_9x130_new_eme_truth.txt
+# creates: results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_truth.png
+#          results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_truth.pdf  (same figure)
+
+root -l -b -q 'macros/kaon/cutflow_plot.C+("results/15_kaon_sullivan_combined3/sens_msfall3_9x130_old_eme_reco,results/15_kaon_sullivan_combined3/sens_msfall3_9x130_new_eme_reco","results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_reco","reco e^{-}")'
+# reads:   results/15_kaon_sullivan_combined3/sens_msfall3_9x130_old_eme_reco.txt
+#          results/15_kaon_sullivan_combined3/sens_msfall3_9x130_new_eme_reco.txt
+# creates: results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_reco.png
+#          results/15_kaon_sullivan_combined3/cutflow_msfall3_9x130_both_eme_reco.pdf  (same figure)
 
 root -l -b -q 'macros/kaon/lambda_true_kin.C+("plot","results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130_fill.root","results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130","Sullivan 9#times130 (1,509,454 events)")' > results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130.txt
 # creates: results/15_kaon_sullivan_combined3/lambda_true_kin_msfall3_9x130.txt

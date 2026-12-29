@@ -1578,3 +1578,13 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
     or background; printed as "per-step candidates" after the cutflow (no existing parser reads it; bin table and
     cutflow unchanged). Compiled (ACLiC, temporary copy); not run on events.
   - Website: the figure (four-way toggle) and three points after the 1.51 M efficiency table.
+- Cutflow plots, user changes: x labels and numbers in the normal font; m_{p pi}, m_Lambda; y title "Fraction of the
+  true signal Lambda [%]"; eps relative to the previous step; no x_K bar (the bin range is no cut, user); step 11
+  "truth-matched Lambda candidate (no cut)" (it moves an event from signal to background when the chosen pair is not the
+  signal one, never removes events; 100 % in the Sullivan sample, no hadronic final state; no Pythia printout has the
+  cutflow); Q2 step "(bins)": it is the range of the bins too (default 1-100 GeV2, band runs 1-500, generator 1-500).
+  New "both" plots (old and new B0 side by side, per electron). User: the signal must stay the same at every step, so
+  the per-step table now counts selected events (each once) and splits them into signal = the signal cutflow (checked:
+  "signal per step = signal cutflow") and background = the rest. User chose: no background in the current plots (the
+  printouts have it only in the bins, which no drawn bar matches once x_K is gone). Compiled kaon_sensitivity.C (temp
+  copy), tested the per-step plot path on an invented printout (/tmp, deleted), made the six plots, website updated.
