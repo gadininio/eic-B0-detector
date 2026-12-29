@@ -1547,3 +1547,19 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Website: links on every cited paper or talk (Lehigh slide 19 on indico, Cui et al. EPJC 80 (2020) 1064,
   Xie et al. Chin. Phys. C 46 (2022) 064107 = arXiv:2109.08483, meson-structure files at 5e8cfe6), each checked
   (Crossref for the DOIs). New website rule 6: link and check every citation.
+
+## 2026-12-29 — kaon SF selections; |t|; cutflow labels
+
+- User asked which selections the kaon SF analysis uses and whether there is a |t| cut. Checked in the code
+  (`kaon_sensitivity.C`): no |t| cut; the results are integrated over the B0 |t| range. The lower edge comes from
+  the 5.5 mrad angle window (|t|min about 0.5 GeV² at x_L ≈ 0.95, about 0.8 GeV² at x_L = 0.6). Found an upper edge
+  in the generator: `EIC_mesonMC.h` sets `minus_t_max = 2`, but `pSMax` is computed with the neutron mass, so for a
+  Λ the sampled sphere gives |t| ≤ 1.80 GeV² (not 2, as `msf_reweight.C` and the entry above say), i.e. Sullivan Λs
+  only up to about 10.5–11.4 mrad. The flux makes that region small (exp factor 30–80× below |t| = 0.5 at
+  x_L = 0.6–0.7); not measured. An upper |t| cut or |t| bins would test kaon-pole dominance (open).
+- The x_K "cut" is only the bin range: events outside the edges are counted as outside the bins.
+- Cutflow labels (`kaon_sensitivity.C`, new `StepNames`): the step names were fixed text, so runs with other bin
+  edges printed "1 < Q2 < 100 GeV2" and "0.001 < x_K < 0.5" although they used x_K 0.001–1 and Q² 1–500 (the counts
+  were right). Now built from the run's bin edges, p(+)/p(-), x_L and mass-window values; identical text for the
+  default runs. Compiled (ACLiC, temporary copy); nothing rerun. The 40 committed printouts with non-default bins
+  (results/13: 10, 14: 8, 15: 4, 17: 18) keep the old labels until their next refill.

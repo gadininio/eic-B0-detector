@@ -44,7 +44,8 @@
 // Signal cutflow (printed after the bin table): events with a true B0-direction Lambda -> p pi- (5.5-20 mrad from the
 //   proton beam, true x_L > xLMin), and how many pass each step in turn: both daughters accepted (own simulated hits in
 //   >= 3 B0 layers), both reconstructed (tracking, truth-matched), scattered electron reconstructed, y cut, Lambda
-//   reconstructed Lambda (from this Lambda's p and pi-), 0.001 < x_K < 0.5 and 1 < Q2 < 100 GeV2 (the bin range); with the
+//   reconstructed Lambda (from this Lambda's p and pi-), x_K and Q2 inside the bin range (default 0.001 < x_K < 0.5 and
+//   1 < Q2 < 100 GeV2; the printout names the range and the cut values of the run); with the
 //   fraction of the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
 //   (migration in) is printed separately.
 // Not included: unfolding (low purity inflates the uncertainty), systematics (flux model, normalization, acceptance),
@@ -227,21 +228,29 @@ bool InTrueRegion(lb0::MCEvent& ev, int lambdaIndex, double Ep, double xLMin) {
 //     tracks -> 11 this pair chosen as the candidate (closest to the Lambda mass) -> 12 Q2 range -> 13 x_K range; 13 / 0 = total
 //     efficiency (= the product of all the step efficiencies of this sequence).
 const int kNSteps = 14;
-const char* kStepName[kNSteps] = {
-    "true Lambda -> p pi-, 5.5-20 mrad, x_L > cut",
-    "both daughters accepted (>= 3 B0 layers)",
-    "both daughters reconstructed (tracking)",
-    "scattered electron reconstructed",
-    "y cut",
-    "both daughter tracks reconstructed (acc x eff)",
-    "charges: p track +, pi track -",
-    "both tracks within 30 mrad of the proton beam",
-    "p(+) / p(-) > 2.5",
-    "x_L(p + pi) > 0.6",
-    "|M(p pi) - M_Lambda| < 10 MeV",
-    "chosen as the Lambda candidate",
-    "1 < Q2 < 100 GeV2",
-    "0.001 < x_K < 0.5"};
+
+// Names of the steps for the printout, with the cut values and the bin range of this run. Until 2026-12-29 they were
+// fixed text, so runs with other values printed the defaults (e.g. the x_K u_v^K band runs, bins 0.001-1 and Q2 1-500,
+// printed "1 < Q2 < 100 GeV2" and "0.001 < x_K < 0.5"); the counts were always those of the actual cuts.
+std::vector<std::string> StepNames(double minRatio, double xLMin, double mWin, const std::vector<double>& xKEdges,
+                                   const std::vector<double>& q2Edges) {
+  std::vector<std::string> names;
+  names.push_back("true Lambda -> p pi-, 5.5-20 mrad, x_L > cut");
+  names.push_back("both daughters accepted (>= 3 B0 layers)");
+  names.push_back("both daughters reconstructed (tracking)");
+  names.push_back("scattered electron reconstructed");
+  names.push_back("y cut");
+  names.push_back("both daughter tracks reconstructed (acc x eff)");
+  names.push_back("charges: p track +, pi track -");
+  names.push_back("both tracks within 30 mrad of the proton beam");
+  names.push_back(Form("p(+) / p(-) > %g", minRatio));
+  names.push_back(Form("x_L(p + pi) > %g", xLMin));
+  names.push_back(Form("|M(p pi) - M_Lambda| < %g MeV", 1000 * mWin));
+  names.push_back("chosen as the Lambda candidate");
+  names.push_back(Form("%g < Q2 < %g GeV2", q2Edges.front(), q2Edges.back()));
+  names.push_back(Form("%g < x_K < %g", xKEdges.front(), xKEdges.back()));
+  return names;
+}
 
 // The two sequences (step numbers)
 const std::vector<int> kDetectorSteps = {0, 1, 2};
@@ -703,11 +712,12 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   auto Ratio = [&](int k, int j) {
     return cutflow[j] > 0 ? 100. * cutflow[k] / cutflow[j] : 0.;
   };
+  const std::vector<std::string> stepNames = StepNames(minRatio, xLMin, mWin, xb, qb);
   auto PrintSequence = [&](const std::vector<int>& steps) {
     for (size_t i = 0; i < steps.size(); ++i) {
       const int k = steps[i];
       const double ofPrevious = i > 0 ? Ratio(k, steps[i - 1]) : 100.;
-      printf("  %2d %-47s %9ld %8.1f%% %11.4g\n", k, kStepName[k], cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
+      printf("  %2d %-47s %9ld %8.1f%% %11.4g\n", k, stepNames[k].c_str(), cutflow[k], ofPrevious, cutflow[k] / (lumiMC / 1e3));
     }
   };
   const int last = kNSteps - 1;
