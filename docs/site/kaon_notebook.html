@@ -447,7 +447,6 @@ window.MathJax = {
             </div>
             <ul>
               <li>Compared with no cut, acceptance and \(\pi^-\) efficiency are higher (the \(\pi^-\) is harder) and the combinatorial background almost disappears.</li>
-              <li>No generated Λ in the B0 has \(|t|\) below about 0.5 GeV²: the B0 starts at 5.5 mrad, so \(p_T\) ≳ 0.5 GeV.</li>
             </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, efficiency and mass</span>
@@ -455,6 +454,9 @@ window.MathJax = {
               <img src="figs/dis_9x130_old_xl06.png" width="2396" height="1052" alt="Lambda-tagged DIS 9x130 with x_L above 0.6: spectrum, acceptance, efficiency, efficiency per B0-direction Λ and mass." loading="lazy">
               <figcaption>Top: spectrum, acceptance, tracking efficiency, A×ε per \(p\pi^-\) decay. Bottom: efficiency per B0-direction Λ, mass with truth and hit seeding (green = truth-labelled signal), main numbers.</figcaption>
             </figure>
+            <ul>
+              <li>No generated Λ in the B0 has \(|t|\) below about 0.5 GeV²: the B0 starts at 5.5 mrad, so \(p_T\) ≳ 0.5 GeV.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_L\) and \(|t|\)</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_xl_t.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_xl_t.png">new B0</button></div></div>
@@ -586,6 +588,25 @@ window.MathJax = {
           </div>
           <span class="label">Result</span>
           <div>
+            <ul>
+              <li>Generated \(x_K\) falls steeply from 0 (median 0.23); the events with y &gt; 0.01 are almost all below \(x_K\) ≈ 0.15.</li>
+              <li>Candidates below the y cut scatter widely at high \(x_K\): the 1000-event hint that the double-angle method could recover them does not hold.</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">\(x_K\) distributions, 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k_xK.png">new B0</button></div></div>
+              <img src="figs/kin_9x130_old_20k_xK.png" width="2096" height="1222" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
+              <figcaption>As in step 3, with 20 000 events.</figcaption>
+            </figure>
+            <ul>
+              <li>Of the 3017 high-\(x_L\) events, 2039 have y &lt; 0.01, 622 have 0.01–0.05 and 356 have y &gt; 0.05. The first 10 000 events alone gave the same picture (hybrid \(x_K\) +0.10 [−0.22, +1.19] old, +0.05 [−0.32, +0.46] new).</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Kinematics, 20 000 events</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k.png">new B0</button></div></div>
+              <img src="figs/kin_9x130_old_20k.png" width="2596" height="1222" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
+              <figcaption>Coverage, y, \(x_K\), \(Q^2\) resolution and x resolution against y for the electron and double-angle methods.</figcaption>
+            </figure>
             <div class="tbl">
               <table>
                 <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding, 20 000 events · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">old B0</th><th class="r">new B0</th></tr></thead>
@@ -602,23 +623,6 @@ window.MathJax = {
                 </tbody>
               </table>
             </div>
-            <ul>
-              <li>Of the 3017 high-\(x_L\) events, 2039 have y &lt; 0.01, 622 have 0.01–0.05 and 356 have y &gt; 0.05. The first 10 000 events alone gave the same picture (hybrid \(x_K\) +0.10 [−0.22, +1.19] old, +0.05 [−0.32, +0.46] new).</li>
-              <li>Generated \(x_K\) falls steeply from 0 (median 0.23); the events with y &gt; 0.01 are almost all below \(x_K\) ≈ 0.15.</li>
-              <li>Candidates below the y cut scatter widely at high \(x_K\): the 1000-event hint that the double-angle method could recover them does not hold.</li>
-            </ul>
-            <figure data-fig>
-              <div class="fig-bar"><span class="label">\(x_K\) distributions, 20 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k_xK.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k_xK.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_20k_xK.png" width="2096" height="1222" alt="x_K distributions with 10000 events: generated and reconstructed, reco per method versus true, event-by-event reco versus true, resolution per method, x_K versus Q2." loading="lazy">
-              <figcaption>As in step 3, with 20 000 events.</figcaption>
-            </figure>
-            <figure data-fig>
-              <div class="fig-bar"><span class="label">Kinematics, 20 000 events</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/kin_9x130_old_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/kin_9x130_new_20k.png">new B0</button></div></div>
-              <img src="figs/kin_9x130_old_20k.png" width="2596" height="1222" alt="DIS kinematics with 10000 events: coverage, y, x_K, Q2 resolution and x resolution versus y." loading="lazy">
-              <figcaption>Coverage, y, \(x_K\), \(Q^2\) resolution and x resolution against y for the electron and double-angle methods.</figcaption>
-            </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, 20 000 events</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_9x130_old_xl06_20k.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_9x130_new_xl06_20k.png">new B0</button></div></div>
@@ -709,6 +713,10 @@ window.MathJax = {
                 </tbody>
               </table>
             </div>
+            <ul>
+              <li>Missed true electrons (about 14 % of events): a third have no ECal cluster attached; the rest fail the \(E/p\) window, mostly with \(E/p &gt; 1.2\) (a cluster that also caught a bremsstrahlung photon). They concentrate in the backward ECal–barrel transition (\(-2 &lt; \eta &lt; -1\)) and near the beam pipe (\(\eta &lt; -3\)).</li>
+              <li>At high y (&gt; 0.2), where the electron is soft, finding drops to 21–50 % and wrong choices appear; few kaon-SF events are there.</li>
+            </ul>
             <div class="tbl">
               <table>
                 <thead><tr><th>20 000 events, \(y_{\mathrm{DA}} &gt; 0.01\)</th><th class="r">old B0: truth → reco e⁻</th><th class="r">new B0: truth → reco e⁻</th></tr></thead>
@@ -721,10 +729,6 @@ window.MathJax = {
                 </tbody>
               </table>
             </div>
-            <ul>
-              <li>Missed true electrons (about 14 % of events): a third have no ECal cluster attached; the rest fail the \(E/p\) window, mostly with \(E/p &gt; 1.2\) (a cluster that also caught a bremsstrahlung photon). They concentrate in the backward ECal–barrel transition (\(-2 &lt; \eta &lt; -1\)) and near the beam pipe (\(\eta &lt; -3\)).</li>
-              <li>At high y (&gt; 0.2), where the electron is soft, finding drops to 21–50 % and wrong choices appear; few kaon-SF events are there.</li>
-            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision with the reconstructed electron</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_9x130_old_20k_recoe.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_9x130_new_20k_recoe.png">new B0</button></div></div>
@@ -761,18 +765,6 @@ window.MathJax = {
           <div>
             <div class="tbl">
               <table>
-                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">Sullivan, old / new B0</th><th class="r">Pythia, old / new B0</th></tr></thead>
-                <tbody>
-                  <tr><td>mean \(x_L\), mean \(|t|\) of B0-direction Λs</td><td class="r">0.67, 0.93 GeV²</td><td class="r">0.72, 1.32 GeV²</td></tr>
-                  <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">44.9 / 15.4 %</td><td class="r">60.0 / 31.8 %</td></tr>
-                  <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">34.6 / 11.1 %</td><td class="r">49.1 / 26.1 %</td></tr>
-                  <tr><td>\(x_L\) / \(|t|\) resolution (RMS)</td><td class="r">0.034 / 0.081 GeV² (old)</td><td class="r">0.036 / 0.098 GeV² (old)</td></tr>
-                  <tr class="hl"><td>selected cross section (electron method, truth e⁻)</td><td class="r">31 / 12 pb</td><td class="r">248 / 132 pb</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="tbl">
-              <table>
                 <thead><tr><th>10 fb⁻¹, S = Sullivan, B = Pythia</th><th class="r">old, truth e⁻</th><th class="r">old, reco e⁻</th><th class="r">new, truth e⁻</th><th class="r">new, reco e⁻</th></tr></thead>
                 <tbody>
                   <tr><td>B/S</td><td class="r">10.7</td><td class="r">11.6</td><td class="r">13.2</td><td class="r">17.8</td></tr>
@@ -787,6 +779,18 @@ window.MathJax = {
               <img src="figs/combine_9x130_old_eme_truth.png" width="1040" height="715" alt="Expected statistical precision per x_K and Q2 bin with the Sullivan sample as signal and Pythia Lambdas as background, compared with signal only." loading="lazy">
               <figcaption>Filled: \(\sqrt{S+B}/S\); open: \(1/\sqrt{S}\); one colour per \(Q^2\) bin. Electron method, \(0.05 &lt; y_e &lt; 0.95\), 10 fb⁻¹.</figcaption>
             </figure>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>9×130, \(x_L &gt; 0.6\), hit seeding · <a class="rows-link" href="#lambda-rows">rows explained</a></th><th class="r">Sullivan, old / new B0</th><th class="r">Pythia, old / new B0</th></tr></thead>
+                <tbody>
+                  <tr><td>mean \(x_L\), mean \(|t|\) of B0-direction Λs</td><td class="r">0.67, 0.93 GeV²</td><td class="r">0.72, 1.32 GeV²</td></tr>
+                  <tr><td>both daughters accepted, per \(p\pi^-\) decay</td><td class="r">44.9 / 15.4 %</td><td class="r">60.0 / 31.8 %</td></tr>
+                  <tr><td>acceptance × efficiency per \(p\pi^-\) decay</td><td class="r">34.6 / 11.1 %</td><td class="r">49.1 / 26.1 %</td></tr>
+                  <tr><td>\(x_L\) / \(|t|\) resolution (RMS)</td><td class="r">0.034 / 0.081 GeV² (old)</td><td class="r">0.036 / 0.098 GeV² (old)</td></tr>
+                  <tr class="hl"><td>selected cross section (electron method, truth e⁻)</td><td class="r">31 / 12 pb</td><td class="r">248 / 132 pb</td></tr>
+                </tbody>
+              </table>
+            </div>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Λ side, Sullivan sample</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/dis_msf_9x130_old_xl06.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/dis_msf_9x130_new_xl06.png">new B0</button></div></div>
@@ -845,6 +849,14 @@ window.MathJax = {
             </div>
             <ul>
               <li>The beam-only \(|t|\) smearing matches an estimate: 0.18 mrad × ~87 GeV gives \(\delta p_T \approx 16\) MeV and \(\delta t \approx 2p_T\,\delta p_T \approx 0.03\) GeV², small next to the detector part.</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Resolution, without vs with the afterburner</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_ab_9x130_new.png">new B0</button></div></div>
+              <img src="figs/compare_ab_9x130_old.png" width="2096" height="1222" alt="Resolution of |t| (total, beam-only, detector-only), x_L, x and x_K, without and with the afterburner." loading="lazy">
+              <figcaption>Top: \(|t|\) reco − true (total), beam-only, detector-only. Bottom: \(x_L\), x and \(x_K\) (electron method). Black: no afterburner; red: afterburner. Legends give the central 68 %.</figcaption>
+            </figure>
+            <ul>
               <li><b>Old-B0 acceptance (follow-up, 2026-12-09):</b> the first comparison showed a rise from 44.9 % to 52.3 % (about 3σ), concentrated at \(\theta_x\) between −7 and 0 mrad. The afterburner moves the vertex by only 0.15 mm in x (36 mm in z) and the Λ direction by less than 0.3 mrad, far too little to move Λs across the B0 edge. Each ddsim job picks its own random seed, so the Λ decays of the two productions are independent. Both samples were therefore simulated again, from the same generated events, with new seeds.</li>
             </ul>
             <div class="table-wrap">
@@ -862,12 +874,6 @@ window.MathJax = {
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ab_acceptance_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ab_acceptance_9x130_new.png">new B0</button></div></div>
               <img src="figs/ab_acceptance_9x130_old.png" width="2096" height="1272" alt="Acceptance versus theta_x, theta_y, phi, decay z and x, y at 6 m, without and with the afterburner, old B0." loading="lazy">
               <figcaption>Black: no afterburner; red: afterburner (run 1). The difference sits at \(\theta_x\) from −7 to 0 mrad; the re-simulation shows it is a fluctuation.</figcaption>
-            </figure>
-            <figure data-fig>
-              <div class="fig-bar"><span class="label">Resolution, without vs with the afterburner</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/compare_ab_9x130_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/compare_ab_9x130_new.png">new B0</button></div></div>
-              <img src="figs/compare_ab_9x130_old.png" width="2096" height="1222" alt="Resolution of |t| (total, beam-only, detector-only), x_L, x and x_K, without and with the afterburner." loading="lazy">
-              <figcaption>Top: \(|t|\) reco − true (total), beam-only, detector-only. Bottom: \(x_L\), x and \(x_K\) (electron method). Black: no afterburner; red: afterburner. Legends give the central 68 %.</figcaption>
             </figure>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Acceptance, without vs with the afterburner</span>
@@ -1154,17 +1160,6 @@ window.MathJax = {
               <li><b>Model separation</b>, |CSM − SCI|/2 relative to the mean: 36 / 22 / 14 % at \(x_K\) = 0.0014 / 0.0063 / 0.014, 1 % at 0.06, 7–8 % at 0.14–0.28. Statistically the low-\(x_K\) bins separate the models clearly, and the 0.1–0.4 bins at about 1σ with the old B0. But at \(x_K \lesssim 0.05\) \(F_2^K\) is dominated by the sea, so the recipe's assumption \(\delta(x u_v)/x u_v = \delta F_2^K/F_2^K\) fails there, and the valence curves alone do not describe the measurement.</li>
               <li><b>Gluon</b> (added 2026-12-21, right panels): the glue fits of the same file, plotted as \(x_K g^K(x_K;\zeta_5) \times (10 x_K)^2\) like the group does. SCI peaks at 1.68 (\(x_K\) = 0.31), CSM at 1.55 (0.27). Separation, relative to the mean: 80 / 59 / 43 / 27 % at \(x_K\) = 0.0014 / 0.0063 / 0.014 / 0.028, 11 % at 0.06, 1–4 % at 0.14–0.28. Within the band's reach the two gluon models differ only below \(x_K \approx 0.05\).</li>
               <li>Not included (as in the slide): kaon-flux model and \(|t|\) extrapolation, unfolding, other systematics, the evolution of each \(Q^2\) to \(\zeta_5\).</li>
-              <li><b>True vs reconstructed electron</b> (2026-12-22): "true e⁻" is the truth-matched reconstructed electron track (<code>ScatteredElectronsTruth</code>); "reco e⁻" is the highest-\(p_T\) negative candidate of EICrecon's <code>ReconstructedElectrons</code> (a track with an ECal cluster and 0.9 ≤ E/p ≤ 1.2). Both use the same track, so the difference is only the electron-ID efficiency. With the reco e⁻ the \(x_K &gt; 0.1\) bins lose about 75 % of their events (15–25 % at low \(x_K\)), and the band there is about 2× wider (0.82 M sample, 0.2–0.4 bin: 6.9 → 13.8 % old B0, 10.6 → 23.8 % new B0).</li>
-              <li><b>Why the electron ID fails at high \(x_K\)</b> (diagnostics, 111k, the band's selection; the per-bin counts reproduce the band's exactly): the true electron is kept in 90 % of the events at \(\eta\) = −4 to −2 (backward ECal, E/p peak 0.99), 56 % at −2 to −1.5, 20 % at −1.5 to −0.5 (61 % without a cluster; in the barrel E/p peaks at 1.16–1.20, at the cut) and 12 % above. The selected Λs have \(x_L \lesssim 0.85\), so \(x_K &gt; 0.4\) needs \(x &gt; 0.06\), i.e. \(Q^2 \gtrsim 14\) GeV² and \(\eta &gt; -1.8\): exactly where the ID fails. Why the barrel has no cluster: see "Electron ID by cluster scheme" below.</li>
-              <li><b>Why the band stops at \(x_K \approx 0.6\)</b>: the last bin is 0.4–1, and true high-\(x_K\) events are reconstructed far lower, because the electron-method x is underestimated (median \(x_{reco}/x_{true}\) = 0.14 / 0.046 / 0.015 in the true 0.1–0.2 / 0.2–0.4 / 0.4–1 bins). The Λ side is not the cause: the \((1-x_L)\) factor is 1.00–1.02 and the \(x_L\) resolution about ±0.03. The cause is events at small true y that pass the \(y_e &gt; 0.05\) cut (next point).</li>
-              <li><b>y check</b> (2026-12-23; 111k, old B0, true e⁻; new B0 the same within statistics): below true y ≈ 0.05 the electron-method \(y_e\) no longer follows the true y but stays at about 0.05–0.1, so events well below the cut pass it, and \(x = Q^2/(s\,y)\) comes out far too small. In the true \(x_K\) bins 0.04–0.1 / 0.1–0.2 / 0.2–0.4 / 0.4–1, 56 / 70 / 81 / 97 % of the selected signal has true y &lt; 0.05, with median \(x_{reco}/x_{true}\) = 0.20 / 0.070 / 0.038 / 0.015; with true y ≥ 0.05 it is 0.96–1.00 in every bin. These events land at reconstructed \(x_K\) = 0.004–0.04 (19–41 % of those bins); the high reconstructed bins stay clean (≤ 8 %). So the band's reach is set by the few correctly measured high-\(x_K\) events: at 9×130, \(x_K &gt; 0.4\) with y ≥ 0.05 needs \(Q^2 \gtrsim 14\) GeV² (111k: 40 such events in the 0.2–0.4 bin, 5 in 0.4–1). Tighter \(y_e\) cuts (0.1, 0.2) do not raise the stability and cut the signal 2–8× at \(x_K\) = 0.01–0.4. The double-angle and Sigma methods need the hadronic final state, which the Sullivan sample does not have.</li>
-              <li><b>Electron ID by cluster scheme</b> (2026-12-23; <code>kaon_electron_id.C</code>, <code>ElectronMatch.h</code>; 111k): E/p of the track with E from (1) the cluster EICrecon attaches by MC truth (what reco e⁻ uses), (2) EICrecon's own position match (<code>TrackClusterMatches</code>: the track projected on the calorimeter face, nearest cluster within \(\Delta R(\eta,\phi) &lt; 0.5\); EICrecon uses it only for particle flow), (3) the barrel ScFi and imaging clusters of the electron's MC particle. True e⁻ track, old B0: at \(\eta\) = −4 to −2 both EICrecon schemes find a cluster (E/p 1.00, 91 % in 0.9–1.2); at −2 to −1.5, 70 % (truth) / 49 % (position); in the barrel (−1.5 to −0.5) only 32 / 31 %, yet 99 % have a ScFi cluster. The showers are there, but the merged barrel collection both schemes use (<code>EcalBarrelClusters</code>, imaging + ScFi) mostly lacks them. Barrel E/p peaks at 1.16 (merged) and 1.22 (ScFi); the merged energy is the ScFi energy (imaging alone ≈ 0.98; adding the two double counts). Per true \(x_K\) bin the efficiency is flat (reco e⁻ ≈ 80 %), because most true high-\(x_K\) events have a backward electron (true y &lt; 0.05); the losses are in the barrel (true \(Q^2 \gtrsim 9\) GeV², about 20 % kept), i.e. among the correctly measured high-\(x_K\) events.</li>
-              <li><b>Realistic electron</b> (2026-12-23; <code>kaon_sensitivity.C</code> electron mode "real"): no truth at all, EICrecon's rule (first cluster, 0.9 ≤ E/p ≤ 1.2, highest-\(p_T\) negative candidate) on its position matches. It picks the same track as reco e⁻ in all 21,798 events (old B0) where both find one, and never another track; it is 1–3 points less efficient (\(\eta\) = −2 to −1.5), and its band is almost the same as reco e⁻'s (integrated precision 0.81 vs 0.80 % old B0, 1.28 vs 1.24 % new B0). The calorimeter collections are only in the 111k files (batches 2 and 3 are slimmed). Purity against π⁻ cannot be judged on Sullivan events (almost no other negative tracks).</li>
-              <li><b>Fixed reco e⁻</b> (2026-12-23; <code>kaon_band_diagnostics.C</code> part (d), tables (d1)/(d2) of <code>diag_msf111k_9x130_*.txt</code>; 111k): the band-selected events with the true e⁻. When EICrecon attached no cluster to the true e⁻ track and chose no electron, the track gets its largest barrel ScFi cluster of the same MC particle (EICrecon's truth rule, applied to <code>EcalBarrelScFiClusters</code> instead of the merged collection) and is kept if its E/p is in a window: A = 0.9–1.2 (EICrecon), B = 0.9–1.2 × the barrel ScFi peak (1.13 old / 1.16 new B0), C = 0.9–2. Old B0, barrel (\(\eta\) = −1.5 to −0.5, 298 events): kept 22 % with reco e⁻ → 44 / 50 / 68 % (A / B / C); \(\eta\) = −2 to −1.5: 49 → 66 / 65 / 77 %; endcap unchanged (87 %). Per reconstructed \(x_K\): 0.1–0.2 25 → 31 / 37 / 63 %, 0.2–0.4 32 → 32 / 34 / 47 %. New B0 the same pattern (barrel 22 → 51 / 58 / 72 %). In the barrel 203 of 298 events have no EICrecon cluster, and 202 of those have a ScFi cluster; its E/p peaks near 1.1 with a long tail above 2, so the wide window recovers most. Still lost with C: a third of the barrel (no track, an EICrecon cluster with E/p &gt; 1.2, ScFi E/p &gt; 2). Like reco e⁻, this uses MC truth to attach the cluster; the π⁻ cost of a wide window is still to do.</li>
-              <li><b>Check: the ScFi cluster by position</b> (2026-12-23; table (d3) and the bottom row of the figure below; <code>em::ScFiPosition</code>): the same recovered tracks, but the ScFi cluster chosen without truth, as the one nearest in (\(\eta, \phi\)) to where the track crosses the barrel ECal front face (<code>CalorimeterTrackProjections</code>, r = 825 mm), within \(\Delta R &lt; 0.5\). This is our copy of the idea of EICrecon's position matching (<code>TrackClusterMatch</code>), applied to the ScFi clusters; EICrecon's own matches use only the merged collection. It is not a truth-free electron: the track is still the true e⁻ track, events with an EICrecon cluster still use reco e⁻, and the windows come from the true-e⁻ distribution. Old B0, barrel: 137 of the 203 recoverable tracks (67.5 %) get a cluster within \(\Delta R &lt; 0.5\), and 136 of those are the truth cluster (nearest cluster at \(\Delta R\) 0.34 median, 0.06–0.71 for 68 %). Kept, truth vs position: 44 vs 43 % (0.9–1.2), 50 vs 50 % (around the peak), 68 vs 59 % (0.9–2); new B0 51 / 58 / 72 vs 51 / 55 / 66 %. The tracks without a position match are almost all from the E/p tail (barrel, old B0: 92 vs 89 clusters at E/p 0.9–1.35, 106 vs 44 above 1.35): the tail clusters lie mostly far from the track's projection. A possible reason, not checked: the electron radiated before the tracker measured it, so p is low, the track bends more, and the truth-associated cluster also holds the photon's energy. The user chose not to pursue the position match for now.</li>
-              <li><b>E/p windows</b> (2026-12-24; <code>kaon_ep_windows.C</code>, <code>results/16_kaon_ep_windows</code>, make_results.sh 16; tables (e1)/(e4) of <code>ep_msf23_9x130_*.txt</code> and the two figures below): batches 2 and 3 of the Sullivan production, after their re-simulation of 2026-12-23/24 with the calorimeter collections (the same events: same input and Geant4 seeds, files replaced in place; batch 3 old B0 s2288 not redone), 1.40 M events per geometry; band selection with the true e⁻ (44,951 events old B0, 16,863 new B0). Each negative track gets three kinds of cluster: EICrecon (the cluster EICrecon attached), ScFi fix (tracks without one: the largest truth-associated barrel ScFi cluster, as in the fixed reco e⁻ above, now for every track) and inclusive (EICrecon if any, else ScFi fix); regions endcap \(\eta\) −4 to −2, transition −2 to −1.5, barrel −1.5 to 1.3. The pick follows EICrecon: the candidate with the largest head-on \(p_T\). E/p of the truth-matched track, old B0 (table (e1)): ScFi fix in the barrel peaks at ~1.15 with a long, slowly falling tail to 3 and beyond (33.6 / 58.7 / 71.8 / 92.4 % within 0.9–1.2 / 1.6 / 2.0 / 3.0), in the transition 45.3 / 67.1 / 79.0 / 86.9 %; EICrecon in the barrel (merged cluster, only 1,304 tracks) 66.0 % within 0.9–1.2 but 95.9 % within 0.9–1.6, in the transition 75.9 % with a low-side tail (0.8–2.0: 83.9 %), in the endcap 86.9 % (0.9–2.0: 95.5 %). Electron picked, % of the band-selected events, old B0, lower edge 0.9, no fix → upper edge 1.2 / 1.6 / 2.0 / 3.0 (table (e4), every 0.05 step there): ScFi-fix window (EICrecon clusters keep 0.9–1.2): barrel 21.6 → 44.2 / 61.0 / 69.9 / 83.7, transition 51.8 → 66.1 / 73.0 / 76.8 / 79.3, all \(\eta\) 75.5 → 79.8 / 82.3 / 83.7 / 85.4. EICrecon window alone: endcap 86.8 → 86.8 / 93.4 / 95.4 / 97.3, but the transition and barrel stay at or below 54 / 32 % (most of their electrons have no EICrecon cluster). One common window: barrel 44.2 / 70.8 / 79.9 / 93.7 (61.0 already at 1.3: both barrel peaks sit near 1.15), transition 66.1 / 74.8 / 78.7 / 81.6, all \(\eta\) 79.8 / 88.4 / 91.4 / 94.5. New B0 within ~2 points; a lower edge of 0.8 adds up to ~5 points, most in the transition. A wrong track is picked in at most 0.01 % of the events for every window, because the Sullivan events have no hadronic final state (10 other negative tracks with a cluster in the 44,951 old-B0 events): this sample measures what a wider window gains, not what it costs. The cost needs a sample with the hadronic final state (e.g. the Pythia DIS sample).</li>
-              <li><b>Fate of the true e⁻ with reco e⁻, full sample</b> (2026-12-27, for the supervisor slides; <code>kaon_ep_windows.C</code> part (3), section 16 refilled, table (e5), figures below): the electron-identification figure of step 13 (111k) on batches 2+3 (1.40 M events), with the tracks without an EICrecon cluster split by whether a barrel ScFi cluster exists. % of the band-selected events, old / new B0: endcap (33,776 / 12,569 events) picked 86.8 / 87.3, E/p &gt; 1.2 12.2 / 11.8; transition (7,193 / 2,776) picked 51.8 / 51.8, no EICrecon cluster but a ScFi cluster 31.7 / 30.3, E/p &lt; 0.9 13.9 / 14.8; barrel (−1.5 to 1.5 here, the histogram's bins; 3,982 / 1,518) picked 21.6 / 21.5, ScFi only 67.1 / 66.4, E/p &gt; 1.2 10.2 / 10.9. No cluster at all ≤ 0.1 %: every electron that lost its EICrecon cluster still has a ScFi cluster. The refill left tables (e1)–(e4) unchanged. Also new: the E/p of the three kinds of cluster overlaid (barrel, new B0: mean 1.14 EICrecon, 1.56 ScFi cluster only, 1.41 fixed e⁻), the means in the E/p figure, no grid in the scans. Band figures of make_results.sh sections 15 and 17 re-plotted: legend “1.51 M evts”, fixed 0.9–1.6 in cyan.</li>
-              <li><b>ScFi cluster where EICrecon attached one</b> (2026-12-24, same macro and section; table (e4), the E/p figure's two lower rows and the scan figure's last four buttons): two more kinds of cluster, the largest truth ScFi cluster for every track ("ScFi all") and the EcalEndcapN cluster (when it is the EICrecon one) plus the ScFi-all cluster ("sum"; the merged barrel cluster is left out, as it holds the ScFi energy). Two variants of the common window: ScFi-all in the transition and barrel; sum in the transition and ScFi-all in the barrel (each falls back to the inclusive cluster; endcap unchanged). Electron picked, old B0, lower edge 0.9, upper edge 1.2 / 1.6 / 2.0 / 3.0: barrel, common window 44.2 / 70.8 / 79.9 / 93.7 → ScFi-all 44.4 / 71.2 / 80.3 / 94.2 (only 1,304 barrel electrons have an EICrecon cluster); transition, common window 66.1 / 74.8 / 78.7 / 81.6 → ScFi-all 59.1 / 67.8 / 72.0 / 74.7 (worse: the EcalEndcapN energy is lost) → sum 63.4 / 78.2 / 82.6 / 85.5 (worse at 1.2, equal at 1.3, +2.4 at 1.4 and +3.4 to +3.9 from 1.6 on); all \(\eta\), common 79.8 / 88.4 / 91.4 / 94.5 → sum 79.3 / 89.0 / 92.0 / 95.2. In the transition the sum moves the electron's E/p up and narrows its low-side tail (table (e1): 63.5 / 78.2 / 82.7 % within 0.9–1.2 / 1.6 / 2.0, inclusive 66.2 / 74.8 / 78.8 %). New B0 the same pattern (transition at 2.0: common 77.7, ScFi-all 70.5, sum 81.7 %).</li>
             </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\): DSE-SCI, DSE-CSM and the projected band, 111k sample</span>
@@ -1178,30 +1173,45 @@ window.MathJax = {
               <img src="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.png" width="1596" height="622" alt="The projected x_K band drawn only for bins with at least 10 simulated signal events, for comparison with the 3-event threshold." loading="lazy">
               <figcaption>As above, but bins with fewer than 10 simulated signal events not drawn (the threshold until 2026-12-22); compare with the same variant in the figure above (3 events). <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_truth_minmc10_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>True vs reconstructed electron</b> (2026-12-22): "true e⁻" is the truth-matched reconstructed electron track (<code>ScatteredElectronsTruth</code>); "reco e⁻" is the highest-\(p_T\) negative candidate of EICrecon's <code>ReconstructedElectrons</code> (a track with an ECal cluster and 0.9 ≤ E/p ≤ 1.2). Both use the same track, so the difference is only the electron-ID efficiency. With the reco e⁻ the \(x_K &gt; 0.1\) bins lose about 75 % of their events (15–25 % at low \(x_K\)), and the band there is about 2× wider (0.82 M sample, 0.2–0.4 bin: 6.9 → 13.8 % old B0, 10.6 → 23.8 % new B0).</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True vs reconstructed electron, per B0 geometry</span>
                 <div class="seg" role="group" aria-label="sample"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_ecomp_uv.png">valence, 111k</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_ecomp_glue.png">gluon, 111k</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_ecomp_uv.png">valence, 0.82 M</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msfall_9x130_eme_ecomp_glue.png">gluon, 0.82 M</button></div></div>
               <img src="figs/pdfband_msf111k_9x130_eme_ecomp_uv.png" width="1596" height="622" alt="Left old B0, right new B0: projected band with the true electron (darker) and with the reconstructed electron (lighter, behind), with the DSE-SCI and DSE-CSM curves." loading="lazy">
               <figcaption>Left: old B0, right: new B0. Darker band: true (truth-matched) e⁻; lighter band behind: reconstructed e⁻ (EICrecon electron ID). Main band only (data statistics ⊕ 2.5 %), bins with ≥ 3 simulated events. <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_ecomp_uv.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>Why the electron ID fails at high \(x_K\)</b> (diagnostics, 111k, the band's selection; the per-bin counts reproduce the band's exactly): the true electron is kept in 90 % of the events at \(\eta\) = −4 to −2 (backward ECal, E/p peak 0.99), 56 % at −2 to −1.5, 20 % at −1.5 to −0.5 (61 % without a cluster; in the barrel E/p peaks at 1.16–1.20, at the cut) and 12 % above. The selected Λs have \(x_L \lesssim 0.85\), so \(x_K &gt; 0.4\) needs \(x &gt; 0.06\), i.e. \(Q^2 \gtrsim 14\) GeV² and \(\eta &gt; -1.8\): exactly where the ID fails. Why the barrel has no cluster: see "Electron ID by cluster scheme" below.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: identification of the scattered electron, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_eid.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_eid.png">new B0</button></div></div>
               <img src="figs/diag_msf111k_9x130_old_eid.png" width="1796" height="1072" alt="Eta and energy of the true scattered electron, and what happens to it in the electron identification versus eta, x_K and Q2; E/p in eta slices." loading="lazy">
               <figcaption>Signal events (true Λ in 5.5–20 mrad, \(x_L &gt; 0.6\)): \(\eta\) and energy of the true scattered electron; fraction of events per category (no track, no ECal cluster, E/p &lt; 0.9, E/p &gt; 1.2, chosen as the electron) vs \(\eta\), true \(x_K\) and true \(Q^2\); E/p of the true electron's track (first cluster) in \(\eta\) slices, with the 0.9 and 1.2 cuts. <a class="pdf" href="figs/diag_msf111k_9x130_old_eid.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>Why the band stops at \(x_K \approx 0.6\)</b>: the last bin is 0.4–1, and true high-\(x_K\) events are reconstructed far lower, because the electron-method x is underestimated (median \(x_{reco}/x_{true}\) = 0.14 / 0.046 / 0.015 in the true 0.1–0.2 / 0.2–0.4 / 0.4–1 bins). The Λ side is not the cause: the \((1-x_L)\) factor is 1.00–1.02 and the \(x_L\) resolution about ±0.03. The cause is events at small true y that pass the \(y_e &gt; 0.05\) cut (next point).</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: \(x_K\) migration, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_mig.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_mig.png">new B0</button></div></div>
               <img src="figs/diag_msf111k_9x130_old_mig.png" width="1796" height="1072" alt="Migration matrices of the band's x_K bins with the true and reconstructed electron, the two factors of x_K reco over true, and the x_L resolution." loading="lazy">
               <figcaption>Band selection: fraction of each true \(x_K\) bin reconstructed in each bin ("out" = outside the bins), with the true and the reconstructed electron; electron-ID categories vs reconstructed \(x_K\); \(x_{reco}/x_{true}\) and \((1-x_{L,true})/(1-x_{L,reco})\) vs true \(x_K\) (red: median); \(x_L\) resolution of the Λ candidate. <a class="pdf" href="figs/diag_msf111k_9x130_old_mig.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>y check</b> (2026-12-23; 111k, old B0, true e⁻; new B0 the same within statistics): below true y ≈ 0.05 the electron-method \(y_e\) no longer follows the true y but stays at about 0.05–0.1, so events well below the cut pass it, and \(x = Q^2/(s\,y)\) comes out far too small. In the true \(x_K\) bins 0.04–0.1 / 0.1–0.2 / 0.2–0.4 / 0.4–1, 56 / 70 / 81 / 97 % of the selected signal has true y &lt; 0.05, with median \(x_{reco}/x_{true}\) = 0.20 / 0.070 / 0.038 / 0.015; with true y ≥ 0.05 it is 0.96–1.00 in every bin. These events land at reconstructed \(x_K\) = 0.004–0.04 (19–41 % of those bins); the high reconstructed bins stay clean (≤ 8 %). So the band's reach is set by the few correctly measured high-\(x_K\) events: at 9×130, \(x_K &gt; 0.4\) with y ≥ 0.05 needs \(Q^2 \gtrsim 14\) GeV² (111k: 40 such events in the 0.2–0.4 bin, 5 in 0.4–1). Tighter \(y_e\) cuts (0.1, 0.2) do not raise the stability and cut the signal 2–8× at \(x_K\) = 0.01–0.4. The double-angle and Sigma methods need the hadronic final state, which the Sullivan sample does not have.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Diagnostics: y of the selected signal, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_y.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_y.png">new B0</button></div></div>
               <img src="figs/diag_msf111k_9x130_old_y.png" width="1796" height="1072" alt="Reconstructed y versus true y, x reco over x true versus true y, Q2 reconstructed versus true, the fraction with true y below 0.05 per true x_K bin, and the stability with tighter y cuts." loading="lazy">
               <figcaption>Band selection: \(y_e\) vs true y with the true and the reconstructed e⁻; \(x_{reco}/x_{true}\) vs true y (dotted: y = 0.05); \(Q^2_e\) vs true \(Q^2\) (red: medians); fraction of the selected signal with true y &lt; 0.05 per true \(x_K\) bin; stability per true \(x_K\) bin with \(y_e\) &gt; 0.05 (the band), 0.1 and 0.2 (true e⁻). <a class="pdf" href="figs/diag_msf111k_9x130_old_y.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>Electron ID by cluster scheme</b> (2026-12-23; <code>kaon_electron_id.C</code>, <code>ElectronMatch.h</code>; 111k): E/p of the track with E from (1) the cluster EICrecon attaches by MC truth (what reco e⁻ uses), (2) EICrecon's own position match (<code>TrackClusterMatches</code>: the track projected on the calorimeter face, nearest cluster within \(\Delta R(\eta,\phi) &lt; 0.5\); EICrecon uses it only for particle flow), (3) the barrel ScFi and imaging clusters of the electron's MC particle. True e⁻ track, old B0: at \(\eta\) = −4 to −2 both EICrecon schemes find a cluster (E/p 1.00, 91 % in 0.9–1.2); at −2 to −1.5, 70 % (truth) / 49 % (position); in the barrel (−1.5 to −0.5) only 32 / 31 %, yet 99 % have a ScFi cluster. The showers are there, but the merged barrel collection both schemes use (<code>EcalBarrelClusters</code>, imaging + ScFi) mostly lacks them. Barrel E/p peaks at 1.16 (merged) and 1.22 (ScFi); the merged energy is the ScFi energy (imaging alone ≈ 0.98; adding the two double counts). Per true \(x_K\) bin the efficiency is flat (reco e⁻ ≈ 80 %), because most true high-\(x_K\) events have a backward electron (true y &lt; 0.05); the losses are in the barrel (true \(Q^2 \gtrsim 9\) GeV², about 20 % kept), i.e. among the correctly measured high-\(x_K\) events.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Electron ID: E/p by cluster scheme, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/eid_msf111k_9x130_old_ep.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/eid_msf111k_9x130_new_ep.png">new B0</button></div></div>
@@ -1214,12 +1224,29 @@ window.MathJax = {
               <img src="figs/eid_msf111k_9x130_old_eff.png" width="1596" height="1172" alt="Fraction of the signal events with the true electron track, with reco and realistic electron equal to it, and with another track chosen, versus true eta, Q2 and x_K; fraction of true electron tracks with a cluster per scheme versus eta." loading="lazy">
               <figcaption>Fraction of the signal events with the true e⁻ track, with reco e⁻ or realistic e⁻ = that track, and with another track chosen (dashed), vs the true \(\eta\), \(Q^2\) and \(x_K\); bottom right: fraction of the true e⁻ tracks with a cluster in each scheme vs \(\eta\). <a class="pdf" href="figs/eid_msf111k_9x130_old_eff.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>Realistic electron</b> (2026-12-23; <code>kaon_sensitivity.C</code> electron mode "real"): no truth at all, EICrecon's rule (first cluster, 0.9 ≤ E/p ≤ 1.2, highest-\(p_T\) negative candidate) on its position matches. It picks the same track as reco e⁻ in all 21,798 events (old B0) where both find one, and never another track; it is 1–3 points less efficient (\(\eta\) = −2 to −1.5), and its band is almost the same as reco e⁻'s (integrated precision 0.81 vs 0.80 % old B0, 1.28 vs 1.24 % new B0). The calorimeter collections are only in the 111k files (batches 2 and 3 are slimmed). Purity against π⁻ cannot be judged on Sullivan events (almost no other negative tracks).</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">\(x_K u_v^K\) band with the realistic electron, 111k</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/pdfband_msf111k_9x130_eme_real_old.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_real_new.png">new B0</button><button type="button" aria-pressed="false" data-src="figs/pdfband_msf111k_9x130_eme_real_both.png">both</button></div></div>
               <img src="figs/pdfband_msf111k_9x130_eme_real_old.png" width="1596" height="622" alt="The projected x_K band with the realistic electron (EICrecon position match, no truth), with the DSE-SCI and DSE-CSM curves." loading="lazy">
               <figcaption>As the band figure above, with the realistic e⁻ (EICrecon's position-matched cluster, no truth); compare with the reco e⁻ buttons there. <a class="pdf" href="figs/pdfband_msf111k_9x130_eme_real_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>Fixed reco e⁻</b> (2026-12-23; <code>kaon_band_diagnostics.C</code> part (d), tables (d1)/(d2) of <code>diag_msf111k_9x130_*.txt</code>; 111k): the band-selected events with the true e⁻. When EICrecon attached no cluster to the true e⁻ track and chose no electron, the track gets its largest barrel ScFi cluster of the same MC particle (EICrecon's truth rule, applied to <code>EcalBarrelScFiClusters</code> instead of the merged collection) and is kept if its E/p is in a window: A = 0.9–1.2 (EICrecon), B = 0.9–1.2 × the barrel ScFi peak (1.13 old / 1.16 new B0), C = 0.9–2. Old B0, barrel (\(\eta\) = −1.5 to −0.5, 298 events): kept 22 % with reco e⁻ → 44 / 50 / 68 % (A / B / C); \(\eta\) = −2 to −1.5: 49 → 66 / 65 / 77 %; endcap unchanged (87 %). Per reconstructed \(x_K\): 0.1–0.2 25 → 31 / 37 / 63 %, 0.2–0.4 32 → 32 / 34 / 47 %. New B0 the same pattern (barrel 22 → 51 / 58 / 72 %). In the barrel 203 of 298 events have no EICrecon cluster, and 202 of those have a ScFi cluster; its E/p peaks near 1.1 with a long tail above 2, so the wide window recovers most. Still lost with C: a third of the barrel (no track, an EICrecon cluster with E/p &gt; 1.2, ScFi E/p &gt; 2). Like reco e⁻, this uses MC truth to attach the cluster; the π⁻ cost of a wide window is still to do.</li>
+              <li><b>Check: the ScFi cluster by position</b> (2026-12-23; table (d3) and the bottom row of the figure below; <code>em::ScFiPosition</code>): the same recovered tracks, but the ScFi cluster chosen without truth, as the one nearest in (\(\eta, \phi\)) to where the track crosses the barrel ECal front face (<code>CalorimeterTrackProjections</code>, r = 825 mm), within \(\Delta R &lt; 0.5\). This is our copy of the idea of EICrecon's position matching (<code>TrackClusterMatch</code>), applied to the ScFi clusters; EICrecon's own matches use only the merged collection. It is not a truth-free electron: the track is still the true e⁻ track, events with an EICrecon cluster still use reco e⁻, and the windows come from the true-e⁻ distribution. Old B0, barrel: 137 of the 203 recoverable tracks (67.5 %) get a cluster within \(\Delta R &lt; 0.5\), and 136 of those are the truth cluster (nearest cluster at \(\Delta R\) 0.34 median, 0.06–0.71 for 68 %). Kept, truth vs position: 44 vs 43 % (0.9–1.2), 50 vs 50 % (around the peak), 68 vs 59 % (0.9–2); new B0 51 / 58 / 72 vs 51 / 55 / 66 %. The tracks without a position match are almost all from the E/p tail (barrel, old B0: 92 vs 89 clusters at E/p 0.9–1.35, 106 vs 44 above 1.35): the tail clusters lie mostly far from the track's projection. A possible reason, not checked: the electron radiated before the tracker measured it, so p is low, the track bends more, and the truth-associated cluster also holds the photon's energy. The user chose not to pursue the position match for now.</li>
+            </ul>
+            <figure data-fig>
+              <div class="fig-bar"><span class="label">Reco e⁻ vs fixed reco e⁻ (barrel ScFi cluster by truth, top; by position, bottom), 111k</span>
+                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_fix.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_fix.png">new B0</button></div></div>
+              <img src="figs/diag_msf111k_9x130_old_fix.png" width="1796" height="1122" alt="Fraction of the band-selected events kept with the reco electron and with the fixed reco electron in three E/p windows, versus reconstructed x_K and versus eta of the true electron; ScFi E/p of the recovered tracks with the windows." loading="lazy">
+              <figcaption>Band-selected signal with the true e⁻: fraction kept with EICrecon's reco e⁻ (orange) and with the fixed reco e⁻ (true e⁻ track without an EICrecon cluster gets its largest barrel ScFi cluster) in the windows E/p 0.9–1.2 (green), 0.9–1.2 × the barrel peak (red) and 0.9–2 (magenta), vs reconstructed \(x_K\) (left) and \(\eta\) of the true e⁻ (middle); right: ScFi E/p of the tracks the fix can recover (black: all, blue: barrel), with the windows. Top row: ScFi cluster by truth; bottom row: the ScFi cluster nearest to the track's projection (no truth), window B from its own peak. <a class="pdf" href="figs/diag_msf111k_9x130_old_fix.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <ul>
+              <li><b>E/p windows</b> (2026-12-24; <code>kaon_ep_windows.C</code>, <code>results/16_kaon_ep_windows</code>, make_results.sh 16; tables (e1)/(e4) of <code>ep_msf23_9x130_*.txt</code> and the two figures below): batches 2 and 3 of the Sullivan production, after their re-simulation of 2026-12-23/24 with the calorimeter collections (the same events: same input and Geant4 seeds, files replaced in place; batch 3 old B0 s2288 not redone), 1.40 M events per geometry; band selection with the true e⁻ (44,951 events old B0, 16,863 new B0). Each negative track gets three kinds of cluster: EICrecon (the cluster EICrecon attached), ScFi fix (tracks without one: the largest truth-associated barrel ScFi cluster, as in the fixed reco e⁻ above, now for every track) and inclusive (EICrecon if any, else ScFi fix); regions endcap \(\eta\) −4 to −2, transition −2 to −1.5, barrel −1.5 to 1.3. The pick follows EICrecon: the candidate with the largest head-on \(p_T\). E/p of the truth-matched track, old B0 (table (e1)): ScFi fix in the barrel peaks at ~1.15 with a long, slowly falling tail to 3 and beyond (33.6 / 58.7 / 71.8 / 92.4 % within 0.9–1.2 / 1.6 / 2.0 / 3.0), in the transition 45.3 / 67.1 / 79.0 / 86.9 %; EICrecon in the barrel (merged cluster, only 1,304 tracks) 66.0 % within 0.9–1.2 but 95.9 % within 0.9–1.6, in the transition 75.9 % with a low-side tail (0.8–2.0: 83.9 %), in the endcap 86.9 % (0.9–2.0: 95.5 %). Electron picked, % of the band-selected events, old B0, lower edge 0.9, no fix → upper edge 1.2 / 1.6 / 2.0 / 3.0 (table (e4), every 0.05 step there): ScFi-fix window (EICrecon clusters keep 0.9–1.2): barrel 21.6 → 44.2 / 61.0 / 69.9 / 83.7, transition 51.8 → 66.1 / 73.0 / 76.8 / 79.3, all \(\eta\) 75.5 → 79.8 / 82.3 / 83.7 / 85.4. EICrecon window alone: endcap 86.8 → 86.8 / 93.4 / 95.4 / 97.3, but the transition and barrel stay at or below 54 / 32 % (most of their electrons have no EICrecon cluster). One common window: barrel 44.2 / 70.8 / 79.9 / 93.7 (61.0 already at 1.3: both barrel peaks sit near 1.15), transition 66.1 / 74.8 / 78.7 / 81.6, all \(\eta\) 79.8 / 88.4 / 91.4 / 94.5. New B0 within ~2 points; a lower edge of 0.8 adds up to ~5 points, most in the transition. A wrong track is picked in at most 0.01 % of the events for every window, because the Sullivan events have no hadronic final state (10 other negative tracks with a cluster in the 44,951 old-B0 events): this sample measures what a wider window gains, not what it costs. The cost needs a sample with the hadronic final state (e.g. the Pythia DIS sample).</li>
+              <li><b>ScFi cluster where EICrecon attached one</b> (2026-12-24, same macro and section; table (e4), the E/p figure's two lower rows and the scan figure's last four buttons): two more kinds of cluster, the largest truth ScFi cluster for every track ("ScFi all") and the EcalEndcapN cluster (when it is the EICrecon one) plus the ScFi-all cluster ("sum"; the merged barrel cluster is left out, as it holds the ScFi energy). Two variants of the common window: ScFi-all in the transition and barrel; sum in the transition and ScFi-all in the barrel (each falls back to the inclusive cluster; endcap unchanged). Electron picked, old B0, lower edge 0.9, upper edge 1.2 / 1.6 / 2.0 / 3.0: barrel, common window 44.2 / 70.8 / 79.9 / 93.7 → ScFi-all 44.4 / 71.2 / 80.3 / 94.2 (only 1,304 barrel electrons have an EICrecon cluster); transition, common window 66.1 / 74.8 / 78.7 / 81.6 → ScFi-all 59.1 / 67.8 / 72.0 / 74.7 (worse: the EcalEndcapN energy is lost) → sum 63.4 / 78.2 / 82.6 / 85.5 (worse at 1.2, equal at 1.3, +2.4 at 1.4 and +3.4 to +3.9 from 1.6 on); all \(\eta\), common 79.8 / 88.4 / 91.4 / 94.5 → sum 79.3 / 89.0 / 92.0 / 95.2. In the transition the sum moves the electron's E/p up and narrows its low-side tail (table (e1): 63.5 / 78.2 / 82.7 % within 0.9–1.2 / 1.6 / 2.0, inclusive 66.2 / 74.8 / 78.8 %). New B0 the same pattern (transition at 2.0: common 77.7, ScFi-all 70.5, sum 81.7 %).</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">E/p of the electron candidates per kind of cluster and region, batches 2+3</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_ep.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_ep.png">new B0</button></div></div>
@@ -1246,6 +1273,9 @@ window.MathJax = {
               </div>
               <p class="small muted">Electron picked, % of the band-selected events with the true e⁻, new B0, window 0.9–1.6 (reco e⁻: 0.9–1.2). Source: table (e4), lower edge 0.9, in <code>results/16_kaon_ep_windows/ep_msf23_9x130_new.txt</code>. Wrong track picked: 0.00 % in every row (no hadrons in the sample).</p>
             </figure>
+            <ul>
+              <li><b>Fate of the true e⁻ with reco e⁻, full sample</b> (2026-12-27, for the supervisor slides; <code>kaon_ep_windows.C</code> part (3), section 16 refilled, table (e5), figures below): the electron-identification figure of step 13 (111k) on batches 2+3 (1.40 M events), with the tracks without an EICrecon cluster split by whether a barrel ScFi cluster exists. % of the band-selected events, old / new B0: endcap (33,776 / 12,569 events) picked 86.8 / 87.3, E/p &gt; 1.2 12.2 / 11.8; transition (7,193 / 2,776) picked 51.8 / 51.8, no EICrecon cluster but a ScFi cluster 31.7 / 30.3, E/p &lt; 0.9 13.9 / 14.8; barrel (−1.5 to 1.5 here, the histogram's bins; 3,982 / 1,518) picked 21.6 / 21.5, ScFi only 67.1 / 66.4, E/p &gt; 1.2 10.2 / 10.9. No cluster at all ≤ 0.1 %: every electron that lost its EICrecon cluster still has a ScFi cluster. The refill left tables (e1)–(e4) unchanged. Also new: the E/p of the three kinds of cluster overlaid (barrel, new B0: mean 1.14 EICrecon, 1.56 ScFi cluster only, 1.41 fixed e⁻), the means in the E/p figure, no grid in the scans. Band figures of make_results.sh sections 15 and 17 re-plotted: legend “1.51 M evts”, fixed 0.9–1.6 in cyan.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Fate of the true e⁻ track with reco e⁻, batches 2+3</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_fate.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_fate.png">new B0</button></div></div>
@@ -1257,12 +1287,6 @@ window.MathJax = {
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/ep_msf23_9x130_old_epkinds.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/ep_msf23_9x130_new_epkinds.png">new B0</button></div></div>
               <img src="figs/ep_msf23_9x130_old_epkinds.png" width="2196" height="532" alt="E/p of the truth-matched electron track for the EICrecon cluster, the ScFi cluster only and the fixed electron, overlaid, per eta region." loading="lazy">
               <figcaption>E/p of the truth-matched e⁻ track: EICrecon cluster (blue), ScFi cluster only (red; tracks without an EICrecon cluster), fixed e⁻ (black dashed, the two together); legend: tracks and mean E/p in 0–3. Dashed lines 0.9 and 1.2, dotted 1.6. <a class="pdf" href="figs/ep_msf23_9x130_old_epkinds.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
-            </figure>
-            <figure data-fig>
-              <div class="fig-bar"><span class="label">Reco e⁻ vs fixed reco e⁻ (barrel ScFi cluster by truth, top; by position, bottom), 111k</span>
-                <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/diag_msf111k_9x130_old_fix.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/diag_msf111k_9x130_new_fix.png">new B0</button></div></div>
-              <img src="figs/diag_msf111k_9x130_old_fix.png" width="1796" height="1122" alt="Fraction of the band-selected events kept with the reco electron and with the fixed reco electron in three E/p windows, versus reconstructed x_K and versus eta of the true electron; ScFi E/p of the recovered tracks with the windows." loading="lazy">
-              <figcaption>Band-selected signal with the true e⁻: fraction kept with EICrecon's reco e⁻ (orange) and with the fixed reco e⁻ (true e⁻ track without an EICrecon cluster gets its largest barrel ScFi cluster) in the windows E/p 0.9–1.2 (green), 0.9–1.2 × the barrel peak (red) and 0.9–2 (magenta), vs reconstructed \(x_K\) (left) and \(\eta\) of the true e⁻ (middle); right: ScFi E/p of the tracks the fix can recover (black: all, blue: barrel), with the windows. Top row: ScFi cluster by truth; bottom row: the ScFi cluster nearest to the track's projection (no truth), window B from its own peak. <a class="pdf" href="figs/diag_msf111k_9x130_old_fix.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
           </div>
           <span class="label">Conclusion</span>
@@ -1302,8 +1326,6 @@ window.MathJax = {
             </div>
             <ul>
               <li><b>Same as the 111k</b> within the 111k's MC statistics: acceptance, efficiency, cross section, precision and mass resolution all agree.</li>
-              <li><b>True Λ kinematics</b> (260,538 true Λ → pπ⁻ with \(x_L &gt; 0.6\)): only 17.9 % lie inside the Λ-gun angle range 8–18 mrad and 78.5 % in the analysis region 5.5–20 mrad; 93.8 % have 50–100 GeV. Angle mean 6.70 mrad (median 6.32), momentum mean 87.3 GeV (median 85.7).</li>
-              <li><b>MC statistics:</b> with \(L_{MC}\) = 1.01 fb⁻¹ the MC uncertainty per bin equals the data's: 2–38 % per (\(x_K\), \(Q^2\)) bin (old B0, reco e⁻), 2.7× smaller than with the 111k. The precision at 1 fb⁻¹ itself does not change: it is set by the luminosity.</li>
             </ul>
             <div class="table-wrap">
               <table>
@@ -1322,6 +1344,9 @@ window.MathJax = {
               <img src="figs/pdfband_msfall_9x130_eme_truth_old.png" width="1596" height="622" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>As in step 11, now with 1,010 pb⁻¹ of simulation. DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\). <a class="pdf" href="figs/pdfband_msfall_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>MC statistics:</b> with \(L_{MC}\) = 1.01 fb⁻¹ the MC uncertainty per bin equals the data's: 2–38 % per (\(x_K\), \(Q^2\)) bin (old B0, reco e⁻), 2.7× smaller than with the 111k. The precision at 1 fb⁻¹ itself does not change: it is set by the luminosity.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, reconstructed electron, 1 fb⁻¹</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_slide_msfall_9x130_old_eme_reco.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_slide_msfall_9x130_new_eme_reco.png">new B0</button></div></div>
@@ -1334,6 +1359,9 @@ window.MathJax = {
               <img src="figs/sens_msfall_9x130_old_eme_truth.png" width="1496" height="672" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 816,580-event Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open); the legend box hides some of the 1 fb⁻¹ points, which the plot above shows. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msfall_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>True Λ kinematics</b> (260,538 true Λ → pπ⁻ with \(x_L &gt; 0.6\)): only 17.9 % lie inside the Λ-gun angle range 8–18 mrad and 78.5 % in the analysis region 5.5–20 mrad; 93.8 % have 50–100 GeV. Angle mean 6.70 mrad (median 6.32), momentum mean 87.3 GeV (median 85.7).</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True Λ angle and momentum, against the Λ-gun range</span></div>
               <img src="figs/lambda_true_kin_msfall_9x130.png" width="2196" height="972" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
@@ -1412,8 +1440,6 @@ window.MathJax = {
             <p class="muted small">From the printouts <code>sens_msfall3_9x130_*_eme_{reco,truth}.txt</code> ("total in bins", "total efficiency"), <code>angle_mass_msfall3_9x130.txt</code> and the legend of the angle figure below; step 12 for the 0.82 M columns.</p>
             <ul>
               <li><b>Unchanged at 1 fb⁻¹:</b> acceptance, efficiency, cross section, integrated precision and mass resolution agree with the 0.82 M sample (which is part of this one). Per (\(x_K\), \(Q^2\)) bin with ≥ 20 MC signal events, the precision at 1 fb⁻¹ divided by step 12's has a median of 0.998 (old B0) and 1.012 (new B0); all bins lie within 0.95–1.14, the outliers being sparse bins.</li>
-              <li><b>MC statistics:</b> the MC uncertainty per bin is 1.33–1.38× smaller than in step 12 (median; \(\sqrt{1.85}\) = 1.36), now about 0.73 of the data's at 1 fb⁻¹. With the reconstructed electron, bins with ≥ 20 MC signal events: old B0 21 → 22, new B0 17 → 20.</li>
-              <li><b>True Λ kinematics</b> (481,753 true Λ → pπ⁻ with \(x_L &gt; 0.6\)): as in step 12, 17.9 % in the Λ-gun range 8–18 mrad, 78.5 % in 5.5–20 mrad, 93.8 % at 50–100 GeV; angle median 6.33 mrad.</li>
             </ul>
             <div class="table-wrap">
               <table>
@@ -1432,6 +1458,9 @@ window.MathJax = {
               <img src="figs/pdfband_msfall3_9x130_eme_truth_old.png" width="1596" height="622" alt="Left: x_K u_v^K, right: x_K g^K (10 x_K)^2, of the DSE-SCI and DSE-CSM models with the projected 1 fb^-1 band of the B0 measurement, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>As in step 12, now with 1,866 pb⁻¹ of simulation. DSE-SCI (green dotted) and DSE-CSM (red) at \(\zeta\) = 5.2 GeV; filled: projected band at 1 fb⁻¹ (data statistics ⊕ 2.5 %) around their mean; lighter band behind: with the statistics of the simulation. Left: valence \(x_K u_v^K\); right: gluon \(x_K g^K(x_K) \times (10 x_K)^2\). <a class="pdf" href="figs/pdfband_msfall3_9x130_eme_truth_old.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>MC statistics:</b> the MC uncertainty per bin is 1.33–1.38× smaller than in step 12 (median; \(\sqrt{1.85}\) = 1.36), now about 0.73 of the data's at 1 fb⁻¹. With the reconstructed electron, bins with ≥ 20 MC signal events: old B0 21 → 22, new B0 17 → 20.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">Expected precision per bin, reconstructed electron, 1 fb⁻¹</span>
                 <div class="seg" role="group" aria-label="B0 geometry"><button type="button" aria-pressed="true" data-src="figs/sens_slide_msfall3_9x130_old_eme_reco.png">old B0</button><button type="button" aria-pressed="false" data-src="figs/sens_slide_msfall3_9x130_new_eme_reco.png">new B0</button></div></div>
@@ -1444,6 +1473,9 @@ window.MathJax = {
               <img src="figs/sens_msfall3_9x130_old_eme_truth.png" width="1496" height="672" alt="Statistical precision of F2K per bin at 1 and 100 fb^-1, and the MC statistical uncertainty per bin, 1,509,954-event Sullivan sample." loading="lazy">
               <figcaption>Left: statistical precision of \(F_2^K\) per (\(x_K\), \(Q^2\)) bin at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open); the legend box hides some of the 1 fb⁻¹ points, which the plot above shows. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msfall3_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
+            <ul>
+              <li><b>True Λ kinematics</b> (481,753 true Λ → pπ⁻ with \(x_L &gt; 0.6\)): as in step 12, 17.9 % in the Λ-gun range 8–18 mrad, 78.5 % in 5.5–20 mrad, 93.8 % at 50–100 GeV; angle median 6.33 mrad.</li>
+            </ul>
             <figure data-fig>
               <div class="fig-bar"><span class="label">True Λ angle and momentum, against the Λ-gun range</span></div>
               <img src="figs/lambda_true_kin_msfall3_9x130.png" width="2196" height="972" alt="Angle to the proton beam and momentum of the true Lambdas with x_L above 0.6, with the Lambda gun range shaded." loading="lazy">
