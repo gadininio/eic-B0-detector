@@ -1596,3 +1596,4 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Rule: every point list now follows the figure or table it is about (18 lists moved in web steps 1, 4, 8–13; step 9 block split; 122 points kept).
 - Web step 12 (1.51 M): Table 1 (detector) and Table 2 (analysis selection, old/new B0 x true/reco e-) as in step 9, each cell with MC events, % of previous and sigma = events / L_MC; row 12prime with Q2 1–500 (from sens_pdfbins_*); final selected sigma 23.05 / 18.33 / 8.762 / 6.927 pb. Per-step background: after the next section 15 fill.
 - Artifact version 1798626858-68a9.
+- Wording (2026-12-30): "events" = raw counts, "yield" = sigma x L; page phrases changed accordingly (artifact 1798627047-6be2).

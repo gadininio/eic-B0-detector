@@ -651,7 +651,7 @@ window.MathJax = {
           <span class="label">Method</span>
           <div>
             <ul>
-              <li><b>Normalization.</b> The simulation corresponds to \(\mathcal{L}_{\rm MC} = N_{\rm gen}/\sigma\): \(N_{\rm gen}\) counts every generated DIS event, including those the Λ filter rejected (152 781 for the 10 000 kept), and \(\sigma(Q^2&gt;1) = 482.8\) nb from Pythia. That is 0.32 pb⁻¹, so each selected simulated event stands for about 31 600 events at 10 fb⁻¹.</li>
+              <li><b>Normalization.</b> The simulation corresponds to \(\mathcal{L}_{\rm MC} = N_{\rm gen}/\sigma\): \(N_{\rm gen}\) counts every generated DIS event, including those the Λ filter rejected (152 781 for the 10 000 kept), and \(\sigma(Q^2&gt;1) = 482.8\) nb from Pythia. That is 0.32 pb⁻¹, so each selected simulated event carries a weight of about 31,600 in the yield at 10 fb⁻¹.</li>
               <li><b>Selection, without truth:</b> Λ candidate within ±10 MeV with \(x_L &gt; 0.6\), hybrid kinematics in the head-on frame, \(y_{\rm DA} &gt; 0.01\) and \(y &lt; 0.95\).</li>
               <li><b>Bins</b> of reconstructed \(x_K\) (0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5) × \(Q^2\) (1, 2, 5, 20, 100 GeV²), integrated over \(x_L &gt; 0.6\) and the B0 \(|t|\) range.</li>
               <li><b>Per bin:</b> expected signal \(S\) and background \(B\) at 10 and 100 fb⁻¹; statistical precision \(\sqrt{S+B}/S\); purity and stability; the simulation's own uncertainty \(1/\sqrt{N_{\rm MC}}\). The relative statistical uncertainty of \(F_2^K\) equals that of the tagged cross section, since the flux is a multiplicative factor.</li>
@@ -666,7 +666,7 @@ window.MathJax = {
                 <tbody>
                   <tr><td>selected events (signal)</td><td class="r">166 (164)</td><td class="r">88 (87)</td></tr>
                   <tr class="hl"><td>tagged signal cross section after all cuts</td><td class="r">244 pb</td><td class="r">126 pb</td></tr>
-                  <tr><td>expected events at 10 fb⁻¹</td><td class="r">2.4 M</td><td class="r">1.3 M</td></tr>
+                  <tr><td>expected yield at 10 fb⁻¹</td><td class="r">2.4 M</td><td class="r">1.3 M</td></tr>
                   <tr><td>statistical precision per \((x_K, Q^2)\) bin at 10 fb⁻¹</td><td class="r">0.15–0.8 %</td><td class="r">0.2–0.8 %</td></tr>
                   <tr><td>simulation statistics per bin, \(1/\sqrt{N_{\rm MC}}\)</td><td class="r">19–100 %</td><td class="r">29–100 %</td></tr>
                 </tbody>
@@ -936,7 +936,7 @@ window.MathJax = {
           <div><p><b>Results with the full sample</b> (all 224 jobs, both geometries; <code>results/13_kaon_sullivan_111k</code>). Projected to <b>1 fb⁻¹</b>, the expected 9×130 luminosity: each simulated event stands for \(L/L_{MC}\) = 1,000 / 138.1 = 7.24 events (\(L_{MC} = N_{gen}/\sigma_F\) is the luminosity of the simulation). A first submission filled the EOS quota and was rerun keeping only the reconstruction files.</p>
             <p><b>Normalization check:</b> in the region both filters cover (Λ → pπ⁻ at 5.5–20 mrad, \(x_L > 0.6\)) the 111k sample gives 202.2 pb against 200.2 pb from the 10k sample (old-B0 files; 203.4 vs 205.5 pb for the new B0): the chunked generation with a fixed \(w_{max}\) is correctly normalized.</p>
             <p><b>Signal definition and binning</b> (2026-12-10): signal = a p π⁻ pair from a Λ generated inside the true region (5.5–20 mrad, \(x_L &gt; 0.6\)); Λs generated outside it but reconstructed inside are counted as background, together with wrong pairings (both would be in the data and are subtracted with the simulation). The \(x_K\) bins now start at 0.001 (edges 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5 × \(Q^2\) = 1, 2, 5, 20, 100 GeV²): with the old lowest edge, 0.005, about 90 % of the selected events outside the bins were below it.</p>
-            <p><b>Signal cutflow</b>, in two tables on the same true signal Λs (electron method, true electron; percentages are of the previous step).</p>
+            <p><b>Signal cutflow</b>, in two tables on the same true signal Λs (electron method, true electron; percentages are of the previous step). The counts are simulated events, not yields; the yield is σ × \(L\) (step 12 gives σ and the yield at every step for the 1.51 M sample).</p>
             <p><b>Table 1 — detector</b> (truth level, not cuts):</p>
             <div class="table-wrap">
               <table>
@@ -1023,7 +1023,7 @@ window.MathJax = {
               <figcaption>Left: statistical precision of \(F_2^K\) per \((x_K, Q^2)\) bin (\(x_K\) from 0.001) at 1 fb⁻¹ (filled) and 100 fb⁻¹ (open), electron method. Right: MC statistical uncertainty of the simulation per bin. <a class="pdf" href="figs/sens_msf111k_9x130_old_eme_truth.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
             </figure>
             <ul>
-              <li><b>Per bin vs integrated:</b> both are \(1/\sqrt{S}\); the integrated value uses all selected events together (17,400 at 1 fb⁻¹, old B0), a bin only its share. \(F_2^K\) is measured per bin; the integrated value is a summary.</li>
+              <li><b>Per bin vs integrated:</b> both are \(1/\sqrt{S}\); the integrated value uses all selected events together (a yield of 17,400 at 1 fb⁻¹, old B0), a bin only its share. \(F_2^K\) is measured per bin; the integrated value is a summary.</li>
               <li><b>MC statistics:</b> the simulation (138 pb⁻¹) is smaller than the data (1 fb⁻¹), so its uncertainty per bin is larger than the data's. The acceptance correction needs a simulation of several times the data luminosity.</li>
               <li><b>Purity and stability</b> (among selected signal events in a bin): purity = reconstructed and true in the bin / reconstructed in the bin; stability = reconstructed and true in the bin / true in the bin. They measure migration only. The purity is lowest (0.24–0.42) at \(x_K\) = 0.005–0.05 with \(Q^2\) = 1–2 GeV² and at least about 0.55 elsewhere, so the lowest-\(Q^2\) bins still need a matrix unfolding.</li>
               <li><b>Background:</b> almost all of it is Λs generated just outside the region (mostly true \(x_L\) slightly below 0.6) and moved in by the \(x_L\) resolution; wrong pairings are rare (14 and 3).</li>
@@ -1099,7 +1099,7 @@ window.MathJax = {
                 <tbody>
                   <tr class="hl"><td>stat ⊕ 2.5 %</td><td class="r">2.8–6.5 %</td><td class="r">3.1–10.6 %</td><td class="r">2.8–11.0 %</td><td class="r">3.2–21.6 %</td></tr>
                   <tr><td>⊕ MC stat (138 pb⁻¹)</td><td class="r">4.3–17.5 %</td><td class="r">5.9–29.7 %</td><td class="r">4.5–30.9 %</td><td class="r">6.3–61.6 %</td></tr>
-                  <tr><td>0.4–1 bin: MC events, expected at 1 fb⁻¹, band (drawn with ≥ 3 MC events)</td><td class="r">4, 29, 18.8 %</td><td class="r">3, 22, 21.6 %</td><td class="r">1, 7, not drawn</td><td class="r">0 (0.2–0.4 bin: 3, 22, 21.6 %)</td></tr>
+                  <tr><td>0.4–1 bin: MC events, yield at 1 fb⁻¹, band (drawn with ≥ 3 MC events)</td><td class="r">4, 29, 18.8 %</td><td class="r">3, 22, 21.6 %</td><td class="r">1, 7, not drawn</td><td class="r">0 (0.2–0.4 bin: 3, 22, 21.6 %)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1337,7 +1337,7 @@ window.MathJax = {
             <ul>
               <li><b>Unchanged at 1 fb⁻¹:</b> acceptance, efficiency, cross section, integrated precision and mass resolution agree with the 0.82 M sample (which is part of this one). Per (\(x_K\), \(Q^2\)) bin with ≥ 20 MC signal events, the precision at 1 fb⁻¹ divided by step 11's has a median of 0.998 (old B0) and 1.012 (new B0); all bins lie within 0.95–1.14, the outliers being sparse bins.</li>
             </ul>
-            <p><b>Signal cutflow, 1.51 M sample</b> (2026-12-30; the tables of step 9 with the new numbers). Each cell: simulated (MC) events, in brackets the % of the previous step, and below the cross section σ = events / \(L_{MC}\) (\(L_{MC}\) = 1,866.4 pb⁻¹ old B0, 1,865.8 pb⁻¹ new B0). The expected events at 1 fb⁻¹ are σ[pb] × 1,000.</p>
+            <p><b>Signal cutflow, 1.51 M sample</b> (2026-12-30; the tables of step 9 with the new numbers). Each cell: simulated (MC) events, in brackets the % of the previous step, and below the cross section σ = events / \(L_{MC}\) (\(L_{MC}\) = 1,866.4 pb⁻¹ old B0, 1,865.8 pb⁻¹ new B0). The yield at 1 fb⁻¹ is σ[pb] × 1,000.</p>
             <p><b>Table 1 — detector</b> (truth level, not cuts; the same for the true and the reco e⁻):</p>
             <div class="table-wrap">
               <table>
@@ -1369,14 +1369,14 @@ window.MathJax = {
                   <tr><td>12′ · the same with 1 &lt; \(Q^2\) &lt; 500 GeV² (band runs; the default from the next fill)</td><td class="r">43,898 (90.5 %)<br><span class="small muted">23.52 pb</span></td><td class="r">34,703 (94.9 %)<br><span class="small muted">18.59 pb</span></td><td class="r">16,668 (91.4 %)<br><span class="small muted">8.933 pb</span></td><td class="r">13,113 (95.3 %)<br><span class="small muted">7.028 pb</span></td></tr>
                   <tr><td>13 · 0.001 &lt; \(x_K\) &lt; 0.5 (where the bins end, not a cut)</td><td class="r">43,014 (98.3 %)<br><span class="small muted">23.05 pb</span></td><td class="r">34,218 (98.6 %)<br><span class="small muted">18.33 pb</span></td><td class="r">16,348 (98.3 %)<br><span class="small muted">8.762 pb</span></td><td class="r">12,924 (98.6 %)<br><span class="small muted">6.927 pb</span></td></tr>
                   <tr class="hl"><td><b>total efficiency</b> (13 / 0)</td><td class="r"><b>11.4 %</b></td><td class="r"><b>9.0 %</b></td><td class="r"><b>4.3 %</b></td><td class="r"><b>3.4 %</b></td></tr>
-                  <tr class="hl"><td><b>selected signal cross section</b> (in the bins, step 13)</td><td class="r"><b>23.05 pb</b><br><span class="small muted">23,050 at 1 fb⁻¹</span></td><td class="r"><b>18.33 pb</b><br><span class="small muted">18,330 at 1 fb⁻¹</span></td><td class="r"><b>8.762 pb</b><br><span class="small muted">8,762 at 1 fb⁻¹</span></td><td class="r"><b>6.927 pb</b><br><span class="small muted">6,927 at 1 fb⁻¹</span></td></tr>
+                  <tr class="hl"><td><b>selected signal cross section</b> and <b>total yield</b> at 1 fb⁻¹ (in the bins, step 13)</td><td class="r"><b>23.05 pb</b><br><span class="small muted">yield 23,050 at 1 fb⁻¹</span></td><td class="r"><b>18.33 pb</b><br><span class="small muted">yield 18,330 at 1 fb⁻¹</span></td><td class="r"><b>8.762 pb</b><br><span class="small muted">yield 8,762 at 1 fb⁻¹</span></td><td class="r"><b>6.927 pb</b><br><span class="small muted">yield 6,927 at 1 fb⁻¹</span></td></tr>
                   <tr><td>background in the bins: wrong pairings + Λs generated outside the region</td><td class="r">251 + 6,089<br><span class="small muted">B/S = 0.15</span></td><td class="r">188 + 4,804<br><span class="small muted">B/S = 0.15</span></td><td class="r">57 + 1,367<br><span class="small muted">B/S = 0.09</span></td><td class="r">46 + 1,085<br><span class="small muted">B/S = 0.09</span></td></tr>
                 </tbody>
               </table>
             </div>
             <p class="muted small">From the printouts <code>sens_msfall3_9x130_{old,new}_eme_{truth,reco}.txt</code> ("signal cutflow"); row 12′ from <code>sens_pdfbins_msfall3_9x130_*_eme_*.txt</code> (their label still says 100 GeV², the run used 500). Background per step: not in these printouts; the next fill of section 15 adds it (a background and a purity column per step).</p>
             <ul>
-              <li><b>Events, not yields:</b> the counts are simulated events (1.51 M generated); the cross section column turns them into a yield, σ × \(L\). At 1 fb⁻¹ the selected signal is about 23,000 / 18,300 events with the old B0 (true / reco e⁻) and 8,800 / 6,900 with the new B0.</li>
+              <li><b>Events, not yields:</b> the counts are simulated events (1.51 M generated); the cross section turns them into a yield, σ × \(L\). At 1 fb⁻¹ the total yield is about 23,000 / 18,300 with the old B0 (true / reco e⁻) and 8,800 / 6,900 with the new B0.</li>
               <li><b>Same as the 111k (step 9)</b> within its statistics: each step's % agrees to about 1–2 points, the total efficiency is 11.4 / 4.4 % there and 11.4 / 4.3 % here (old / new B0, true e⁻).</li>
               <li><b>Q² up to 500 GeV²</b> (row 12′) adds only 0.03–0.3 % of the events: the 5–10 % lost at step 12 (true / reco e⁻ about 10 / 5 %) are events reconstructed below 1 GeV² (all have true \(Q^2 \ge 1\), the generator's lower limit).</li>
             </ul>
