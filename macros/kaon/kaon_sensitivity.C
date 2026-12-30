@@ -45,7 +45,7 @@
 //   proton beam, true x_L > xLMin), and how many pass each step in turn: both daughters accepted (own simulated hits in
 //   >= 3 B0 layers), both reconstructed (tracking, truth-matched), scattered electron reconstructed, y cut, Lambda
 //   reconstructed Lambda (from this Lambda's p and pi-), x_K and Q2 inside the bin range (default 0.001 < x_K < 0.5 and
-//   1 < Q2 < 100 GeV2; the printout names the range and the cut values of the run); with the
+//   1 < Q2 < 500 GeV2; the printout names the range and the cut values of the run); with the
 //   fraction of the previous step and the cross section (count / L_MC). Selected signal from Lambdas outside that true region
 //   (migration in) is printed separately.
 // Selected events per step (since 2026-12-29; printed after the signal cutflow, read by cutflow_plot.C): among the events
@@ -400,8 +400,11 @@ void Plot(const char* input, const char* output)
   TPad pm("pm", "", 0, 0, 1, 0.92);
   pm.Draw();
   pm.Divide(2, 1);
-  const int col[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1};
-  const int mk[4] = {20, 21, 22, 23};
+  // one colour and marker per Q2 bin (5 bins since the edges go up to 500 GeV2; repeat beyond kNStyle)
+  const int kNStyle = 6;
+  const int col[kNStyle] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1, kOrange + 7, kCyan + 2};
+  const int mk[kNStyle] = {20, 21, 22, 23, 33, 34};
+  const int mkOpen[kNStyle] = {24, 25, 26, 32, 27, 28};
   std::vector<TGraph*> keep;
 
   // --- 1. Left: expected precision at lumi (filled) and 100 fb^-1 (open), per Q2 bin
@@ -413,7 +416,7 @@ void Plot(const char* input, const char* output)
   fr.SetMinimum(0.01);
   fr.SetMaximum(10);
   fr.Draw();
-  TLegend lg(0.13, 0.66, 0.6, 0.88);
+  TLegend lg(0.13, 0.62, 0.6, 0.88);
   lg.SetBorderSize(0);
   lg.SetTextSize(0.033);
   for (int iq = 0; iq < nq; ++iq) {
@@ -423,7 +426,7 @@ void Plot(const char* input, const char* output)
     keep.push_back(g100);
     for (auto& p : pts) {
       if (p.iq == iq) {
-        double off = std::pow(1.08, iq - 1.5);   // small x offset per Q2 bin
+        double off = std::pow(1.08, iq - 0.5 * (nq - 1));   // small x offset per Q2 bin
         gLumi->SetPoint(gLumi->GetN(), p.xc * off, 100 * p.prec);
         g100->SetPoint(g100->GetN(), p.xc * off, 100 * p.prec * std::sqrt(lumi / 100.));
       }
@@ -431,12 +434,13 @@ void Plot(const char* input, const char* output)
     if (!gLumi->GetN()) {
       continue;
     }
-    gLumi->SetMarkerStyle(mk[iq]);
-    gLumi->SetMarkerColor(col[iq]);
+    const int k = iq % kNStyle;
+    gLumi->SetMarkerStyle(mk[k]);
+    gLumi->SetMarkerColor(col[k]);
     gLumi->SetMarkerSize(1.4);
     gLumi->Draw("P same");
-    g100->SetMarkerStyle(mk[iq] + 4);
-    g100->SetMarkerColor(col[iq]);
+    g100->SetMarkerStyle(mkOpen[k]);
+    g100->SetMarkerColor(col[k]);
     g100->SetMarkerSize(1.4);
     g100->Draw("P same");
     lg.AddEntry(gLumi, TString::Format("Q^{2} %.0f-%.0f GeV^{2}, %.0f fb^{-1}", qb[iq], qb[iq + 1], lumi), "p");
@@ -461,14 +465,14 @@ void Plot(const char* input, const char* output)
     keep.push_back(g);
     for (auto& p : pts) {
       if (p.iq == iq) {
-        g->SetPoint(g->GetN(), p.xc * std::pow(1.08, iq - 1.5), 100 * p.mcprec);
+        g->SetPoint(g->GetN(), p.xc * std::pow(1.08, iq - 0.5 * (nq - 1)), 100 * p.mcprec);
       }
     }
     if (!g->GetN()) {
       continue;
     }
-    g->SetMarkerStyle(mk[iq]);
-    g->SetMarkerColor(col[iq]);
+    g->SetMarkerStyle(mk[iq % kNStyle]);
+    g->SetMarkerColor(col[iq % kNStyle]);
     g->SetMarkerSize(1.4);
     g->Draw("P same");
     lg2.AddEntry(g, TString::Format("Q^{2} %.0f-%.0f GeV^{2}", qb[iq], qb[iq + 1]), "p");
@@ -518,7 +522,8 @@ void Fill(const char* files, const char* outbase, double nGen, double sigmaNb, d
   // x_K edges: down to 0.001 since 2026-12-10 (before: from 0.005; most selected events outside the bins were below it)
   // (other edges through the arguments xKEdges, q2Edges, e.g. for kaon_pdf_band.C)
   const std::vector<double> xb = ParseEdges(xKEdges, {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5});
-  const std::vector<double> qb = ParseEdges(q2Edges, {1, 2, 5, 20, 100});
+  // Q2 edges: up to 500 GeV2 since 2026-12-30 (the generator's Q2 range and the x_K u_v^K band's; before: up to 100)
+  const std::vector<double> qb = ParseEdges(q2Edges, {1, 2, 5, 20, 100, 500});
   const int nx = xb.size() - 1;
   const int nq = qb.size() - 1;
   // per bin ix * nq + iq

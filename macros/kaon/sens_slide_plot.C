@@ -65,9 +65,11 @@ void sens_slide_plot(const char* sensOutbase, const char* outbase, const char* t
   frame.Draw();
 
   // ===== Points per Q2 bin: filled (>= minMC simulated events) and open =====
-  const int colour[4] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1};
-  const int filledMarker[4] = {20, 21, 22, 23};
-  const int openMarker[4] = {24, 25, 26, 32};
+  // one colour and marker per Q2 bin (5 bins since kaon_sensitivity.C's edges go up to 500 GeV2; repeat beyond kNStyle)
+  const int kNStyle = 6;
+  const int colour[kNStyle] = {kBlue + 1, kRed + 1, kGreen + 2, kMagenta + 1, kOrange + 7, kCyan + 2};
+  const int filledMarker[kNStyle] = {20, 21, 22, 23, 33, 34};
+  const int openMarker[kNStyle] = {24, 25, 26, 32, 27, 28};
   TLegend legend(0.715, 0.45, 0.995, 0.88);
   legend.SetBorderSize(0);
   legend.SetFillStyle(0);
@@ -88,7 +90,7 @@ void sens_slide_plot(const char* sensOutbase, const char* outbase, const char* t
         open->SetPoint(open->GetN(), pointXK[i] * offset, precisionPercent);
       }
     }
-    const int k = iq % 4;
+    const int k = iq % kNStyle;
     filled->SetMarkerStyle(filledMarker[k]);
     filled->SetMarkerSize(1.6);
     filled->SetMarkerColor(colour[k]);
