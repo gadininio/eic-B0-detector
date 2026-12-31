@@ -1,0 +1,26 @@
+dis    /eos/user/g/gninio/eic/q2_9x130/gen/q2_dis_9x130_s501.root: sigma 647930 pb, 1000000 generated (mode=dis eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0 mHatMin=0 pTdiv=0.5 hadronize=0 seed=501)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s601.root: sigma 2.56993e+07 pb, 849178 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=601)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s602.root: sigma 2.56784e+07 pb, 843918 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=602)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s603.root: sigma 2.56979e+07 pb, 847103 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=603)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s604.root: sigma 2.56909e+07 pb, 848728 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=604)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s605.root: sigma 2.56695e+07 pb, 848125 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=605)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s606.root: sigma 2.56916e+07 pb, 850929 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=606)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s607.root: sigma 2.57016e+07 pb, 851255 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=607)
+photo  /eos/user/g/gninio/eic/q2_9x130/gen/q2_photo_9x130_s608.root: sigma 2.56874e+07 pb, 847489 generated (mode=photo eE=9 eP=130 Q2min=1 Q2max=1 Wmin=5 Q2keep=0.05 mHatMin=0 pTdiv=0.5 hadronize=0 seed=608)
+photo : 8 files, sigma 2.56896e+07 pb (all generated, before Q2keep), 6786725 generated, 3.78527 pb/event
+dis   : 1 files, sigma 647930 pb (all generated, before Q2keep), 1000000 generated, 0.64793 pb/event
+photo : 1000000 events read, 1000000 used (its Q2 side of the join, W > 5 GeV)
+dis   : 1000000 events read, 764738 used (its Q2 side of the join, W > 5 GeV)
+Cross section per Q2 range (W > 5 GeV; photoproduction below Q2 = 1, DIS above)
+Q2 [GeV^2]            all [pb]     |eta|<3.5     frac  -3.5<eta<1.3     frac
+  0.05 - 0.1        8.7547e+05         31796   0.0363         31796   0.0363
+  0.10 - 0.2        8.7201e+05         82750   0.0949         82750   0.0949
+  0.20 - 0.3          5.11e+05    1.8452e+05   0.3611    1.8452e+05   0.3611
+  0.30 - 0.5         6.484e+05     6.484e+05   1.0000     6.484e+05   1.0000
+  0.50 - 1          8.7839e+05    8.7839e+05   1.0000    8.7838e+05   1.0000
+  1.00 - 2          2.4739e+05    2.4739e+05   1.0000    2.4739e+05   1.0000
+  2.00 - 10         2.0739e+05    2.0739e+05   1.0000    2.0739e+05   1.0000
+ 10.00 - 100             39287         39287   1.0000         39281   0.9999
+100.00 - 1000             1419        1418.3   0.9995        1396.3   0.9840
+1000.00 - 5000           10.367        10.367   1.0000        3.2396   0.3125
+Join at Q2 = 1: dsigma/dQ2 photoproduction (0.825-1.000) 1.398e+06 pb/GeV^2, DIS (1.000-1.212) 4.074e+05 pb/GeV^2, ratio photo/DIS 3.43

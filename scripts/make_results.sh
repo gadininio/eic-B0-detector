@@ -33,7 +33,7 @@
 # 04 tracking efficiency, 05 acceptance x efficiency, 06 mass, 07 hit seeding, 08 momentum, 09 DIS,
 # 11 kaon structure function, 12 Sullivan signal model, 13 the 111k Sullivan sample, 14 the 111k + second production,
 # 15 the 111k + second + third production, 16 E/p windows of the electron candidates, 17 the fixed reco electron,
-# 11b electron finding,
+# 19 Q2 with the ePIC electron acceptance, 11b electron finding,
 # 10 B0 geometry.
 # In each section R is its results folder.
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -63,6 +63,12 @@ describe() {
   local name
   name=$(basename "$1" .png)
   case $name in
+    q2_eacc_*)
+      echo "Q2 with the true electron: dsigma/dQ2 for all, |eta_e| < 3.5 and -3.5 < eta_e < 1.3; accepted fraction (also per y range); eta_e, x, y vs Q2"
+      ;;
+    q2_reco_*)
+      echo "Q2 with the reconstructed electron: dsigma/dQ2 true vs reco; efficiency vs true Q2; purity vs reco Q2; Q2 resolution; reco vs true Q2; reco eta_e"
+      ;;
     geometric_acceptance_*)
       echo "geantino straight lines at the Lambda-gun angles crossing >= 1 / >= 3 / 4 B0 layers"
       ;;
@@ -1222,6 +1228,30 @@ print(n1 + n2 + n3, (n1 + n2 + n3) / lumi, lumi / 1e3)")
   M+=";fixed, E/p 0.9-1.6|3|433|${S}_old_eme_fix16.txt|${S}_new_eme_fix16.txt"
   M+=";true e^{-}|3|922|${S}_old_eme_truth.txt|${S}_new_eme_truth.txt"
   pdfband_multi $R/pdfbandslide_msfall3_9x130_eme_5e "scattered e^{-}: true, reco, fixed reco" "$M"
+fi
+
+# ===== 19 Q2 distribution with the ePIC electron acceptance =====
+# q2_eacc.C, q2_reco.C (2026-12-31, user: the Q2 distribution from ~0.1 GeV^2 with a geometric cut on the electron that
+# follows the ePIC geometry, for the true and the reconstructed electron). Pythia8 9x130 samples of
+# scripts/gen/q2_samples.sh: photoproduction (true Q2 0.05-1 GeV^2; real-photon cross section, too high near 1 GeV^2) and
+# NC DIS (Q2 > 1 GeV^2, mHatMin = 0, pTHatMinDiverge = 0.5), joined at Q2 = 1, W > 5 GeV. Electron cuts (epic ec774d8
+# compact files): A |eta_e| < 3.5 (tracker + ECal), B -3.5 < eta_e < 1.3 (backward + barrel ECal).
+#   q2_eacc_9x130: generator level, true electron (1,000,000 DIS + 1,000,000 photoproduction events)
+#   q2_reco_9x130: simulated (new B0 geometry epic-26.11.0, EICrecon of the eic_xl nightly 2026-11-27, afterburner, slimmed
+#     with the calorimeter collections), Q2 from the reconstructed electron (matched track, EICrecon e, fixed e with
+#     E/p 0.9-1.6 as in section 17) against the true one; cross sections from the generator trees of the simulated events
+if want 19; then
+  R=results/19_q2_electron_acceptance
+  if [ "$DRY_RUN" != 1 ]; then
+    mkdir -p $R
+  fi
+  precompile macros/dis/q2_eacc.C macros/dis/q2_reco.C
+  G=$EIC_DATA/q2_9x130
+  inpar fillplot macros/dis/q2_eacc.C $R/q2_eacc_9x130 "$G/gen/q2_dis_9x130_s501.root,$G/gen/q2_photo_9x130_s60?.root"
+  FILES="$EIC_DATA/q2dis_9x130_ab/q2dis_9x130_ab_new_s*.eicreconnightly1127.edm4eic.root"
+  FILES+=",$EIC_DATA/q2photo_9x130_ab/q2photo_9x130_ab_new_s*.eicreconnightly1127.edm4eic.root"
+  inpar fillplot macros/dis/q2_reco.C $R/q2_reco_9x130 "$FILES" "\"$G/hepmc/q2*.root\"" 1.6 5
+  wait
 fi
 
 # ===== 11b Scattered-electron finding =====

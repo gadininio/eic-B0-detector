@@ -1599,3 +1599,29 @@ Macro `~/private/eic/compare_tracks.C` (run in `~/private/eic`). Both use the co
 - Wording (2026-12-30): "events" = raw counts, "yield" = sigma x L; page phrases changed accordingly (artifact 1798627047-6be2).
 - Q2 bins (2026-12-30): kaon_sensitivity.C default Q2 edges {1,2,5,20,100} -> {1,2,5,20,100,500}, the same range as the generator (Q2MIN 1, Q2MAX 500) and the band runs (PDFBAND_Q2 1,500). Measured on the 1.51 M printouts: Q2 > 100 adds 0.03-0.3 % of the events; the 5-10 % lost at the Q2 step are events reconstructed below 1 GeV2 (all have true Q2 >= 1). The per-bin plots of kaon_sensitivity.C and sens_slide_plot.C had colours/markers for 4 Q2 bins only (kaon_sensitivity.C would read past its arrays); now 6, with a centred x offset. Both compiled (ACLiC, temp copy); not run. Takes effect at the next fill of each section.
 - Step 12 cutflow tables now as yields at 1 fb^-1 (events x 1000 / L_MC) with % of previous; sigma only in row 0 and the final row; simulated S and B event totals in a bullet (artifact 1798627969-cc6a).
+
+## 2026-12-31 — Q2 with the ePIC electron acceptance (results/19)
+- User: plot the Q2 distribution in ep with a geometric cut on the electron that corresponds to the ePIC geometry.
+  Plan agreed first (rule: run only on request). Electron eta edges read from the epic ec774d8 compact files by hand
+  (EcalEndcapN -3.66 / -1.75, BIC -1.86 / +1.50, EcalEndcapP from +1.26, silicon disks to ~-3.8); cuts |eta_e| < 3.5 and
+  -3.5 < eta_e < 1.3.
+- 20,000-event check with the planned Q2Min = 0.1 and Pythia's defaults: no event below Q2 = 1.001 (Q2Min below
+  pTHatMinDiverge^2 is ignored), sigma 483,813 pb (= the notebook's 482.8 nb), y cut off at low Q2 (mHatMin = 4: x s > 16;
+  pTHatMinDiverge: Q2 (1 - y) > 1). Stopped and proposed new settings.
+- User: go to the smallest Q2 possible, for the true and the reco electron; then: "from 0.1 or something like this".
+  Plan (approved): photoproduction (Pythia lepton2gamma, Q2 0.05-1) + DIS (Q2 > 1, mHatMin 0, pTHatMinDiverge 0.5)
+  joined at Q2 = 1, W > 5 GeV; part A generator level (1 M + 1 M), part B full simulation 50k + 50k (pilot first, full
+  only within 2x of the estimate).
+- Opened DIS cuts: sigma(Q2 > 1) 647,930 pb (+34 %). Photoproduction: 14.7 % of events with Q2 > 0.05; its
+  dsigma/dQ2 is 3.4x the DIS one at Q2 = 1 (real-photon cross section): kept, labelled in the plot; macro option
+  suppressM02 (off). Part A figure: q2_eacc_9x130 (titles via DrawFrame; y binning 1e-3-1; label moved).
+- Part B: q2_samples.sh pilot / full (HepMC split into 500-event files, afterburner), condor new B0 only with SLIM_CALO.
+  Pilot 5.5 s/event, 50-58 kB/event (estimate 10 s, 40-100 kB): full run submitted, 200 jobs ALL_OK.
+- q2_reco.C: three electrons (matched track, EICrecon, fixed 0.9-1.6), efficiency vs true Q2, purity vs reco Q2;
+  photoproduction hadrons faked as electrons dominate the reconstructed Q2 above ~10 GeV^2 (purity 12-16 % at 10-100).
+- User questions: (1) the step at Q2 = 1 in panel (a): Pythia's photoproduction treats the photon as real; proposed
+  ALLM97 reweighting (not done, awaiting the user). (2) Can the Sullivan generator go down to Q2 ~ 0.3? The Q2 range is
+  an argument and the electron is accepted there, but its cross section uses CTEQ6.6 (from Q = 1.3 GeV) and the ZEUS F2K
+  parametrization, weights only x_Bj > 0.001 and has no Q2 -> 0 fall-off: kinematics yes, rates not reliable.
+- make_results.sh section 19 (reproduces both printouts identically), 0commands.sh. The other session's uncommitted
+  section 18 edits of make_results.sh were left out of the commit (only the section 19 changes staged).

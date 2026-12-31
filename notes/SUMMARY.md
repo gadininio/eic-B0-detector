@@ -872,6 +872,45 @@ $EIC_DATA/msf_9x130_xl55_3{,_ab}; make_results.sh 15, results/15_kaon_sullivan_c
   cutflow (checked in the printout) and background = the rest. The existing printouts lack it, so the plots show the
   signal only; after the next fill of section 15 they stack the background with the purity from the charges on.
 
+## 13. Q2 with the ePIC electron acceptance (2026-12-31)
+User: the Q2 distribution of ep collisions from Q2 ~ 0.1 GeV^2 with a geometric cut on the scattered electron that
+follows the ePIC geometry, for the true and the reconstructed electron. `results/19_q2_electron_acceptance`,
+`make_results.sh` section 19; macros `macros/dis/q2_eacc.C` (true e), `macros/dis/q2_reco.C` (reco e); samples
+`scripts/gen/q2_samples.sh` (generator `scripts/gen/pythia8_dis_q2.cc` through `gen_dis_q2.sh`).
+- Geometry (epic ec774d8 compact files, front faces, evaluated by hand): EcalEndcapN z = -175 cm, r 9-63 cm -> eta
+  -3.66 to -1.75; barrel ECal (BIC) z -258.75 to +176.25 cm, r 82.5 cm -> -1.86 to +1.50 (-1.36 to +1.04 at full depth,
+  r 142 cm); EcalEndcapP z = 335 cm, r <= 206 cm -> from +1.26; backward silicon disks 3-4 (z -85 / -102 cm, r ~3.5-4.4
+  cm) -> about -3.8. Cuts: A |eta_e| < 3.5 (tracker + ECal), B -3.5 < eta_e < 1.3 (backward + barrel ECal). The
+  electron's eta in the head-on frame equals the detector eta to ~2e-5 rad (the crossing-angle transformation keeps the
+  electron-beam axis).
+- Pythia NC DIS defaults (20,000-event check): PhaseSpace:mHatMin = 4 GeV cuts x s > 16 GeV^2 (y < Q2 / 16 GeV^2 at
+  9x130), pTHatMinDiverge = 1 GeV cuts Q2 (1 - y) > 1 GeV^2, and Q2Min < pTHatMinDiverge^2 is ignored (Q2Min = 0.1 gave
+  Q2 >= 1.001, sigma 483,813 pb). With mHatMin = 0 and pTHatMinDiverge = 0.5 (the lowest allowed): sigma(Q2 > 1) =
+  647,930 pb (+34 %). DIS still lacks y > 1 - 0.25 / Q2 (Q2 = 1-3: the empty wedge at eta_e > -2 in q2_eacc panel d).
+- Below Q2 = 1: Pythia photoproduction (PDF:lepton2gamma, Photon:Q2max = 1, Photon:Wmin = 5 GeV, SoftQCD:all; central
+  diffraction is not implemented for gamma p; MPI pT0Ref = 3 GeV): sigma = 25.69 ub (Q2 from the kinematic minimum),
+  14.7 % of the events with Q2 > 0.05 (kept). The photon is treated as real (no fall of sigma(gamma* p) with Q2), so at
+  the join photoproduction / DIS = 3.43 in dsigma/dQ2 (q2_eacc_9x130.txt, "Join"); accepted fractions are not affected.
+  Proposed, not done: reweight the photoproduction to ALLM97 sigma(gamma* p)(W, Q2) / sigma(gamma p)(W). W > 5 GeV in
+  both samples (removes 23.5 % of the DIS events: the resonance region).
+- True electron (q2_eacc_9x130.png panels b, c; table in q2_eacc_9x130.txt): |eta_e| < 3.5 keeps 3.6 % of sigma at
+  Q2 = 0.05-0.1, 9.5 % at 0.1-0.2, 36 % at 0.2-0.3 and 100 % from 0.3 GeV^2 up (edge Q2 ~ 0.03 E' GeV^2: at Q2 ~ 0.1
+  only high-y electrons are inside). Cut B: the same below Q2 = 100, 98.4 % at 100-1000, 31 % at 1000-5000.
+- Reconstructed electron (q2_reco_9x130.png, q2_reco_9x130.txt; 50,100 DIS + 50,100 photoproduction events simulated,
+  new B0 epic-26.11.0, EICrecon of the nightly 2026-11-27, afterburner). Efficiency for the correct electron against
+  true Q2 (panel b; Q2 = 0.2-0.3 / 0.3-0.5 / 0.5-1 / 1-10 / 10-100): track matched to the true e 31 / 58 / 92 / 97 / 94 %
+  (the true |eta_e| < 3.5 acceptance is 36 / 100 / 100 % below 1: tracking loses about half the electrons near
+  eta = -3.5); EICrecon e (E/p 0.9-1.2) 16 / 37 / 77 / 81-88 / 47 % (barrel loss, step 11); fixed e (E/p 0.9-1.6, step
+  11 / web step 13) 17 / 40 / 79 / 88-90 / 85 %. Purity (correct among the picked electrons with |eta_reco| < 3.5,
+  cross-section weighted) against reconstructed Q2 (panel c): >= 98.5 % below Q2 = 1; 2-10: EICrecon 99.2 %, fixed
+  64.8 %; 10-100: 15.8 / 11.7 %; 100-1000: 1.4 / 1.9 %: hadrons of photoproduction events picked as the electron and
+  reconstructed at high Q2 (panel e). This measures the cost of the wide E/p window that the Sullivan sample could not.
+  Only photoproduction with true Q2 > 0.05 was simulated (3.79 of 25.7 ub), so the fake rate is underestimated.
+- Conclusion: the central detector sees the scattered electron from Q2 ~ 0.2 GeV^2 (fully from 0.3 GeV^2 at the
+  generator level), but tracking near eta = -3.5 loses about half of the electrons at Q2 = 0.3-0.5; above
+  Q2 ~ 2 GeV^2 the reconstructed-electron sample needs a photoproduction rejection (e.g. E - pz, the E/p window,
+  isolation), most of all with the 0.9-1.6 window.
+
 ## Software versions per sample (as of 2026-11-30)
 Container = eic_xl image used by eic-shell (`nightly` = daily build, deleted from CVMFS after a few days; `XX.YY-stable` = kept).
 Generation: Pythia8 (container) or eic_mesonsf_generator v1.0.0 (patched) + scripts/gen/msf_reweight.C (LCG ROOT).
@@ -935,6 +974,9 @@ first pitfalls: `README.md`.
 | `msf_9x130_xl55_3/gen`, `msf_9x130_xl55_3_ab/gen` | third Sullivan sample, same filter and wmax, 693,374 events, sigma_F = 0.809165 nb (856.9 pb^-1), then the afterburner | condor `msf_gen.sub` 21426637 (63 chunks, seeds 74-136; chunk 75 lost at the copy to EOS, 62 used), pipeline_xl55_3.sh (combine from s2235, 1,387 files s2235-s3621, afterburner) |
 | `msf_9x130_xl55_3_ab` | its simulation + reconstruction, both geometries, slimmed (SLIM=1, KEEP_SIM=0) | submitted by pipeline_xl55_3.sh; cluster 21426641, 1,386 of 1,387 files (new B0 s2288 missing) |
 | `msf_9x130_xl55_2_ab`, `msf_9x130_xl55_3_ab` (2026-12-23/24) | the same events again, with the calorimeter collections (ECal clusters, their MC associations, track projections, track-cluster matches; +1.9 kB/event), replacing the files in place | `INPLACE=1 scripts/production/msf_resim_calo.sh <sample>` (SLIM_CALO=1; same afterburned input, container, geometries and EICrecon, and the original Geant4 seed per file and geometry from the simulation logs); clusters 21436483 / 21436484, 2,796 jobs ALL_OK; identical events (scripts/tests/resim_check.C on 22 files: all 297 numeric leaves); batch 3 old s2288 not redone (no new-B0 seed), so it has no calorimeter collections; new logs gzipped in `<sample>/logs_calo` |
+| `q2_9x130/gen` | Q2 study (section 19), generator level, no hadronization: Pythia8 9x130 NC DIS (1,000,000 events, Q2 > 1, mHatMin 0, pTHatMinDiverge 0.5, sigma 647,930 pb) and photoproduction (8 x 125,000 kept with Q2 > 0.05 of 6,786,725 generated, sigma 25.69 ub) | `scripts/gen/q2_samples.sh gen` (eic-shell, Pythia 8.316) |
+| `q2_9x130/hepmc`, `q2dis_9x130_ab/gen`, `q2photo_9x130_ab/gen` | hadronized, 50,100 events per kind (pilot s700 / s800 + s1001-1100 / s2001-2100): generator trees, afterburned HepMC | `q2_samples.sh pilot`, `q2_samples.sh full` |
+| `q2dis_9x130_ab`, `q2photo_9x130_ab` | their simulation + reconstruction, new B0 only, slimmed with the calorimeter collections | condor `dis_lambda.sub`, `RECO=container NEW=epic-26.11.0 RTAG=nightly1127 PREFIX=q2{dis,photo}_9x130_ab XBOOST=0 KEEP_SIM=0 SLIM=1 SLIM_CALO=1 GEOMS=new LOGGZ=1`; pilot clusters 21441970/1, full 21441977/8, 202 jobs ALL_OK; 5.5 s/event, 50-58 kB/event, 4.8 GB |
 
 HTCondor (`scripts/condor/dis_lambda.sub`; one job = gen or HepMC input, sim and reco in both geometries, copy to EOS):
 ```bash
@@ -1014,8 +1056,18 @@ before 2026-12-14 need one fill run before they can be redrawn.
 - Never pin `SIF` to a CVMFS nightly path (it disappears after a week): use the snapshot.
 - EOS quota is 2 TB, shared with other projects: estimate the output (per 500-event job, both geometries: ~2.6 GB with sim files, ~1.16 GB with `KEEP_SIM=0`; EOS charges ~2x) before submitting. Sullivan simulation files and the point-1 re-simulations were deleted on 2026-12-09 (reconstruction files kept).
 - Over ssh, `pkill -f` / `pgrep -f` also match the ssh command itself.
+- Pythia NC DIS at EIC energies: the defaults PhaseSpace:mHatMin = 4 GeV and pTHatMinDiverge = 1 GeV remove the low-Q2,
+  high-y events (25 % of sigma(Q2 > 1) at 9x130), and a Q2Min below pTHatMinDiverge^2 is ignored. Set mHatMin = 0,
+  pTHatMinDiverge = 0.5 (`scripts/gen/pythia8_dis_q2.cc`). `pythia8_dis_lambda.cc` and its samples use the defaults.
 
 ## Open points
+- Q2 study (section 19, 2026-12-31): ALLM97 reweighting of the photoproduction below Q2 = 1 (removes the step at the
+  join); photoproduction with Q2 < 0.05 (not simulated) for the fake-electron rate; the tracking loss near eta = -3.5;
+  a photoproduction rejection for the reconstructed electron above Q2 ~ 2. The Pythia Lambda-DIS samples
+  (`lambda_dis*`, `pythia8_dis_lambda.cc`) were made with Pythia's default mHatMin / pTHatMinDiverge (missing 25 % of
+  sigma(Q2 > 1) at 9x130, all at low Q2 and high y). The Sullivan generator below Q2 ~ 1.7: its CTEQ6.6 tables start at
+  Q = 1.3 GeV (no check found in its cteqpdf.c), F2K is the ZEUS parametrization (typ 3, range to be checked), its
+  weight is set only for x_Bj > 0.001, and there is no fall-off of the cross section as Q2 -> 0.
 - Signal label (step 9): count the correctly paired Lambdas generated outside the true region (5.5-20 mrad,
   x_L > 0.6) as signal (colleague, 2026-12-22): S +14 % (old B0) / +9 % (new), B/S ~0.15 -> ~0.005; needs an option
   in kaon_sensitivity.C and refilled sens_pdfbins_*. Also estimate the migration from x_L < 0.55 (generator filter).
