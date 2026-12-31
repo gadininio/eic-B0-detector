@@ -206,6 +206,7 @@ window.MathJax = {
       <a class="sub" href="#ksf-step11">11 · 0.82 M sample</a>
       <a class="sub" href="#ksf-step12">12 · 1.51 M sample</a>
       <a class="sub" href="#ksf-step13">13 · Electron diagnostics, fixed reco e⁻</a>
+      <a class="sub" href="#ksf-step14">14 · \(Q^2\) and the electron acceptance</a>
       <a class="grp" href="#kaon-ff">Kaon EM form factor</a>
       <a class="grp" href="#lambda-pol">Λ polarization</a>
       <a href="#issues">Open issues</a>
@@ -230,7 +231,7 @@ window.MathJax = {
           </div>
           <div>
             <span class="label">Latest conclusion</span>
-            <p>The 1.51 M sample (step 12) confirms the 0.82 M and 111k results (integrated precision at 1 fb⁻¹: 0.79 % old B0, 1.25 % new B0, reconstructed electron), and the MC uncertainty is now about 0.73 of the data's. The \(x_K u_v^K\) band (statistics ⊕ 2.5 %) is 2.8–7.1 % from \(x_K\) = 0.001 to the 0.2–0.4 bin (old B0, true e⁻) and includes the 0.4–1 bin (12.3 %). DSE-SCI and DSE-CSM differ by about ±8 % at 0.1–0.4: only marginally separated. Diagnostics (step 13): with the reconstructed electron the band is about 2× wider above \(x_K\) = 0.1, because the electron ID fails in the barrel (\(\eta &gt; -1.8\)); the band stops near 0.6 because true high-\(x_K\) events are mostly at true y &lt; 0.05, pass the \(y_e\) cut and are reconstructed at low \(x_K\); a realistic electron without truth gives the same band as the reconstructed one. The precision will be set by systematics (kaon flux model, \(|t|\) extrapolation) and the unfolding.</p>
+            <p>The 1.51 M sample (step 12) confirms the 0.82 M and 111k results (integrated precision at 1 fb⁻¹: 0.79 % old B0, 1.25 % new B0, reconstructed electron), and the MC uncertainty is now about 0.73 of the data's. The \(x_K u_v^K\) band (statistics ⊕ 2.5 %) is 2.8–7.1 % from \(x_K\) = 0.001 to the 0.2–0.4 bin (old B0, true e⁻) and includes the 0.4–1 bin (12.3 %). DSE-SCI and DSE-CSM differ by about ±8 % at 0.1–0.4: only marginally separated. Diagnostics (step 13): with the reconstructed electron the band is about 2× wider above \(x_K\) = 0.1, because the electron ID fails in the barrel (\(\eta &gt; -1.8\)); the band stops near 0.6 because true high-\(x_K\) events are mostly at true y &lt; 0.05, pass the \(y_e\) cut and are reconstructed at low \(x_K\); a realistic electron without truth gives the same band as the reconstructed one. The precision will be set by systematics (kaon flux model, \(|t|\) extrapolation) and the unfolding. \(Q^2\) and the electron acceptance (step 14): the central detector sees the electron from \(Q^2 \approx 0.05\) GeV² and fully from 0.3 GeV²; with the reconstructed electron, photoproduction hadrons faked as electrons dominate above \(Q^2 \sim 10\) GeV².</p>
           </div>
           <div>
             <span class="label">Next</span>
@@ -1695,6 +1696,49 @@ window.MathJax = {
           <div><p class="bottomline">EICrecon's electron ID loses most barrel electrons: their ScFi showers are not in the cluster collection it uses. Above \(x_K\) = 0.2 most of the reco-e⁻ loss comes back with the wider E/p window (0.9–1.6) rather than with the ScFi clusters; with both, the band is 1.2–1.4 times the true-e⁻ band instead of 1.8–2.6 (0.1–0.5, old B0). What the wider window costs in wrong picks is still to be measured.</p></div>
         </div>
       </article>
+      <article class="step" id="ksf-step14">
+        <div class="step-head"><span class="label">Step 14 · 2026-12-31</span><span class="src">results/19_q2_electron_acceptance · make_results.sh 19 · a3c2f74</span><h3>\(Q^2\) with the ePIC electron acceptance, from \(Q^2\) = 0.05 GeV²</h3></div>
+        <div class="qmrc">
+          <span class="label">Question</span>
+          <div><p>What does the \(Q^2\) distribution of ep events at 9×130 look like with a geometric cut on the scattered electron that follows the ePIC detector, from \(Q^2 \approx 0.1\) GeV² up, for the true and for the reconstructed electron?</p></div>
+          <span class="label">Method</span>
+          <div>
+            <ul>
+              <li><b>Electron cuts</b> from the epic ec774d8 compact files (front faces): backward ECal (EcalEndcapN) \(\eta\) −3.66 to −1.75, barrel ECal −1.86 to +1.50, forward ECal from +1.26, backward silicon disks to about −3.8. Cut A: \(|\eta_e| &lt; 3.5\) (tracker with an ECal behind it); cut B: \(-3.5 &lt; \eta_e &lt; 1.3\) (backward and barrel ECal only).</li>
+              <li><b>Events</b> (Pythia 8.316, 9×130): photoproduction for \(Q^2 &lt; 1\) GeV² (photon flux of the electron, soft QCD, only events with \(Q^2 &gt; 0.05\) kept) and NC DIS for \(Q^2 \ge 1\), joined at \(Q^2 = 1\); W &gt; 5 GeV in both. Pythia's default DIS cuts (<code>mHatMin</code> = 4 GeV, <code>pTHatMinDiverge</code> = 1 GeV) remove the low-\(Q^2\), high-y events, 25 % of \(\sigma(Q^2 &gt; 1)\) at 9×130 (483,813 → 647,930 pb): opened to 0 and 0.5 GeV. The Λ-tagged Pythia samples of steps 1–6 were made with the defaults.</li>
+              <li><b>True electron:</b> 1,000,000 DIS + 1,000,000 photoproduction events at generator level (<code>q2_eacc.C</code>). <b>Reconstructed electron:</b> 50,100 + 50,100 hadronized events through the afterburner, ddsim and EICrecon (new B0, slimmed with the calorimeter collections; 202 condor jobs, 5.5 s/event); \(Q^2\) from the true beams and the reconstructed electron for three electrons: the track matched to the true e⁻, EICrecon's e⁻ (E/p 0.9–1.2) and the fixed e⁻ of step 13 (E/p 0.9–1.6) (<code>q2_reco.C</code>).</li>
+            </ul>
+          </div>
+          <span class="label">Result</span>
+          <div>
+            <figure>
+              <div class="fig-bar"><span class="label">True electron, generator level</span></div>
+              <img src="figs/q2_eacc_9x130.png" width="1796" height="1072" alt="dsigma/dQ2 for all events and the two electron cuts; accepted fraction versus Q2, also per y range; electron eta, x and y versus Q2 with the detector edges." loading="lazy">
+              <figcaption>(a) \(d\sigma/dQ^2\): all events, \(|\eta_e| &lt; 3.5\), \(-3.5 &lt; \eta_e &lt; 1.3\); (b) accepted fraction; (c) accepted fraction of \(|\eta_e| &lt; 3.5\) per y range; (d) \(\eta_e\) vs \(Q^2\) with the detector edges; (e) x and (f) y vs \(Q^2\) with the lines \(\eta_e\) = −3.5 and 1.3. Table: <code>q2_eacc_9x130.txt</code>. <a class="pdf" href="figs/q2_eacc_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <ul>
+              <li><b>Acceptance edge</b> (panel b, table in <code>q2_eacc_9x130.txt</code>): \(|\eta_e| &lt; 3.5\) keeps 3.6 % of σ at \(Q^2\) = 0.05–0.1 GeV², 9.5 % at 0.1–0.2, 36 % at 0.2–0.3 and 100 % from 0.3 up. At \(\eta_e = -3.5\), \(Q^2 \approx 0.03\,E'\) GeV², so at \(Q^2 \sim 0.1\) only high-y (low-energy) electrons are inside (panel c).</li>
+              <li><b>Forward cut</b> (panel b): \(-3.5 &lt; \eta_e &lt; 1.3\) is the same as \(|\eta_e| &lt; 3.5\) below \(Q^2\) = 100 GeV²; it keeps 98.4 % at 100–1000 and 31 % at 1000–5000.</li>
+              <li><b>The step at \(Q^2 = 1\)</b> in panel (a) is the photoproduction model: Pythia treats the photon as real, so its cross section does not fall with \(Q^2\); just below the join it is 3.4× the DIS one (<code>q2_eacc_9x130.txt</code>, "Join"). The accepted fractions do not depend on it. The fix would be a reweighting to the ALLM97 fit of \(\sigma(\gamma^* p)\) (H. Abramowicz, A. Levy, <a href="https://arxiv.org/abs/hep-ph/9712415" target="_blank" rel="noopener">arXiv:hep-ph/9712415</a>), not done yet.</li>
+              <li>The empty wedge in panel (d) at \(Q^2\) = 1–3 GeV², \(\eta_e &gt; -2\): DIS with y &gt; 1 − 0.25 GeV²/\(Q^2\), which Pythia does not generate even at its lowest <code>pTHatMinDiverge</code>; all of it would be inside \(|\eta_e| &lt; 3.5\).</li>
+            </ul>
+            <figure>
+              <div class="fig-bar"><span class="label">Reconstructed electron, new B0</span></div>
+              <img src="figs/q2_reco_9x130.png" width="1796" height="1072" alt="dsigma/dQ2 with the true and reconstructed electron; efficiency versus true Q2 for three electron definitions; purity versus reconstructed Q2; Q2 resolution; reconstructed versus true Q2; reconstructed electron eta." loading="lazy">
+              <figcaption>(a) \(d\sigma/dQ^2\) with the true e⁻ (all, \(|\eta_e| &lt; 3.5\)) and with the reconstructed e⁻ (\(|\eta_{reco}| &lt; 3.5\), reconstructed \(Q^2\)); (b) efficiency for the correct e⁻ vs true \(Q^2\), with the true \(|\eta_e| &lt; 3.5\) acceptance (dashed); (c) purity (picked e⁻ = true e⁻) vs reconstructed \(Q^2\); (d) \(Q^2\) resolution, (e) reconstructed vs true \(Q^2\), (f) reconstructed \(\eta_e\), all for the fixed e⁻. Tables: <code>q2_reco_9x130.txt</code>. <a class="pdf" href="figs/q2_reco_9x130.pdf" target="_blank" rel="noopener">PDF ↗</a></figcaption>
+            </figure>
+            <ul>
+              <li><b>Efficiency</b> (panel b; <code>q2_reco_9x130.txt</code>, at \(Q^2\) = 0.2–0.3 / 0.3–0.5 / 0.5–1 / 1–10 / 10–100 GeV²): track matched to the true e⁻ 31 / 58 / 92 / 97 / 94 %, although the true electron is inside \(|\eta_e| &lt; 3.5\) in 36 / 100 / 100 / 100 / 100 %: tracking near \(\eta = -3.5\) loses about half the electrons at 0.3–0.5. EICrecon e⁻ 16 / 37 / 77 / 81–88 / 47 % (the barrel loss of step 13); fixed e⁻ 17 / 40 / 79 / 88–90 / 85 %.</li>
+              <li><b>Purity</b> (panel c): at least 98.5 % below \(Q^2\) = 1 GeV²; at 2–10 GeV² 99.2 % for EICrecon's e⁻ but 64.8 % for the fixed e⁻; at 10–100 GeV² 15.8 / 11.7 %, at 100–1000 1.4 / 1.9 %. The wrong picks are hadrons of photoproduction events, reconstructed at high \(Q^2\) (panel e, the block at true \(Q^2 &lt; 1\)). This is the cost of the wider E/p window that the Sullivan sample of step 13 could not measure. Only photoproduction with true \(Q^2 &gt; 0.05\) was simulated (3.79 of 25.7 μb), so the real fake rate is higher.</li>
+              <li><b>Resolution</b> (panel d): for the correct electron the core of \(Q^2_{rec}/Q^2_{true} - 1\) is within a few %.</li>
+            </ul>
+          </div>
+          <span class="label">Conclusion</span>
+          <div><p class="conclusion">The ePIC central detector sees the scattered electron from \(Q^2 \approx 0.05\) GeV² (a few % of σ) and all of it from \(Q^2\) = 0.3 GeV² up (true electron, \(|\eta_e| &lt; 3.5\)); the forward edge (\(\eta_e &lt; 1.3\)) only matters above 100 GeV². With the reconstructed electron, tracking at the backward edge loses about half of the electrons at \(Q^2\) = 0.3–0.5 GeV², and photoproduction hadrons picked as the electron dominate the reconstructed sample above \(Q^2 \sim 10\) GeV² (above 2 GeV² with the fixed e⁻), so a photoproduction rejection is needed. Below \(Q^2 = 1\) the cross section is only approximate (real-photon Pythia).</p></div>
+          <span class="label">Bottom line</span>
+          <div><p class="bottomline">The electron acceptance cuts in at \(Q^2 \approx 0.05\) GeV² and is complete from 0.3 GeV²; the reconstructed electron needs better tracking at \(\eta \approx -3.5\) and a photoproduction rejection above \(Q^2 \sim 2\)–10 GeV².</p></div>
+        </div>
+      </article>
     </section>
 
     <!-- ================= STUDY: KAON FF ================= -->
@@ -1732,6 +1776,8 @@ window.MathJax = {
       <h2 id="issues-h">Open issues</h2>
       <div class="issues">
         <div class="issue"><span class="pill warn">decide</span><p><b>Electron side of the simulation.</b> ddsim <code>--crossingAngleBoost</code> tilts the electron beam by 25 mrad. Redo with the ePIC afterburner before using electron acceptance or EICrecon kinematics. B0 / Λ results are unaffected.</p></div>
+        <div class="issue"><span class="pill todo">open</span><p><b>Photoproduction background for the electron</b> (step 14): hadrons picked as the scattered electron dominate the reconstructed \(Q^2\) above ~10 GeV² (above ~2 GeV² with the E/p 0.9–1.6 window); needs a rejection (E − p<sub>z</sub>, isolation, window) and photoproduction below \(Q^2\) = 0.05 GeV² in the simulation. Also: the tracking loss near \(\eta = -3.5\); the ALLM97 reweighting below \(Q^2 = 1\).</p></div>
+        <div class="issue"><span class="pill warn">decide</span><p><b>Pythia DIS default cuts</b> (step 14): <code>mHatMin</code> = 4 GeV and <code>pTHatMinDiverge</code> = 1 GeV remove 25 % of \(\sigma(Q^2 &gt; 1)\) at 9×130 (low \(Q^2\), high y). The Λ-tagged Pythia samples (steps 1–6) were made with them: regenerate or keep?</p></div>
         <div class="issue"><span class="pill todo">open</span><p><b>Systematics and unfolding.</b> Kaon-flux model and \(|t|\) extrapolation; matrix unfolding at the lowest \(Q^2\) and at \(x_K &gt; 0.1\); a hadronized X for the hadronic methods (the Sullivan sample has only the generator's stand-in K⁺); tune the hybrid switch.</p></div>
         <div class="issue"><span class="pill ok">done</span><p><b>Simulation statistics.</b> 816,580 Sullivan events = 1.01 fb⁻¹ (step 11): the MC uncertainty per bin now equals the data's at 1 fb⁻¹ (2–38 % per bin, old B0, reco e⁻), 2.7× smaller than with the 111k.</p></div>
         <div class="issue"><span class="pill ok">done</span><p><b>Kaon SF signal sample.</b> eicMesonSFGen, run ourselves at 9×130 with the Sullivan reweighting and the afterburner (steps 7–12). The alternative, <a href="https://github.com/rong-wang-impcas/tagged-Lambda-DIS" target="_blank" rel="noopener">tagged-Lambda-DIS</a> (EicC study, <a href="https://arxiv.org/abs/2109.08483" target="_blank" rel="noopener">arXiv:2109.08483</a>), was not used: ROOT-tree output only, no X, and the Λ forced to \(n\pi^0\).</p></div>
@@ -1831,6 +1877,7 @@ root -l -b -q 'macros/exploration/lambda_xl_theta.C("&lt;label&gt;","&lt;files&g
             <tr><td><code>15_kaon_sullivan_combined3</code></td><td>the 1,509,954-event Sullivan sample (three productions)</td><td>kaon SF step 12</td></tr>
             <tr><td><code>16_kaon_ep_windows</code></td><td>E/p windows and the fate of the true e⁻, batches 2+3</td><td>kaon SF step 13</td></tr>
             <tr><td><code>17_kaon_fixed_e</code></td><td>the fixed reco e⁻ in the band, slide-like bins</td><td>kaon SF step 13</td></tr>
+            <tr><td><code>19_q2_electron_acceptance</code></td><td>\(Q^2\) with the ePIC electron acceptance: true e⁻ (generator level) and reconstructed e⁻ (photoproduction + DIS)</td><td>kaon SF step 14</td></tr>
           </tbody>
         </table>
       </div>
